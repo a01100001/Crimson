@@ -19,6 +19,8 @@ import { LogScreen } from './screens/LogScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { Today } from './screens/Today';
 import { UsScreen } from './screens/UsScreen';
+import { PillHistory } from './screens/PillHistory';
+import { ReportScreen } from './screens/ReportScreen';
 import { applyTheme, readTheme } from './theme';
 
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
@@ -62,6 +64,8 @@ function Screens() {
       {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
       {tab === 'us' && <UsScreen />}
       {tab === 'settings' && <SettingsScreen />}
+      {tab === 'pill' && <PillHistory />}
+      {tab === 'report' && <ReportScreen />}
       <Nav />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>

@@ -309,7 +309,7 @@ function LockSettings() {
 }
 
 function PillSettings() {
-  const { s, prefs, savePrefs, meta, today, toast } = useApp();
+  const { s, prefs, savePrefs, meta, today, toast, go } = useApp();
   const [c, setC] = useState<PillConfig>(prefs.pill ?? { ...defaultPill(today), enabled: false });
   const [err, setErr] = useState<string>();
   const set = (p: Partial<PillConfig>) => setC({ ...c, ...p });
@@ -321,7 +321,13 @@ function PillSettings() {
         e.preventDefault();
         setErr(undefined);
         if (!isValidDate(c.packStart) || !isValidTime(c.time)) return setErr(s.errors['err.generic']);
-        const clean: PillConfig = { ...c, leaflet: c.leaflet?.slice(0, 4000) };
+        // Changing the current pack keeps the old one, so past months stay right.
+        const prev = prefs.pill;
+        let packs = c.packs ?? prev?.packs ?? [];
+        if (prev && (prev.packStart !== c.packStart || prev.type !== c.type) && !packs.some((p) => p.start === prev.packStart)) {
+          packs = [...packs, { start: prev.packStart, type: prev.type }];
+        }
+        const clean: PillConfig = { ...c, packs, leaflet: c.leaflet?.slice(0, 4000) };
         await savePrefs({ pill: clean });
         try {
           if (cloud && meta.userId) await syncPillReminders(meta.userId, clean, s.pill.reminderLabel);
@@ -392,6 +398,16 @@ function PillSettings() {
         {s.common.save}
       </button>
       {err && <span className="error">{err}</span>}
+      {prefs.pill?.enabled && (
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => go('pill')}>
+            {s.pill.historyLink}
+          </button>
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => go('report')}>
+            {s.pillLog.report}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

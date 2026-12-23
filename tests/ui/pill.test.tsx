@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Root } from '@/components/Root';
 import { wipeLocal } from '@/lib/kv-idb';
@@ -27,9 +27,15 @@ describe('pill mode', () => {
     await screen.findByRole('img', { name: 'Pill pack: day 5 of 28' }, { timeout: 10000 });
     expect(screen.getByText(/ovulation and fertile days aren’t shown/)).toBeTruthy();
     expect(screen.queryByText('Ovulation')).toBeNull();
+    expect(screen.getByTestId('pill-today').textContent).toBe('Not yet');
     await click(screen.getByRole('button', { name: 'I took it' }));
-    await screen.findAllByText(/^Taken at \d\d:\d\d$/);
-    expect(screen.queryByRole('button', { name: 'I took it' })).toBeNull();
+    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toMatch(/^Yes, taken at \d\d:\d\d$/));
+
+    // Double-dose guard: a second tap asks first, and "no" logs nothing
+    await click(screen.getByRole('button', { name: 'I took it' }));
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/already marked today’s pill/);
+    await click(screen.getByRole('button', { name: 'No, keep it as it is' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
 
     // Missed/late screen: plain, points to the leaflet, logs a missed day
     await click(screen.getByRole('button', { name: 'Missed or late pill?' }));
@@ -39,9 +45,39 @@ describe('pill mode', () => {
     await click(screen.getByRole('button', { name: 'Log as missed' }));
     await screen.findByText(/1 missed/);
 
-    // Undo today's check-in
+    // Undo today's check-in: state goes back, the entry stays in the trail
     await click(screen.getByRole('button', { name: 'Undo' }));
-    await screen.findByRole('button', { name: 'I took it' });
+    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toBe('Not yet'));
+
+    // History: month view with the missed day, problems filter, audit trail
+    await click(screen.getByRole('button', { name: 'Pill history' }));
+    const yesterday = addDays(todayLocal(), -1);
+    const todayCell = await screen.findByRole('button', { name: new RegExp(`Pill 5 of 21, not logged`) });
+    expect(todayCell).toBeTruthy();
+    await click(screen.getByRole('button', { name: 'Missed, late or not logged' }));
+    expect(screen.getAllByText(/missed ·/).length).toBeGreaterThan(0);
+    await click(screen.getByRole('button', { name: 'All days' }));
+    // open today's day: trail shows taken then cleared
+    await click(screen.getByRole('button', { name: /Pill 5 of 21, not logged/ }));
+    const sheet = screen.getByRole('dialog');
+    expect(within(sheet).getByText(/nothing is ever deleted/)).toBeTruthy();
+    expect(within(sheet).getAllByText(/^(taken|cleared) ·/).map((e) => e.textContent!.split(' ')[0])).toEqual(['taken', 'cleared']);
+    await click(within(sheet).getByRole('button', { name: 'Close' }));
+
+    // Backfill: add an earlier pack and mark it all as taken
+    fireEvent.change(screen.getByLabelText('First pill of that pack'), { target: { value: addDays(todayLocal(), -32) } });
+    await click(screen.getByRole('button', { name: 'Add earlier pack' }));
+    fireEvent.change(screen.getByLabelText('Any day in that pack'), { target: { value: addDays(todayLocal(), -20) } });
+    await click(screen.getAllByRole('button', { name: 'Mark the whole pack as taken' }).at(-1)!);
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/Mark 21 days as taken at 09:00\?/);
+    await click(screen.getByRole('button', { name: 'Done' }));
+    await screen.findByText('21 days marked.');
+
+    // Doctor report: summary counts and CSV
+    await click(screen.getByRole('button', { name: 'Doctor report' }));
+    const summary = await screen.findByTestId('report-summary');
+    expect(summary.textContent).toMatch(/: 21 taken on time, 0 late, 1 missed, 3 not logged\./);
+    void yesterday;
 
     // Settings has the pill section with the leaflet field
     await click(screen.getByRole('button', { name: 'Settings' }));

@@ -664,3 +664,45 @@ code.code {
     opacity: 0.6;
   }
 }
+
+/* report */
+.rtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rtable th,
+.rtable td {
+  text-align: start;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.rtable th {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media print {
+  html,
+  body,
+  .app {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .nav,
+  .no-print,
+  .toast {
+    display: none !important;
+  }
+  .screen {
+    padding: 0 !important;
+  }
+  .report h1 {
+    font-size: 20px;
+  }
+  .rtable {
+    font-size: 11px;
+  }
+  .rtable tr {
+    break-inside: avoid;
+  }
+}

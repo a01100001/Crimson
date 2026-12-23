@@ -3,7 +3,7 @@
 // missed or late pill is left to her pill's leaflet or a pharmacist.
 
 import { addDays, diffDays, toUTC, type ISODate } from './dates';
-import type { DailyLog, Dose } from './types';
+import type { DailyLog, Dose, DoseEvent } from './types';
 
 export type PillType = '21-7' | '21-7p' | '24-4' | '28' | 'pop';
 
@@ -17,6 +17,29 @@ export interface PillConfig {
   nudgeAfter?: number; // minutes; 0 = no follow-up
   partnerAlert?: boolean; // her switch, off by default
   partnerAfter?: number; // minutes after pill time
+  /** Earlier packs, so past months stay right when the pack type or start changes. */
+  packs?: PackStart[];
+}
+
+export interface PackStart {
+  start: ISODate;
+  type: PillType;
+}
+
+/** All known pack starts, oldest first, the current one included. */
+export function allStarts(cfg: PillConfig): PackStart[] {
+  const map = new Map<ISODate, PackStart>();
+  for (const p of cfg.packs ?? []) map.set(p.start, p);
+  map.set(cfg.packStart, { start: cfg.packStart, type: cfg.type });
+  return [...map.values()].sort((a, b) => toUTC(a.start) - toUTC(b.start));
+}
+
+/** The pack start that governs a date: the latest one on or before it (or the first, before any). */
+export function startFor(cfg: PillConfig, date: ISODate): PackStart {
+  const starts = allStarts(cfg);
+  let pick = starts[0];
+  for (const p of starts) if (toUTC(p.start) <= toUTC(date)) pick = p;
+  return pick;
 }
 
 export interface PillSchedule {
@@ -42,8 +65,9 @@ export interface PackDay {
 }
 
 export function packDay(cfg: PillConfig, date: ISODate): PackDay {
-  const sch = SCHEDULES[cfg.type];
-  const d = diffDays(cfg.packStart, date);
+  const st = startFor(cfg, date);
+  const sch = SCHEDULES[st.type];
+  const d = diffDays(st.start, date);
   const pack = Math.floor(d / sch.length);
   const day = d - pack * sch.length + 1;
   const kind = day <= sch.active ? 'active' : sch.inactive === 'break' ? 'break' : 'placebo';
@@ -61,6 +85,11 @@ export function packDays(cfg: PillConfig, date: ISODate): { date: ISODate; day: 
 }
 
 /** Expected withdrawal bleed: the inactive days of the pack (none for continuous / progestin-only). */
+/** Day 1 of the pack that contains `date`. */
+export function packStartOf(cfg: PillConfig, date: ISODate): ISODate {
+  return addDays(date, -(packDay(cfg, date).day - 1));
+}
+
 export function withdrawalDays(cfg: PillConfig, from: ISODate, count: number): Set<ISODate> {
   const out = new Set<ISODate>();
   for (let i = 0; i < count; i++) {
@@ -86,7 +115,7 @@ export function pillStatus(cfg: PillConfig, doses: Dose[], today: ISODate): Pill
   let streak = 0;
   for (let i = takenToday?.status === 'taken' || takenToday?.status === 'late' ? 0 : 1; i < 400; i++) {
     const d = addDays(today, -i);
-    if (toUTC(d) < toUTC(cfg.packStart)) break;
+    if (toUTC(d) < toUTC(allStarts(cfg)[0].start)) break;
     if (!packDay(cfg, d).pillDue) continue;
     const s = byDate.get(d)?.status;
     if (s === 'taken' || s === 'late') streak++;
@@ -96,7 +125,7 @@ export function pillStatus(cfg: PillConfig, doses: Dose[], today: ISODate): Pill
   const last30 = { due: 0, taken: 0, late: 0, missed: 0, notLogged: 0 };
   for (let i = 1; i <= 30; i++) {
     const d = addDays(today, -i);
-    if (toUTC(d) < toUTC(cfg.packStart) || !packDay(cfg, d).pillDue) continue;
+    if (toUTC(d) < toUTC(allStarts(cfg)[0].start) || !packDay(cfg, d).pillDue) continue;
     last30.due++;
     const s = byDate.get(d)?.status;
     if (s === 'taken') last30.taken++;
@@ -111,7 +140,7 @@ export function pillStatus(cfg: PillConfig, doses: Dose[], today: ISODate): Pill
 export function bleedingOnActiveDays(cfg: PillConfig, logs: DailyLog[], today: ISODate): ISODate[] {
   return logs
     .filter((l) => l.flow && l.flow !== undefined && diffDays(l.date, today) <= 90 && diffDays(l.date, today) >= 0)
-    .filter((l) => toUTC(l.date) >= toUTC(cfg.packStart) && packDay(cfg, l.date).kind === 'active')
+    .filter((l) => toUTC(l.date) >= toUTC(allStarts(cfg)[0].start) && packDay(cfg, l.date).kind === 'active')
     .map((l) => l.date)
     .sort();
 }
@@ -132,4 +161,105 @@ export function skipDates(cfg: PillConfig, from: ISODate, days = 120): ISODate[]
     if (!packDay(cfg, d).pillDue) out.push(d);
   }
   return out;
+}
+
+// ---------------------------------------------------------------- dose log
+// Every tap or edit is its own immutable event (never overwritten), so two
+// phones offline can both add entries and nothing is lost when they sync.
+// The current state of a day is its newest event; the rest is the audit trail.
+
+export interface DayRecord extends Dose {
+  trail: DoseEvent[]; // oldest first
+}
+
+function eventOrder(a: DoseEvent & { id?: string }, b: DoseEvent & { id?: string }) {
+  return a.loggedAt.localeCompare(b.loggedAt) || (a.id ?? '').localeCompare(b.id ?? '');
+}
+
+export function dayRecords(events: (DoseEvent & { id?: string })[]): Map<ISODate, DayRecord> {
+  const byDay = new Map<ISODate, (DoseEvent & { id?: string })[]>();
+  for (const e of events) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
+  const out = new Map<ISODate, DayRecord>();
+  for (const [date, list] of byDay) {
+    const trail = [...list].sort(eventOrder);
+    const last = trail[trail.length - 1];
+    if (last.status === 'cleared') continue;
+    out.set(date, { date, status: last.status, at: last.takenAt ?? last.loggedAt, trail });
+  }
+  return out;
+}
+
+/** Trail including days whose newest event cleared them (for the audit view). */
+export function trailFor(events: (DoseEvent & { id?: string })[], date: ISODate): DoseEvent[] {
+  return events.filter((e) => e.date === date).sort(eventOrder);
+}
+
+export function dosesFrom(events: (DoseEvent & { id?: string })[]): Dose[] {
+  return [...dayRecords(events).values()].map(({ date, status, at }) => ({ date, status, at }));
+}
+
+/** Days in a past pack (up to yesterday) that are due and have no entry: used by "mark whole pack". */
+export function unloggedDueDays(cfg: PillConfig, events: DoseEvent[], packFirstDay: ISODate, today: ISODate): ISODate[] {
+  const have = dayRecords(events);
+  const pd = packDay(cfg, packFirstDay);
+  const out: ISODate[] = [];
+  for (let i = 0; i < pd.length; i++) {
+    const d = addDays(packFirstDay, i);
+    if (toUTC(d) >= toUTC(today)) break;
+    if (packStartOf(cfg, d) !== packFirstDay) break;
+    if (packDay(cfg, d).pillDue && !have.has(d)) out.push(d);
+  }
+  return out;
+}
+
+/** Local ISO time for a date + HH:MM, for back-filled entries. */
+export function atLocal(date: ISODate, hhmm: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const [h, mi] = hhmm.split(':').map(Number);
+  return new Date(y, m - 1, d, h || 0, mi || 0).toISOString();
+}
+
+export interface PillRow {
+  date: ISODate;
+  packStart: ISODate;
+  packDay: number;
+  kind: PackDay['kind'];
+  status: 'taken' | 'late' | 'missed' | 'pill-free' | 'not logged';
+  takenAt: string;
+  loggedAt: string;
+  source: string;
+  edits: number;
+}
+
+/** One row per day for reports and CSV, oldest first. */
+export function pillRows(cfg: PillConfig, events: DoseEvent[], from: ISODate, to: ISODate): PillRow[] {
+  const recs = dayRecords(events);
+  const first = allStarts(cfg)[0].start;
+  const rows: PillRow[] = [];
+  for (let d = toUTC(from) < toUTC(first) ? first : from; toUTC(d) <= toUTC(to); d = addDays(d, 1)) {
+    const pd = packDay(cfg, d);
+    const r = recs.get(d);
+    const last = r?.trail[r.trail.length - 1];
+    rows.push({
+      date: d,
+      packStart: packStartOf(cfg, d),
+      packDay: pd.day,
+      kind: pd.kind,
+      status: r ? r.status : pd.pillDue ? 'not logged' : 'pill-free',
+      takenAt: r && r.status !== 'missed' ? r.at ?? '' : '',
+      loggedAt: last?.loggedAt ?? '',
+      source: last?.source ?? '',
+      edits: r ? r.trail.length - 1 : 0,
+    });
+  }
+  return rows;
+}
+
+export function toCsv(rows: PillRow[]): string {
+  const head = ['date', 'pack_start', 'pack_day', 'pill_kind', 'status', 'taken_at', 'logged_at', 'source', 'edits'];
+  const esc = (v: string | number) => {
+    const t = String(v);
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  return [head.join(','), ...rows.map((r) => [r.date, r.packStart, r.packDay, r.kind, r.status, r.takenAt, r.loggedAt, r.source, r.edits].map(esc).join(','))].join('\n') + '\n';
 }

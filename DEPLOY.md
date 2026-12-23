@@ -52,7 +52,7 @@ Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data
 2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+).
 3. Rima'nın telefonu: "I'm tracking my cycle" → "Sync between our two phones" → email + kod → **Start our space** → ortak parola → çıkan davet kodunu not al.
 4. Senin telefonun: "I'm the partner" → aynı akış → **Join with an invite code** → kod + aynı ortak parola.
-5. Rima'nın telefonunda Settings → **Pill**: paket tipi (21+7, 21+7 placebo, 24+4, 28 kesintisiz, mini pill), mevcut paketin ilk hap günü, hap saati. Kutudaki prospektüsün "unutulan hap" kısmını buraya yapıştırmak iyi olur; uygulama kendi tıbbi tavsiyesini vermez, sadece onu gösterir. Sana uyarı gitmesi ("Tell Ata if I still haven't checked in") onun anahtarıdır, varsayılan kapalı.
+5. Rima'nın telefonunda Settings → **Pill**: paket tipi (21+7, 21+7 placebo, 24+4, 28 kesintisiz, mini pill), mevcut paketin ilk hap günü, hap saati. Kutudaki prospektüsün "unutulan hap" kısmını buraya yapıştırmak iyi olur; uygulama kendi tıbbi tavsiyesini vermez, sadece onu gösterir. Geçmiş ayları girmek için: Pill history → "Fill in earlier months" → eski paketin ilk günü + tipi, sonra "Mark the whole pack as taken" ya da gün gün düzeltme. Doktor için: Pill history → Doctor report → 1/3/6 ay → Print (PDF) ya da CSV. Sana uyarı gitmesi ("Tell Ata if I still haven't checked in") onun anahtarıdır, varsayılan kapalı.
 6. İkinizde de Settings → **Turn on notifications**. İsterseniz Settings → App lock → Face ID / PIN.
 7. Siluet fotoğrafları: Us → Reveal photos → Add a photo. Fotoğraf telefonda küçültülüp şifrelenir; GitHub'a ya da Vercel'e hiç gitmez.
 

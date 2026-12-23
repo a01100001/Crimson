@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { dateShort, fmt } from '@/i18n';
 import { NAV_ICONS } from '@/lib/content';
-import { addDays, type ISODate } from '@/lib/dates';
-import { bleedingOnActiveDays, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
+import { addDays, todayLocal, type ISODate } from '@/lib/dates';
+import { bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
 import { markChecked } from '@/lib/pillSync';
-import type { Dose } from '@/lib/types';
+import type { Dose, DoseEvent } from '@/lib/types';
 import { useApp } from './AppContext';
 import { Icon } from './Icon';
 
@@ -23,15 +23,23 @@ export function dayLabel(s: ReturnType<typeof useApp>['s'], cfg: PillConfig, pd:
   return fmt(pd.kind === 'placebo' ? s.pill.dayPlacebo : s.pill.dayBreak, { n, total });
 }
 
-export function useDoses(): Dose[] {
+export function useDoseEvents(): (DoseEvent & { id: string })[] {
   const { vault } = useApp();
-  return vault.list('dose').map((d) => d.data);
+  return vault.list('doseEvent').map((d) => ({ ...d.data, id: d.id }));
 }
 
-export async function recordDose(vault: ReturnType<typeof useApp>['vault'], online: boolean, dose: Dose | null, date: ISODate) {
-  if (dose) await vault.put('dose', dose, { naturalKey: date });
-  else await vault.remove('dose', await vault.idFor('dose', date));
-  if (online) await markChecked(date, !!dose && dose.status !== 'missed').catch(() => undefined);
+export function useDoses(): Dose[] {
+  return dosesFrom(useDoseEvents());
+}
+
+/**
+ * Appends one event to the pill log (never overwrites). Works offline: the
+ * vault queues it and syncs later. Today's server "checked in" mark follows.
+ */
+export async function logDose(vault: ReturnType<typeof useApp>['vault'], ev: Omit<DoseEvent, 'loggedAt'> & { loggedAt?: string }) {
+  const event: DoseEvent = { ...ev, loggedAt: ev.loggedAt ?? new Date().toISOString() };
+  await vault.put('doseEvent', event);
+  if (vault.online && event.date === todayLocal()) await markChecked(event.date, event.status === 'taken' || event.status === 'late').catch(() => undefined);
 }
 
 /** Pack ring: active days in one colour, placebo/pill-free days in the period colour, today marked. */
@@ -88,7 +96,7 @@ function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void })
   const [date, setDate] = useState<ISODate>(today);
   const pd = packDay(cfg, date);
   const save = async (status: Dose['status']) => {
-    await recordDose(vault, vault.online, { date, status, at: new Date().toISOString() }, date);
+    await logDose(vault, { date, status, takenAt: status === 'missed' ? undefined : new Date().toISOString(), source: date === today ? 'tap' : 'edit' });
     toast(s.pill.logged);
     onClose();
   };
@@ -130,45 +138,79 @@ function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void })
 
 /** The heart of the home screen in pill mode. */
 export function PillCard({ cfg }: { cfg: PillConfig }) {
-  const { s, vault, today, logs, toast } = useApp();
+  const { s, vault, today, logs, toast, go } = useApp();
   const doses = useDoses();
   const st = pillStatus(cfg, doses, today);
   const [missed, setMissed] = useState(false);
+  const [confirmAgain, setConfirmAgain] = useState(false);
   const taken = st.takenToday && st.takenToday.status !== 'missed';
   const bleeds = bleedingOnActiveDays(cfg, logs, today);
 
+  const tap = async () => {
+    // Guard against a double dose: if today is already marked, ask first.
+    if (taken && !confirmAgain) return setConfirmAgain(true);
+    setConfirmAgain(false);
+    navigator.vibrate?.(30);
+    const at = new Date().toISOString();
+    await logDose(vault, { date: today, status: 'taken', takenAt: at, source: 'tap', note: taken ? 'marked again' : undefined });
+    toast(fmt(s.pill.takenAt, { time: hhmm(at) }));
+  };
+
   return (
-    <section className="card" aria-label={s.pill.title}>
+    <section className="card" aria-label={s.pill.title} aria-live="polite">
+      <span className="small" style={{ color: 'inherit', fontWeight: 700, letterSpacing: 0.2 }}>{s.pill.todayQ}</span>
       {st.today.pillDue ? (
         taken ? (
-          <div className="row between">
-            <span className="card-title">{fmt(s.pill.takenAt, { time: hhmm(st.takenToday!.at) })}</span>
-            <button type="button" className="btn btn-small btn-ghost" onClick={() => recordDose(vault, vault.online, null, today)}>
-              {s.pill.undo}
-            </button>
-          </div>
+          <>
+            <span className="head" style={{ fontSize: 26, lineHeight: 1.15 }} data-testid="pill-today">
+              {fmt(s.pill.yesTaken, { time: hhmm(st.takenToday!.at) })}
+            </span>
+            {confirmAgain ? (
+              <div className="stack" role="alertdialog" aria-label={s.pill.againTitle}>
+                <span className="card-body" style={{ fontWeight: 700 }}>{fmt(s.pill.againBody, { time: hhmm(st.takenToday!.at) })}</span>
+                <div className="row">
+                  <button type="button" className="btn btn-small" onClick={() => setConfirmAgain(false)}>
+                    {s.pill.againNo}
+                  </button>
+                  <button type="button" className="btn btn-small btn-ghost" onClick={tap}>
+                    {s.pill.againYes}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="row">
+                <button type="button" className="btn btn-small btn-ghost" onClick={tap}>
+                  {s.pill.took}
+                </button>
+                <button type="button" className="btn btn-small btn-ghost" onClick={() => logDose(vault, { date: today, status: 'cleared', source: 'edit' })}>
+                  {s.pill.undo}
+                </button>
+              </div>
+            )}
+          </>
         ) : (
-          <button
-            type="button"
-            className="btn"
-            style={{ minHeight: 64, fontSize: 18 }}
-            onClick={async () => {
-              navigator.vibrate?.(30);
-              await recordDose(vault, vault.online, { date: today, status: 'taken', at: new Date().toISOString() }, today);
-              toast(fmt(s.pill.takenAt, { time: hhmm(new Date().toISOString()) }));
-            }}
-          >
-            {s.pill.took}
-          </button>
+          <>
+            <span className="head" style={{ fontSize: 26, lineHeight: 1.15 }} data-testid="pill-today">
+              {st.takenToday?.status === 'missed' ? s.pill.noMissed : s.pill.notYet}
+            </span>
+            <button type="button" className="btn" style={{ minHeight: 64, fontSize: 18 }} onClick={tap}>
+              {s.pill.took}
+            </button>
+          </>
         )
       ) : (
-        <span className="card-title">{s.pill.breakToday}</span>
+        <span className="head" style={{ fontSize: 22 }} data-testid="pill-today">{s.pill.breakToday}</span>
       )}
       {st.streak > 1 && <span className="card-body">{fmt(s.pill.streak, { n: st.streak })}</span>}
       {st.today.kind !== 'active' && <span className="card-body">{s.pill.withdrawal}</span>}
-      <button type="button" className="link-btn" style={{ color: 'inherit' }} onClick={() => setMissed(true)}>
-        {s.pill.missedLink}
-      </button>
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <button type="button" className="link-btn" style={{ color: 'inherit' }} onClick={() => go('pill')}>
+          {s.pill.historyLink}
+        </button>
+        <button type="button" className="link-btn" style={{ color: 'inherit' }} onClick={() => setMissed(true)}>
+          {s.pill.missedLink}
+        </button>
+      </div>
       {st.last30.due > 0 && (
         <span className="small" style={{ color: 'inherit', opacity: 0.85 }}>
           {s.pill.history}: {fmt(s.pill.historyLine, st.last30)}

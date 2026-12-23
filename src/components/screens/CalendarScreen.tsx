@@ -8,12 +8,12 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Icon } from '../Icon';
 import { Legend } from '../Ring';
-import { packDay, withdrawalDays } from '@/lib/pill';
+import { dayRecords, packDay, withdrawalDays } from '@/lib/pill';
 
 export function CalendarScreen() {
   const { s, theme, pred, periods, periodItems, logs, today, settings, meta, vault, go, toast, prefs } = useApp();
   const pill = prefs.pill?.enabled ? prefs.pill : undefined;
-  const doses = new Map(vault.list('dose').map((d) => [d.data.date, d.data]));
+  const doses = dayRecords(vault.list('doseEvent').map((d) => ({ ...d.data, id: d.id })));
   const isTracker = meta.role === 'tracker';
   const [ym, setYm] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }));
   const [sel, setSel] = useState<ISODate | null>(null);

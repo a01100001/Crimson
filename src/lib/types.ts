@@ -97,7 +97,20 @@ export interface Dose {
   note?: string;
 }
 
-export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'dose';
+/**
+ * One entry in the pill log. Never edited or deleted: a correction is a new
+ * event, so the newest event of a day is its state and older ones are the trail.
+ */
+export interface DoseEvent {
+  date: ISODate;
+  status: 'taken' | 'late' | 'missed' | 'cleared';
+  takenAt?: string; // ISO time the pill was actually taken (may differ from loggedAt when back-filled)
+  loggedAt: string; // ISO time this entry was made
+  source: 'tap' | 'edit' | 'backfill';
+  note?: string;
+}
+
+export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent';
 
 export interface RecordMap {
   period: PeriodRecord;
@@ -108,5 +121,5 @@ export interface RecordMap {
   signal: Signal;
   reward: Reward;
   art: Art;
-  dose: Dose;
+  doseEvent: DoseEvent;
 }
