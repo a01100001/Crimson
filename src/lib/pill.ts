@@ -17,6 +17,7 @@ export interface PillConfig {
   nudgeAfter?: number; // minutes; 0 = no follow-up
   partnerAlert?: boolean; // her switch, off by default
   partnerAfter?: number; // minutes after pill time
+  weekdays?: boolean; // her pack has weekday labels printed (default true)
   /** Earlier packs, so past months stay right when the pack type or start changes. */
   packs?: PackStart[];
 }
@@ -262,4 +263,17 @@ export function toCsv(rows: PillRow[]): string {
     return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
   return [head.join(','), ...rows.map((r) => [r.date, r.packStart, r.packDay, r.kind, r.status, r.takenAt, r.loggedAt, r.source, r.edits].map(esc).join(','))].join('\n') + '\n';
+}
+
+export interface BlisterSlot {
+  date: ISODate;
+  day: number; // 1-based position in the pack
+  row: number;
+  col: number;
+  kind: PackDay['kind'];
+}
+
+/** Slots laid out like a real blister: rows of 7, in pack order. */
+export function blisterLayout(cfg: PillConfig, date: ISODate): BlisterSlot[] {
+  return packDays(cfg, date).map((d, i) => ({ date: d.date, day: d.day, row: Math.floor(i / 7), col: i % 7, kind: d.kind }));
 }

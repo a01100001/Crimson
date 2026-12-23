@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
-import { dateShort, fmt } from '@/i18n';
+import { useEffect, useRef, useState } from 'react';
+import { dateShort, fmt, weekdaysShort } from '@/i18n';
 import { NAV_ICONS } from '@/lib/content';
-import { addDays, todayLocal, type ISODate } from '@/lib/dates';
-import { bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
+import { addDays, todayLocal, weekdayMon0, type ISODate } from '@/lib/dates';
+import { blisterLayout, bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
 import { markChecked } from '@/lib/pillSync';
 import type { Dose, DoseEvent } from '@/lib/types';
 import { useApp } from './AppContext';
@@ -137,7 +137,7 @@ function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void })
 }
 
 /** The heart of the home screen in pill mode. */
-export function PillCard({ cfg }: { cfg: PillConfig }) {
+export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: number }) {
   const { s, vault, today, logs, toast, go } = useApp();
   const doses = useDoses();
   const st = pillStatus(cfg, doses, today);
@@ -145,6 +145,16 @@ export function PillCard({ cfg }: { cfg: PillConfig }) {
   const [confirmAgain, setConfirmAgain] = useState(false);
   const taken = st.takenToday && st.takenToday.status !== 'missed';
   const bleeds = bleedingOnActiveDays(cfg, logs, today);
+
+  // The blister's today slot triggers the same check-in (and the same guard).
+  const lastSignal = useRef(tapSignal ?? 0);
+  useEffect(() => {
+    if (tapSignal && tapSignal !== lastSignal.current) {
+      lastSignal.current = tapSignal;
+      void tap();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tapSignal]);
 
   const tap = async () => {
     // Guard against a double dose: if today is already marked, ask first.
@@ -252,6 +262,77 @@ export function PillSetupCard() {
       <button type="button" className="btn btn-small" style={{ marginTop: 6 }} onClick={() => go('settings')}>
         {s.pill.setup}
       </button>
+    </section>
+  );
+}
+
+/**
+ * The pack as it looks in her hand: rows of seven, weekday labels if her pack
+ * has them, popped slots for pills taken (with the time). Tapping today's
+ * pill checks in; tapping a past one opens that day to correct it. Every tap
+ * goes into the same append-only dose log.
+ */
+export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTakeToday: () => void; onOpenDay: (d: ISODate) => void }) {
+  const { s, theme, today } = useApp();
+  const recs = new Map(useDoses().map((d) => [d.date, d]));
+  const slots = blisterLayout(cfg, today);
+  const rows = Math.ceil(slots.length / 7);
+  const wd = weekdaysShort(s);
+  // Printed weekday labels follow the weekday of the pack's first pill.
+  const firstWd = weekdayMon0(slots[0].date);
+  const showWd = cfg.weekdays !== false;
+  return (
+    <section className="card blister" aria-label={s.pill.blister} style={{ background: theme.surface, color: theme.text, border: `1px solid ${theme.line}` }}>
+      <span className="card-title">{s.pill.blister}</span>
+      <span className="small" style={{ color: 'inherit', opacity: 0.85 }}>{s.pill.blisterSub}</span>
+      <div className="blister-grid" role="grid" aria-label={s.pill.blister}>
+        {Array.from({ length: rows }, (_, r) => {
+          const rowSlots = slots.filter((x) => x.row === r);
+          const breakRow = rowSlots.every((x) => x.kind === 'break');
+          return (
+            <div key={r} role="row" className="blister-row">
+              {breakRow && <span className="blister-break small">{s.pill.breakRow}</span>}
+              {rowSlots.map((x) => {
+                const rec = recs.get(x.date);
+                const isToday = x.date === today;
+                const future = x.date > today;
+                const taken = rec && rec.status !== 'missed';
+                const missed = rec?.status === 'missed';
+                const status = rec ? (rec.status === 'missed' ? s.pillLog.missed : `${rec.status === 'late' ? s.pillLog.late : s.pillLog.taken} ${hhmm(rec.at)}`) : x.kind === 'break' ? s.pillLog.pillFree : future ? '' : s.pillLog.notLogged;
+                const color = x.kind === 'active' ? theme.pms : theme.period;
+                const label = fmt(s.pill.slotLabel, { date: dateShort(s, x.date), n: x.day, status: status || '–' }) + (isToday ? ` (${s.pill.slotToday})` : '');
+                return (
+                  <button
+                    key={x.date}
+                    type="button"
+                    role="gridcell"
+                    className={`slot${isToday ? ' slot-today' : ''}${x.kind === 'break' ? ' slot-break' : ''}`}
+                    aria-label={label}
+                    aria-current={isToday ? 'date' : undefined}
+                    disabled={future || x.kind === 'break'}
+                    onClick={() => (isToday ? onTakeToday() : onOpenDay(x.date))}
+                  >
+                    {showWd && <span className="slot-wd">{wd[(firstWd + x.col) % 7]}</span>}
+                    <span
+                      className="slot-pill"
+                      aria-hidden="true"
+                      style={{
+                        background: x.kind === 'break' ? 'transparent' : taken ? 'transparent' : color,
+                        border: `2px ${x.kind === 'break' ? 'dashed' : 'solid'} ${color}`,
+                        boxShadow: taken ? `inset 0 0 0 4px ${theme.surface}, inset 0 0 0 6px ${color}` : 'none',
+                        opacity: missed ? 0.45 : 1,
+                      }}
+                    >
+                      {missed ? '×' : ''}
+                    </span>
+                    <span className="slot-time">{taken ? hhmm(rec!.at) : isToday && x.kind !== 'break' ? s.pill.slotToday : ''}</span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

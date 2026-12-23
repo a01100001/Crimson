@@ -363,6 +363,10 @@ function PillSettings() {
               <input className="input" type="time" value={c.time} onChange={(e) => set({ time: e.target.value })} />
             </label>
           </div>
+          <label className="toggle">
+            <span>{s.pill.sWeekdays}</span>
+            <input type="checkbox" checked={c.weekdays !== false} onChange={(e) => set({ weekdays: e.target.checked })} />
+          </label>
           <label className="field">
             <span className="small">{s.pill.sLeaflet}</span>
             <textarea className="input" maxLength={4000} value={c.leaflet ?? ''} onChange={(e) => set({ leaflet: e.target.value })} />

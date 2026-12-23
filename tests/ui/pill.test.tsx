@@ -24,15 +24,22 @@ describe('pill mode', () => {
     await click(screen.getByRole('button', { name: 'Finish' }));
 
     // Pill 5 of 21, big check-in button, no ovulation/fertile ring
-    await screen.findByRole('img', { name: 'Pill pack: day 5 of 28' }, { timeout: 10000 });
+    await screen.findByRole('grid', { name: 'Your pack' }, { timeout: 10000 });
     expect(screen.getByText(/ovulation and fertile days aren’t shown/)).toBeTruthy();
     expect(screen.queryByText('Ovulation')).toBeNull();
     expect(screen.getByTestId('pill-today').textContent).toBe('Not yet');
-    await click(screen.getByRole('button', { name: 'I took it' }));
+    // The pack map: rows of 7, 21 pills + a pill-free row, today's slot is pill 5
+    const grid = screen.getByRole('grid', { name: 'Your pack' });
+    expect(within(grid).getAllByRole('row')).toHaveLength(4);
+    expect(within(grid).getAllByRole('gridcell')).toHaveLength(28);
+    expect(within(grid).getByText('Pill-free days')).toBeTruthy();
+    const todaySlot = within(grid).getByRole('gridcell', { name: /pill 5: .*\(today\)/ });
+    await click(todaySlot); // tap today's pill on the map
     await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toMatch(/^Yes, taken at \d\d:\d\d$/));
 
-    // Double-dose guard: a second tap asks first, and "no" logs nothing
-    await click(screen.getByRole('button', { name: 'I took it' }));
+    expect(within(screen.getByRole('grid', { name: 'Your pack' })).getByRole('gridcell', { name: /pill 5: taken \d\d:\d\d/ })).toBeTruthy();
+    // Double-dose guard: a second tap on the map asks first, and "no" logs nothing
+    await click(within(screen.getByRole('grid', { name: 'Your pack' })).getByRole('gridcell', { name: /pill 5:/ }));
     expect(screen.getByRole('alertdialog').textContent).toMatch(/already marked today’s pill/);
     await click(screen.getByRole('button', { name: 'No, keep it as it is' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();

@@ -21,7 +21,7 @@ function statusWord(s: ReturnType<typeof useApp>['s'], st: string) {
   return st === 'taken' ? L.taken : st === 'late' ? L.late : st === 'missed' ? L.missed : st === 'cleared' ? L.cleared : st === 'pill-free' ? L.pillFree : L.notLogged;
 }
 
-function DaySheet({ cfg, date, events, onClose }: { cfg: PillConfig; date: ISODate; events: (DoseEvent & { id: string })[]; onClose: () => void }) {
+export function DaySheet({ cfg, date, events, onClose }: { cfg: PillConfig; date: ISODate; events: (DoseEvent & { id: string })[]; onClose: () => void }) {
   const { s, vault, today, toast } = useApp();
   const [time, setTime] = useState(cfg.time);
   const rec = dayRecords(events).get(date);

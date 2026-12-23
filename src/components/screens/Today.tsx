@@ -8,7 +8,9 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Legend, Ring } from '../Ring';
 import { WeatherCard, type PhaseKey } from '../WeatherCard';
-import { PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
+import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
+import { DaySheet } from './PillHistory';
+import { useState } from 'react';
 import { packDay, withdrawalDays } from '@/lib/pill';
 
 function greeting(hour: number) {
@@ -21,6 +23,8 @@ export function Today() {
   const isTracker = meta.role === 'tracker';
 
   const pill = prefs.pill?.enabled ? prefs.pill : undefined;
+  const [tapSignal, setTapSignal] = useState(0);
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const pd = pill ? packDay(pill, today) : undefined;
   // In pill mode the "phase" is the pack, and cycle predictions don't apply.
   const key: PhaseKey = pd ? (pd.kind === 'active' ? 'pillActive' : 'pillBreak') : pred.phase;
@@ -98,8 +102,18 @@ export function Today() {
 
       {pill ? (
         <>
-          <PillRing cfg={pill} today={today} />
-          {isTracker ? <PillCard cfg={pill} /> : <PartnerPillLine cfg={pill} />}
+          {isTracker ? (
+            <>
+              <PillCard cfg={pill} tapSignal={tapSignal} />
+              <Blister cfg={pill} onTakeToday={() => setTapSignal((n) => n + 1)} onOpenDay={setOpenDay} />
+              {openDay && <DaySheet cfg={pill} date={openDay} events={vault.list('doseEvent').map((d) => ({ ...d.data, id: d.id }))} onClose={() => setOpenDay(null)} />}
+            </>
+          ) : (
+            <>
+              <PillRing cfg={pill} today={today} />
+              <PartnerPillLine cfg={pill} />
+            </>
+          )}
           {!isTracker && <div className="card"><span className="card-body">{s.partnerHints[key]}</span></div>}
           <p className="sub">{s.pill.hideNote}</p>
         </>
