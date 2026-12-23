@@ -572,6 +572,9 @@ export const ar: Strings = {
   },
 
   settings: {
+    sound: 'الأصوات',
+    soundOn: 'مؤثرات صوتية',
+    soundHint: 'فرقعة وقطرات وبوسات. سكّريها والتطبيق كله يسكت.', // ?
     title: 'الإعدادات',
     theme: 'الشكل',
     language: 'اللغة',

@@ -1,5 +1,34 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
+import { reducedMotion } from '@/lib/fx';
 import type { Theme } from '@/lib/themes';
+
+/** Eases a number toward its new value with requestAnimationFrame (paint-like reveal). */
+function useEased(target: number, ms = 900): number {
+  const [v, setV] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    if (reducedMotion() || typeof requestAnimationFrame !== 'function') {
+      from.current = target;
+      setV(target);
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      const x = a + (target - a) * e;
+      from.current = x;
+      setV(x);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+}
 
 // Silhouette meter. With a photo: the photo is shown as a flat, colourless
 // silhouette (its dark shapes in the theme's track colour), and the real photo
@@ -30,7 +59,7 @@ function Placeholder({ theme }: { theme: Theme }) {
 }
 
 export function Silhouette({ theme, pct, round, label, photo }: { theme: Theme; pct: number; round: number; label: string; photo?: string }) {
-  const p = Math.max(0, Math.min(100, pct));
+  const p = useEased(Math.max(0, Math.min(100, pct)));
   const h = 400 * (p / 100);
   const id = `sil-${round}-${theme.id}`;
   const [r, g, b] = rgb(theme.muted);
@@ -88,7 +117,12 @@ export function Silhouette({ theme, pct, round, label, photo }: { theme: Theme; 
           <path d={BODY} fill="none" stroke={theme.line} strokeWidth="3" />
         </>
       )}
-      {p > 0 && p < 100 && <line x1="0" x2="300" y1={400 - h} y2={400 - h} stroke={theme.period} strokeWidth="3" strokeDasharray="6 6" />}
+      {p > 0 && p < 100 && (
+        <g transform={`translate(0 ${400 - h})`}>
+          {/* a wet paint edge that wobbles while she fills him in */}
+          <path className="sil-wave" d="M-40 0q15-8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0" stroke={theme.period} strokeWidth="4" fill="none" strokeLinecap="round" />
+        </g>
+      )}
     </svg>
   );
 }

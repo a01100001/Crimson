@@ -1,5 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { haptic, themeWipe } from '@/lib/fx';
 import { THEME_ORDER, THEMES } from '@/lib/themes';
 import type { ThemeId } from '@/lib/types';
 import { NAV_ICONS } from '@/lib/content';
@@ -37,10 +39,11 @@ export function ThemeCards({ value, onPick, s }: { value: ThemeId; onPick: (id: 
 /** The visible theme button on every screen: tap, pick one of the three. */
 export function ThemeButton({ value, onPick, s }: { value: ThemeId; onPick: (id: ThemeId) => void; s: Strings }) {
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
   const t = THEMES[value];
   return (
     <>
-      <button type="button" className="theme-btn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={fmt(s.nav.themeLabel, { name: s.themes[value].name })}>
+      <button ref={btn} type="button" className="theme-btn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={fmt(s.nav.themeLabel, { name: s.themes[value].name })}>
         <span className="row" style={{ gap: 3 }} aria-hidden="true">
           <span className="dot" style={{ background: t.period }} />
           <span className="dot" style={{ background: t.fertile }} />
@@ -61,8 +64,12 @@ export function ThemeButton({ value, onPick, s }: { value: ThemeId; onPick: (id:
               s={s}
               value={value}
               onPick={(id) => {
-                onPick(id);
                 setOpen(false);
+                haptic('tap');
+                themeWipe(btn.current, () => flushSync(() => onPick(id)));
+                btn.current?.classList.remove('theme-bounce');
+                void btn.current?.offsetWidth;
+                btn.current?.classList.add('theme-bounce');
               }}
             />
           </div>

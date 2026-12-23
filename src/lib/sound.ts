@@ -1,0 +1,130 @@
+// Tiny synthesized sound effects (Web Audio, no audio files to download).
+// One global switch turns every sound off. Sounds are quiet, short, and never
+// start before the first tap (browsers require a user gesture anyway).
+// With "reduce motion" on, sounds default to off too; her switch wins.
+
+export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir';
+
+const KEY = 'dg-sound';
+
+export function soundSetting(): 'on' | 'off' | 'auto' {
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === 'on' || v === 'off' ? v : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export function setSound(on: boolean) {
+  try {
+    localStorage.setItem(KEY, on ? 'on' : 'off');
+  } catch {
+    /* private mode */
+  }
+  if (!on) void ctx?.suspend().catch(() => undefined);
+}
+
+export function soundOn(): boolean {
+  const v = soundSetting();
+  if (v !== 'auto') return v === 'on';
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+let ctx: AudioContext | null = null;
+function audio(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  if (!ctx) {
+    // On iPhone this makes the ring/silent switch mute us, like other app sounds.
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = 'ambient';
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  return ctx;
+}
+
+function tone(a: AudioContext, o: { f: number; to?: number; t?: number; dur: number; type?: OscillatorType; vol?: number; at?: number; atk?: number }) {
+  const t0 = a.currentTime + (o.at ?? 0);
+  const osc = a.createOscillator();
+  const g = a.createGain();
+  osc.type = o.type ?? 'sine';
+  osc.frequency.setValueAtTime(o.f, t0);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + (o.t ?? o.dur));
+  const v = o.vol ?? 0.12;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(v, t0 + (o.atk ?? Math.min(0.02, o.dur / 4)));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+  osc.connect(g).connect(a.destination);
+  osc.start(t0);
+  osc.stop(t0 + o.dur + 0.05);
+}
+
+function noise(a: AudioContext, o: { dur: number; freq: number; q?: number; vol?: number; at?: number }) {
+  const t0 = a.currentTime + (o.at ?? 0);
+  const len = Math.ceil(a.sampleRate * o.dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = o.freq;
+  f.Q.value = o.q ?? 1;
+  const g = a.createGain();
+  g.gain.value = o.vol ?? 0.15;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t0);
+}
+
+/** Play one effect, if sounds are on. Never throws. */
+export function play(s: Sfx) {
+  if (!soundOn()) return;
+  try {
+    const a = audio();
+    if (!a) return;
+    switch (s) {
+      case 'pop': // the blister pop: a quick pitch drop plus a click
+        tone(a, { f: 900, to: 180, t: 0.09, dur: 0.12, type: 'triangle', vol: 0.18 });
+        noise(a, { dur: 0.04, freq: 3000, q: 0.8, vol: 0.12 });
+        break;
+      case 'chime':
+        [1047, 1319, 1568].forEach((f, i) => tone(a, { f, dur: 0.35, vol: 0.06, at: i * 0.06 }));
+        break;
+      case 'drip': // a wet little bloop
+        tone(a, { f: 420, to: 1100, t: 0.07, dur: 0.14, vol: 0.12 });
+        break;
+      case 'heart':
+        tone(a, { f: 660, to: 990, t: 0.12, dur: 0.18, vol: 0.07 });
+        break;
+      case 'kiss': // smack
+        noise(a, { dur: 0.07, freq: 1800, q: 2, vol: 0.2 });
+        tone(a, { f: 1200, to: 500, t: 0.06, dur: 0.08, vol: 0.05 });
+        break;
+      case 'tick':
+        noise(a, { dur: 0.015, freq: 4500, q: 3, vol: 0.08 });
+        break;
+      case 'ding':
+        tone(a, { f: 1568, dur: 0.6, vol: 0.08 });
+        tone(a, { f: 2093, dur: 0.5, vol: 0.04, at: 0.03 });
+        break;
+      case 'whoosh':
+        noise(a, { dur: 0.45, freq: 900, q: 0.6, vol: 0.12 });
+        break;
+      case 'thump': // one heartbeat: lub-dub
+        tone(a, { f: 70, to: 45, t: 0.12, dur: 0.16, vol: 0.35 });
+        tone(a, { f: 65, to: 42, t: 0.1, dur: 0.14, vol: 0.25, at: 0.2 });
+        break;
+      case 'noir': // missed-pill screen: one low, slow swell. No sting, no jump.
+        tone(a, { f: 55, dur: 3.2, vol: 0.09, type: 'sine', atk: 1.4 });
+        tone(a, { f: 82.4, dur: 3, vol: 0.035, type: 'triangle', at: 0.3, atk: 1.4 });
+        break;
+    }
+  } catch {
+    /* audio is decoration */
+  }
+}

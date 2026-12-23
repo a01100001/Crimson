@@ -778,3 +778,519 @@ code.code {
     transform: scale(1.12);
   }
 }
+
+/* ------------------------------------------------------------------ motion
+   Everything below is transform/opacity based, so it stays on the
+   compositor on mid-range phones. All of it sits behind
+   prefers-reduced-motion: no-preference, and .calm switches it all off
+   (the missed-pill sheet: no celebration there, on purpose). */
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+.fx-p {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  margin: -7px 0 0 -4px;
+  background: var(--c);
+  border-radius: 2px;
+  will-change: transform, opacity;
+  animation: fx-fly var(--d, 0.9s) cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+.fx-blood {
+  width: 11px;
+  height: 11px;
+  background: var(--period);
+  border-radius: 50% 0 50% 50%;
+  animation-name: fx-drip;
+}
+.fx-hearts,
+.fx-kisses,
+.fx-sparkle {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--c);
+  font-size: 22px;
+  line-height: 1;
+  margin: -11px 0 0 -11px;
+  animation-name: fx-float;
+}
+.fx-sparkle {
+  font-size: 16px;
+  color: var(--ovul);
+}
+@keyframes fx-fly {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.4);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--rot)) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes fx-drip {
+  0% {
+    transform: translate(0, 0) rotate(-45deg) scale(0.3);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.4)) rotate(-45deg) scale(1.1);
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 90px)) rotate(-45deg) scale(0.8, 1.3);
+    opacity: 0;
+  }
+}
+@keyframes fx-float {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(calc(var(--rot) / 8));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* page change */
+  .page-enter {
+    animation: page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .page-enter .screen > * {
+    animation: rise-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .page-enter .screen > *:nth-child(2) { animation-delay: 0.04s; }
+  .page-enter .screen > *:nth-child(3) { animation-delay: 0.08s; }
+  .page-enter .screen > *:nth-child(4) { animation-delay: 0.12s; }
+  .page-enter .screen > *:nth-child(5) { animation-delay: 0.16s; }
+  .page-enter .screen > *:nth-child(n + 6) { animation-delay: 0.2s; }
+
+  /* every button squishes a little when pressed */
+  .btn,
+  .chip,
+  .pbtn,
+  .flow-btn,
+  .icon-btn,
+  .theme-btn,
+  .theme-card,
+  .slot,
+  .nav button {
+    transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.2s, color 0.2s;
+  }
+  .btn:active,
+  .chip:active,
+  .pbtn:active,
+  .flow-btn:active,
+  .icon-btn:active,
+  .theme-btn:active,
+  .theme-card:active,
+  .slot:not(:disabled):active {
+    transform: scale(0.93);
+  }
+  .chip[aria-pressed='true'],
+  .flow-btn[aria-pressed='true'] {
+    animation: boing 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .nav button[aria-current='page'] svg {
+    animation: nav-hop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .theme-bounce {
+    animation: wobble 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .theme-btn .dot {
+    transition: transform 0.3s;
+  }
+  .theme-btn:hover .dot:nth-child(2) {
+    transform: translateY(-3px);
+  }
+
+  /* cycle ring draws itself */
+  .ring-wrap svg {
+    animation: ring-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ring-wrap svg circle[stroke-dasharray] {
+    animation: ring-draw 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  }
+  .ring-center {
+    animation: rise-in 0.6s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* the pill pack */
+  .blister-grid .slot {
+    animation: slot-in 0.38s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 18ms);
+  }
+  .slot-justpopped .slot-pill {
+    animation: pill-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .slot-justpopped .slot-time {
+    animation: rise-in 0.4s 0.2s backwards;
+  }
+  .btn-pill {
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+
+  /* silhouette: the wet paint edge wobbles */
+  .sil-wave {
+    animation: wave 1.6s linear infinite;
+  }
+  .sil-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .btn-kiss:active {
+    transform: scale(0.9) rotate(-3deg);
+  }
+
+  /* reward reel */
+  .reel {
+    display: block;
+    overflow: hidden;
+  }
+  .reel-item {
+    display: block;
+    animation: reel-flick 0.09s linear;
+    filter: blur(0.4px);
+  }
+  .reel-landed .note-text {
+    display: inline-block;
+    animation: land 0.55s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  /* hug SOS: heart beats while she holds */
+  .sos-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .sos-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--period) 35%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .sos-held::after {
+    transform: scaleX(1);
+    transition: transform 0.9s linear;
+  }
+  .sos-heart {
+    display: inline-block;
+    margin-inline-end: 8px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  .sos-held .sos-heart {
+    animation-duration: 0.45s;
+  }
+
+  /* weather */
+  .sky-sun {
+    transform-origin: 40px 22px;
+    animation: spin 14s linear infinite;
+  }
+  .sky-cloud {
+    animation: drift 5s ease-in-out infinite alternate;
+  }
+  .sky-cloud2 {
+    animation-duration: 7s;
+    animation-direction: alternate-reverse;
+  }
+  .sky-drop {
+    animation: fall 0.9s linear infinite;
+  }
+  .sky-flake {
+    animation: snow 2.2s ease-in infinite;
+  }
+  .sky-bolt {
+    animation: flash 2.6s steps(1) infinite;
+  }
+
+  /* sheets and dialogs spring up */
+  .sheet {
+    animation: sheet-spring 0.42s cubic-bezier(0.25, 1.3, 0.5, 1);
+  }
+  .backdrop {
+    animation: fade-in 0.2s ease-out;
+  }
+  [role='alertdialog'] {
+    animation: shake 0.35s ease-in-out;
+  }
+}
+
+/* the calm zone: the missed-pill sheet never bounces, bursts or sparkles */
+.calm,
+.calm *,
+.calm::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes boing {
+  40% {
+    transform: scale(1.12);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+@keyframes nav-hop {
+  40% {
+    transform: translateY(-6px) scale(1.15);
+  }
+}
+@keyframes wobble {
+  25% {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.85);
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 700;
+  }
+}
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes pill-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.45) rotate(-12deg);
+  }
+  60% {
+    transform: scale(0.85) rotate(6deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.025);
+  }
+}
+@keyframes wave {
+  to {
+    transform: translateX(30px);
+  }
+}
+@keyframes reel-flick {
+  from {
+    transform: translateY(-60%);
+    opacity: 0.3;
+  }
+}
+@keyframes land {
+  0% {
+    transform: translateY(-40%) scale(0.9);
+  }
+  60% {
+    transform: translateY(6%) scale(1.06);
+  }
+}
+@keyframes heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.3);
+  }
+  28% {
+    transform: scale(1.1);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes fall {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+@keyframes snow {
+  from {
+    transform: translate(0, -10px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(3px, 12px);
+    opacity: 0;
+  }
+}
+@keyframes flash {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  90%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes sheet-spring {
+  from {
+    transform: translateY(60px);
+    opacity: 0.4;
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* missed pill: black and white, slow, foggy. The text itself never moves. */
+.backdrop.noir {
+  background: #000;
+  overflow: hidden;
+  z-index: 45;
+}
+.noir-fog {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 30% at 30% 40%, #ffffff14, transparent 70%),
+    radial-gradient(35% 25% at 70% 60%, #ffffff10, transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, transparent 45%, #000 100%);
+}
+.noir-fog2 {
+  background:
+    radial-gradient(30% 22% at 60% 30%, #ffffff0d, transparent 70%),
+    radial-gradient(45% 30% at 25% 75%, #ffffff0b, transparent 70%);
+}
+.sheet.noir-sheet {
+  position: relative;
+  background: #0b0b0b;
+  color: #f5f5f5;
+  border-top: 1px solid #3a3a3a;
+  font-family: Georgia, 'Times New Roman', serif;
+  filter: grayscale(1);
+}
+.noir-sheet h2 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+.noir-sheet .card {
+  background: #161616;
+  color: #fff;
+  border: 1px solid #555;
+}
+.noir-sheet .card-body {
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.noir-sheet .btn-ghost,
+.noir-sheet .icon-btn,
+.noir-sheet .input {
+  background: #000;
+  color: #fff;
+  border: 1px solid #8a8a8a;
+}
+.noir-sheet .small {
+  color: #bdbdbd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* slow motion in: the room goes dark first, then the sheet fades up */
+  .backdrop.noir {
+    animation: noir-in 1.8s ease-out both;
+  }
+  .noir-fog {
+    animation: fog 26s ease-in-out infinite alternate;
+  }
+  .noir-fog2 {
+    animation-duration: 38s;
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes noir-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fog {
+  to {
+    transform: translate(6%, -4%) scale(1.08);
+  }
+}

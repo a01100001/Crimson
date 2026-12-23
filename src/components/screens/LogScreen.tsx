@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { burst, haptic } from '@/lib/fx';
 import { dateLong, fmt } from '@/i18n';
 import { applyFlow } from '@/lib/cycle';
 import { FLOWS, MOODS, MUCUS, SYMPTOMS } from '@/lib/content';
@@ -43,6 +44,7 @@ export function LogScreen() {
     set({ [key]: [...cur] });
   };
 
+  const saveBtn = useRef<HTMLButtonElement>(null);
   const save = async () => {
     const clean: DailyLog = { ...log, date: logDate, note: log.note?.trim() || undefined };
     await vault.put('log', clean, { naturalKey: logDate });
@@ -50,6 +52,8 @@ export function LogScreen() {
     if (r.replaces) await vault.remove('period', await vault.idFor('period', r.replaces));
     if (r.upsert) await vault.put('period', r.upsert, { naturalKey: r.upsert.start });
     setSaved(true);
+    burst(saveBtn.current, 'confetti', 18);
+    haptic('success');
     toast(s.log.saved);
   };
 
@@ -61,7 +65,14 @@ export function LogScreen() {
       <span className="label">{s.log.flow}</span>
       <div className="flow-grid" role="group" aria-label={s.log.flow}>
         {FLOWS.map((f) => (
-          <button key={f.key} type="button" className="flow-btn" aria-pressed={log.flow === f.key} onClick={() => set({ flow: log.flow === f.key ? undefined : f.key })}>
+          <button key={f.key} type="button" className="flow-btn" aria-pressed={log.flow === f.key} onClick={(e) => {
+              const on = log.flow !== f.key;
+              set({ flow: on ? f.key : undefined });
+              if (on) {
+                burst(e.currentTarget, 'blood', { lek: 5, az: 8, orta: 12, yog: 18 }[f.key]);
+                haptic('tap');
+              }
+            }}>
             <svg width={f.size} height={f.size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" />
             </svg>
@@ -119,7 +130,7 @@ export function LogScreen() {
         <textarea id="note" className="input" placeholder={s.log.notePlaceholder} value={log.note ?? ''} maxLength={2000} onChange={(e) => set({ note: e.target.value })} />
       </div>
 
-      <button type="button" className="btn" onClick={save}>
+      <button ref={saveBtn} type="button" className="btn" onClick={save}>
         {saved ? s.common.saved : s.log.save}
       </button>
       {saved && (

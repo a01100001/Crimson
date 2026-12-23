@@ -1,6 +1,8 @@
 'use client';
-import { useRef, useState } from 'react';
-import { CATEGORIES, MAX_REROLLS, rewardById, rollReward } from '@/data/rewards';
+import { useEffect, useRef, useState } from 'react';
+import { CATEGORIES, MAX_REROLLS, REWARDS, rewardById, rollReward } from '@/data/rewards';
+import { burst, haptic, reducedMotion } from '@/lib/fx';
+import { play } from '@/lib/sound';
 import { fmt, timeAgo } from '@/i18n';
 import { DEFAULT_BUTTONS, ICONS, NAV_ICONS, PARTNER_MOODS, pickForDay } from '@/lib/content';
 import { meter } from '@/lib/meter';
@@ -42,6 +44,50 @@ function rewardText(_lang: 'en' | 'ar', id: string | undefined) {
   return rewardById(id)?.text ?? '';
 }
 
+/**
+ * Slot-machine reel for a freshly rolled reward: flicks through other items
+ * in the category, slows down and lands on the real one. The real text is in
+ * the DOM the whole time (for screen readers); the flicker is decoration.
+ */
+function Reel({ final, category, spinKey }: { final: string; category?: string; spinKey: string }) {
+  const [decoy, setDecoy] = useState<string | null>(null);
+  const [landed, setLanded] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const pool = REWARDS.filter((r) => r.category === category && r.text !== final).map((r) => r.text);
+    if (!pool.length) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let at = 0;
+    for (let i = 0; i < 12; i++) {
+      at += 45 + i * i * 4; // slows down like a real reel
+      timers.push(setTimeout(() => { setDecoy(pool[Math.floor(Math.random() * pool.length)]); haptic('soft'); play('tick'); }, at));
+    }
+    timers.push(
+      setTimeout(() => {
+        setDecoy(null);
+        setLanded(true);
+        haptic('pop');
+        play('ding');
+        burst(ref.current, 'sparkle', 14);
+        timers.push(setTimeout(() => setLanded(false), 700));
+      }, at + 140),
+    );
+    setLanded(false);
+    return () => timers.forEach(clearTimeout);
+  }, [spinKey, category, final]);
+  return (
+    <span ref={ref} className={`reel${decoy ? ' reel-spinning' : ''}${landed ? ' reel-landed' : ''}`}>
+      {decoy && (
+        <span key={decoy} className="note-text reel-item" aria-hidden="true">
+          {decoy}
+        </span>
+      )}
+      <span className={decoy ? 'sr-only' : 'note-text'}>{final}</span>
+    </span>
+  );
+}
+
 function buttonLabel(s: ReturnType<typeof useApp>['s'], b: PartnerButton) {
   return b.label || (s.defaultButtons as Record<string, string>)[b.code] || b.code;
 }
@@ -63,11 +109,16 @@ function SosButton() {
   const send = useSend();
   const [held, setHeld] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const btn = useRef<HTMLButtonElement>(null);
   const start = () => {
     setHeld(true);
+    haptic('soft');
+    play('thump');
     timer.current = setTimeout(async () => {
       setHeld(false);
-      navigator.vibrate?.(80);
+      haptic('heartbeat');
+      play('thump');
+      burst(btn.current, 'hearts', 16);
       await send({ code: 'sos' }, 'sos');
       toast(s.us.sosSent);
     }, 900);
@@ -81,9 +132,10 @@ function SosButton() {
       <span className="card-title">{s.us.sosTitle}</span>
       <span className="card-body">{s.us.sosHint}</span>
       <button
+        ref={btn}
         type="button"
-        className="btn"
-        style={{ marginTop: 8, transition: 'transform .9s linear', transform: held ? 'scale(0.96)' : 'none', userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'none' }}
+        className={`btn sos-btn${held ? ' sos-held' : ''}`}
+        style={{ marginTop: 8, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'none' }}
         onPointerDown={start}
         onPointerUp={cancel}
         onPointerLeave={cancel}
@@ -94,10 +146,29 @@ function SosButton() {
         }}
         onKeyUp={cancel}
       >
+        <span className="sos-heart" aria-hidden="true">♥</span>
         {held ? '…' : s.us.sosHold}
       </button>
     </section>
   );
+}
+
+// One at a time: two quick kisses at the threshold must not both create the
+// round's reward (the second would overwrite a reward she already rolled).
+let rewardChain: Promise<unknown> = Promise.resolve();
+function ensureRewards(vault: ReturnType<typeof useApp>['vault'], upTo: number): Promise<boolean> {
+  const run = rewardChain.then(async () => {
+    let filled = false;
+    for (let round = 1; round <= upTo; round++) {
+      const id = await vault.idFor('reward', `round:${round}`);
+      if (vault.get('reward', id)) continue;
+      await vault.put('reward', { round, earnedAt: new Date().toISOString(), rerolls: 0, seen: [] }, { id });
+      filled = true;
+    }
+    return filled;
+  });
+  rewardChain = run.catch(() => undefined);
+  return run;
 }
 
 function PaintAta() {
@@ -111,25 +182,25 @@ function PaintAta() {
   );
   const photo = usePhotoFor(m.round);
 
-  const add = async (data: Omit<Signal, 'at' | 'from'>) => {
+  const silRef = useRef<HTMLDivElement>(null);
+  const add = async (data: Omit<Signal, 'at' | 'from'>, from?: Element | null) => {
+    burst(from, data.code === 'note' ? 'hearts' : 'kisses');
+    haptic('tap');
     const id = await send(data);
     // Recount from the vault itself (not the last render), so fast taps can't skip a fill.
     const now = meter(
       vault.list('signal').map((x) => x.data),
       prefs.meterTarget,
     );
-    const have = new Set(vault.list('reward').map((r) => r.data.round));
-    let filled = false;
-    for (let round = 1; round <= now.round; round++) {
-      if (have.has(round)) continue;
-      await vault.put('reward', { round, earnedAt: new Date().toISOString(), rerolls: 0, seen: [] }, { naturalKey: `round:${round}` });
-      filled = true;
-    }
+    const filled = await ensureRewards(vault, now.round);
     if (filled) {
+      burst(silRef.current, 'confetti', 34);
+      haptic('success');
       if (vault.online) await vault.notifyPartner(id, 'gift').catch(() => undefined);
       toast(s.us.fullPick);
       return;
     }
+    if (now.pct > 0) burst(silRef.current, 'sparkle', 8);
     if (!vault.online) return;
     toast(data.code === 'note' ? s.us.noteSent : fmt(s.us.kissSent, { pct: now.pct }));
   };
@@ -138,11 +209,13 @@ function PaintAta() {
     <section className="card" aria-label={s.us.kissTitle}>
       <span className="card-title">{s.us.kissTitle}</span>
       <span className="card-body">{s.us.kissSub}</span>
-      <Silhouette theme={theme} pct={m.pct} round={m.round} photo={photo} label={fmt(s.us.progress, { points: m.progress, target: m.target })} />
+      <div ref={silRef} className="sil-wrap">
+        <Silhouette theme={theme} pct={m.pct} round={m.round} photo={photo} label={fmt(s.us.progress, { points: m.progress, target: m.target })} />
+      </div>
       <span className="small" style={{ textAlign: 'center', color: 'inherit' }}>
         {fmt(s.us.progress, { points: m.progress, target: m.target })}
       </span>
-      <button type="button" className="btn" onClick={() => add({ code: 'kiss' })}>
+      <button type="button" className="btn btn-kiss" onClick={(e) => add({ code: 'kiss' }, e.currentTarget)}>
         {s.us.kiss}
       </button>
       <form
@@ -153,7 +226,7 @@ function PaintAta() {
           const text = note.trim();
           if (!text) return;
           setNote('');
-          await add({ code: 'note', text: text.slice(0, 500) });
+          await add({ code: 'note', text: text.slice(0, 500) }, e.currentTarget.querySelector('button[type=submit]'));
         }}
       >
         <label className="sr-only" htmlFor="note-him">
@@ -209,9 +282,16 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
             <div key={id} className="card" aria-live="polite">
               <span className="small" style={{ color: 'inherit' }}>{cat}</span>
               <span className="card-body">{s.us.rolled}</span>
-              <span className="note-text">{text}</span>
+              <Reel final={text} category={r.category} spinKey={`${r.rewardId}:${r.rerolls}`} />
               <div className="row" style={{ marginTop: 8 }}>
-                <button type="button" className="btn btn-small" onClick={() => vault.put('reward', { ...r, keptAt: new Date().toISOString() }, { id }).then(() => toast(s.us.kept))}>
+                <button type="button" className="btn btn-small" onClick={(e) => {
+                    const el = e.currentTarget;
+                    void vault.put('reward', { ...r, keptAt: new Date().toISOString() }, { id }).then(() => {
+                      burst(el, 'confetti');
+                      haptic('success');
+                      toast(s.us.kept);
+                    });
+                  }}>
                   {s.us.keep}
                 </button>
                 {r.rerolls < MAX_REROLLS && (
@@ -287,7 +367,9 @@ function HerUs() {
               className="pbtn"
               aria-pressed={!!recent}
               style={{ background: theme.pbg[i % theme.pbg.length] }}
-              onClick={async () => {
+              onClick={async (e) => {
+                burst(e.currentTarget, 'hearts', 10);
+                haptic('tap');
                 await send({ code: b.code, label: buttonLabel(s, b) });
                 if (vault.online) toast(theme.dark ? s.us.sent : s.us.sent);
               }}
@@ -376,7 +458,9 @@ function HisUs() {
       <section className="card" aria-label={s.us.pMeter}>
         <span className="card-title">{s.us.pMeter}</span>
         <span className="card-body">{s.us.pMeterSub}</span>
+        <div className="sil-wrap">
         <Silhouette theme={theme} pct={m.pct} round={m.round} photo={photo} label={fmt(s.us.progress, { points: m.progress, target: m.target })} />
+      </div>
         <span className="small" style={{ textAlign: 'center', color: 'inherit' }}>
           {fmt(s.us.progress, { points: m.progress, target: m.target })}
         </span>

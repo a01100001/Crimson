@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { play, setSound, soundOn } from '@/lib/sound';
 import { errorText, fmt, LANGS, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents, setCalShare, type CalShare } from '@/lib/calendarShare';
 import { DISGUISES, isDisguise, type DisguiseId } from '@/lib/content';
@@ -416,6 +417,28 @@ function PillSettings() {
   );
 }
 
+function SoundToggle() {
+  const { s } = useApp();
+  const [on, setOn] = useState(soundOn);
+  return (
+    <label className="toggle">
+      <span className="stack" style={{ gap: 2 }}>
+        <span>{s.settings.soundOn}</span>
+        <span className="small">{s.settings.soundHint}</span>
+      </span>
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setSound(e.target.checked);
+          setOn(e.target.checked);
+          if (e.target.checked) play('pop');
+        }}
+      />
+    </label>
+  );
+}
+
 export function SettingsScreen() {
   const app = useApp();
   const { s, theme, setTheme, lang, setLang, meta, vault, prefs, savePrefs, toast } = app;
@@ -445,6 +468,10 @@ export function SettingsScreen() {
 
       <Section title={s.settings.theme}>
         <ThemeCards value={theme.id} onPick={setTheme} s={s} />
+      </Section>
+
+      <Section title={s.settings.sound}>
+        <SoundToggle />
       </Section>
 
       <Section title={s.settings.language}>

@@ -564,6 +564,9 @@ export const en = {
   },
 
   settings: {
+    sound: 'Sounds',
+    soundOn: 'Sound effects',
+    soundHint: 'Pops, drips and smooches. Turn this off and the whole app goes quiet.',
     title: 'Settings',
     theme: 'Theme',
     language: 'Language',

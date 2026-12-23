@@ -1,8 +1,42 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { errorText, fmt } from '@/i18n';
-import { advise, geocode, getCity, getWeather, locate, setCity, skyOf, type City, type Weather } from '@/lib/weather';
+import { advise, geocode, getCity, getWeather, locate, setCity, skyOf, type City, type Sky, type Weather } from '@/lib/weather';
 import { useApp } from './AppContext';
+
+/** Small animated sky: spinning sun, drifting clouds, falling rain/snow, a flash for storms. */
+function SkyArt({ sky }: { sky: Sky }) {
+  const cloud = (cls: string, x: number, y: number, k = 1) => (
+    <g className={cls} transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d="M10 30a12 12 0 0 1 4-23a16 16 0 0 1 30 4a10 10 0 0 1 2 19z" fill="var(--surface)" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+    </g>
+  );
+  const drops = (char: 'rain' | 'snow') =>
+    [14, 26, 38, 50].map((x, i) =>
+      char === 'rain' ? (
+        <line key={x} className="sky-drop" style={{ animationDelay: `${i * 0.18}s` }} x1={x} y1="44" x2={x - 3} y2="52" stroke="var(--fertile)" strokeWidth="3" strokeLinecap="round" />
+      ) : (
+        <circle key={x} className="sky-flake" style={{ animationDelay: `${i * 0.35}s` }} cx={x} cy="46" r="2.6" fill="currentColor" />
+      ),
+    );
+  return (
+    <svg className={`sky-art sky-${sky}`} viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+      {(sky === 'sun' || sky === 'cloud') && (
+        <g className="sky-sun">
+          <circle cx="40" cy="22" r="10" fill="var(--ovul)" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <line key={a} x1="40" y1="5" x2="40" y2="9" stroke="var(--ovul)" strokeWidth="3" strokeLinecap="round" transform={`rotate(${a} 40 22)`} />
+          ))}
+        </g>
+      )}
+      {sky !== 'sun' && cloud('sky-cloud', 4, 12)}
+      {sky === 'cloud' && cloud('sky-cloud sky-cloud2', 22, 26, 0.6)}
+      {sky === 'rain' && drops('rain')}
+      {(sky === 'snow' || sky === 'cold') && drops('snow')}
+      {sky === 'storm' && <path className="sky-bolt" d="M32 40l-6 10h6l-4 10l12-14h-7l5-6z" fill="var(--ovul)" />}
+    </svg>
+  );
+}
 
 /** Weather, outfit advice with jokes, and the "hormone forecast" line. */
 export type PhaseKey = keyof import('@/i18n').Strings['bulletin']['phase'];
@@ -99,11 +133,16 @@ export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseK
   const sky = skyOf(w);
   const tips = advise(w).slice(0, outside ? 3 : 2);
   return (
-    <section className="card" aria-label={s.weather.title}>
-      <span className="card-title">{s.bulletin.title}</span>
-      <span className="card-body">
-        {s.bulletin.sky[sky]} {s.bulletin.phase[phase]}
-      </span>
+    <section className="card weather-card" aria-label={s.weather.title}>
+      <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
+        <div className="stack grow" style={{ gap: 4 }}>
+          <span className="card-title">{s.bulletin.title}</span>
+          <span className="card-body">
+            {s.bulletin.sky[sky]} {s.bulletin.phase[phase]}
+          </span>
+        </div>
+        <SkyArt sky={sky} />
+      </div>
       <hr className="sep" />
       <span className="card-title">
         {s.weather.title}

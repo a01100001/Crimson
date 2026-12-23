@@ -5,6 +5,8 @@ import { NAV_ICONS } from '@/lib/content';
 import { addDays, todayLocal, weekdayMon0, type ISODate } from '@/lib/dates';
 import { blisterLayout, bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
 import { markChecked } from '@/lib/pillSync';
+import { burst, haptic } from '@/lib/fx';
+import { play } from '@/lib/sound';
 import type { Dose, DoseEvent } from '@/lib/types';
 import { useApp } from './AppContext';
 import { Icon } from './Icon';
@@ -92,7 +94,11 @@ export function PillRing({ cfg, today }: { cfg: PillConfig; today: ISODate }) {
 }
 
 function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void }) {
+  // No jokes, no bursts, no bouncing. The mood (black and white, slow fade,
+  // drifting fog, one low swell of sound) lives only in the background; the
+  // sheet itself is still, plain and high-contrast (.calm stops all motion in it).
   const { s, vault, today, toast } = useApp();
+  useEffect(() => play('noir'), []);
   const [date, setDate] = useState<ISODate>(today);
   const pd = packDay(cfg, date);
   const save = async (status: Dose['status']) => {
@@ -101,8 +107,10 @@ function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void })
     onClose();
   };
   return (
-    <div className="backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={s.pill.missedTitle} onClick={(e) => e.stopPropagation()}>
+    <div className="backdrop noir" onClick={onClose}>
+      <span className="noir-fog" aria-hidden="true" />
+      <span className="noir-fog noir-fog2" aria-hidden="true" />
+      <div className="sheet calm noir-sheet" role="dialog" aria-modal="true" aria-label={s.pill.missedTitle} onClick={(e) => e.stopPropagation()}>
         <div className="row between">
           <h2>{s.pill.missedTitle}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={s.common.close}>
@@ -160,9 +168,12 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
     // Guard against a double dose: if today is already marked, ask first.
     if (taken && !confirmAgain) return setConfirmAgain(true);
     setConfirmAgain(false);
-    navigator.vibrate?.(30);
+    const first = !taken;
+    haptic(first ? 'pop' : 'tap');
     const at = new Date().toISOString();
     await logDose(vault, { date: today, status: 'taken', takenAt: at, source: 'tap', note: taken ? 'marked again' : undefined });
+    // Celebrate the first check-in only; a second one is a warning case.
+    if (first) burst(document.querySelector('.slot-today .slot-pill') ?? document.querySelector('[data-fx="pill-btn"]'), 'confetti');
     toast(fmt(s.pill.takenAt, { time: hhmm(at) }));
   };
 
@@ -203,7 +214,7 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
             <span className="head" style={{ fontSize: 26, lineHeight: 1.15 }} data-testid="pill-today">
               {st.takenToday?.status === 'missed' ? s.pill.noMissed : s.pill.notYet}
             </span>
-            <button type="button" className="btn" style={{ minHeight: 64, fontSize: 18 }} onClick={tap}>
+            <button type="button" className="btn btn-pill" data-fx="pill-btn" style={{ minHeight: 64, fontSize: 18 }} onClick={tap}>
               {s.pill.took}
             </button>
           </>
@@ -281,6 +292,13 @@ export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTa
   // Printed weekday labels follow the weekday of the pack's first pill.
   const firstWd = weekdayMon0(slots[0].date);
   const showWd = cfg.weekdays !== false;
+  // Slots that became "taken" since the last render get a one-off pop.
+  const prevTaken = useRef<Set<string> | null>(null);
+  const takenNow = new Set([...recs.values()].filter((d) => d.status !== 'missed').map((d) => d.date));
+  const justPopped = prevTaken.current ? [...takenNow].filter((d) => !prevTaken.current!.has(d)) : [];
+  useEffect(() => {
+    prevTaken.current = takenNow;
+  });
   return (
     <section className="card blister" aria-label={s.pill.blister} style={{ background: theme.surface, color: theme.text, border: `1px solid ${theme.line}` }}>
       <span className="card-title">{s.pill.blister}</span>
@@ -306,7 +324,8 @@ export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTa
                     key={x.date}
                     type="button"
                     role="gridcell"
-                    className={`slot${isToday ? ' slot-today' : ''}${x.kind === 'break' ? ' slot-break' : ''}`}
+                    className={`slot${isToday ? ' slot-today' : ''}${x.kind === 'break' ? ' slot-break' : ''}${taken ? ' slot-taken' : ''}${justPopped.includes(x.date) ? ' slot-justpopped' : ''}`}
+                    style={{ ['--i' as string]: x.row * 7 + x.col }}
                     aria-label={label}
                     aria-current={isToday ? 'date' : undefined}
                     disabled={future || x.kind === 'break'}

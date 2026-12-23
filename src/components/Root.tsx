@@ -59,13 +59,16 @@ function Screens() {
 
   return (
     <div className="app">
-      {tab === 'today' && <Today />}
-      {tab === 'calendar' && <CalendarScreen />}
-      {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
-      {tab === 'us' && <UsScreen />}
-      {tab === 'settings' && <SettingsScreen />}
-      {tab === 'pill' && <PillHistory />}
-      {tab === 'report' && <ReportScreen />}
+      {/* keyed by tab so every screen change plays the enter animation */}
+      <div key={tab} className="page-enter">
+        {tab === 'today' && <Today />}
+        {tab === 'calendar' && <CalendarScreen />}
+        {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
+        {tab === 'us' && <UsScreen />}
+        {tab === 'settings' && <SettingsScreen />}
+        {tab === 'pill' && <PillHistory />}
+        {tab === 'report' && <ReportScreen />}
+      </div>
       <Nav />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>
