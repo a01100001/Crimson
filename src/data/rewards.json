@@ -1,0 +1,1236 @@
+{
+ "version": 1,
+ "approved": "2026-12-23",
+ "approved_by": "Ata (all items kept except the chores / acts of service category, removed 2026-12-23)",
+ "selection_rule": {
+  "note": "User's words 2026-12-23: Rima picks the category herself, the reward inside it comes at random, with 3 re-rolls if she doesn't like it.",
+  "pick": "category_by_rima",
+  "item": "random_within_category",
+  "rerolls": 3
+ },
+ "cost_tiers": {
+  "free": "Bedava",
+  "low": "Ucuz",
+  "medium": "Orta"
+ },
+ "categories": [
+  {
+   "id": "snacks",
+   "label_tr": "Atıştırmalık & tatlı",
+   "label_en": "Snacks & treats"
+  },
+  {
+   "id": "comfort",
+   "label_tr": "Konfor & regl bakımı",
+   "label_en": "Comfort & period care"
+  },
+  {
+   "id": "pamper",
+   "label_tr": "Şımartma & bakım",
+   "label_en": "Pampering"
+  },
+  {
+   "id": "words",
+   "label_tr": "Söz & not",
+   "label_en": "Words & notes"
+  },
+  {
+   "id": "dates",
+   "label_tr": "Birlikte zaman & randevu",
+   "label_en": "Time together & dates"
+  },
+  {
+   "id": "gifts",
+   "label_tr": "Küçük hediyeler",
+   "label_en": "Small gifts"
+  },
+  {
+   "id": "silly",
+   "label_tr": "Komik & saçma kuponlar",
+   "label_en": "Silly IOUs"
+  },
+  {
+   "id": "spicy",
+   "label_tr": "Baharatlı çift kuponları",
+   "label_en": "Spicy couple vouchers"
+  }
+ ],
+ "items": [
+  {
+   "id": "snacks-01",
+   "category": "snacks",
+   "text": "A family-size bar of dark chocolate. No sharing, no witnesses.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-02",
+   "category": "snacks",
+   "text": "A box of Cheerios, served in bed like five-star room service.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-03",
+   "category": "snacks",
+   "text": "A tub of her favourite ice cream and zero comments on portion size.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-04",
+   "category": "snacks",
+   "text": "A warm chocolate lava cake: the only bleeding she'll enjoy this week.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-05",
+   "category": "snacks",
+   "text": "A late-night drive for whatever she's craving, however weird.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-06",
+   "category": "snacks",
+   "text": "Fresh popcorn with whatever toppings she demands.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-07",
+   "category": "snacks",
+   "text": "A bag of the sweets she ate as a kid.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-08",
+   "category": "snacks",
+   "text": "Real hot chocolate made from scratch, marshmallows on top.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-09",
+   "category": "snacks",
+   "text": "Künefe from her favourite place, delivered still hot.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-10",
+   "category": "snacks",
+   "text": "A box of baklava she is legally not required to share.",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-11",
+   "category": "snacks",
+   "text": "Strawberries dipped in chocolate by his own trembling hands.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-12",
+   "category": "snacks",
+   "text": "Brownies baked in a muffin tin so every piece is an edge piece.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-13",
+   "category": "snacks",
+   "text": "Her favourite takeaway, ordered before she finishes saying \"I'm hungry\".",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-14",
+   "category": "snacks",
+   "text": "Pizza night where she picks every topping, even the controversial ones.",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-15",
+   "category": "snacks",
+   "text": "A snack basket: salty, sweet and \"don't ask\".",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-16",
+   "category": "snacks",
+   "text": "Breakfast in bed and silence until she speaks first.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-17",
+   "category": "snacks",
+   "text": "Heart-shaped pancakes, or as close as his skills allow.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-18",
+   "category": "snacks",
+   "text": "Fresh orange juice squeezed by hand, every drop a sacrifice.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-19",
+   "category": "snacks",
+   "text": "A tray of dates and Arabic coffee, served the Libyan way.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-20",
+   "category": "snacks",
+   "text": "Her mum's recipe, attempted by him. Results not guaranteed.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-21",
+   "category": "snacks",
+   "text": "A cheese plate with good bread, fruit and honey.",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-22",
+   "category": "snacks",
+   "text": "A milkshake as thick as her patience is thin today.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-23",
+   "category": "snacks",
+   "text": "Hot salep on a cold evening.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-24",
+   "category": "snacks",
+   "text": "A whole bowl of chips and dip, unsupervised.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-25",
+   "category": "snacks",
+   "text": "Gummy bears sorted by colour, because that's love.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-26",
+   "category": "snacks",
+   "text": "A cake for no reason, with \"for no reason\" written on it.",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-27",
+   "category": "snacks",
+   "text": "Cookies straight from the oven, still dangerous to touch.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-28",
+   "category": "snacks",
+   "text": "A secret snack drawer, restocked every week for a month.",
+   "cost": "medium"
+  },
+  {
+   "id": "snacks-29",
+   "category": "snacks",
+   "text": "Iced coffee delivered to wherever she is.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-30",
+   "category": "snacks",
+   "text": "Turkish delight in her favourite flavour.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-31",
+   "category": "snacks",
+   "text": "Fries at 2 a.m., no judgement offered or accepted.",
+   "cost": "low"
+  },
+  {
+   "id": "snacks-32",
+   "category": "snacks",
+   "text": "The first and the last bite of every dessert, for a week.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-01",
+   "category": "comfort",
+   "text": "A hot water bottle, filled, wrapped and delivered with a forehead kiss.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-02",
+   "category": "comfort",
+   "text": "A wearable heat pad for cramps on the go.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-03",
+   "category": "comfort",
+   "text": "Fresh pyjamas, warm from the dryer.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-04",
+   "category": "comfort",
+   "text": "Fluffy socks that look ridiculous and feel like heaven.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-05",
+   "category": "comfort",
+   "text": "A heated blanket, so he can retire as her personal radiator.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-06",
+   "category": "comfort",
+   "text": "A period pants restock, so the drawer never betrays her.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-07",
+   "category": "comfort",
+   "text": "An emergency pad run, any hour, no \"which one?\" phone call.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-08",
+   "category": "comfort",
+   "text": "A tea menu for cramps: ginger, peppermint, chamomile.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-09",
+   "category": "comfort",
+   "text": "Her usual painkiller and a glass of water on the nightstand before she asks.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-10",
+   "category": "comfort",
+   "text": "A couch day: he handles everything, she handles the remote.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-11",
+   "category": "comfort",
+   "text": "A lower-back massage with a warm towel.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-12",
+   "category": "comfort",
+   "text": "A soft new hoodie, two sizes too big on purpose.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-13",
+   "category": "comfort",
+   "text": "Clean sheets, changed without being asked.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-14",
+   "category": "comfort",
+   "text": "A body pillow to hug when he's unavailable or unwanted.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-15",
+   "category": "comfort",
+   "text": "Bed made fresh, extra blanket, her book on the pillow.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-16",
+   "category": "comfort",
+   "text": "A comfort playlist made by him. No sad songs allowed.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-17",
+   "category": "comfort",
+   "text": "Her film, her blanket, her snacks, and him on mute.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-18",
+   "category": "comfort",
+   "text": "A handbag rescue kit: wipes, spare underwear, cold-water stain remover.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-19",
+   "category": "comfort",
+   "text": "Leggings so soft they count as emotional support.",
+   "cost": "medium"
+  },
+  {
+   "id": "comfort-20",
+   "category": "comfort",
+   "text": "A \"science says so\" snack box: dark chocolate, nuts, bananas.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-21",
+   "category": "comfort",
+   "text": "A warm foot bath with salts while he reads her favourite gossip aloud.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-22",
+   "category": "comfort",
+   "text": "A silk eye mask and earplugs for a nap nobody may interrupt.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-23",
+   "category": "comfort",
+   "text": "A microwave wheat bag shaped like a ridiculous animal.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-24",
+   "category": "comfort",
+   "text": "Slippers warmed on the radiator every morning for a week.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-25",
+   "category": "comfort",
+   "text": "A day of zero plans, cancelled on her behalf.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-26",
+   "category": "comfort",
+   "text": "A full water bottle, refilled all day without her noticing.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-27",
+   "category": "comfort",
+   "text": "Lip balm and hand cream left exactly where she'll need them.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-28",
+   "category": "comfort",
+   "text": "A cold gel pack kept in the freezer for headache days.",
+   "cost": "low"
+  },
+  {
+   "id": "comfort-29",
+   "category": "comfort",
+   "text": "A fresh towel and robe waiting outside the shower.",
+   "cost": "free"
+  },
+  {
+   "id": "comfort-30",
+   "category": "comfort",
+   "text": "A hot-water-bottle cover that looks like a tiny vampire.",
+   "cost": "low"
+  },
+  {
+   "id": "pamper-01",
+   "category": "pamper",
+   "text": "A 30-minute full-body massage with no hints about what comes after.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-02",
+   "category": "pamper",
+   "text": "A foot rub while she tells him about her day. All of it.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-03",
+   "category": "pamper",
+   "text": "A bubble bath with candles and music, door guarded from outside.",
+   "cost": "low"
+  },
+  {
+   "id": "pamper-04",
+   "category": "pamper",
+   "text": "Face-mask night. He wears one too, for solidarity and photos.",
+   "cost": "low"
+  },
+  {
+   "id": "pamper-05",
+   "category": "pamper",
+   "text": "A manicure at a salon, paid in full.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-06",
+   "category": "pamper",
+   "text": "A pedicure, paid, with no comments on the bill.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-07",
+   "category": "pamper",
+   "text": "A hamam or spa afternoon.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-08",
+   "category": "pamper",
+   "text": "A scalp massage during her show.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-09",
+   "category": "pamper",
+   "text": "He brushes her hair slowly, without a single tangle.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-10",
+   "category": "pamper",
+   "text": "A bath bomb that turns the water an alarming colour.",
+   "cost": "low"
+  },
+  {
+   "id": "pamper-11",
+   "category": "pamper",
+   "text": "The body scrub and lotion she's been eyeing.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-12",
+   "category": "pamper",
+   "text": "A hair salon appointment, booked and paid.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-13",
+   "category": "pamper",
+   "text": "A hand massage with her favourite cream.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-14",
+   "category": "pamper",
+   "text": "A home spa menu written by him. Every service free, tips in kisses.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-15",
+   "category": "pamper",
+   "text": "A scented candle in a smell she chooses, not him.",
+   "cost": "low"
+  },
+  {
+   "id": "pamper-16",
+   "category": "pamper",
+   "text": "A lazy morning: she sleeps in, he runs the world until noon.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-17",
+   "category": "pamper",
+   "text": "A massage gun, with him as the licensed operator.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-18",
+   "category": "pamper",
+   "text": "A beauty appointment of her choice, paid.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-19",
+   "category": "pamper",
+   "text": "A perfume sample set so she can choose her next scent.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-20",
+   "category": "pamper",
+   "text": "A silk pillowcase for better hair days.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-21",
+   "category": "pamper",
+   "text": "Nail painting by him. Mistakes forgiven in advance.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-22",
+   "category": "pamper",
+   "text": "A shoulder rub after a long day, no conditions attached.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-23",
+   "category": "pamper",
+   "text": "One hour of total silence behind a closed door, guarded by him.",
+   "cost": "free"
+  },
+  {
+   "id": "pamper-24",
+   "category": "pamper",
+   "text": "A professional massage at a salon or at home.",
+   "cost": "medium"
+  },
+  {
+   "id": "pamper-25",
+   "category": "pamper",
+   "text": "A skincare fridge-cold jade roller, for puffy mornings.",
+   "cost": "low"
+  },
+  {
+   "id": "words-01",
+   "category": "words",
+   "text": "A handwritten love letter. Real pen, real paper.",
+   "cost": "free"
+  },
+  {
+   "id": "words-02",
+   "category": "words",
+   "text": "Ten sticky notes hidden around the house.",
+   "cost": "free"
+  },
+  {
+   "id": "words-03",
+   "category": "words",
+   "text": "25 reasons he loves her, some sweet, some deeply unhinged.",
+   "cost": "free"
+  },
+  {
+   "id": "words-04",
+   "category": "words",
+   "text": "A voice note every morning for a week.",
+   "cost": "free"
+  },
+  {
+   "id": "words-05",
+   "category": "words",
+   "text": "A compliment in front of friends or family.",
+   "cost": "free"
+  },
+  {
+   "id": "words-06",
+   "category": "words",
+   "text": "A \"thinking of you\" text in the middle of her worst day.",
+   "cost": "free"
+  },
+  {
+   "id": "words-07",
+   "category": "words",
+   "text": "A poem. Badly written, sincerely meant.",
+   "cost": "free"
+  },
+  {
+   "id": "words-08",
+   "category": "words",
+   "text": "A jar of 30 notes, one to open each day.",
+   "cost": "low"
+  },
+  {
+   "id": "words-09",
+   "category": "words",
+   "text": "A sealed letter to open on a bad day.",
+   "cost": "free"
+  },
+  {
+   "id": "words-10",
+   "category": "words",
+   "text": "A list of exactly what he's proud of her for.",
+   "cost": "free"
+  },
+  {
+   "id": "words-11",
+   "category": "words",
+   "text": "Love notes slipped into her shopping list and calendar.",
+   "cost": "free"
+  },
+  {
+   "id": "words-12",
+   "category": "words",
+   "text": "A love letter in Arabic, translation-assisted, mistakes included.",
+   "cost": "free"
+  },
+  {
+   "id": "words-13",
+   "category": "words",
+   "text": "A song sung to her in person, terribly.",
+   "cost": "free"
+  },
+  {
+   "id": "words-14",
+   "category": "words",
+   "text": "A tiny \"Why I married you\" book.",
+   "cost": "low"
+  },
+  {
+   "id": "words-15",
+   "category": "words",
+   "text": "A heartfelt toast at dinner, even if it's just the two of them.",
+   "cost": "free"
+  },
+  {
+   "id": "words-16",
+   "category": "words",
+   "text": "A text listing every reason she was right in their last argument.",
+   "cost": "free"
+  },
+  {
+   "id": "words-17",
+   "category": "words",
+   "text": "A new compliment every day for a week, no repeats.",
+   "cost": "free"
+  },
+  {
+   "id": "words-18",
+   "category": "words",
+   "text": "Notes in the margins of a book he gives her.",
+   "cost": "low"
+  },
+  {
+   "id": "words-19",
+   "category": "words",
+   "text": "Her contact name in his phone changed to something embarrassingly adoring.",
+   "cost": "free"
+  },
+  {
+   "id": "words-20",
+   "category": "words",
+   "text": "A framed message in his handwriting.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-01",
+   "category": "dates",
+   "text": "A date night where she picks everything.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-02",
+   "category": "dates",
+   "text": "Breakfast out at her favourite café.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-03",
+   "category": "dates",
+   "text": "Simit and tea by the sea.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-04",
+   "category": "dates",
+   "text": "A sunset walk, hand in hand, phones in pockets.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-05",
+   "category": "dates",
+   "text": "A picnic in the park, or on the balcony if the weather is rude.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-06",
+   "category": "dates",
+   "text": "Their first date, recreated.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-07",
+   "category": "dates",
+   "text": "A movie marathon she picks, and he stays awake for all of it.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-08",
+   "category": "dates",
+   "text": "A cooking class for two.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-09",
+   "category": "dates",
+   "text": "A day trip somewhere neither of them has been.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-10",
+   "category": "dates",
+   "text": "A ferry ride with tea and seagulls.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-11",
+   "category": "dates",
+   "text": "Stargazing outside the city.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-12",
+   "category": "dates",
+   "text": "Board game night. She decides whether he lets her win.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-13",
+   "category": "dates",
+   "text": "A slow dance in the living room to her song.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-14",
+   "category": "dates",
+   "text": "A phone-free evening, both devices locked in a drawer.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-15",
+   "category": "dates",
+   "text": "An 11 p.m. ice cream run.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-16",
+   "category": "dates",
+   "text": "A weekend getaway planned entirely by him.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-17",
+   "category": "dates",
+   "text": "A museum or exhibition of her choice.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-18",
+   "category": "dates",
+   "text": "Tickets to a concert or show she loves.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-19",
+   "category": "dates",
+   "text": "A surprise half-day off together.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-20",
+   "category": "dates",
+   "text": "A long drive with her playlist and no destination.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-21",
+   "category": "dates",
+   "text": "Old photos together, laughing at their past haircuts.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-22",
+   "category": "dates",
+   "text": "A blanket-fort home cinema night.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-23",
+   "category": "dates",
+   "text": "A bookshop trip where she buys whatever she wants.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-24",
+   "category": "dates",
+   "text": "That restaurant she's been wanting to try.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-25",
+   "category": "dates",
+   "text": "A morning hike with breakfast after.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-26",
+   "category": "dates",
+   "text": "Karaoke night. He sings every embarrassing duet part.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-27",
+   "category": "dates",
+   "text": "A professional couple photoshoot.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-28",
+   "category": "dates",
+   "text": "An evening planning their dream trip, with snacks.",
+   "cost": "free"
+  },
+  {
+   "id": "dates-29",
+   "category": "dates",
+   "text": "A pottery or painting workshop for two.",
+   "cost": "medium"
+  },
+  {
+   "id": "dates-30",
+   "category": "dates",
+   "text": "A beach day, in season or out.",
+   "cost": "low"
+  },
+  {
+   "id": "dates-31",
+   "category": "dates",
+   "text": "Ice skating, where she gets to laugh at him falling.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-01",
+   "category": "gifts",
+   "text": "Flowers for no reason.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-02",
+   "category": "gifts",
+   "text": "A single rose on her pillow.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-03",
+   "category": "gifts",
+   "text": "A potted plant he promises to keep alive.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-04",
+   "category": "gifts",
+   "text": "The book she's been wanting.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-05",
+   "category": "gifts",
+   "text": "A mug with something mildly inappropriate written on it.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-06",
+   "category": "gifts",
+   "text": "A cute keychain or bag charm.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-07",
+   "category": "gifts",
+   "text": "The earrings she pointed at once and forgot about.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-08",
+   "category": "gifts",
+   "text": "A framed photo of the two of them.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-09",
+   "category": "gifts",
+   "text": "A printed photo album of their year.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-10",
+   "category": "gifts",
+   "text": "A custom playlist with its own cover art.",
+   "cost": "free"
+  },
+  {
+   "id": "gifts-11",
+   "category": "gifts",
+   "text": "A journal and a nice pen.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-12",
+   "category": "gifts",
+   "text": "A new pyjama set.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-13",
+   "category": "gifts",
+   "text": "A scarf in her colour.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-14",
+   "category": "gifts",
+   "text": "A phone case she would actually choose.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-15",
+   "category": "gifts",
+   "text": "A gift card to her favourite shop.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-16",
+   "category": "gifts",
+   "text": "A lipstick in a shade she picks.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-17",
+   "category": "gifts",
+   "text": "Hair accessories: claw clips, scrunchies, the works.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-18",
+   "category": "gifts",
+   "text": "A bouquet made of chocolates instead of flowers.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-19",
+   "category": "gifts",
+   "text": "Something handmade by him, however ugly.",
+   "cost": "free"
+  },
+  {
+   "id": "gifts-20",
+   "category": "gifts",
+   "text": "A colouring book and pencils for anti-stress evenings.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-21",
+   "category": "gifts",
+   "text": "A jigsaw puzzle made from a photo of them.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-22",
+   "category": "gifts",
+   "text": "A small engraved piece of jewellery with a date only they understand.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-23",
+   "category": "gifts",
+   "text": "A plush she can hug or punch, depending on the day.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-24",
+   "category": "gifts",
+   "text": "A cosy throw blanket.",
+   "cost": "medium"
+  },
+  {
+   "id": "gifts-25",
+   "category": "gifts",
+   "text": "A stationery haul: stickers, washi tape, pretty chaos.",
+   "cost": "low"
+  },
+  {
+   "id": "gifts-26",
+   "category": "gifts",
+   "text": "A one-month subscription box of tea, snacks or books.",
+   "cost": "medium"
+  },
+  {
+   "id": "silly-01",
+   "category": "silly",
+   "text": "He wears an outfit she chooses, in public, for a whole day.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-02",
+   "category": "silly",
+   "text": "He loses the next argument on purpose.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-03",
+   "category": "silly",
+   "text": "Total remote-control rights for a week.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-04",
+   "category": "silly",
+   "text": "One veto over any of his plans.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-05",
+   "category": "silly",
+   "text": "He watches her reality show and pretends to care about the drama.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-06",
+   "category": "silly",
+   "text": "The shirt she hates, ceremonially removed from his wardrobe.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-07",
+   "category": "silly",
+   "text": "\"You were right\", said out loud three times, with eye contact.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-08",
+   "category": "silly",
+   "text": "Beard decisions are hers for a month.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-09",
+   "category": "silly",
+   "text": "He learns a viral dance and performs it for her only.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-10",
+   "category": "silly",
+   "text": "He does her full skincare routine with her. Complaining forbidden.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-11",
+   "category": "silly",
+   "text": "A one-day \"yes man\" pass.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-12",
+   "category": "silly",
+   "text": "24 hours of him not grumbling about anything.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-13",
+   "category": "silly",
+   "text": "He takes the blame for something in front of her mother.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-14",
+   "category": "silly",
+   "text": "A pass to end a discussion forever.",
+   "cost": "free"
+  },
+  {
+   "id": "silly-15",
+   "category": "silly",
+   "text": "A month without him asking \"is it that time of the month?\"",
+   "cost": "free"
+  },
+  {
+   "id": "silly-16",
+   "category": "silly",
+   "text": "Her side of the bed, plus half of his.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-01",
+   "category": "spicy",
+   "text": "One kiss, any time, anywhere. He must comply.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-02",
+   "category": "spicy",
+   "text": "A 20-minute make-out session, like teenagers with a rent payment.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-03",
+   "category": "spicy",
+   "text": "A slow dance that may or may not end on the dance floor.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-04",
+   "category": "spicy",
+   "text": "A massage that officially has no agenda.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-05",
+   "category": "spicy",
+   "text": "A night where she's in charge. Of everything.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-06",
+   "category": "spicy",
+   "text": "Breakfast in bed, and then staying in bed.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-07",
+   "category": "spicy",
+   "text": "A candlelit bath for two.",
+   "cost": "low"
+  },
+  {
+   "id": "spicy-08",
+   "category": "spicy",
+   "text": "A hotel night in their own city.",
+   "cost": "medium"
+  },
+  {
+   "id": "spicy-09",
+   "category": "spicy",
+   "text": "One \"yes\" to a wish of her choice, within reason and the law.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-10",
+   "category": "spicy",
+   "text": "Full-night cuddle duty, no complaints about his numb arm.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-11",
+   "category": "spicy",
+   "text": "A love letter that would make her blush to read aloud.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-12",
+   "category": "spicy",
+   "text": "A lingerie gift card: she chooses, he pays and nods.",
+   "cost": "medium"
+  },
+  {
+   "id": "spicy-13",
+   "category": "spicy",
+   "text": "A \"skip the movie, skip the dinner\" coupon.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-14",
+   "category": "spicy",
+   "text": "Silk sheets for one very specific week.",
+   "cost": "medium"
+  },
+  {
+   "id": "spicy-15",
+   "category": "spicy",
+   "text": "A game night for two with rules she invents.",
+   "cost": "free"
+  },
+  {
+   "id": "spicy-16",
+   "category": "spicy",
+   "text": "A good-morning kiss every hour until noon.",
+   "cost": "free"
+  }
+ ]
+}

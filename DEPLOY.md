@@ -1,0 +1,64 @@
+# Deploy adımları
+
+Hiçbir anahtarı ya da şifreyi sohbete yapıştırma. Hepsi aşağıda yazan panellere girilir.
+Sıra önemli: Supabase → Edge Functions → Vercel → GitHub Actions → telefonlar.
+
+## 0. Hazırlık (bilgisayarında, bir kez)
+```
+npm install
+npm run gen:vapid        # iki satır basar: VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY
+```
+Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gider.
+
+## 1. Supabase
+1. supabase.com → **Sign in with GitHub** → New project (region: Frankfurt `eu-central-1`, Türkiye'ye en yakını).
+2. **SQL Editor** → `supabase/migrations/20261223000000_init.sql` dosyasının tamamını yapıştır → Run.
+   (CLI kullanırsan: `npx supabase link --project-ref <ref>` sonra `npx supabase db push`.)
+3. **Authentication → Providers → Email**: Email açık kalsın, "Confirm email" açık.
+4. **Authentication → Email Templates → Magic Link**: içeriğe `{{ .Token }}` ekle (uygulama 6 haneli kod kullanıyor, link değil). Örnek: `Your code: {{ .Token }}`
+5. **Authentication → URL Configuration**: Site URL = Vercel adresin (adım 3'ten sonra geri gelip güncelle).
+6. İkiniz de hesap açıp eşleştikten sonra: **Authentication → Settings → "Allow new users to sign up"** kapat. Böylece üçüncü kişi hesap bile açamaz.
+
+## 2. Edge Functions (bildirim, takvim, hatırlatıcı)
+```
+npx supabase login
+npx supabase link --project-ref <ref>
+npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:sen@ornek.com CRON_SECRET=<uzun-rastgele> APP_ORIGIN=https://<vercel-adresin>
+npx supabase functions deploy send-push calendar-feed reminders
+```
+`supabase/config.toml` hangi fonksiyonun login istemediğini zaten söylüyor (takvim beslemesi ve cron).
+Sonra **SQL Editor**'da `supabase/cron.sql` dosyasını aç, `<PROJECT_REF>` ve `<CRON_SECRET>` yerlerini doldur, Run. Bu, hatırlatıcıları saatte bir çalıştırır.
+
+## 3. Vercel
+1. vercel.com → **Continue with GitHub** → Add New Project → repo'yu seç.
+2. **Environment Variables** (Production + Preview):
+   - `NEXT_PUBLIC_SUPABASE_URL` = Supabase → Project Settings → API → Project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = aynı sayfada `anon` `public` key
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = adım 0'daki public key
+3. Deploy. Çıkan adresi Supabase Site URL'e ve `APP_ORIGIN` secret'ına yaz.
+
+## 4. GitHub Actions (yedek + uyanık tutma)
+Repo → Settings → Secrets and variables → Actions → New repository secret:
+- `SUPABASE_DB_URL` = Supabase → Project Settings → Database → Connection string → URI (Session pooler)
+- `BACKUP_PASSPHRASE` = uzun rastgele bir metin (kaybedersen yedek açılmaz, password manager'a kaydet)
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY` = Vercel'e girdiğin değerlerin aynısı
+
+Actions sekmesinde **Backup** ve **Keep alive** workflow'larını bir kez elle "Run workflow" ile dene.
+Yedekler `backups` branch'ine şifreli `.gpg` dosyası olarak düşer (son 12 hafta tutulur).
+Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump` (aynı Supabase projesine).
+
+## 5. Telefonlar
+1. **Önce gizli görünüm kararı**: Ana ekranda "Döngü" mü, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
+2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+).
+3. Rima'nın telefonu: "I'm tracking my cycle" → "Sync between our two phones" → email + kod → **Start our space** → ortak parola → çıkan davet kodunu not al.
+4. Senin telefonun: "I'm the partner" → aynı akış → **Join with an invite code** → kod + aynı ortak parola.
+5. İkinizde de Settings → **Turn on notifications**. İsterseniz Settings → App lock → Face ID / PIN.
+6. Siluet fotoğrafları: Us → Reveal photos → Add a photo. Fotoğraf telefonda küçültülüp şifrelenir; GitHub'a ya da Vercel'e hiç gitmez.
+
+## Bilinen sınırlar
+- Ortak parola unutulursa veri geri gelmez (sunucuda anahtar yok, bilerek).
+- Face ID kilidi bir gizlilik ekranı; asıl koruma şifreleme ve telefonun kendi kilidi.
+- iPhone web bildirimlerinde titreşim deseni uygulanmaz; SOS bildirimi yine gelir.
+- Takvim paylaşımı açıkken tahmini tarihler (nötr başlıklarla) sunucuda şifresiz durur.
+- Libya Arapçası metinleri Claude yazdı, ana dili Libya Arapçası olan biri kontrol etmedi. En az emin olduğum kelimeler `src/i18n/ar.ts` başında listeli ve satırlarda `// ?` ile işaretli.
+- Ödül maddeleri şimdilik İngilizce; Arapça modda kategoriler çevrili, maddeler İngilizce görünür.

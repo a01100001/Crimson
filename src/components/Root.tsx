@@ -1,0 +1,141 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { applyLang, LANGS, readLang, type Lang } from '@/i18n';
+import { buildShareEvents, getCalShare, publishEvents } from '@/lib/calendarShare';
+import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
+import { addDays } from '@/lib/dates';
+import { getLock } from '@/lib/lock';
+import { registerServiceWorker, writeSwConfig } from '@/lib/push';
+import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
+import type { ThemeId } from '@/lib/types';
+import type { Vault } from '@/lib/vault';
+import { AppProvider, useApp } from './AppContext';
+import { Nav } from './Chrome';
+import { LockScreen } from './LockScreen';
+import { Onboarding, type Initial } from './Onboarding';
+import { CalendarScreen } from './screens/CalendarScreen';
+import { LogScreen } from './screens/LogScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { Today } from './screens/Today';
+import { UsScreen } from './screens/UsScreen';
+import { applyTheme, readTheme } from './theme';
+
+type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
+
+function Screens() {
+  const { tab, lang, theme, vault, meta, pred, s } = useApp();
+  // Keep the service worker's neutral texts and icon in step with language/theme/disguise.
+  useEffect(() => {
+    const update = () => {
+      const m = document.cookie.match(/(?:^|; )dg=([^;]+)/);
+      const dg = m && isDisguise(m[1]) ? m[1] : 'none';
+      const d = DISGUISES[dg];
+      void writeSwConfig({ name: d.name, icon: `/icons/${d.icon === 'theme' ? theme.id : d.icon}-192.png`, texts: s.push });
+    };
+    update();
+    window.addEventListener('dongu:disguise', update);
+    return () => window.removeEventListener('dongu:disguise', update);
+  }, [lang, theme.id, s.push]);
+
+  // Calendar sharing: republish predicted days when the prediction moves.
+  const published = useRef('');
+  useEffect(() => {
+    const c = getCalShare();
+    if (!c.on || meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.coupleId) return;
+    const events = buildShareEvents(pred, c);
+    const key = JSON.stringify(events);
+    if (key === published.current) return;
+    published.current = key;
+    void publishEvents(meta.coupleId, events).catch(() => (published.current = ''));
+  }, [pred, meta]);
+
+  return (
+    <div className="app">
+      {tab === 'today' && <Today />}
+      {tab === 'calendar' && <CalendarScreen />}
+      {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
+      {tab === 'us' && <UsScreen />}
+      {tab === 'settings' && <SettingsScreen />}
+      <Nav />
+      <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
+    </div>
+  );
+}
+
+export function Root() {
+  const [phase, setPhase] = useState<Phase>({ k: 'boot' });
+  const [lang, setLangState] = useState<Lang>('en');
+  const [theme, setThemeState] = useState<ThemeId>('ay');
+  const hiddenAt = useRef<number | null>(null);
+
+  const setLang = (l: Lang) => {
+    applyLang(l);
+    setLangState(l);
+  };
+  const setTheme = (t: ThemeId) => {
+    applyTheme(t);
+    setThemeState(t);
+  };
+
+  const open = useCallback(async (meta: Meta, initial?: Initial) => {
+    const keys = await loadKeys();
+    if (!keys) return setPhase({ k: 'onboard' });
+    const vault = await openVault(meta, keys);
+    const prefsId = await vault.idFor('prefs', 'shared');
+    if (initial) {
+      await vault.sync();
+      if (meta.role === 'tracker') {
+        const existing = vault.get('prefs', prefsId);
+        await vault.put('prefs', { ...defaultPrefs(), ...(existing ?? {}), defaultCycle: initial.cycle, defaultPeriod: initial.period }, { id: prefsId });
+        if (initial.lastStart) {
+          await vault.put('period', { start: initial.lastStart, end: addDays(initial.lastStart, initial.period - 1) }, { naturalKey: initial.lastStart });
+        }
+      }
+    }
+    setPhase({ k: 'ready', meta, vault, prefsId });
+  }, []);
+
+  useEffect(() => {
+    const l = readLang();
+    applyLang(l);
+    setLangState(l);
+    const t = readTheme();
+    applyTheme(t);
+    setThemeState(t);
+    void registerServiceWorker();
+    void (async () => {
+      const meta = await loadMeta();
+      if (!meta) return setPhase({ k: 'onboard' });
+      if (getLock().kind !== 'none') return setPhase({ k: 'locked', meta });
+      await open(meta);
+    })();
+  }, [open]);
+
+  // Lock again after time in the background.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') hiddenAt.current = Date.now();
+      else if (hiddenAt.current !== null) {
+        const away = Date.now() - hiddenAt.current;
+        hiddenAt.current = null;
+        const cfg = getLock();
+        if (cfg.kind !== 'none' && away > cfg.afterMs && phase.k === 'ready') {
+          phase.vault.stop();
+          setPhase({ k: 'locked', meta: phase.meta });
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [phase]);
+
+  const s = LANGS[lang];
+  if (phase.k === 'boot') return <main className="center-screen" aria-busy="true"><p className="sub" style={{ textAlign: 'center' }}>{s.common.loading}</p></main>;
+  if (phase.k === 'onboard') return <Onboarding s={s} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} onDone={(m, i) => void open(m, i)} />;
+  if (phase.k === 'locked') return <LockScreen s={s} onUnlock={() => void open(phase.meta)} />;
+  return (
+    <AppProvider vault={phase.vault} meta={phase.meta} prefsId={phase.prefsId}>
+      <Screens />
+    </AppProvider>
+  );
+}

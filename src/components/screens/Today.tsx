@@ -1,0 +1,209 @@
+'use client';
+import { useMemo } from 'react';
+import { dateShort, fmt, weekdaysShort } from '@/i18n';
+import { applyFlow, findPatterns, markDays } from '@/lib/cycle';
+import { pickForDay } from '@/lib/content';
+import { addDays, diffDays, inRange, toUTC, weekdayMon0 } from '@/lib/dates';
+import { useApp } from '../AppContext';
+import { TopBar } from '../Chrome';
+import { Legend, Ring } from '../Ring';
+import { WeatherCard } from '../WeatherCard';
+
+function greeting(hour: number) {
+  return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+}
+
+export function Today() {
+  const app = useApp();
+  const { s, theme, pred, today, prefs, meta, vault, periods, periodItems, logs, go, signals } = app;
+  const isTracker = meta.role === 'tracker';
+
+  const inPms = !!pred.pms && inRange(today, pred.pms.start, pred.pms.end);
+  const name = isTracker ? prefs.hitap : prefs.hisName;
+  const hello = fmt(s.today[greeting(new Date().getHours())], { hitap: name || '' }).replace(' ,', ',').replace(' .', '.');
+  const lines = s.today.lines[pred.phase] ?? s.today.lines.unknown;
+  const joke = pickForDay(lines, today);
+
+  const big = pred.cycleDay ? fmt(s.ring.big, { n: pred.cycleDay }) : '–';
+  const sub = !pred.hasData
+    ? s.ring.subNone
+    : pred.phase === 'late'
+      ? s.ring.subLate
+      : pred.daysUntilNext === undefined
+        ? s.ring.subNone
+        : pred.daysUntilNext <= 0
+          ? s.ring.subToday
+          : pred.daysUntilNext === 1
+            ? s.ring.subOne
+            : fmt(s.ring.subDays, { n: pred.daysUntilNext });
+  const ringLabel = pred.cycleDay ? fmt(s.ring.label, { day: pred.cycleDay, len: Math.round(pred.avgCycle) }) : s.ring.labelNone;
+
+  // Week strip: this Monday .. Sunday
+  const monday = addDays(today, -weekdayMon0(today));
+  const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const marks = useMemo(() => markDays(week, periods, logs, pred, today, app.settings), [week.join(), periods, logs, pred, today, app.settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wd = weekdaysShort(s);
+
+  const todayLog = logs.find((l) => l.date === today);
+  const toggleOutside = async () => {
+    await vault.put('log', { ...(todayLog ?? { date: today }), outside: !todayLog?.outside }, { naturalKey: today });
+  };
+
+  // Love notes from him: PMS/period days pick from those, other days from "any".
+  const notes = vault.list('note').map((n) => n.data);
+  const special = pred.phase === 'menstrual' ? 'period' : inPms ? 'pms' : null;
+  const pool = special ? notes.filter((n) => n.when === special || n.when === 'any') : notes.filter((n) => n.when === 'any');
+  const loveNote = isTracker ? pickForDay(pool, today, 'note') : undefined;
+
+  const insights = isTracker ? findPatterns(periods, logs) : [];
+  const unseen = !isTracker ? signals.filter((x) => x.data.from === 'tracker' && !x.data.seenAt).slice(0, 3) : [];
+
+  const last = [...periodItems].sort((a, b) => toUTC(b.data.start) - toUTC(a.data.start))[0];
+  const bleedingToday = pred.phase === 'menstrual';
+
+  const startPeriod = async () => {
+    const r = applyFlow(periods, today, 'orta');
+    if (r.replaces) await vault.remove('period', await vault.idFor('period', r.replaces));
+    await vault.put('period', r.upsert ? { start: r.upsert.start } : { start: today }, { naturalKey: r.upsert?.start ?? today });
+    app.toast(s.common.saved);
+  };
+  const endPeriod = async () => {
+    if (!last) return;
+    await vault.put('period', { start: last.data.start, end: today }, { id: last.id });
+    app.toast(s.common.saved);
+  };
+
+  const tips = s.tips[pred.phase];
+
+  return (
+    <main className="screen">
+      <TopBar />
+      <div className="stack" style={{ gap: 4 }}>
+        <h1>{hello}</h1>
+        {joke && isTracker && <p className="sub">{joke}</p>}
+        {!isTracker && <p className="sub">{s.today.partnerTitle}</p>}
+      </div>
+
+      <Ring pred={pred} theme={theme} big={big} sub={sub} label={ringLabel} />
+      <Legend theme={theme} s={s.legend} />
+
+      {!pred.hasData && !isTracker && <div className="card"><span className="card-body">{s.today.partnerNoData}</span></div>}
+
+      {pred.hasData && pred.phase === 'menstrual' && pred.cycleDay && (
+        <div className="card">
+          <span className="card-title">{fmt(s.today.periodCardTitle, { n: pred.cycleDay })}</span>
+          <span className="card-body">{isTracker ? s.today.periodCardBody : s.partnerHints.menstrual}</span>
+        </div>
+      )}
+      {pred.hasData && pred.phase === 'late' && pred.lastStart && (
+        <div className="card">
+          <span className="card-title">{fmt(s.today.lateCardTitle, { n: Math.max(1, diffDays(addDays(pred.lastStart, Math.round(pred.avgCycle)), today)) })}</span>
+          <span className="card-body">{isTracker ? s.today.lateCardBody : s.partnerHints.late}</span>
+        </div>
+      )}
+      {pred.hasData && pred.pms && pred.phase !== 'menstrual' && pred.phase !== 'late' && (inPms || diffDays(today, pred.pms.start) <= 4) && diffDays(today, pred.pms.start) >= -10 && (
+        <div className="card">
+          <span className="card-title">
+            {inPms ? s.today.pmsCardTitleNow : fmt(s.today.pmsCardTitle, { n: Math.max(1, diffDays(today, pred.pms.start)) })}
+          </span>
+          <span className="card-body">{isTracker ? s.today.pmsCardBody : s.partnerHints.luteal}</span>
+          {pred.pmsLearnt && <span className="small" style={{ color: 'inherit', opacity: 0.8 }}>{s.today.pmsLearnt}</span>}
+        </div>
+      )}
+      {pred.hasData && !isTracker && !['menstrual', 'late'].includes(pred.phase) && !inPms && (
+        <div className="card"><span className="card-body">{s.partnerHints[pred.phase]}</span></div>
+      )}
+      {pred.irregular && pred.nextWindow && pred.nextStart && (
+        <p className="sub">
+          {s.today.irregular} {fmt(s.today.window, { start: dateShort(s, pred.nextStart), from: dateShort(s, pred.nextWindow.start), to: dateShort(s, pred.nextWindow.end) })}
+        </p>
+      )}
+
+      {loveNote && (
+        <div className="note-card">
+          <span className="note-from">{s.today.noteFrom}</span>
+          <span className="note-text">{loveNote.text}</span>
+        </div>
+      )}
+
+      {unseen.length > 0 && (
+        <div className="card">
+          <span className="card-title">{s.today.partnerSignals}</span>
+          {unseen.map((x) => (
+            <span key={x.id} className="card-body">
+              {x.data.code === 'note' ? `“${x.data.text}”` : x.data.label}
+            </span>
+          ))}
+          <button type="button" className="btn btn-small" style={{ marginTop: 6 }} onClick={() => go('us')}>
+            {s.today.partnerSeeAll}
+          </button>
+        </div>
+      )}
+
+      <div className="week" role="list">
+        {week.map((d, i) => {
+          const m = marks.get(d);
+          const dot = m?.period ? theme.period : m?.ovulation ? theme.ovul : m?.fertile ? theme.fertile : m?.pms ? theme.pms : 'transparent';
+          return (
+            <button
+              type="button"
+              role="listitem"
+              key={d}
+              className={`week-day${d === today ? ' today' : ''}`}
+              onClick={() => (isTracker && toUTC(d) <= toUTC(today) ? go('log', { date: d }) : go('calendar'))}
+              aria-label={dateShort(s, d)}
+            >
+              <span className="wd">{wd[i]}</span>
+              <span className="num">{Number(d.slice(8))}</span>
+              <span className="mini-dot" style={{ background: dot }} />
+            </button>
+          );
+        })}
+      </div>
+
+      <WeatherCard phase={pred.phase} outside={todayLog?.outside} onToggleOutside={isTracker ? toggleOutside : undefined} />
+
+      {isTracker && (
+        <div className="stack">
+          <button type="button" className="btn" onClick={() => go('log')}>
+            {s.today.logCta}
+          </button>
+          {bleedingToday && last && !last.data.end ? (
+            <button type="button" className="btn btn-ghost" onClick={endPeriod}>
+              {s.today.periodEnded}
+            </button>
+          ) : !bleedingToday ? (
+            <button type="button" className="btn btn-ghost" onClick={startPeriod}>
+              {s.today.periodStarted}
+            </button>
+          ) : null}
+        </div>
+      )}
+
+      <section className="stack" aria-label={s.today.tipsTitle}>
+        <span className="label">{s.today.tipsTitle}</span>
+        <div className="list-item"><span className="grow card-body"><b>{s.today.tipFood}.</b> {tips.food}</span></div>
+        <div className="list-item"><span className="grow card-body"><b>{s.today.tipMove}.</b> {tips.move}</span></div>
+        <div className="list-item"><span className="grow card-body"><b>{s.today.tipRest}.</b> {tips.rest}</span></div>
+      </section>
+
+      {insights.length > 0 && (
+        <section className="stack" aria-label={s.today.insightsTitle}>
+          <span className="label">{s.today.insightsTitle}</span>
+          {insights.map((i) => (
+            <div key={i.key} className="list-item">
+              <span className="grow card-body">
+                {fmt(s.today.insight, {
+                  hits: i.hits,
+                  cycles: i.cycles,
+                  lead: i.lead,
+                  symptom: ((s.log.symptoms as Record<string, string>)[i.key] ?? (s.log.moods as Record<string, string>)[i.key] ?? i.key).toLowerCase(),
+                })}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,22 @@
+# Free Supabase projects pause after a week without activity. This pings a
+# harmless function every 3 days. (The weekly backup commits also keep
+# GitHub from disabling scheduled workflows on a quiet repo.)
+#
+# Secrets: SUPABASE_URL, SUPABASE_ANON_KEY (the public anon key)
+name: Keep alive
+on:
+  schedule:
+    - cron: '41 9 */3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'

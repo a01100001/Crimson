@@ -1,0 +1,9 @@
+# Supabase project settings used by `supabase functions deploy`.
+[functions.send-push]
+verify_jwt = true
+
+[functions.calendar-feed]
+verify_jwt = false # calendar apps cannot send a login; the feed uses its own secret token
+
+[functions.reminders]
+verify_jwt = false # protected by x-cron-secret instead

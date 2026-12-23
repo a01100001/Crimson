@@ -1,0 +1,41 @@
+{
+  "name": "dongu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "bash scripts/test-db.sh",
+    "gen:vapid": "node scripts/gen-vapid.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.2.5",
+    "@fontsource/fredoka": "^5.2.5",
+    "@fontsource/manrope": "^5.2.5",
+    "@fontsource/nunito": "^5.2.5",
+    "@fontsource/outfit": "^5.2.5",
+    "@supabase/supabase-js": "^2.49.0",
+    "idb-keyval": "^6.2.1",
+    "next": "15.5.31",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "fake-indexeddb": "^6.0.0",
+    "jsdom": "^26.1.0",
+    "sharp": "^0.34.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "web-push": "^3.6.7"
+  }
+}

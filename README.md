@@ -1,0 +1,34 @@
+# Döngü
+
+A private, end-to-end encrypted period and cycle tracker for two people:
+she tracks, he gets discreet signals. Next.js PWA + Supabase.
+
+- Cycle prediction on the phone (irregular-cycle aware, learns PMS lead time)
+- Daily log: flow, cramps, body, mood, energy, sleep, cervical mucus, notes
+- Three themes (Moonlight, Sage, Candy) behind a Theme button
+- English UI, Libyan Arabic toggle (RTL)
+- Partner mode: one-tap buttons, hug SOS (long press), mood translator, love notes
+- Silhouette meter: kisses and notes reveal a photo; when full, she picks a reward category, gets a random item with 3 re-rolls, and can cash it in
+- Weather (Open-Meteo) with outfit advice and a "hormone forecast"
+- Discreet pushes (Web Push / VAPID), reminders, ICS calendar feed (opt-in)
+- Face ID / fingerprint (WebAuthn) or PIN lock, discreet Home Screen name/icon
+- Weekly encrypted backup and keep-alive via GitHub Actions
+
+## Privacy model
+Everything she logs is encrypted on the phone with AES-256-GCM. The key comes
+from a shared passphrase (PBKDF2-SHA256, 600k iterations) and never leaves
+the two phones. Supabase stores opaque ids and ciphertext only. Push messages
+carry no health data. The only plaintext dates on the server are the ones she
+chooses to share for the calendar feed and reminders.
+
+## Develop
+```
+npm install
+cp .env.example .env.local   # leave empty for "only on this phone" mode
+npm run dev
+npm test          # unit + UI tests
+npm run test:db   # schema + RLS tests on a throwaway local PostgreSQL
+```
+Copy lives in `src/i18n/en.ts` and `src/i18n/ar.ts`. Rewards in `src/data/rewards.json`.
+
+Deploy steps (Turkish): see `DEPLOY.md`.

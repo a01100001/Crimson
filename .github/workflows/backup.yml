@@ -1,0 +1,52 @@
+# Weekly encrypted backup of the Supabase database into the `backups` branch
+# of this (private) repository. The data inside is already ciphertext; the
+# dump is encrypted again with BACKUP_PASSPHRASE so table structure and
+# timestamps are not readable either.
+#
+# Secrets (GitHub > Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     Supabase > Project Settings > Database > Connection string (URI, session pooler)
+#   BACKUP_PASSPHRASE   any long random text; keep a copy somewhere safe
+name: Backup
+on:
+  schedule:
+    - cron: '17 3 * * 0' # Sundays 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" && test -n "$BACKUP_PASSPHRASE"
+          mkdir -p out
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --schema=public --data-only --no-owner -Fc -f db.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "out/backup-$(date -u +%F).dump.gpg" db.dump
+          rm db.dump
+      - name: Commit to backups branch
+        run: |
+          set -euo pipefail
+          git config --global user.name "backup-bot"
+          git config --global user.email "backup-bot@users.noreply.github.com"
+          git clone --quiet --depth 1 --branch backups "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" b 2>/dev/null || {
+            git clone --quiet --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" b
+            cd b && git checkout --orphan backups && git rm -rfq . && cd ..
+          }
+          cp out/*.gpg b/
+          cd b
+          ls -1t *.gpg | tail -n +13 | xargs -r git rm -q --ignore-unmatch # keep the 12 newest
+          ls -1t *.gpg | tail -n +13 | xargs -r rm -f
+          git add -A && git commit -qm "backup $(date -u +%F)" && git push -q origin backups
+# Restore: gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump

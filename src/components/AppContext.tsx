@@ -1,0 +1,161 @@
+'use client';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_SETTINGS, predict, type CycleSettings, type Prediction } from '@/lib/cycle';
+import { defaultPrefs } from '@/lib/content';
+import { todayLocal, type ISODate } from '@/lib/dates';
+import type { Meta } from '@/lib/session';
+import { THEMES, type Theme } from '@/lib/themes';
+import type { DailyLog, PeriodRecord, SharedPrefs, ThemeId } from '@/lib/types';
+import type { Item, Vault } from '@/lib/vault';
+import { applyTheme, readTheme } from './theme';
+import { applyLang, LANGS, readLang, type Lang, type Strings } from '@/i18n';
+
+export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings';
+
+interface Ctx {
+  vault: Vault;
+  meta: Meta;
+  theme: Theme;
+  setTheme: (id: ThemeId) => void;
+  lang: Lang;
+  s: Strings;
+  setLang: (l: Lang) => void;
+  signals: Item<'signal'>[];
+  rewards: Item<'reward'>[];
+  today: ISODate;
+  periods: PeriodRecord[];
+  periodItems: Item<'period'>[];
+  logs: DailyLog[];
+  logItems: Item<'log'>[];
+  prefs: SharedPrefs;
+  prefsId: string;
+  savePrefs: (p: Partial<SharedPrefs>) => Promise<void>;
+  settings: CycleSettings;
+  pred: Prediction;
+  tab: Tab;
+  go: (t: Tab, opts?: { date?: ISODate }) => void;
+  logDate: ISODate;
+  toast: (msg: string) => void;
+  version: number;
+}
+
+const C = createContext<Ctx | null>(null);
+
+export function useApp(): Ctx {
+  const c = useContext(C);
+  if (!c) throw new Error('no app context');
+  return c;
+}
+
+export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; meta: Meta; prefsId: string; children: React.ReactNode }) {
+  const [version, setVersion] = useState(0);
+  const [themeId, setThemeId] = useState<ThemeId>(() => readTheme());
+  const [lang, setLangState] = useState<Lang>(() => readLang());
+  const [today, setToday] = useState(() => todayLocal());
+  const [tab, setTab] = useState<Tab>(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(location.search).get('tab') === 'us') return 'us';
+    return 'today';
+  });
+  const [logDate, setLogDate] = useState<ISODate>(() => todayLocal());
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => vault.on(() => setVersion((v) => v + 1)), [vault]);
+  useEffect(() => {
+    const tick = () => setToday(todayLocal());
+    const id = setInterval(tick, 60_000);
+    const vis = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        void vault.sync();
+      }
+    };
+    document.addEventListener('visibilitychange', vis);
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'open' && String(e.data.url).includes('tab=us')) setTab('us');
+    };
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', vis);
+      navigator.serviceWorker?.removeEventListener('message', onMsg);
+    };
+  }, [vault]);
+
+  const setTheme = useCallback((id: ThemeId) => {
+    applyTheme(id);
+    setThemeId(id);
+  }, []);
+
+  const setLang = useCallback((l: Lang) => {
+    applyLang(l);
+    setLangState(l);
+  }, []);
+
+  const toast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(null), 3200);
+  }, []);
+
+  const go = useCallback((t: Tab, opts?: { date?: ISODate }) => {
+    if (opts?.date) setLogDate(opts.date);
+    else if (t === 'log') setLogDate(todayLocal());
+    setTab(t);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const value = useMemo<Ctx>(() => {
+    const periodItems = vault.list('period');
+    const logItems = vault.list('log');
+    const periods = periodItems.map((i) => i.data);
+    const logs = logItems.map((i) => i.data);
+    const prefs = { ...defaultPrefs(), ...(vault.get('prefs', prefsId) ?? {}) };
+    const settings: CycleSettings = {
+      defaultCycle: prefs.defaultCycle || DEFAULT_SETTINGS.defaultCycle,
+      defaultPeriod: prefs.defaultPeriod || DEFAULT_SETTINGS.defaultPeriod,
+      luteal: prefs.luteal || DEFAULT_SETTINGS.luteal,
+    };
+    return {
+      vault,
+      meta,
+      theme: THEMES[themeId],
+      setTheme,
+      lang,
+      s: LANGS[lang],
+      setLang,
+      signals: vault.list('signal').sort((a, b) => b.data.at.localeCompare(a.data.at)),
+      rewards: vault.list('reward').sort((a, b) => b.data.round - a.data.round),
+      today,
+      periods,
+      periodItems,
+      logs,
+      logItems,
+      prefs,
+      prefsId,
+      savePrefs: async (p) => {
+        await vault.put('prefs', { ...prefs, ...p }, { id: prefsId });
+      },
+      settings,
+      pred: predict(periods, logs, today, settings),
+      tab,
+      go,
+      logDate,
+      toast,
+      version,
+    };
+    // version forces recompute when the vault changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vault, meta, prefsId, themeId, lang, today, tab, logDate, version, setTheme, setLang, go, toast]);
+
+  return (
+    <C.Provider value={value}>
+      {children}
+      {toastMsg && (
+        <div className="toast" role="status">
+          {toastMsg}
+        </div>
+      )}
+    </C.Provider>
+  );
+}

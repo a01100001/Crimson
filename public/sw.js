@@ -1,0 +1,103 @@
+/* Döngü service worker: offline shell + discreet push notifications. */
+const SHELL = 'dongu-shell-v1';
+const STATIC = 'dongu-static-v1';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/', '/manifest.webmanifest'])).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => ![SHELL, STATIC, 'dongu-cfg'].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // never touch Supabase traffic
+  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/fonts/')) {
+    event.respondWith(
+      caches.open(STATIC).then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.ok) c.put(req, res.clone());
+        return res;
+      }),
+    );
+    return;
+  }
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok && url.pathname === '/') caches.open(SHELL).then((c) => c.put('/', res.clone()));
+          return res;
+        })
+        .catch(() => caches.match('/').then((r) => r || Response.error())),
+    );
+  }
+});
+
+const DEFAULT_CFG = {
+  name: 'Döngü',
+  icon: '/icons/ay-192.png',
+  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder' },
+};
+
+async function config() {
+  try {
+    const c = await caches.open('dongu-cfg');
+    const r = await c.match('/__sw-config');
+    if (r) return Object.assign({}, DEFAULT_CFG, await r.json());
+  } catch (e) {}
+  return DEFAULT_CFG;
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    (async () => {
+      let data = {};
+      try {
+        data = event.data ? event.data.json() : {};
+      } catch (e) {}
+      const cfg = await config();
+      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder'];
+      const k = kinds.includes(data.k) ? data.k : 'signal';
+      // Body text is always neutral: no health words ever reach the lock screen.
+      const body = k === 'reminder' && typeof data.l === 'string' && data.l ? data.l.slice(0, 80) : cfg.texts[k] || DEFAULT_CFG.texts[k];
+      const opts = {
+        body,
+        icon: cfg.icon,
+        badge: '/icons/badge-96.png',
+        tag: k,
+        renotify: true,
+        data: { url: k === 'reminder' ? '/' : '/?tab=us' },
+      };
+      if (k === 'sos') {
+        opts.vibrate = [400, 120, 400, 120, 800];
+        opts.requireInteraction = true;
+      }
+      await self.registration.showNotification(cfg.name, opts);
+    })(),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) {
+          c.postMessage({ type: 'open', url });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

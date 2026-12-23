@@ -1,0 +1,102 @@
+import type { ISODate } from './dates';
+
+export type Role = 'tracker' | 'partner';
+export type ThemeId = 'ay' | 'ada' | 'seker';
+
+export type Flow = 'lek' | 'az' | 'orta' | 'yog';
+export type Mucus = 'kuru' | 'yapiskan' | 'kremsi' | 'sulu' | 'yumurta';
+
+/** One period. `end` is the last bleeding day (inclusive); missing while ongoing. */
+export interface PeriodRecord {
+  start: ISODate;
+  end?: ISODate;
+}
+
+export interface DailyLog {
+  date: ISODate;
+  flow?: Flow;
+  cramp?: number; // 0..4
+  energy?: number; // 0..4
+  sleep?: number; // 0..4
+  symptoms?: string[];
+  moods?: string[];
+  mucus?: Mucus;
+  note?: string;
+  outside?: boolean; // "I'm out today": turns on outfit advice
+}
+
+/** Shared settings both partners can read (encrypted like everything else). */
+export interface SharedPrefs {
+  hitap: string; // how he addresses her, e.g. "sevgilim"
+  herName: string;
+  hisName: string;
+  defaultCycle: number;
+  defaultPeriod: number;
+  luteal: number;
+  partnerButtons: PartnerButton[];
+  meterTarget: number;
+}
+
+export interface PartnerButton {
+  code: string;
+  label: string; // empty = use the default text for `code`
+  icon: IconName;
+}
+
+export type IconName = 'bottle' | 'choco' | 'heart' | 'moon' | 'tea' | 'blanket' | 'food' | 'pill' | 'film';
+
+export interface LoveNote {
+  text: string;
+  when: 'pms' | 'period' | 'any';
+}
+
+export interface MoodMessage {
+  mood: string; // key from PARTNER_MOODS
+  text: string;
+}
+
+/**
+ * Something one phone sends the other. `code` is a partner button code, or
+ * one of: kiss, note (text = her note to him), sos, claim (rewardId set).
+ */
+export interface Signal {
+  code: string;
+  label?: string;
+  text?: string;
+  rewardId?: string;
+  at: string; // ISO timestamp
+  from: Role;
+  seenAt?: string;
+}
+
+/** A filled silhouette turns into a voucher he owes her. */
+export interface Reward {
+  round: number;
+  earnedAt: string;
+  category?: string; // she picks this
+  rewardId?: string; // then the item comes at random
+  seen?: string[]; // items already rolled for this reward
+  rerolls: number; // re-rolls used (max 3)
+  keptAt?: string;
+  claimedAt?: string;
+  paidAt?: string;
+}
+
+/** A reveal picture for the silhouette meter, uploaded by him. Encrypted like everything else. */
+export interface Art {
+  dataUrl: string; // small JPEG, resized on the phone
+  addedAt: string;
+}
+
+export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art';
+
+export interface RecordMap {
+  period: PeriodRecord;
+  log: DailyLog;
+  prefs: SharedPrefs;
+  note: LoveNote;
+  moodmsg: MoodMessage;
+  signal: Signal;
+  reward: Reward;
+  art: Art;
+}

@@ -1,0 +1,43 @@
+'use client';
+import { NAV_ICONS } from '@/lib/content';
+import { dateLong } from '@/i18n';
+import { useApp, type Tab } from './AppContext';
+import { Icon } from './Icon';
+import { ThemeButton } from './ThemeSwitcher';
+
+export function TopBar({ title }: { title?: string }) {
+  const { theme, setTheme, today, go, tab, s } = useApp();
+  return (
+    <div className="topbar">
+      <span className="date-line">{title ?? dateLong(s, today)}</span>
+      <div className="topbar-actions">
+        <ThemeButton value={theme.id} onPick={setTheme} s={s} />
+        {tab !== 'settings' && (
+          <button type="button" className="icon-btn" onClick={() => go('settings')} aria-label={s.nav.settings}>
+            <Icon d={NAV_ICONS.settings} width={theme.iconW} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Nav() {
+  const { tab, go, theme, meta, s } = useApp();
+  const items: { t: Tab; label: string; d: string }[] = [
+    { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
+    { t: 'calendar', label: s.nav.calendar, d: NAV_ICONS.calendar },
+    ...(meta.role === 'tracker' ? [{ t: 'log' as Tab, label: s.nav.log, d: NAV_ICONS.log }] : []),
+    { t: 'us', label: s.nav.us, d: NAV_ICONS.us },
+  ];
+  return (
+    <nav className="nav" aria-label={s.nav.today}>
+      {items.map((i) => (
+        <button key={i.t} type="button" aria-current={tab === i.t ? 'page' : undefined} onClick={() => go(i.t)}>
+          <Icon d={i.d} width={theme.iconW} />
+          {i.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
