@@ -94,3 +94,20 @@ do $$ begin
   perform pg_temp.expect_error($q$ select public.couple_info() $q$, 'anon cannot call couple_info');
 end $$;
 reset role;
+
+-- ---- pill checks and reminders are per person
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into public.pill_checks (local_date) values ('2026-12-23');
+insert into public.reminders (kind, local_time, offset_minutes, skip_dates) values ('pill', '09:00', 0, '{2026-12-28}');
+do $$ begin
+  perform pg_temp.expect_error($q$ insert into public.reminders (kind) values ('pill') $q$, 'one reminder per kind');
+  perform pg_temp.expect_error($q$ insert into public.pill_checks (user_id, local_date) values ('bbbbbbbb-0000-0000-0000-000000000002', '2026-12-23') $q$, 'cannot check in for someone else');
+  perform pg_temp.expect_error($q$ insert into public.reminders (kind, offset_minutes) values ('pill_nudge', 9999) $q$, 'offset range');
+end $$;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+do $$ begin
+  assert (select count(*) from public.pill_checks) = 0, 'partner cannot read her check-ins';
+  assert (select count(*) from public.reminders) = 0, 'partner cannot read her reminders';
+end $$;
+reset role;

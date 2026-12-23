@@ -35,6 +35,7 @@ export interface SharedPrefs {
   luteal: number;
   partnerButtons: PartnerButton[];
   meterTarget: number;
+  pill?: import('./pill').PillConfig;
 }
 
 export interface PartnerButton {
@@ -88,7 +89,15 @@ export interface Art {
   addedAt: string;
 }
 
-export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art';
+/** One pill check-in (one per day). */
+export interface Dose {
+  date: ISODate;
+  status: 'taken' | 'late' | 'missed';
+  at?: string; // ISO time of the tap
+  note?: string;
+}
+
+export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'dose';
 
 export interface RecordMap {
   period: PeriodRecord;
@@ -99,4 +108,5 @@ export interface RecordMap {
   signal: Signal;
   reward: Reward;
   art: Art;
+  dose: Dose;
 }

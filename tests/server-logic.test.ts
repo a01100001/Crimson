@@ -29,14 +29,24 @@ describe('reminders', () => {
   };
   const nineIstanbul = new Date('2026-12-23T06:30:00Z'); // 09:30 in Istanbul (UTC+3)
   it('uses the local time zone', () => {
-    expect(localParts(nineIstanbul, 'Europe/Istanbul')).toEqual({ date: '2026-12-23', hour: 9 });
+    expect(localParts(nineIstanbul, 'Europe/Istanbul')).toEqual({ date: '2026-12-23', hour: 9, minute: 30 });
     expect(localParts(nineIstanbul, 'Nope/Invalid').hour).toBe(9);
   });
-  it('fires daily once in the right hour', () => {
+  it('fires daily once, inside the window after its time', () => {
     expect(isDue(base, nineIstanbul, []).due).toBe(true);
     expect(isDue({ ...base, last_sent_on: '2026-12-23' }, nineIstanbul, []).due).toBe(false);
     expect(isDue({ ...base, local_time: '10:00' }, nineIstanbul, []).due).toBe(false);
+    expect(isDue({ ...base, local_time: '08:30' }, nineIstanbul, []).due).toBe(false); // window passed
     expect(isDue({ ...base, enabled: false }, nineIstanbul, []).due).toBe(false);
+  });
+  it('pill reminders stop after check-in, respect skip days and offsets', () => {
+    const pill = { ...base, kind: 'pill' as const, local_time: '09:15' };
+    expect(isDue(pill, nineIstanbul, [], false).due).toBe(true);
+    expect(isDue(pill, nineIstanbul, [], true).due).toBe(false);
+    expect(isDue({ ...pill, skip_dates: ['2026-12-23'] }, nineIstanbul, []).due).toBe(false);
+    const nudge = { ...base, kind: 'pill_nudge' as const, local_time: '08:00', offset_minutes: 90 };
+    expect(isDue(nudge, nineIstanbul, [], false).due).toBe(true); // 08:00 + 90 = 09:30
+    expect(isDue({ ...nudge, offset_minutes: 120 }, nineIstanbul, [], false).due).toBe(false);
   });
   it('fires period_soon only when a period starts in offset days', () => {
     const r = { ...base, kind: 'period_soon' as const };

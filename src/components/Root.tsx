@@ -6,6 +6,7 @@ import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
 import { registerServiceWorker, writeSwConfig } from '@/lib/push';
+import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import type { ThemeId } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
@@ -23,7 +24,12 @@ import { applyTheme, readTheme } from './theme';
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
 function Screens() {
-  const { tab, lang, theme, vault, meta, pred, s } = useApp();
+  const { tab, lang, theme, vault, meta, pred, s, prefs } = useApp();
+  // Pill reminders: refresh the server's pill-free days once a day.
+  useEffect(() => {
+    if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
+    void syncPillReminders(meta.userId, prefs.pill, s.pill.reminderLabel).catch(() => undefined);
+  }, [meta, prefs.pill, s.pill.reminderLabel]);
   // Keep the service worker's neutral texts and icon in step with language/theme/disguise.
   useEffect(() => {
     const update = () => {
@@ -86,7 +92,7 @@ export function Root() {
       await vault.sync();
       if (meta.role === 'tracker') {
         const existing = vault.get('prefs', prefsId);
-        await vault.put('prefs', { ...defaultPrefs(), ...(existing ?? {}), defaultCycle: initial.cycle, defaultPeriod: initial.period }, { id: prefsId });
+        await vault.put('prefs', { ...defaultPrefs(), ...(existing ?? {}), defaultCycle: initial.cycle, defaultPeriod: initial.period, ...(initial.pill ? { pill: initial.pill } : {}) }, { id: prefsId });
         if (initial.lastStart) {
           await vault.put('period', { start: initial.lastStart, end: addDays(initial.lastStart, initial.period - 1) }, { naturalKey: initial.lastStart });
         }

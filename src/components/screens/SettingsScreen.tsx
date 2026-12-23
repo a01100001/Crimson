@@ -8,6 +8,9 @@ import { currentPushState, disablePush, enablePush, needsInstallForPush, pushRea
 import { newInviteCode, resetThisDevice } from '@/lib/session';
 import { coupleInfo, sb, supabaseUrl, type CoupleInfo } from '@/lib/supabase';
 import { useApp } from '../AppContext';
+import { defaultPill, isValidTime, SCHEDULES, type PillConfig, type PillType } from '@/lib/pill';
+import { syncPillReminders } from '@/lib/pillSync';
+import { isValidDate } from '@/lib/dates';
 import { TopBar } from '../Chrome';
 import { ThemeCards } from '../ThemeSwitcher';
 
@@ -305,6 +308,94 @@ function LockSettings() {
   );
 }
 
+function PillSettings() {
+  const { s, prefs, savePrefs, meta, today, toast } = useApp();
+  const [c, setC] = useState<PillConfig>(prefs.pill ?? { ...defaultPill(today), enabled: false });
+  const [err, setErr] = useState<string>();
+  const set = (p: Partial<PillConfig>) => setC({ ...c, ...p });
+  const cloud = meta.mode === 'cloud';
+  return (
+    <form
+      className="stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setErr(undefined);
+        if (!isValidDate(c.packStart) || !isValidTime(c.time)) return setErr(s.errors['err.generic']);
+        const clean: PillConfig = { ...c, leaflet: c.leaflet?.slice(0, 4000) };
+        await savePrefs({ pill: clean });
+        try {
+          if (cloud && meta.userId) await syncPillReminders(meta.userId, clean, s.pill.reminderLabel);
+          toast(s.pill.sSaved);
+        } catch (e2) {
+          setErr(errorText(s, e2));
+        }
+      }}
+    >
+      <label className="toggle">
+        <span style={{ fontWeight: 700 }}>{s.pill.sOn}</span>
+        <input type="checkbox" checked={c.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
+      </label>
+      {c.enabled && (
+        <>
+          <label className="field">
+            <span className="small">{s.pill.sType}</span>
+            <select className="input" value={c.type} onChange={(e) => set({ type: e.target.value as PillType })}>
+              {(Object.keys(SCHEDULES) as PillType[]).map((t) => (
+                <option key={t} value={t}>
+                  {s.pill.types[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="row">
+            <label className="field" style={{ flex: 1 }}>
+              <span className="small">{s.pill.sStart}</span>
+              <input className="input" type="date" value={c.packStart} max={today} onChange={(e) => set({ packStart: e.target.value })} />
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              <span className="small">{s.pill.sTime}</span>
+              <input className="input" type="time" value={c.time} onChange={(e) => set({ time: e.target.value })} />
+            </label>
+          </div>
+          <label className="field">
+            <span className="small">{s.pill.sLeaflet}</span>
+            <textarea className="input" maxLength={4000} value={c.leaflet ?? ''} onChange={(e) => set({ leaflet: e.target.value })} />
+            <span className="small">{s.pill.sLeafletHint}</span>
+          </label>
+          {cloud && (
+            <>
+              <label className="toggle">
+                <span>{s.pill.sRemind}</span>
+                <input type="checkbox" checked={c.remind !== false} onChange={(e) => set({ remind: e.target.checked })} />
+              </label>
+              <label className="field">
+                <span className="small">{s.pill.sNudge}</span>
+                <input className="input" type="number" min={0} max={720} step={15} value={c.nudgeAfter ?? 60} onChange={(e) => set({ nudgeAfter: Number(e.target.value) })} />
+              </label>
+              <label className="toggle">
+                <span>{fmt(s.pill.sPartner, { name: prefs.hisName || 'Ata' })}</span>
+                <input type="checkbox" checked={!!c.partnerAlert} onChange={(e) => set({ partnerAlert: e.target.checked })} />
+              </label>
+              {c.partnerAlert && (
+                <label className="field">
+                  <span className="small">{s.pill.sPartnerAfter}</span>
+                  <input className="input" type="number" min={15} max={720} step={15} value={c.partnerAfter ?? 180} onChange={(e) => set({ partnerAfter: Number(e.target.value) })} />
+                </label>
+              )}
+              <span className="small">{s.pill.sPartnerHint}</span>
+              <span className="small">{s.pill.sServer}</span>
+            </>
+          )}
+        </>
+      )}
+      <button type="submit" className="btn">
+        {s.common.save}
+      </button>
+      {err && <span className="error">{err}</span>}
+    </form>
+  );
+}
+
 export function SettingsScreen() {
   const app = useApp();
   const { s, theme, setTheme, lang, setLang, meta, vault, prefs, savePrefs, toast } = app;
@@ -325,6 +416,12 @@ export function SettingsScreen() {
   return (
     <main className="screen">
       <TopBar title={s.settings.title} />
+
+      {meta.role === 'tracker' && (
+        <Section title={s.pill.title}>
+          <PillSettings />
+        </Section>
+      )}
 
       <Section title={s.settings.theme}>
         <ThemeCards value={theme.id} onPick={setTheme} s={s} />

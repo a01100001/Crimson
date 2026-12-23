@@ -3,6 +3,7 @@
 A private, end-to-end encrypted period and cycle tracker for two people:
 she tracks, he gets discreet signals. Next.js PWA + Supabase.
 
+- Pill mode at the centre: pack schedules (21+7, 21+7 placebo, 24+4, 28 continuous, progestin-only), one-tap daily check-in, streak, reminders with a follow-up and an optional heads-up to him, missed/late log, her own leaflet text for missed pills (no medical advice of our own)
 - Cycle prediction on the phone (irregular-cycle aware, learns PMS lead time)
 - Daily log: flow, cramps, body, mood, energy, sleep, cervical mucus, notes
 - Three themes (Moonlight, Sage, Candy) behind a Theme button

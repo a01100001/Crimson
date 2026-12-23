@@ -6,11 +6,13 @@ import { createCouple, joinCouple, rejoinExisting, sendLoginCode, setupLocal, ve
 import { cloudConfigured, coupleInfo } from '@/lib/supabase';
 import type { Role, ThemeId } from '@/lib/types';
 import { ThemeCards } from './ThemeSwitcher';
+import { defaultPill, SCHEDULES, type PillConfig, type PillType } from '@/lib/pill';
 
 export interface Initial {
   lastStart?: string;
   cycle: number;
   period: number;
+  pill?: PillConfig;
 }
 
 type Step = 'welcome' | 'who' | 'mode' | 'email' | 'code' | 'couple' | 'create' | 'invite' | 'join' | 'existing' | 'local' | 'cycle';
@@ -76,6 +78,7 @@ export function Onboarding({
   const [lastStart, setLastStart] = useState(addDays(todayLocal(), -14));
   const [cycle, setCycle] = useState(28);
   const [period, setPeriod] = useState(5);
+  const [pill, setPill] = useState<PillConfig>({ ...defaultPill(todayLocal()), enabled: false });
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -262,7 +265,12 @@ export function Onboarding({
           className="stack"
           onSubmit={(e) => {
             e.preventDefault();
-            onDone(meta, { lastStart: isValidDate(lastStart) ? lastStart : undefined, cycle: Math.min(60, Math.max(18, cycle || 28)), period: Math.min(12, Math.max(2, period || 5)) });
+            onDone(meta, {
+              lastStart: isValidDate(lastStart) ? lastStart : undefined,
+              cycle: Math.min(60, Math.max(18, cycle || 28)),
+              period: Math.min(12, Math.max(2, period || 5)),
+              pill: pill.enabled && isValidDate(pill.packStart) ? pill : undefined,
+            });
           }}
         >
           <h1>{o.cycleTitle}</h1>
@@ -279,10 +287,36 @@ export function Onboarding({
             <span className="small">{o.periodLen}</span>
             <input className="input" type="number" min={2} max={12} value={period} onChange={(e) => setPeriod(Number(e.target.value))} />
           </label>
+          <label className="toggle">
+            <span style={{ fontWeight: 700 }}>{s.pill.sOn}</span>
+            <input type="checkbox" checked={pill.enabled} onChange={(e) => setPill({ ...pill, enabled: e.target.checked })} />
+          </label>
+          {pill.enabled && (
+            <>
+              <label className="field">
+                <span className="small">{s.pill.sType}</span>
+                <select className="input" value={pill.type} onChange={(e) => setPill({ ...pill, type: e.target.value as PillType })}>
+                  {(Object.keys(SCHEDULES) as PillType[]).map((t) => (
+                    <option key={t} value={t}>
+                      {s.pill.types[t]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span className="small">{s.pill.sStart}</span>
+                <input className="input" type="date" max={todayLocal()} value={pill.packStart} onChange={(e) => setPill({ ...pill, packStart: e.target.value })} />
+              </label>
+              <label className="field">
+                <span className="small">{s.pill.sTime}</span>
+                <input className="input" type="time" value={pill.time} onChange={(e) => setPill({ ...pill, time: e.target.value })} />
+              </label>
+            </>
+          )}
           <button type="submit" className="btn">
             {o.finish}
           </button>
-          <button type="button" className="link-btn" onClick={() => onDone(meta, { cycle: 28, period: 5 })}>
+          <button type="button" className="link-btn" onClick={() => onDone(meta, { cycle: 28, period: 5, pill: pill.enabled ? pill : undefined })}>
             {o.dontKnow}
           </button>
         </form>

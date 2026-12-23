@@ -27,7 +27,7 @@ npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJEC
 npx supabase functions deploy send-push calendar-feed reminders
 ```
 `supabase/config.toml` hangi fonksiyonun login istemediğini zaten söylüyor (takvim beslemesi ve cron).
-Sonra **SQL Editor**'da `supabase/cron.sql` dosyasını aç, `<PROJECT_REF>` ve `<CRON_SECRET>` yerlerini doldur, Run. Bu, hatırlatıcıları saatte bir çalıştırır.
+Sonra **SQL Editor**'da `supabase/cron.sql` dosyasını aç, `<PROJECT_REF>` ve `<CRON_SECRET>` yerlerini doldur, Run. Bu, hatırlatıcıları 15 dakikada bir çalıştırır (hap hatırlatıcısı, takip hatırlatıcısı ve sana giden uyarı bu sayede zamanında gelir).
 
 ## 3. Vercel
 1. vercel.com → **Continue with GitHub** → Add New Project → repo'yu seç.
@@ -52,13 +52,16 @@ Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data
 2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+).
 3. Rima'nın telefonu: "I'm tracking my cycle" → "Sync between our two phones" → email + kod → **Start our space** → ortak parola → çıkan davet kodunu not al.
 4. Senin telefonun: "I'm the partner" → aynı akış → **Join with an invite code** → kod + aynı ortak parola.
-5. İkinizde de Settings → **Turn on notifications**. İsterseniz Settings → App lock → Face ID / PIN.
-6. Siluet fotoğrafları: Us → Reveal photos → Add a photo. Fotoğraf telefonda küçültülüp şifrelenir; GitHub'a ya da Vercel'e hiç gitmez.
+5. Rima'nın telefonunda Settings → **Pill**: paket tipi (21+7, 21+7 placebo, 24+4, 28 kesintisiz, mini pill), mevcut paketin ilk hap günü, hap saati. Kutudaki prospektüsün "unutulan hap" kısmını buraya yapıştırmak iyi olur; uygulama kendi tıbbi tavsiyesini vermez, sadece onu gösterir. Sana uyarı gitmesi ("Tell Ata if I still haven't checked in") onun anahtarıdır, varsayılan kapalı.
+6. İkinizde de Settings → **Turn on notifications**. İsterseniz Settings → App lock → Face ID / PIN.
+7. Siluet fotoğrafları: Us → Reveal photos → Add a photo. Fotoğraf telefonda küçültülüp şifrelenir; GitHub'a ya da Vercel'e hiç gitmez.
 
 ## Bilinen sınırlar
 - Ortak parola unutulursa veri geri gelmez (sunucuda anahtar yok, bilerek).
 - Face ID kilidi bir gizlilik ekranı; asıl koruma şifreleme ve telefonun kendi kilidi.
 - iPhone web bildirimlerinde titreşim deseni uygulanmaz; SOS bildirimi yine gelir.
+- Hap hatırlatıcıları için sunucu şunları bilir: hatırlatma saati, hap olmayan günler ve "bugün işaretledi" bilgisi. Neyin hatırlatıldığını bilmez.
+- Hap modunda ovülasyon ve doğurgan günler gösterilmez (kombine haplarda aynı şekilde geçerli değil); ara/placebo günleri "withdrawal bleed" olarak görünür.
 - Takvim paylaşımı açıkken tahmini tarihler (nötr başlıklarla) sunucuda şifresiz durur.
 - Libya Arapçası metinleri Claude yazdı, ana dili Libya Arapçası olan biri kontrol etmedi. En az emin olduğum kelimeler `src/i18n/ar.ts` başında listeli ve satırlarda `// ?` ile işaretli.
 - Ödül maddeleri şimdilik İngilizce; Arapça modda kategoriler çevrili, maddeler İngilizce görünür.

@@ -8,15 +8,23 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Icon } from '../Icon';
 import { Legend } from '../Ring';
+import { packDay, withdrawalDays } from '@/lib/pill';
 
 export function CalendarScreen() {
-  const { s, theme, pred, periods, periodItems, logs, today, settings, meta, vault, go, toast } = useApp();
+  const { s, theme, pred, periods, periodItems, logs, today, settings, meta, vault, go, toast, prefs } = useApp();
+  const pill = prefs.pill?.enabled ? prefs.pill : undefined;
+  const doses = new Map(vault.list('dose').map((d) => [d.data.date, d.data]));
   const isTracker = meta.role === 'tracker';
   const [ym, setYm] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }));
   const [sel, setSel] = useState<ISODate | null>(null);
   const cells = monthGrid(ym.y, ym.m);
   const days = cells.filter((c): c is ISODate => !!c);
-  const marks = useMemo(() => markDays(days, periods, logs, pred, today, settings, 12), [days.join(), periods, logs, pred, today, settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const marks = useMemo(() => {
+    if (!pill) return markDays(days, periods, logs, pred, today, settings, 12);
+    const m = markDays(days, periods, logs, { ...pred, nextStart: undefined, hasData: false }, today, settings);
+    for (const d of withdrawalDays(pill, days[0], days.length)) if (!m.get(d)?.period) m.set(d, { ...(m.get(d) ?? {}), period: 'predicted' });
+    return m;
+  }, [days.join(), periods, logs, pred, today, settings, pill]); // eslint-disable-line react-hooks/exhaustive-deps
   const wd = weekdaysShort(s);
 
   const shift = (n: number) => {
@@ -93,6 +101,7 @@ export function CalendarScreen() {
             m?.ovulation ? s.legend.ovulation : '',
             m?.pms ? s.legend.pms : '',
             m?.logged ? s.calendar.logged : '',
+            pill && doses.get(d) ? `${s.pill.title}: ${doses.get(d)!.status === 'missed' ? s.pill.logMissed : doses.get(d)!.status === 'late' ? s.pill.logLate : s.pill.logTaken}` : '',
           ]
             .filter(Boolean)
             .join(', ');
@@ -102,16 +111,24 @@ export function CalendarScreen() {
               <span className="marks" aria-hidden="true">
                 {m?.ovulation && <span className="mini-dot" style={{ background: theme.ovul }} />}
                 {m?.logged && <span className="mini-dot" style={{ background: m.period === 'actual' ? theme.onAccent : theme.text }} />}
+                {pill && doses.get(d) && <span className="mini-dot" style={{ background: doses.get(d)!.status === 'missed' ? 'transparent' : theme.pms, border: `1.5px solid ${theme.pms}` }} />}
               </span>
             </button>
           );
         })}
       </div>
-      <Legend theme={theme} s={s.legend} />
+      {pill ? (
+        <p className="sub">
+          {s.pill.withdrawal}: <span className="dot" style={{ border: `2px dashed ${theme.period}`, width: 12, height: 12 }} /> · {s.pill.title}: <span className="dot" style={{ background: theme.pms }} />
+        </p>
+      ) : (
+        <Legend theme={theme} s={s.legend} />
+      )}
 
       {sel && (
         <section className="card" aria-label={dateLong(s, sel)}>
           <span className="card-title">{dateLong(s, sel)}</span>
+          {pill && <span className="small" style={{ color: 'inherit' }}>{packDay(pill, sel).kind === 'active' ? s.pill.title : s.pill.withdrawal}</span>}
           {selLog ? (
             <span className="card-body">
               {[

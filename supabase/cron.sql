@@ -7,7 +7,7 @@ create extension if not exists pg_net;
 
 select cron.schedule(
   'dongu-reminders',
-  '0 * * * *',
+  '*/15 * * * *',
   $$
   select net.http_post(
     url := 'https://<PROJECT_REF>.supabase.co/functions/v1/reminders',

@@ -29,7 +29,7 @@ create table public.members (
 create table public.records (
   couple_id uuid not null references public.couples (id) on delete cascade,
   id text not null check (id ~ '^[0-9a-f]{32}$'),
-  kind text not null check (kind in ('period', 'log', 'prefs', 'note', 'moodmsg', 'signal', 'reward', 'art')),
+  kind text not null check (kind in ('period', 'log', 'prefs', 'note', 'moodmsg', 'signal', 'reward', 'art', 'dose')),
   iv text not null check (length(iv) <= 64),
   ct text not null check (length(ct) <= 400000), -- photos for the silhouette are the largest records
   deleted boolean not null default false,
@@ -64,16 +64,30 @@ create table public.calendar_events (
 create table public.reminders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('daily', 'period_soon', 'pms_soon')),
+  -- pill: daily pill time; pill_nudge: follow-up if not checked in;
+  -- pill_partner: heads-up to the other phone if still not checked in (her switch).
+  kind text not null check (kind in ('daily', 'period_soon', 'pms_soon', 'pill', 'pill_nudge', 'pill_partner')),
   label text not null default 'Küçük bir hatırlatma' check (length(label) <= 80),
   local_time time not null default '09:00',
   tz text not null default 'Europe/Istanbul',
   offset_days int not null default 2 check (offset_days between 0 and 14),
+  offset_minutes int not null default 0 check (offset_minutes between 0 and 720),
+  skip_dates date[] not null default '{}', -- e.g. pill-free days, so no reminder is sent
   enabled boolean not null default true,
   last_sent_on date,
   created_at timestamptz not null default now()
 );
 create index reminders_user_idx on public.reminders (user_id);
+create unique index reminders_one_per_kind on public.reminders (user_id, kind);
+
+-- "Checked in today" marks for pill reminders. Only the date: what was
+-- taken stays inside the encrypted records.
+create table public.pill_checks (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  local_date date not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, local_date)
+);
 
 -- ---------------------------------------------------------------- helpers
 
@@ -203,6 +217,7 @@ alter table public.records enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.calendar_events enable row level security;
 alter table public.reminders enable row level security;
+alter table public.pill_checks enable row level security;
 
 -- couples / members: read own couple only; writes happen through RPCs above.
 create policy couples_read on public.couples for select to authenticated using (id = public.my_couple());
@@ -225,7 +240,11 @@ create policy events_rw on public.calendar_events for all to authenticated
 create policy reminders_own on public.reminders for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+create policy pill_checks_own on public.pill_checks for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
 grant select, insert, update on public.records to authenticated;
+grant select, insert, delete on public.pill_checks to authenticated;
 grant select on public.couples, public.members to authenticated;
 grant select, insert, update, delete on public.push_subscriptions, public.calendar_events, public.reminders to authenticated;
 

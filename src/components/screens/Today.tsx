@@ -7,7 +7,9 @@ import { addDays, diffDays, inRange, toUTC, weekdayMon0 } from '@/lib/dates';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Legend, Ring } from '../Ring';
-import { WeatherCard } from '../WeatherCard';
+import { WeatherCard, type PhaseKey } from '../WeatherCard';
+import { PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
+import { packDay, withdrawalDays } from '@/lib/pill';
 
 function greeting(hour: number) {
   return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
@@ -18,10 +20,14 @@ export function Today() {
   const { s, theme, pred, today, prefs, meta, vault, periods, periodItems, logs, go, signals } = app;
   const isTracker = meta.role === 'tracker';
 
-  const inPms = !!pred.pms && inRange(today, pred.pms.start, pred.pms.end);
+  const pill = prefs.pill?.enabled ? prefs.pill : undefined;
+  const pd = pill ? packDay(pill, today) : undefined;
+  // In pill mode the "phase" is the pack, and cycle predictions don't apply.
+  const key: PhaseKey = pd ? (pd.kind === 'active' ? 'pillActive' : 'pillBreak') : pred.phase;
+  const inPms = !pill && !!pred.pms && inRange(today, pred.pms.start, pred.pms.end);
   const name = isTracker ? prefs.hitap : prefs.hisName;
   const hello = fmt(s.today[greeting(new Date().getHours())], { hitap: name || '' }).replace(' ,', ',').replace(' .', '.');
-  const lines = s.today.lines[pred.phase] ?? s.today.lines.unknown;
+  const lines = s.today.lines[key] ?? s.today.lines.unknown;
   const joke = pickForDay(lines, today);
 
   const big = pred.cycleDay ? fmt(s.ring.big, { n: pred.cycleDay }) : '–';
@@ -41,7 +47,13 @@ export function Today() {
   // Week strip: this Monday .. Sunday
   const monday = addDays(today, -weekdayMon0(today));
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const marks = useMemo(() => markDays(week, periods, logs, pred, today, app.settings), [week.join(), periods, logs, pred, today, app.settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const marks = useMemo(() => {
+    if (!pill) return markDays(week, periods, logs, pred, today, app.settings);
+    // Pill mode: real periods + expected withdrawal bleeds, no fertile/ovulation/PMS.
+    const m = markDays(week, periods, logs, { ...pred, nextStart: undefined, hasData: false }, today, app.settings);
+    for (const d of withdrawalDays(pill, week[0], 7)) if (!m.get(d)?.period) m.set(d, { ...(m.get(d) ?? {}), period: 'predicted' });
+    return m;
+  }, [week.join(), periods, logs, pred, today, app.settings, pill]); // eslint-disable-line react-hooks/exhaustive-deps
   const wd = weekdaysShort(s);
 
   const todayLog = logs.find((l) => l.date === today);
@@ -51,7 +63,7 @@ export function Today() {
 
   // Love notes from him: PMS/period days pick from those, other days from "any".
   const notes = vault.list('note').map((n) => n.data);
-  const special = pred.phase === 'menstrual' ? 'period' : inPms ? 'pms' : null;
+  const special = pred.phase === 'menstrual' || pd?.kind === 'break' || pd?.kind === 'placebo' ? 'period' : inPms ? 'pms' : null;
   const pool = special ? notes.filter((n) => n.when === special || n.when === 'any') : notes.filter((n) => n.when === 'any');
   const loveNote = isTracker ? pickForDay(pool, today, 'note') : undefined;
 
@@ -73,7 +85,7 @@ export function Today() {
     app.toast(s.common.saved);
   };
 
-  const tips = s.tips[pred.phase];
+  const tips = s.tips[key];
 
   return (
     <main className="screen">
@@ -84,24 +96,36 @@ export function Today() {
         {!isTracker && <p className="sub">{s.today.partnerTitle}</p>}
       </div>
 
-      <Ring pred={pred} theme={theme} big={big} sub={sub} label={ringLabel} />
-      <Legend theme={theme} s={s.legend} />
+      {pill ? (
+        <>
+          <PillRing cfg={pill} today={today} />
+          {isTracker ? <PillCard cfg={pill} /> : <PartnerPillLine cfg={pill} />}
+          {!isTracker && <div className="card"><span className="card-body">{s.partnerHints[key]}</span></div>}
+          <p className="sub">{s.pill.hideNote}</p>
+        </>
+      ) : (
+        <>
+          <Ring pred={pred} theme={theme} big={big} sub={sub} label={ringLabel} />
+          <Legend theme={theme} s={s.legend} />
+          {isTracker && <PillSetupCard />}
+        </>
+      )}
 
-      {!pred.hasData && !isTracker && <div className="card"><span className="card-body">{s.today.partnerNoData}</span></div>}
+      {!pill && !pred.hasData && !isTracker && <div className="card"><span className="card-body">{s.today.partnerNoData}</span></div>}
 
-      {pred.hasData && pred.phase === 'menstrual' && pred.cycleDay && (
+      {!pill && pred.hasData && pred.phase === 'menstrual' && pred.cycleDay && (
         <div className="card">
           <span className="card-title">{fmt(s.today.periodCardTitle, { n: pred.cycleDay })}</span>
           <span className="card-body">{isTracker ? s.today.periodCardBody : s.partnerHints.menstrual}</span>
         </div>
       )}
-      {pred.hasData && pred.phase === 'late' && pred.lastStart && (
+      {!pill && pred.hasData && pred.phase === 'late' && pred.lastStart && (
         <div className="card">
           <span className="card-title">{fmt(s.today.lateCardTitle, { n: Math.max(1, diffDays(addDays(pred.lastStart, Math.round(pred.avgCycle)), today)) })}</span>
           <span className="card-body">{isTracker ? s.today.lateCardBody : s.partnerHints.late}</span>
         </div>
       )}
-      {pred.hasData && pred.pms && pred.phase !== 'menstrual' && pred.phase !== 'late' && (inPms || diffDays(today, pred.pms.start) <= 4) && diffDays(today, pred.pms.start) >= -10 && (
+      {!pill && pred.hasData && pred.pms && pred.phase !== 'menstrual' && pred.phase !== 'late' && (inPms || diffDays(today, pred.pms.start) <= 4) && diffDays(today, pred.pms.start) >= -10 && (
         <div className="card">
           <span className="card-title">
             {inPms ? s.today.pmsCardTitleNow : fmt(s.today.pmsCardTitle, { n: Math.max(1, diffDays(today, pred.pms.start)) })}
@@ -110,10 +134,10 @@ export function Today() {
           {pred.pmsLearnt && <span className="small" style={{ color: 'inherit', opacity: 0.8 }}>{s.today.pmsLearnt}</span>}
         </div>
       )}
-      {pred.hasData && !isTracker && !['menstrual', 'late'].includes(pred.phase) && !inPms && (
+      {!pill && pred.hasData && !isTracker && !['menstrual', 'late'].includes(pred.phase) && !inPms && (
         <div className="card"><span className="card-body">{s.partnerHints[pred.phase]}</span></div>
       )}
-      {pred.irregular && pred.nextWindow && pred.nextStart && (
+      {!pill && pred.irregular && pred.nextWindow && pred.nextStart && (
         <p className="sub">
           {s.today.irregular} {fmt(s.today.window, { start: dateShort(s, pred.nextStart), from: dateShort(s, pred.nextWindow.start), to: dateShort(s, pred.nextWindow.end) })}
         </p>
@@ -161,7 +185,7 @@ export function Today() {
         })}
       </div>
 
-      <WeatherCard phase={pred.phase} outside={todayLog?.outside} onToggleOutside={isTracker ? toggleOutside : undefined} />
+      <WeatherCard phase={key} outside={todayLog?.outside} onToggleOutside={isTracker ? toggleOutside : undefined} />
 
       {isTracker && (
         <div className="stack">

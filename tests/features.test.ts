@@ -87,3 +87,41 @@ describe('i18n', () => {
     }
   });
 });
+
+import { bleedingOnActiveDays, packDay, packDays, pillStatus, withdrawalDays, type PillConfig } from '@/lib/pill';
+import type { Dose } from '@/lib/types';
+describe('pill mode', () => {
+  const cfg: PillConfig = { enabled: true, type: '21-7', packStart: '2026-12-01', time: '09:00' };
+  it('knows the pack day and the break week', () => {
+    expect(packDay(cfg, '2026-12-01')).toMatchObject({ day: 1, kind: 'active', pillDue: true, pack: 0 });
+    expect(packDay(cfg, '2026-12-21')).toMatchObject({ day: 21, kind: 'active' });
+    expect(packDay(cfg, '2026-12-22')).toMatchObject({ day: 22, kind: 'break', pillDue: false });
+    expect(packDay(cfg, '2026-12-29')).toMatchObject({ day: 1, kind: 'active', pack: 1 });
+    expect(packDay(cfg, '2026-11-30')).toMatchObject({ day: 28, kind: 'break', pack: -1 });
+  });
+  it('supports placebo, 24+4, continuous and progestin-only', () => {
+    expect(packDay({ ...cfg, type: '21-7p' }, '2026-12-22')).toMatchObject({ kind: 'placebo', pillDue: true });
+    expect(packDay({ ...cfg, type: '24-4' }, '2026-12-24')).toMatchObject({ kind: 'active' });
+    expect(packDay({ ...cfg, type: '24-4' }, '2026-12-25')).toMatchObject({ kind: 'placebo' });
+    expect(packDay({ ...cfg, type: '28' }, '2026-12-28')).toMatchObject({ kind: 'active' });
+    expect(withdrawalDays({ ...cfg, type: 'pop' }, '2026-12-01', 60).size).toBe(0);
+    expect(withdrawalDays(cfg, '2026-12-01', 28).size).toBe(7);
+    expect(packDays(cfg, '2026-12-10').map((d) => d.kind).filter((k) => k === 'break')).toHaveLength(7);
+  });
+  it('counts streaks and the last 30 days, skipping break days', () => {
+    const doses: Dose[] = [];
+    for (let i = 1; i <= 21; i++) doses.push({ date: `2026-12-${String(i).padStart(2, '0')}`, status: 'taken' });
+    doses[4].status = 'late';
+    doses[9].status = 'missed';
+    const st = pillStatus(cfg, doses, '2026-12-25'); // break day
+    expect(st.today.pillDue).toBe(false);
+    expect(st.streak).toBe(11); // days 11..21, break days skipped
+    expect(st.last30).toMatchObject({ due: 21, taken: 19, late: 1, missed: 1, notLogged: 0 });
+    const st2 = pillStatus(cfg, [...doses, { date: '2026-12-29', status: 'taken' }], '2026-12-29');
+    expect(st2.takenToday?.status).toBe('taken');
+    expect(st2.streak).toBe(12);
+  });
+  it('flags bleeding on active days', () => {
+    expect(bleedingOnActiveDays(cfg, [{ date: '2026-12-05', flow: 'az' }, { date: '2026-12-23', flow: 'orta' }], '2026-12-25')).toEqual(['2026-12-05']);
+  });
+});

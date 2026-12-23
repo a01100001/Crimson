@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { errorText, fmt } from '@/i18n';
-import type { Phase } from '@/lib/cycle';
 import { advise, geocode, getCity, getWeather, locate, setCity, skyOf, type City, type Weather } from '@/lib/weather';
 import { useApp } from './AppContext';
 
 /** Weather, outfit advice with jokes, and the "hormone forecast" line. */
-export function WeatherCard({ phase, outside, onToggleOutside }: { phase: Phase; outside?: boolean; onToggleOutside?: () => void }) {
+export type PhaseKey = keyof import('@/i18n').Strings['bulletin']['phase'];
+
+export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseKey; outside?: boolean; onToggleOutside?: () => void }) {
   const { s, lang } = useApp();
   const [city, setCityState] = useState<City | undefined>(undefined);
   const [w, setW] = useState<Weather | undefined>();

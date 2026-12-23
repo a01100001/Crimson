@@ -9,14 +9,17 @@ export interface PushPayload {
   l?: string; // neutral label chosen by the user, e.g. "Küçük bir hatırlatma"
 }
 
+export type ReminderKind = 'daily' | 'period_soon' | 'pms_soon' | 'pill' | 'pill_nudge' | 'pill_partner';
 export interface ReminderRow {
   id: string;
   user_id: string;
-  kind: 'daily' | 'period_soon' | 'pms_soon';
+  kind: ReminderKind;
   label: string;
   local_time: string; // HH:MM[:SS]
   tz: string;
   offset_days: number;
+  offset_minutes?: number;
+  skip_dates?: string[];
   enabled: boolean;
   last_sent_on: string | null;
 }
@@ -26,16 +29,16 @@ export interface EventRow {
   starts_on: string;
 }
 
-/** Local calendar date and hour for a time zone, e.g. ("2026-12-23", 9). */
-export function localParts(now: Date, tz: string): { date: string; hour: number } {
+/** Local calendar date, hour and minute for a time zone. */
+export function localParts(now: Date, tz: string): { date: string; hour: number; minute: number } {
   let parts: Intl.DateTimeFormatPart[];
   try {
-    parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+    parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
   } catch {
     return localParts(now, 'Europe/Istanbul');
   }
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) };
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')), minute: Number(get('minute')) };
 }
 
 export function addDaysISO(d: string, n: number): string {
@@ -43,19 +46,29 @@ export function addDaysISO(d: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, day + n)).toISOString().slice(0, 10);
 }
 
+/** The run happens every 15 minutes; a reminder can fire within this window after its time. */
+export const WINDOW_MIN = 45;
+
 /**
- * Should this reminder fire in the current hourly run?
- * - fires once per local day, in the hour of local_time
+ * Should this reminder fire in the current run?
+ * - once per local day, from its time (plus offset_minutes) for up to WINDOW_MIN minutes
+ * - never on skip_dates (pill-free days)
  * - period_soon / pms_soon only when a matching event starts offset_days from today
+ * - pill reminders stop once she has checked in today
  */
-export function isDue(r: ReminderRow, now: Date, events: EventRow[]): { due: boolean; localDate: string } {
-  const { date, hour } = localParts(now, r.tz);
-  const wantHour = Number(r.local_time.slice(0, 2));
-  if (!r.enabled || hour !== wantHour || r.last_sent_on === date) return { due: false, localDate: date };
+export function isDue(r: ReminderRow, now: Date, events: EventRow[], checkedToday = false): { due: boolean; localDate: string } {
+  const { date, hour, minute } = localParts(now, r.tz);
+  const [hh, mm] = r.local_time.split(':').map(Number);
+  const target = hh * 60 + (mm || 0) + (r.kind.startsWith('pill') ? r.offset_minutes ?? 0 : 0);
+  const cur = hour * 60 + minute;
+  const no = { due: false, localDate: date };
+  if (!r.enabled || r.last_sent_on === date || (r.skip_dates ?? []).includes(date)) return no;
+  if (cur < target || cur >= target + WINDOW_MIN) return no;
   if (r.kind === 'daily') return { due: true, localDate: date };
-  const target = addDaysISO(date, r.offset_days);
+  if (r.kind === 'pill' || r.kind === 'pill_nudge' || r.kind === 'pill_partner') return { due: !checkedToday, localDate: date };
+  const want = addDaysISO(date, r.offset_days);
   const kind = r.kind === 'period_soon' ? 'period' : 'pms';
-  return { due: events.some((e) => e.kind === kind && e.starts_on === target), localDate: date };
+  return { due: events.some((e) => e.kind === kind && e.starts_on === want), localDate: date };
 }
 
 /** Tiny in-memory rate limit check: at most `max` signals in the window. */
