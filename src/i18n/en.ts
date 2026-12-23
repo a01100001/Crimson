@@ -61,48 +61,7 @@ export const en = {
     morning: 'Morning, {hitap}.',
     afternoon: 'Hey {hitap}.',
     evening: 'Evening, {hitap}.',
-    // one line per day under the greeting, by phase
-    lines: {
-      menstrual: [
-        'Your uterus is redecorating again. In red. Bold choice.',
-        'Another month, another tiny would-be human politely evicted. Condolences to nobody.',
-        'You are currently bleeding and still nicer than most people. Remarkable.',
-        'Rare steak, red wine, bleeding for days. You are basically a vampire with better skin.',
-        'Today the crime scene is internal. Rest. Let Ata do the cleaning for once.',
-      ],
-      follicular: [
-        'Hormones are on your side this week. Use them for good. Or chaos. Both valid.',
-        'Energy is coming back. Try not to fix everyone’s life at once.',
-        'This is the part of the month where you like people. Enjoy it while it lasts.',
-      ],
-      ovulation: [
-        'You are ovulating. Biologically, you are the most dangerous person in the building.',
-        'Peak fertility. Ata has been advised to stay calm and keep his trousers on. Probably.',
-        'Your body is sending invitations. Read the RSVP carefully.',
-      ],
-      luteal: [
-        'Luteal phase. Your patience is on a payment plan.',
-        'PMS is on its way. Ata has been notified and is quietly hiding the knives.',
-        'You are not irrational. Everyone else is just being extremely stupid this week.',
-        'Snacks are not a want right now. They are a constitutional right.',
-      ],
-      late: [
-        'Late. Don’t panic. Or panic a little. This app is not a doctor, it’s just nosy.',
-        'Running late. Stress shifts cycles too. If it drags on, a doctor beats a calendar.',
-      ],
-      unknown: ['Log a couple of cycles and I’ll start being annoyingly accurate.'],
-      pillActive: [
-        'Pill day. Tiny tablet, huge responsibility. Like a hamster, but chemical.',
-        'One pill a day keeps the tiny dictators away.',
-        'Swallow it, tap the button, carry on being terrifyingly competent.',
-        'Today’s pill is doing the heavy lifting so neither of you has to think about nappies.',
-      ],
-      pillBreak: [
-        'Pill-free day. Your uterus gets a short holiday and, as usual, spends it in red.',
-        'Break week. The bleeding is a scheduled performance, not a plot twist.',
-        'No pill today. Enjoy the one week a month you’re allowed to forget something.',
-      ],
-    },
+    // the daily joke comes from src/data/jokes.json (678-joke cycle)
     pmsCardTitle: 'PMS could start in {n} days',
     pmsCardTitleNow: 'PMS window is open',
     pmsCardBody: 'Keep the weekend light. Hide anything breakable. Including Ata’s ego.',
@@ -428,7 +387,7 @@ export const en = {
     pPhotosSub: 'Each time she fills you in, the next photo is revealed. Photos are encrypted on your phone; only the two of you can see them.',
     pAddPhoto: 'Add a photo',
     pButtonLabel: 'Button text',
-    kinds: { kiss: 'A kiss', note: 'A note', sos: 'Hug SOS. Go home.', claim: 'She’s collecting: {reward}' },
+    kinds: { jokes: 'The jokes ran out. Time to write new ones.', jokesLow: 'The jokes are running low.', kiss: 'A kiss', note: 'A note', sos: 'Hug SOS. Go home.', claim: 'She’s collecting: {reward}' },
     localOnly: 'Only on this phone, so nothing is sent. Turn on sync to reach him.',
     pName: 'Your name',
     target: 'Kisses needed to fill you in',
@@ -629,12 +588,21 @@ export const en = {
     version: 'Version {v}',
   },
 
+  jokes: {
+    doneTitle: 'Her jokes ran out',
+    doneBody: '{her} has now seen all {total} jokes, so they started again from the top (round {round}). Time to find some new ones.',
+    lowTitle: 'Jokes running low',
+    lowBody: 'Only {n} new jokes left for {her} before they start over from the top. Good time to write some more.',
+    ack: 'Got it',
+  },
+
   push: {
     signal: 'New sign',
     gift: 'Something is waiting for you',
     sos: 'Come home',
     claim: 'Someone is collecting',
     reminder: 'A little reminder',
+    jokes: 'Time for something new',
   },
 
   errors: {

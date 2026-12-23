@@ -2,7 +2,6 @@
 import { useMemo } from 'react';
 import { dateShort, fmt, weekdaysShort } from '@/i18n';
 import { applyFlow, findPatterns, markDays } from '@/lib/cycle';
-import { pickForDay } from '@/lib/content';
 import { addDays, diffDays, inRange, toUTC, weekdayMon0 } from '@/lib/dates';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
@@ -10,6 +9,8 @@ import { Legend, Ring } from '../Ring';
 import { WeatherCard, type PhaseKey } from '../WeatherCard';
 import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
 import { DaySheet } from './PillHistory';
+import { pickForDay } from '@/lib/content';
+import { DailyJoke, JokesCard } from '../Jokes';
 import { useState } from 'react';
 import { packDay, withdrawalDays } from '@/lib/pill';
 
@@ -31,8 +32,6 @@ export function Today() {
   const inPms = !pill && !!pred.pms && inRange(today, pred.pms.start, pred.pms.end);
   const name = isTracker ? prefs.hitap : prefs.hisName;
   const hello = fmt(s.today[greeting(new Date().getHours())], { hitap: name || '' }).replace(' ,', ',').replace(' .', '.');
-  const lines = s.today.lines[key] ?? s.today.lines.unknown;
-  const joke = pickForDay(lines, today);
 
   const big = pred.cycleDay ? fmt(s.ring.big, { n: pred.cycleDay }) : '–';
   const sub = !pred.hasData
@@ -96,9 +95,10 @@ export function Today() {
       <TopBar />
       <div className="stack" style={{ gap: 4 }}>
         <h1>{hello}</h1>
-        {joke && isTracker && <p className="sub">{joke}</p>}
+        {isTracker && <DailyJoke phase={key} />}
         {!isTracker && <p className="sub">{s.today.partnerTitle}</p>}
       </div>
+      {!isTracker && <JokesCard phase={key} />}
 
       {pill ? (
         <>

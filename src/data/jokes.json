@@ -1,0 +1,4074 @@
+{
+ "version": 1,
+ "note": "678 jokes, shown one a day in this order (only those that fit the day). After the last one, it starts over from the top and Ata gets a heads-up. Keep ids stable; add new ones at the end.",
+ "items": [
+  {
+   "id": "j001",
+   "phase": "any",
+   "en": "You’re the kind of tired that coffee just laughs at.",
+   "ar": "إنتي من نوع التعب اللي القهوة تضحك عليه."
+  },
+  {
+   "id": "j002",
+   "phase": "pillBreak",
+   "en": "Holiday from the pill, not from the snacks.",
+   "ar": "عطلة من الحبّة، مش من الحلويات."
+  },
+  {
+   "id": "j003",
+   "phase": "any",
+   "en": "Bad hair days are just your hair expressing itself. Let it speak.",
+   "ar": "أيام الشعر الخايب هي شعرك يعبّر عن روحه. خلّيه يتكلم."
+  },
+  {
+   "id": "j004",
+   "phase": "any",
+   "en": "{him} believes the dishwasher loads itself. Religion is a personal matter.",
+   "ar": "{him} يآمن إن غسالة الماعون تعبّي روحها. الدين مسألة شخصية."
+  },
+  {
+   "id": "j005",
+   "phase": "any",
+   "en": "{him} has been trained to answer \"does this look okay?\" correctly within two seconds.",
+   "ar": "{him} تدرّب يجاوب على \"يبان باهي؟\" صح في ثانيتين."
+  },
+  {
+   "id": "j006",
+   "phase": "luteal",
+   "en": "Mood swings: free rollercoaster, no height restriction.",
+   "ar": "تقلب المزاج: ملاهي ببلاش، من غير شرط طول."
+  },
+  {
+   "id": "j007",
+   "phase": "any",
+   "en": "{him}’s best quality is that he married up.",
+   "ar": "أحسن صفة في {him} إنه تزوّج فوق مستواه."
+  },
+  {
+   "id": "j008",
+   "phase": "ovulation",
+   "en": "Ovulation: the hormonal equivalent of a great hair day.",
+   "ar": "التبويض: المعادل الهرموني لنهار الشعر الباهي."
+  },
+  {
+   "id": "j009",
+   "phase": "any",
+   "en": "Normalise saying \"I’m tired\" without explaining why. You’re a human, not a report.",
+   "ar": "خلّي \"أنا تعبانة\" عادية من غير شرح. إنتي إنسانة مش تقرير."
+  },
+  {
+   "id": "j010",
+   "phase": "pillBreak",
+   "en": "This week your body is in charge of the drama. You’re in charge of the remote.",
+   "ar": "هالأسبوع جسمك مسؤول على الدراما. وإنتي مسؤولة على الريموت."
+  },
+  {
+   "id": "j011",
+   "phase": "pillBreak",
+   "en": "A few pill-free days, then back to business. Like a very small summer.",
+   "ar": "كم يوم بدون حبّة، وبعدها نرجعوا للخدمة. كيف صيف صغير هلبا."
+  },
+  {
+   "id": "j012",
+   "phase": "pillActive",
+   "en": "Swallow your pill like you swallow your opinions in meetings. Quickly and with dignity.",
+   "ar": "ابلعي حبّتك كيف تبلعي رأيك في الاجتماعات. بسرعة وبكرامة."
+  },
+  {
+   "id": "j013",
+   "phase": "any",
+   "en": "Men fear commitment. You fear the last slice being gone. Valid.",
+   "ar": "الرجالة يخافوا من الالتزام. إنتي تخافي إن آخر قطعة تخلص. مبرّر."
+  },
+  {
+   "id": "j014",
+   "phase": "any",
+   "en": "{him} is legally your emotional support human. Use him.",
+   "ar": "{him} قانونياً إنسان الدعم النفسي متاعك. استعمليه."
+  },
+  {
+   "id": "j015",
+   "phase": "pillBreak",
+   "en": "Withdrawal bleed in progress. Please hold. Your call is important to us.",
+   "ar": "نزيف الانسحاب قيد التنفيذ. استني من فضلك. مكالمتك مهمة عندنا."
+  },
+  {
+   "id": "j016",
+   "phase": "pillBreak",
+   "en": "Break week tip: if it’s warm, soft or chocolate, it’s approved.",
+   "ar": "نصيحة أسبوع الراحة: لو سخون أو ناعم أو شوكولاتة، موافقين عليه."
+  },
+  {
+   "id": "j017",
+   "phase": "any",
+   "en": "Women don’t nag. They give repeat reminders to people who ignore the first one.",
+   "ar": "النساء ما ينقّوش. يعاودوا التذكير للي يطنّشوا أول مرة."
+  },
+  {
+   "id": "j018",
+   "phase": "any",
+   "en": "Strong women don’t wait for applause. They wait for the kettle.",
+   "ar": "النساء القويات ما يستنوش التصفيق. يستنوا البرّاد يغلي."
+  },
+  {
+   "id": "j019",
+   "phase": "any",
+   "en": "{him} said \"I’ll be ready in five minutes\". Make dinner. Plant a tree. Learn French.",
+   "ar": "{him} قال \"خمس دقايق ونكون جاهز\". اطيبي العشا. ازرعي شجرة. اتعلمي الفرنسي."
+  },
+  {
+   "id": "j020",
+   "phase": "luteal",
+   "en": "This week, sleep is your only friend and it keeps leaving early.",
+   "ar": "هالأسبوع النوم صاحبك الوحيد ويمشي بكري."
+  },
+  {
+   "id": "j021",
+   "phase": "pillActive",
+   "en": "Pill day again. Consistency is sexy.",
+   "ar": "يوم حبّة من جديد. الالتزام جذاب."
+  },
+  {
+   "id": "j022",
+   "phase": "pillActive",
+   "en": "Don’t overthink it. Swallow it. Tap it. Go be brilliant.",
+   "ar": "ما تفكريش هلبا. ابلعيها. اضغطي. امشي كوني رائعة."
+  },
+  {
+   "id": "j023",
+   "phase": "any",
+   "en": "Being an adult is mostly saying \"I need to drink more water\" and not doing it.",
+   "ar": "إنك تكوني كبيرة أغلبه تقولي \"لازم نشرب ماء أكثر\" وما تديريش."
+  },
+  {
+   "id": "j024",
+   "phase": "follicular",
+   "en": "This is the week {him} gets the fun version of you. He should say thank you.",
+   "ar": "هذا الأسبوع اللي {him} ياخذ فيه النسخة الممتعة منك. لازم يقول شكراً."
+  },
+  {
+   "id": "j025",
+   "phase": "any",
+   "en": "Your face when someone says \"it’s just cramps\" should be framed and hung in a museum.",
+   "ar": "وجهك لما حد يقول \"مجرد مغص\" لازم يتعلّق في متحف."
+  },
+  {
+   "id": "j026",
+   "phase": "pillActive",
+   "en": "The pack knows what day it is better than you do. Trust the foil.",
+   "ar": "الشريط يعرف أنهي يوم أحسن منك. ثقي في الألمنيوم."
+  },
+  {
+   "id": "j027",
+   "phase": "any",
+   "en": "{him} has been told the thermostat is yours now. He cried a little.",
+   "ar": "{him} وصله إن المكيّف ولّى متاعك. بكى شوية."
+  },
+  {
+   "id": "j028",
+   "phase": "pillActive",
+   "en": "Every day you take it, a stork somewhere files for unemployment.",
+   "ar": "كل يوم تاخذيها، لقلق في مكان ما يقدّم على إعانة البطالة."
+  },
+  {
+   "id": "j029",
+   "phase": "pillBreak",
+   "en": "Today’s job: rest, bleed, be magnificent. You’re already doing two.",
+   "ar": "خدمة اليوم: ارتاحي، انزفي، كوني رائعة. إنتي تديري في زوز من توا."
+  },
+  {
+   "id": "j030",
+   "phase": "follicular",
+   "en": "This is your \"start a new hobby and abandon it in two weeks\" phase.",
+   "ar": "هاذي مرحلة \"ابدي هواية جديدة وسيبيها بعد أسبوعين\"."
+  },
+  {
+   "id": "j031",
+   "phase": "luteal",
+   "en": "Your fuse is short this week. {him} has been issued a fire extinguisher.",
+   "ar": "فتيلك قصير هالأسبوع. {him} استلم طفاية حريق."
+  },
+  {
+   "id": "j032",
+   "phase": "menstrual",
+   "en": "Your body: \"Let’s lose blood for a week.\" You: \"Fine. But I want cake.\"",
+   "ar": "جسمك: \"خلينا نخسروا دم أسبوع.\" إنتي: \"باهي. بس نبي كيكة.\""
+  },
+  {
+   "id": "j033",
+   "phase": "pillBreak",
+   "en": "The withdrawal bleed is just your body saying \"message received\".",
+   "ar": "نزيف الانسحاب هو جسمك يقول \"الرسالة وصلت\"."
+  },
+  {
+   "id": "j034",
+   "phase": "any",
+   "en": "A good day starts with coffee and ends with someone else doing the dishes.",
+   "ar": "اليوم الباهي يبدا بقهوة ويخلص بحد غيرك يغسل الماعون."
+  },
+  {
+   "id": "j035",
+   "phase": "ovulation",
+   "en": "You’re glowing. Science says it’s hormones. {him} says it’s him.",
+   "ar": "تلمعي. العلم يقول هرمونات. و{him} يقول هو."
+  },
+  {
+   "id": "j036",
+   "phase": "menstrual",
+   "en": "Shark week. Swim with confidence and bite anyone who says \"relax\".",
+   "ar": "أسبوع القرش. اسبحي بثقة وعضّي أي حد يقول \"ارتاحي\"."
+  },
+  {
+   "id": "j037",
+   "phase": "any",
+   "en": "Your heart is soft. Your boundaries are not. Perfect combo.",
+   "ar": "قلبك ناعم. وحدودك لا. خلطة مثالية."
+  },
+  {
+   "id": "j038",
+   "phase": "pillActive",
+   "en": "The pill: smaller than your worries, bigger than your excuses.",
+   "ar": "الحبّة: أصغر من همومك وأكبر من أعذارك."
+  },
+  {
+   "id": "j039",
+   "phase": "pillBreak",
+   "en": "The bleed came right on time. Your body has better punctuality than the airline.",
+   "ar": "النزيف جا في موعده. جسمك منضبط أكثر من شركة الطيران."
+  },
+  {
+   "id": "j040",
+   "phase": "any",
+   "en": "You can be calm and still be a storm. Ask any weather report.",
+   "ar": "تقدري تكوني هادية وعاصفة في نفس الوقت. اسألي النشرة الجوية."
+  },
+  {
+   "id": "j041",
+   "phase": "luteal",
+   "en": "Your patience left the building. It took the car.",
+   "ar": "صبرك طلع من العمارة. وخذا السيارة."
+  },
+  {
+   "id": "j042",
+   "phase": "pillActive",
+   "en": "You’re the CEO of birth control in this house. Excellent leadership.",
+   "ar": "إنتي مديرة منع الحمل في هالحوش. قيادة ممتازة."
+  },
+  {
+   "id": "j043",
+   "phase": "pillBreak",
+   "en": "Break week. The bleeding is a scheduled performance, not a plot twist.",
+   "ar": "أسبوع الراحة. النزيف عرض في موعده، مش مفاجأة."
+  },
+  {
+   "id": "j044",
+   "phase": "luteal",
+   "en": "Prepare the hot water bottle, the snacks and an escape route for {him}.",
+   "ar": "جهزي الكيس السخون والحلويات وطريق هروب لـ{him}."
+  },
+  {
+   "id": "j045",
+   "phase": "pillBreak",
+   "en": "Withdrawal bleed: a period wearing a disguise. Same red outfit though.",
+   "ar": "نزيف الانسحاب: دورة متنكرة. بس نفس اللبسة الحمرا."
+  },
+  {
+   "id": "j046",
+   "phase": "pillBreak",
+   "en": "Break week is basically a red-themed spa retreat with fewer cucumbers.",
+   "ar": "أسبوع الراحة في الأصل منتجع بلون أحمر بخيار أقل."
+  },
+  {
+   "id": "j047",
+   "phase": "pillActive",
+   "en": "The blister is a little map of your month. Today’s stop: here. Tap it.",
+   "ar": "الشريط خريطة صغيرة لشهرك. محطة اليوم: هنا. اضغطي."
+  },
+  {
+   "id": "j048",
+   "phase": "any",
+   "en": "Sometimes you just need to lie on the floor and reconsider everything. Very normal.",
+   "ar": "ساعات يلزمك ترقدي على الأرض وتعاودي تفكري في كل شي. عادي جداً."
+  },
+  {
+   "id": "j049",
+   "phase": "menstrual",
+   "en": "Period day: the only time \"I’m bleeding\" is a perfectly normal sentence.",
+   "ar": "يوم الدورة: الوقت الوحيد اللي \"أنا ننزف\" جملة عادية جداً."
+  },
+  {
+   "id": "j050",
+   "phase": "any",
+   "en": "Some days you’re a queen. Some days you’re a blanket burrito. Both rule.",
+   "ar": "أيام إنتي ملكة. وأيام إنتي ملفوفة في بطانية. الزوز تحكم."
+  },
+  {
+   "id": "j051",
+   "phase": "any",
+   "en": "Some people do yoga. You do sighing. Both are breathing exercises.",
+   "ar": "ناس تدير يوغا. إنتي تديري تنهيد. الزوز تمارين تنفس."
+  },
+  {
+   "id": "j052",
+   "phase": "pillActive",
+   "en": "Your future self is clapping. Slowly. Like in a film.",
+   "ar": "إنتي في المستقبل تصفّقي. بالشوية. كيف في فيلم."
+  },
+  {
+   "id": "j053",
+   "phase": "follicular",
+   "en": "Follicular phase: the honeymoon period of your cycle.",
+   "ar": "المرحلة الجريبية: شهر العسل متاع دورتك."
+  },
+  {
+   "id": "j054",
+   "phase": "follicular",
+   "en": "Your face this week: rested. Your attitude: still fabulous.",
+   "ar": "وجهك هالأسبوع: مرتاح. وشخصيتك: لتوا رائعة."
+  },
+  {
+   "id": "j055",
+   "phase": "late",
+   "en": "Your period has clearly gone out for milk. It’ll be back. Probably.",
+   "ar": "الدورة واضح طلعت تشري حليب. بترجع. غالباً."
+  },
+  {
+   "id": "j056",
+   "phase": "any",
+   "en": "Whatever happens, your eyeliner is on your side.",
+   "ar": "أي حاجة تصير، الآيلاينر معاك."
+  },
+  {
+   "id": "j057",
+   "phase": "any",
+   "en": "{him} thinks he can read you like a book. He’s still on the cover.",
+   "ar": "{him} يحسب روحه يقراك كيف كتاب. لتوا على الغلاف."
+  },
+  {
+   "id": "j058",
+   "phase": "ovulation",
+   "en": "You are ovulating. Biologically, you are the most dangerous person in the building.",
+   "ar": "إنتي في التبويض. بيولوجياً، إنتي أخطر واحدة في العمارة."
+  },
+  {
+   "id": "j059",
+   "phase": "pillActive",
+   "en": "A pill a day and the nursery stays a home office.",
+   "ar": "حبّة كل يوم والدار تبقى مكتب مش غرفة صغار."
+  },
+  {
+   "id": "j060",
+   "phase": "menstrual",
+   "en": "Bleeding is your body’s way of saying \"not pregnant, carry on\".",
+   "ar": "النزيف طريقة جسمك يقول \"مش حامل، كمّلي\"."
+  },
+  {
+   "id": "j061",
+   "phase": "pillActive",
+   "en": "Pill day. Tiny tablet, huge responsibility. Like a hamster, but chemical.",
+   "ar": "يوم حبّة. حبّة صغيرة ومسؤولية كبيرة."
+  },
+  {
+   "id": "j062",
+   "phase": "any",
+   "en": "Be kind to your body. It’s been through a lot, mostly because of you and cheese.",
+   "ar": "كوني لطيفة مع جسمك. عدّى بهلبا حاجات، أغلبها بسببك وبسبب الجبنة."
+  },
+  {
+   "id": "j063",
+   "phase": "any",
+   "en": "Your body runs a monthly blood drive with no biscuits at the end. Outrageous.",
+   "ar": "جسمك يدير حملة تبرع بالدم كل شهر وما فيش بسكويت في الآخر. فضيحة."
+  },
+  {
+   "id": "j064",
+   "phase": "any",
+   "en": "Your blood type is \"dark chocolate, positive\".",
+   "ar": "فصيلة دمك \"شوكولاتة كحلة موجب\"."
+  },
+  {
+   "id": "j065",
+   "phase": "pillActive",
+   "en": "No pill, no peace. Pill, peace. Simple maths.",
+   "ar": "ما فيش حبّة، ما فيش راحة. حبّة، راحة. حساب بسيط."
+  },
+  {
+   "id": "j066",
+   "phase": "pillActive",
+   "en": "The pill: because \"we’ll see what happens\" is not a family plan.",
+   "ar": "الحبّة: لأن \"نشوفوا شن يصير\" مش خطة عائلية."
+  },
+  {
+   "id": "j067",
+   "phase": "any",
+   "en": "Fun fact: \"I’m fine\" is the most dangerous sentence in any language.",
+   "ar": "معلومة: \"أنا باهية\" أخطر جملة في كل اللغات."
+  },
+  {
+   "id": "j068",
+   "phase": "ovulation",
+   "en": "Ovulation week: when you look in the mirror and say \"yes, her\".",
+   "ar": "أسبوع التبويض: لما تطلّي في المراية وتقولي \"إيه، هاذي\"."
+  },
+  {
+   "id": "j069",
+   "phase": "any",
+   "en": "You glow differently when you’ve had a good nap.",
+   "ar": "تلمعي بطريقة تانية لما ترقدي قيلولة باهية."
+  },
+  {
+   "id": "j070",
+   "phase": "any",
+   "en": "If your day is a mess, at least it’s a beautiful mess with good eyebrows.",
+   "ar": "لو نهارك فوضى، على الأقل فوضى حلوة بحواجب باهية."
+  },
+  {
+   "id": "j071",
+   "phase": "any",
+   "en": "You are a goddess. A slightly hungry goddess. Feed accordingly.",
+   "ar": "إنتي إلهة. إلهة جيعانة شوية. أكّلوها على هالأساس."
+  },
+  {
+   "id": "j072",
+   "phase": "pillActive",
+   "en": "Today’s medicine: one tablet and a lot of attitude.",
+   "ar": "دوا اليوم: حبّة وحدة وهلبا شخصية."
+  },
+  {
+   "id": "j073",
+   "phase": "any",
+   "en": "You are a fine blend of sugar, spice and justified rage.",
+   "ar": "إنتي خلطة فاخرة من سكر وبهارات وغضب مبرّر."
+  },
+  {
+   "id": "j074",
+   "phase": "follicular",
+   "en": "You feel lighter. Literally. The bloat has packed its bags.",
+   "ar": "حاسة روحك أخف. حرفياً. الانتفاخ لمّ شنطته."
+  },
+  {
+   "id": "j075",
+   "phase": "menstrual",
+   "en": "Today the crime scene is internal. Rest. Let {him} do the cleaning for once.",
+   "ar": "مسرح الجريمة اليوم داخلي. ارتاحي، وخلّي {him} ينظّف مرة في حياته."
+  },
+  {
+   "id": "j076",
+   "phase": "pillActive",
+   "en": "You’ve done harder things than this before breakfast. Like talking to people.",
+   "ar": "درتي حاجات أصعب من هذا قبل الفطور. كيف الكلام مع الناس."
+  },
+  {
+   "id": "j077",
+   "phase": "pillActive",
+   "en": "Remember: same time every day keeps things simple. The app does the remembering.",
+   "ar": "تفكّري: نفس الوقت كل يوم يخلّي الحاجة بسيطة. والتطبيق هو اللي يتفكر."
+  },
+  {
+   "id": "j078",
+   "phase": "late",
+   "en": "Late. {him} has been told to be extra nice and ask zero questions.",
+   "ar": "متأخرة. {him} قالوله يكون لطيف زيادة وما يسألش ولا سؤال."
+  },
+  {
+   "id": "j079",
+   "phase": "any",
+   "en": "{him} has a secret: he’s scared of you. Healthy relationship.",
+   "ar": "{him} عنده سر: يخاف منك. علاقة صحية."
+  },
+  {
+   "id": "j080",
+   "phase": "pillActive",
+   "en": "You have a system. The system has a button. Press it.",
+   "ar": "عندك نظام. والنظام عنده زر. اضغطيه."
+  },
+  {
+   "id": "j081",
+   "phase": "pillActive",
+   "en": "The pill and you have an understanding: you show up, it does the rest.",
+   "ar": "إنتي والحبّة عندكم اتفاق: إنتي تجي، وهي تدير الباقي."
+  },
+  {
+   "id": "j082",
+   "phase": "luteal",
+   "en": "This week you’re 40% chocolate and 60% side-eye.",
+   "ar": "هالأسبوع إنتي ٤٠٪ شوكولاتة و٦٠٪ نظرة جانبية."
+  },
+  {
+   "id": "j083",
+   "phase": "luteal",
+   "en": "This week, \"I’m fine\" means \"please bring carbohydrates\".",
+   "ar": "هالأسبوع، \"أنا باهية\" معناها \"جيبولي نشويات من فضلكم\"."
+  },
+  {
+   "id": "j084",
+   "phase": "any",
+   "en": "You can do hard things. You can also lie down after. That’s the deal.",
+   "ar": "تقدري تديري حاجات صعبة. وتقدري ترقدي بعدها. هذا الاتفاق."
+  },
+  {
+   "id": "j085",
+   "phase": "any",
+   "en": "Your uterus has more drama per month than most television channels.",
+   "ar": "الرحم عندك فيه دراما في الشهر أكثر من أغلب القنوات."
+  },
+  {
+   "id": "j086",
+   "phase": "menstrual",
+   "en": "Today you are not a morning person, an afternoon person or an evening person. You’re a bed person.",
+   "ar": "اليوم إنتي مش إنسانة صباحية ولا عشية ولا ليلية. إنتي إنسانة فراش."
+  },
+  {
+   "id": "j087",
+   "phase": "any",
+   "en": "Sleep is just free therapy with blankets.",
+   "ar": "النوم علاج ببلاش ببطانية."
+  },
+  {
+   "id": "j088",
+   "phase": "menstrual",
+   "en": "Your uterus is a tiny angry chef throwing pans around. Order takeaway.",
+   "ar": "الرحم طبّاخ صغير زعفان يرمي في الطناجر. اطلبي أكل من برّا."
+  },
+  {
+   "id": "j089",
+   "phase": "any",
+   "en": "You are not behind in life. Life is just slow to catch up with you.",
+   "ar": "إنتي مش متأخرة في الحياة. الحياة هي اللي بطيئة تلحقك."
+  },
+  {
+   "id": "j090",
+   "phase": "pillBreak",
+   "en": "Withdrawal bleed: the encore nobody asked for, but it always comes.",
+   "ar": "نزيف الانسحاب: الإعادة اللي ما حد طلبها، بس ديما تجي."
+  },
+  {
+   "id": "j091",
+   "phase": "luteal",
+   "en": "Snack drawer status: under siege.",
+   "ar": "حالة درج الحلويات: تحت الحصار."
+  },
+  {
+   "id": "j092",
+   "phase": "pillActive",
+   "en": "Fun fact: the pill is smaller than a Tic Tac and more consequential than most meetings.",
+   "ar": "معلومة: الحبّة أصغر من تيك تاك وأهم من أغلب الاجتماعات."
+  },
+  {
+   "id": "j093",
+   "phase": "pillBreak",
+   "en": "This week: less tablet, more tablet of chocolate.",
+   "ar": "هالأسبوع: حبوب أقل، ألواح شوكولاتة أكثر."
+  },
+  {
+   "id": "j094",
+   "phase": "any",
+   "en": "You survived every bad day so far. That’s a 100% success rate. Show-off.",
+   "ar": "عديتي كل الأيام الخايبة لتوا. نسبة نجاح ١٠٠٪. يا متفاخرة."
+  },
+  {
+   "id": "j095",
+   "phase": "any",
+   "en": "Your mood is valid. Your mood is also loud. Both can be true.",
+   "ar": "مزاجك مبرّر. ومزاجك عالي الصوت زادة. الزوز صح."
+  },
+  {
+   "id": "j096",
+   "phase": "ovulation",
+   "en": "Ovulation: when your body has more plans for the weekend than you do.",
+   "ar": "التبويض: لما جسمك عنده خطط للعطلة أكثر منك."
+  },
+  {
+   "id": "j097",
+   "phase": "any",
+   "en": "A clean house is a sign of a wasted life. Tell him that when it’s his turn.",
+   "ar": "الحوش النظيف علامة حياة ضايعة. قوليله هكي لما يجي دوره."
+  },
+  {
+   "id": "j098",
+   "phase": "any",
+   "en": "A warm drink is a hug you can hold.",
+   "ar": "المشروب السخون حضن تقدري تشديه في يدك."
+  },
+  {
+   "id": "j099",
+   "phase": "any",
+   "en": "Fun fact: your uterus is the size of a pear and the attitude of a lion.",
+   "ar": "معلومة: الرحم متاعك قد الأجاصة وعنده شخصية أسد."
+  },
+  {
+   "id": "j100",
+   "phase": "pillBreak",
+   "en": "Pill-free day. Use the spare brain space to remember who annoyed you in 2019.",
+   "ar": "يوم بدون حبّة. استعملي المساحة الزايدة في مخك باش تتفكري منو قلّقك في ٢٠١٩."
+  },
+  {
+   "id": "j101",
+   "phase": "any",
+   "en": "Sometimes the bravest thing you can do is go to bed at nine.",
+   "ar": "ساعات أشجع حاجة تديريها إنك ترقدي الساعة تسعة."
+  },
+  {
+   "id": "j102",
+   "phase": "pillActive",
+   "en": "Your pack has rows like a tiny theatre. Today’s seat is waiting.",
+   "ar": "الشريط فيه صفوف كيف مسرح صغير. كرسي اليوم يستنى."
+  },
+  {
+   "id": "j103",
+   "phase": "pillBreak",
+   "en": "Your body is like an old castle: once a month, a little bit of the walls comes down. Very gothic.",
+   "ar": "جسمك كيف قصر قديم: مرة في الشهر شوية من الحيطان تطيح. قوطي هلبا."
+  },
+  {
+   "id": "j104",
+   "phase": "pillActive",
+   "en": "Every tap on the pack is a tiny high five from your future.",
+   "ar": "كل ضغطة على الشريط تحية صغيرة من مستقبلك."
+  },
+  {
+   "id": "j105",
+   "phase": "unknown",
+   "en": "Feed me logs. I’m hungry. Not as hungry as you on day one, but close.",
+   "ar": "أكّليني تسجيلات. أنا جيعان. مش قدك في اليوم الأول، بس قريب."
+  },
+  {
+   "id": "j106",
+   "phase": "pillActive",
+   "en": "The pack is half done. So is your patience with that one coworker.",
+   "ar": "الشريط نصه خلص. وصبرك على ذاك الزميل زادة."
+  },
+  {
+   "id": "j107",
+   "phase": "pillBreak",
+   "en": "Pill-free days. The bleed is a polite little \"noted\" from your body.",
+   "ar": "أيام بدون حبّة. النزيف \"وصل\" مؤدبة من جسمك."
+  },
+  {
+   "id": "j108",
+   "phase": "pillBreak",
+   "en": "Today you don’t take a pill. You take up the entire sofa.",
+   "ar": "اليوم ما تاخذيش حبّة. تاخذي الكنبة كاملة."
+  },
+  {
+   "id": "j109",
+   "phase": "late",
+   "en": "Late. Don’t panic. Or panic a little. This app is not a doctor, it’s just nosy.",
+   "ar": "متأخرة. ما تخافيش. أو خافي شوية. هالتطبيق مش طبيب، بس فضولي."
+  },
+  {
+   "id": "j110",
+   "phase": "luteal",
+   "en": "Your boobs hurt, your back hurts, your patience hurts. Call it a full-body experience.",
+   "ar": "صدرك يوجعك، ظهرك يوجعك، صبرك يوجعك. سمّيها تجربة جسم كامل."
+  },
+  {
+   "id": "j111",
+   "phase": "menstrual",
+   "en": "Your body is basically a haunted house this week. Blood on the walls, groaning at night.",
+   "ar": "جسمك هالأسبوع كيف حوش مسكون. دم على الحيطان وتأوّه بالليل."
+  },
+  {
+   "id": "j112",
+   "phase": "any",
+   "en": "You are the CEO of your own body. HR is the uterus. HR is angry.",
+   "ar": "إنتي المديرة العامة لجسمك. الموارد البشرية هي الرحم. والموارد البشرية زعفانة."
+  },
+  {
+   "id": "j113",
+   "phase": "pillBreak",
+   "en": "This week your body bleeds and you still get the bills done. Unreasonably competent.",
+   "ar": "هالأسبوع جسمك ينزف وبرغمها تخلّصي الفواتير. كفاءة مش منطقية."
+  },
+  {
+   "id": "j114",
+   "phase": "pillBreak",
+   "en": "Break week. If anyone asks you for anything, the answer is \"after the bleed\".",
+   "ar": "أسبوع الراحة. لو حد طلب منك حاجة، الجواب \"بعد النزيف\"."
+  },
+  {
+   "id": "j115",
+   "phase": "any",
+   "en": "You are the reason someone smiles at their phone today. Probably him. He’s soft.",
+   "ar": "إنتي السبب اللي حد يبتسم لتليفونه اليوم. غالباً هو. حنين."
+  },
+  {
+   "id": "j116",
+   "phase": "any",
+   "en": "There’s nothing a warm shower, a cold drink and a hot man can’t improve. Two out of three are in stock.",
+   "ar": "ما فيش حاجة ما يصلّحهاش دوش سخون ومشروب بارد وراجل حلو. اتنين من ثلاثة متوفرين."
+  },
+  {
+   "id": "j117",
+   "phase": "any",
+   "en": "You don’t need to be productive today. You exist, and that’s frankly a lot.",
+   "ar": "ما يلزمكش تكوني منتجة اليوم. إنتي موجودة، وهذا هلبا بصراحة."
+  },
+  {
+   "id": "j118",
+   "phase": "pillActive",
+   "en": "The pill fits in your hand. So does the remote. One of them is more important today.",
+   "ar": "الحبّة تدخل في يدك. والريموت زادة. واحد فيهم أهم اليوم."
+  },
+  {
+   "id": "j119",
+   "phase": "pillActive",
+   "en": "Hormones handled. Everything else is negotiable.",
+   "ar": "الهرمونات تحت السيطرة. الباقي قابل للتفاوض."
+  },
+  {
+   "id": "j120",
+   "phase": "any",
+   "en": "Stop apologising for things that aren’t your fault. Save it for when you eat his chips.",
+   "ar": "بطّلي تعتذري على حاجات مش غلطتك. خلّيها لما تاكلي شيبسه."
+  },
+  {
+   "id": "j121",
+   "phase": "late",
+   "en": "A few days late. Your body is not a train timetable, even if it pretends to be.",
+   "ar": "كم يوم تأخير. جسمك مش جدول قطارات، حتى لو يتصرف كأنه."
+  },
+  {
+   "id": "j122",
+   "phase": "late",
+   "en": "Still waiting. Stress makes it later, so stop staring at the calendar.",
+   "ar": "لتوا نستنوا. التوتر يأخّرها أكثر، فبطّلي تطلّي في التقويم."
+  },
+  {
+   "id": "j123",
+   "phase": "any",
+   "en": "Being married to you is like owning a cat that loves you but might knock everything off the table.",
+   "ar": "الزواج بيك كيف إنك تربي قطوسة تحبك بس ممكن تطيّح كل شي من الطاولة."
+  },
+  {
+   "id": "j124",
+   "phase": "pillBreak",
+   "en": "The pack rests. You rest. The laundry does not. That’s his problem.",
+   "ar": "الشريط يرتاح. وإنتي ترتاحي. والغسيل لا. هاذي مشكلته."
+  },
+  {
+   "id": "j125",
+   "phase": "follicular",
+   "en": "Rebuilding the lining like a construction crew with great music.",
+   "ar": "تعاودي تبني البطانة كيف فريق بناء بموسيقى باهية."
+  },
+  {
+   "id": "j126",
+   "phase": "any",
+   "en": "A good day is when the bra comes off before six.",
+   "ar": "النهار الباهي هو اللي الصدرية تتنحى فيه قبل الستة."
+  },
+  {
+   "id": "j127",
+   "phase": "luteal",
+   "en": "PMS is on its way. {him} has been notified and is quietly hiding the knives.",
+   "ar": "ما قبل الدورة جاية. {him} وصله الخبر وقاعد يخبّي في السكاكين بالشوية."
+  },
+  {
+   "id": "j128",
+   "phase": "luteal",
+   "en": "PMS week: the only time a sad song can ruin a whole afternoon.",
+   "ar": "أسبوع ما قبل الدورة: الوقت الوحيد اللي غناية حزينة تخرّب عشية كاملة."
+  },
+  {
+   "id": "j129",
+   "phase": "ovulation",
+   "en": "This is your \"main character walks in slow motion\" week.",
+   "ar": "هذا أسبوع \"البطلة تمشي بالتصوير البطيء\"."
+  },
+  {
+   "id": "j130",
+   "phase": "any",
+   "en": "The universe has a plan. It just forgot to send you the PDF.",
+   "ar": "الكون عنده خطة. بس نسى يبعتلك الملف."
+  },
+  {
+   "id": "j131",
+   "phase": "any",
+   "en": "Feeling cute. Might delete everyone later.",
+   "ar": "حاسة روحي حلوة. يمكن نمسح الكل بعدين."
+  },
+  {
+   "id": "j132",
+   "phase": "menstrual",
+   "en": "Your heat pad has seen things. It will never tell.",
+   "ar": "الكيس السخون شاف حاجات. عمره ما بيقول."
+  },
+  {
+   "id": "j133",
+   "phase": "any",
+   "en": "Your brain on hormones is a nightclub with no bouncer.",
+   "ar": "مخك تحت الهرمونات ملهى ليلي من غير حارس."
+  },
+  {
+   "id": "j134",
+   "phase": "pillActive",
+   "en": "Today you’re 1 pill closer to the end of the pack and 0 babies closer to anything.",
+   "ar": "اليوم إنتي أقرب بحبّة لآخر الشريط، وبصفر صغار لأي حاجة."
+  },
+  {
+   "id": "j135",
+   "phase": "pillBreak",
+   "en": "Pill-free day. Your uterus gets a short holiday and, as usual, spends it in red.",
+   "ar": "يوم بدون حبّة. الرحم عنده عطلة قصيرة، وكالعادة يقضيها بالأحمر."
+  },
+  {
+   "id": "j136",
+   "phase": "pillActive",
+   "en": "Hormones in a tablet. Science is wild.",
+   "ar": "هرمونات في حبّة. العلم مجنون."
+  },
+  {
+   "id": "j137",
+   "phase": "menstrual",
+   "en": "Your uterus isn’t angry. It’s just very, very disappointed.",
+   "ar": "الرحم مش زعفان. هو بس خايب الظن هلبا هلبا."
+  },
+  {
+   "id": "j138",
+   "phase": "any",
+   "en": "You’re not stubborn. You’re just correct for longer than other people.",
+   "ar": "إنتي مش عنيدة. إنتي بس على حق لمدة أطول من غيرك."
+  },
+  {
+   "id": "j139",
+   "phase": "ovulation",
+   "en": "You’re radiating so much confidence that the cat is impressed.",
+   "ar": "إنتي تشعّي ثقة لدرجة إن القطوس انبهر."
+  },
+  {
+   "id": "j140",
+   "phase": "pillBreak",
+   "en": "Today’s tablet is: none. Today’s chocolate is: plenty.",
+   "ar": "حبّة اليوم: ولا وحدة. شوكولاتة اليوم: هلبا."
+  },
+  {
+   "id": "j141",
+   "phase": "any",
+   "en": "Your bag contains snacks, painkillers, a charger and the solution to everyone’s problems.",
+   "ar": "شنطتك فيها حلويات ومسكّنات وشاحن وحل لمشاكل الكل."
+  },
+  {
+   "id": "j142",
+   "phase": "ovulation",
+   "en": "Peak energy. Peak charm. Peak \"who’s going to stop me?\".",
+   "ar": "قمة الطاقة. قمة الجاذبية. قمة \"منو بيوقفني؟\"."
+  },
+  {
+   "id": "j143",
+   "phase": "follicular",
+   "en": "The bleeding has stopped. The world is your oyster. Or at least your sofa has been freed.",
+   "ar": "النزيف وقف. الدنيا بين يديك. أو على الأقل الكنبة تحررت."
+  },
+  {
+   "id": "j144",
+   "phase": "ovulation",
+   "en": "Hormones are high, standards are higher. Don’t settle for a bad takeaway.",
+   "ar": "الهرمونات عالية، والمعايير أعلى. ما ترضيش بأكل خايب."
+  },
+  {
+   "id": "j145",
+   "phase": "pillActive",
+   "en": "You’re keeping a promise to yourself, one tiny tablet at a time.",
+   "ar": "إنتي تحافظي على وعد لروحك، حبّة صغيرة بعد حبّة."
+  },
+  {
+   "id": "j146",
+   "phase": "unknown",
+   "en": "Log your period and I’ll stop guessing like a weather app in April.",
+   "ar": "سجّلي دورتك ونبطّل نخمّن كيف تطبيق طقس في أبريل."
+  },
+  {
+   "id": "j147",
+   "phase": "any",
+   "en": "{him} is fluent in two languages: English and \"yes, dear\".",
+   "ar": "{him} يتكلم لغتين بطلاقة: الإنجليزي و\"حاضر يا عمري\"."
+  },
+  {
+   "id": "j148",
+   "phase": "follicular",
+   "en": "The uterus has gone quiet. Enjoy the ceasefire.",
+   "ar": "الرحم سكت. استمتعي بالهدنة."
+  },
+  {
+   "id": "j149",
+   "phase": "pillActive",
+   "en": "Pill day: no fanfare needed. But there is confetti. We couldn’t help it.",
+   "ar": "يوم الحبّة: ما يلزمش احتفال. بس فيه كونفيتي. ما قدرناش نمسكوا روحنا."
+  },
+  {
+   "id": "j150",
+   "phase": "luteal",
+   "en": "{him} is advised to agree with everything, including things that haven’t been said yet.",
+   "ar": "{him} ينصحوه يوافق على كل شي، حتى الحاجات اللي لتوا ما تقالتش."
+  },
+  {
+   "id": "j151",
+   "phase": "any",
+   "en": "Life is short. Eat the cake. Then eat his cake.",
+   "ar": "الحياة قصيرة. كولي الكيكة. وبعدها كولي كيكته."
+  },
+  {
+   "id": "j152",
+   "phase": "pillBreak",
+   "en": "The break week is short. Your list of demands for {him} doesn’t have to be.",
+   "ar": "أسبوع الراحة قصير. قائمة طلباتك من {him} ما يلزمهاش تكون قصيرة."
+  },
+  {
+   "id": "j153",
+   "phase": "pillActive",
+   "en": "{him} can’t even remember to water the plant. You remember a pill every day. Just saying.",
+   "ar": "{him} ما يتفكرش حتى يسقي النبتة. وإنتي تتفكري حبّة كل يوم. بس نقول."
+  },
+  {
+   "id": "j154",
+   "phase": "any",
+   "en": "Tell {him} one nice thing he did this week. Watch him glow like a toddler with a sticker.",
+   "ar": "قولي لـ{him} حاجة باهية دارها هالأسبوع. وشوفيه يلمع كيف صغير خذا ستيكر."
+  },
+  {
+   "id": "j155",
+   "phase": "pillActive",
+   "en": "A pill, a pop and a petty little victory dance. Recommended.",
+   "ar": "حبّة، فقعة، ورقصة انتصار صغيرة. ننصحوا بيها."
+  },
+  {
+   "id": "j156",
+   "phase": "pillActive",
+   "en": "The most important tap of the day. Instagram can wait.",
+   "ar": "أهم ضغطة في النهار. الإنستغرام يستنى."
+  },
+  {
+   "id": "j157",
+   "phase": "pillBreak",
+   "en": "Red week. Wear black, act mysterious, eat crisps.",
+   "ar": "أسبوع أحمر. البسي أكحل، ديري روحك غامضة، كولي شيبس."
+  },
+  {
+   "id": "j158",
+   "phase": "late",
+   "en": "Your uterus is fashionably late. Classic diva behaviour.",
+   "ar": "الرحم متأخر بأناقة. تصرف ديفا كلاسيكي."
+  },
+  {
+   "id": "j159",
+   "phase": "any",
+   "en": "{him} has a PhD in apologising for things he doesn’t understand.",
+   "ar": "{him} عنده دكتوراه في الاعتذار على حاجات ما فهمهاش."
+  },
+  {
+   "id": "j160",
+   "phase": "pillBreak",
+   "en": "Seven days of red. Seven days of \"don’t\".",
+   "ar": "سبع أيام حمر. سبع أيام \"لا تقيس\"."
+  },
+  {
+   "id": "j161",
+   "phase": "pillActive",
+   "en": "Take it with water, not with wine. Save the wine for later.",
+   "ar": "خوذيها بالماء، مش بالنبيذ. خلّي النبيذ لبعدين."
+  },
+  {
+   "id": "j162",
+   "phase": "pillBreak",
+   "en": "No pill to take, but you can still take a nap. Strongly encouraged.",
+   "ar": "ما فيش حبّة تاخذيها، بس تقدري تاخذي قيلولة. ننصحوا بقوة."
+  },
+  {
+   "id": "j163",
+   "phase": "pillActive",
+   "en": "Today’s pill is doing the heavy lifting so neither of you has to think about nappies.",
+   "ar": "حبّة اليوم شادّة الحمل التقيل، باش لا إنتي ولا {him} تفكروا في الحفاظات."
+  },
+  {
+   "id": "j164",
+   "phase": "pillBreak",
+   "en": "Break week. {him} has been briefed: hot water bottle, chocolate, silence.",
+   "ar": "أسبوع الراحة. {him} وصله التعليمات: كيس سخون، شوكولاتة، وسكوت."
+  },
+  {
+   "id": "j165",
+   "phase": "follicular",
+   "en": "Your brain is sharp this week. Use it to win the argument you lost last month.",
+   "ar": "مخك حاد هالأسبوع. استعمليه تربحي النقاش اللي خسرتيه الشهر اللي فات."
+  },
+  {
+   "id": "j166",
+   "phase": "pillActive",
+   "en": "Consistency: you have it, the weather doesn’t, {him} is working on it.",
+   "ar": "الالتزام: عندك، الطقس لا، و{him} قاعد يحاول."
+  },
+  {
+   "id": "j167",
+   "phase": "any",
+   "en": "Calories consumed while sad don’t count. That’s science. Probably.",
+   "ar": "السعرات اللي تاكليها وإنتي زعفانة ما تتحسبش. هذا علم. غالباً."
+  },
+  {
+   "id": "j168",
+   "phase": "pillActive",
+   "en": "You remember the pill. {him} remembers where he left his keys about 40% of the time.",
+   "ar": "إنتي تتفكري الحبّة. و{him} يتفكر وين حط مفاتيحه تقريباً ٤٠٪ من الوقت."
+  },
+  {
+   "id": "j169",
+   "phase": "any",
+   "en": "Your uterus has been loyal every month. Annoying, but loyal.",
+   "ar": "الرحم متاعك وفي كل شهر. مزعج، بس وفي."
+  },
+  {
+   "id": "j170",
+   "phase": "luteal",
+   "en": "PMS: Pretty Much Spicy.",
+   "ar": "ما قبل الدورة: حارّة شوية."
+  },
+  {
+   "id": "j171",
+   "phase": "pillActive",
+   "en": "Your pill routine has better discipline than most armies.",
+   "ar": "روتين الحبّة عندك فيه انضباط أكثر من أغلب الجيوش."
+  },
+  {
+   "id": "j172",
+   "phase": "pillBreak",
+   "en": "Break week: your body throws a small red party, and you didn’t even send invitations.",
+   "ar": "أسبوع الراحة: جسمك يدير حفلة حمرا صغيرة، وإنتي حتى ما بعتيش دعوات."
+  },
+  {
+   "id": "j173",
+   "phase": "pillActive",
+   "en": "{him} offers moral support and absolutely nothing else in this pill situation.",
+   "ar": "{him} يقدم دعم معنوي ولا حاجة غيره في موضوع الحبّة."
+  },
+  {
+   "id": "j174",
+   "phase": "pillActive",
+   "en": "Pill day. You’re keeping the timeline exactly how you want it.",
+   "ar": "يوم حبّة. إنتي ماسكة الخط الزمني بالضبط كيف تبيه."
+  },
+  {
+   "id": "j175",
+   "phase": "pillActive",
+   "en": "The pill takes two seconds. Deciding what to eat takes forty minutes. Priorities.",
+   "ar": "الحبّة تاخذ ثانيتين. وتقرير شن تاكلي ياخذ أربعين دقيقة. أولويات."
+  },
+  {
+   "id": "j176",
+   "phase": "pillActive",
+   "en": "The pill is like a tiny umbrella. Better to have it than to get wet.",
+   "ar": "الحبّة كيف مظلة صغيرة. الأحسن تكون عندك من إنك تتبلي."
+  },
+  {
+   "id": "j177",
+   "phase": "any",
+   "en": "You don’t get angry. You get organised about it.",
+   "ar": "إنتي ما تزعفيش. إنتي تتنظمي عليه."
+  },
+  {
+   "id": "j178",
+   "phase": "menstrual",
+   "en": "Day one: the uterus sends its regards. In capital letters.",
+   "ar": "اليوم الأول: الرحم يسلّم عليك. بحروف كبار."
+  },
+  {
+   "id": "j179",
+   "phase": "ovulation",
+   "en": "Ovulation: Mother Nature’s not-so-subtle hint. Ignore at your discretion.",
+   "ar": "التبويض: تلميح الطبيعة اللي مش خفي. طنّشيه على راحتك."
+  },
+  {
+   "id": "j180",
+   "phase": "menstrual",
+   "en": "The Red Wedding, but it’s just you, a heat pad and a family-size chocolate bar.",
+   "ar": "العرس الأحمر، بس إنتي وكيس سخون ولوح شوكولاتة عائلي."
+  },
+  {
+   "id": "j181",
+   "phase": "any",
+   "en": "Women invented multitasking because someone had to bleed, work and still remember everyone’s birthday.",
+   "ar": "النساء اخترعوا تعدد المهام لأن لازم حد ينزف ويخدم ويتفكر أعياد ميلاد الكل."
+  },
+  {
+   "id": "j182",
+   "phase": "pillActive",
+   "en": "That little pill is the reason {him} can sleep at night.",
+   "ar": "هالحبّة الصغيرة هي السبب اللي {him} يقدر يرقد بالليل."
+  },
+  {
+   "id": "j183",
+   "phase": "pillActive",
+   "en": "Today’s pill is brought to you by \"absolutely not yet\".",
+   "ar": "حبّة اليوم برعاية \"أكيد مش توا\"."
+  },
+  {
+   "id": "j184",
+   "phase": "pillActive",
+   "en": "Another pill, another day of your life going exactly to plan. Show-off.",
+   "ar": "حبّة جديدة، ونهار جديد من حياتك ماشي على الخطة. يا متفاخرة."
+  },
+  {
+   "id": "j185",
+   "phase": "menstrual",
+   "en": "Your uterus is the only organ that holds a grudge monthly.",
+   "ar": "الرحم هو العضو الوحيد اللي يشد حقد كل شهر."
+  },
+  {
+   "id": "j186",
+   "phase": "any",
+   "en": "Gentle reminder: you don’t owe anyone a smile. Except maybe the person bringing cake.",
+   "ar": "تذكير بالشوية: ما تتسالي حد ابتسامة. إلا يمكن اللي جايب الكيكة."
+  },
+  {
+   "id": "j187",
+   "phase": "menstrual",
+   "en": "Red alert. Not a drill. Chocolate to the bridge.",
+   "ar": "إنذار أحمر. مش تجربة. الشوكولاتة للقيادة."
+  },
+  {
+   "id": "j188",
+   "phase": "ovulation",
+   "en": "{him} is currently very attractive to you. This is temporary. Enjoy the glitch.",
+   "ar": "{him} توا جذاب هلبا بالنسبة ليك. هذا مؤقت. استمتعي بالخلل."
+  },
+  {
+   "id": "j189",
+   "phase": "any",
+   "en": "You are allowed to cancel plans for no reason. \"No\" is a full sentence and a lifestyle.",
+   "ar": "مسموحلك تلغي المواعيد بدون سبب. \"لا\" جملة كاملة وأسلوب حياة."
+  },
+  {
+   "id": "j190",
+   "phase": "any",
+   "en": "Your body keeps a perfect calendar. Shame it communicates exclusively through pain.",
+   "ar": "جسمك ماسك تقويم مضبوط. خسارة إنه يتواصل غير بالوجع."
+  },
+  {
+   "id": "j191",
+   "phase": "menstrual",
+   "en": "Your uterus is redecorating again. In red. Bold choice.",
+   "ar": "الرحم قاعد يعاود الديكور. باللون الأحمر. اختيار جريء."
+  },
+  {
+   "id": "j192",
+   "phase": "pillActive",
+   "en": "The pill is quiet, punctual and doesn’t need compliments. Unlike {him}.",
+   "ar": "الحبّة هادية، في موعدها، وما تحتاجش مدح. مش كيف {him}."
+  },
+  {
+   "id": "j193",
+   "phase": "menstrual",
+   "en": "Your uterus is throwing a tantrum. Give it heat and give it chocolate. Do not reason with it.",
+   "ar": "الرحم عامل نوبة غضب. عطيه سخونة وشوكولاتة. ما تتفاهميش معاه."
+  },
+  {
+   "id": "j194",
+   "phase": "luteal",
+   "en": "Don’t text anyone important this week. Text {him}. He’s used to it.",
+   "ar": "ما تبعتي لحد مهم هالأسبوع. ابعتي لـ{him}. متعوّد."
+  },
+  {
+   "id": "j195",
+   "phase": "pillActive",
+   "en": "The ritual: glass of water, pill, tap, a moment of silent superiority.",
+   "ar": "الطقس: كاس ماء، حبّة، ضغطة، ولحظة تفوّق صامت."
+  },
+  {
+   "id": "j196",
+   "phase": "pillBreak",
+   "en": "Seven days off from the pill and zero days off from being wonderful.",
+   "ar": "سبع أيام عطلة من الحبّة وصفر أيام عطلة من إنك رائعة."
+  },
+  {
+   "id": "j197",
+   "phase": "any",
+   "en": "You are 60% water and 40% \"I told you so\".",
+   "ar": "إنتي ٦٠٪ ماء و٤٠٪ \"قلتلك\"."
+  },
+  {
+   "id": "j198",
+   "phase": "follicular",
+   "en": "Your skin is clearing, your mood is lifting, your patience is... renting.",
+   "ar": "بشرتك تصفى، مزاجك يطلع، وصبرك... بالكراء."
+  },
+  {
+   "id": "j199",
+   "phase": "any",
+   "en": "Today you may be hormonal, but you’re also correct.",
+   "ar": "اليوم يمكن هرموناتك طالعة، بس إنتي على حق زادة."
+  },
+  {
+   "id": "j200",
+   "phase": "menstrual",
+   "en": "Another month, another tiny would-be human politely evicted. Condolences to nobody.",
+   "ar": "شهر جديد، وإنسان صغير ما كمّلش تطرّد بكل أدب. العزاء لا أحد."
+  },
+  {
+   "id": "j201",
+   "phase": "any",
+   "en": "Every superhero has a weakness. Yours is warm bread.",
+   "ar": "كل بطل خارق عنده نقطة ضعف. متاعك الخبزة السخونة."
+  },
+  {
+   "id": "j202",
+   "phase": "any",
+   "en": "The world is a scary place. Stay in bed a bit longer.",
+   "ar": "العالم مكان مخيف. ابقي في الفراش شوية زيادة."
+  },
+  {
+   "id": "j203",
+   "phase": "luteal",
+   "en": "You are a delicate flower this week. A delicate flower with thorns and a flamethrower.",
+   "ar": "إنتي وردة رقيقة هالأسبوع. وردة رقيقة بشوك وقاذف لهب."
+  },
+  {
+   "id": "j204",
+   "phase": "any",
+   "en": "{him} still doesn’t know which cupboard the plates are in. Some mysteries are eternal.",
+   "ar": "{him} لتوا ما يعرفش في أنهي خزانة الصحون. ألغاز أبدية."
+  },
+  {
+   "id": "j205",
+   "phase": "any",
+   "en": "{him} has been informed that your favourite snack is \"whatever’s in his hand\".",
+   "ar": "{him} وصله إن الحلوى المفضلة عندك هي \"اللي في يده\"."
+  },
+  {
+   "id": "j206",
+   "phase": "pillActive",
+   "en": "Little pill, little pop, big peace of mind.",
+   "ar": "حبّة صغيرة، فقعة صغيرة، راحة بال كبيرة."
+  },
+  {
+   "id": "j207",
+   "phase": "menstrual",
+   "en": "Bloated, bleeding, beautiful. The three Bs.",
+   "ar": "منفوخة، تنزفي، وحلوة. التلاتة."
+  },
+  {
+   "id": "j208",
+   "phase": "pillActive",
+   "en": "You and the pill: a long-term relationship with no arguments.",
+   "ar": "إنتي والحبّة: علاقة طويلة من غير نقاشات."
+  },
+  {
+   "id": "j209",
+   "phase": "late",
+   "en": "Running late. Stress shifts cycles too. If it drags on, a doctor beats a calendar.",
+   "ar": "تأخير. التوتر يحرّك الدورة زادة. لو طوّلت، الطبيب أحسن من التقويم."
+  },
+  {
+   "id": "j210",
+   "phase": "luteal",
+   "en": "Your cycle is in its \"reflective\" phase. Mostly reflecting on who annoyed you.",
+   "ar": "دورتك في مرحلة \"التأمل\". أغلبه تأمل في منو قلّقك."
+  },
+  {
+   "id": "j211",
+   "phase": "pillActive",
+   "en": "The blister pack is your calendar now. Very crunchy.",
+   "ar": "الشريط ولّى التقويم متاعك. يقرمش هلبا."
+  },
+  {
+   "id": "j212",
+   "phase": "pillActive",
+   "en": "Here’s your daily reminder to swallow a small miracle of chemistry.",
+   "ar": "هذا تذكيرك اليومي باش تبلعي معجزة صغيرة من الكيمياء."
+  },
+  {
+   "id": "j213",
+   "phase": "any",
+   "en": "Your cycle is a monthly reminder that you are powered by the moon and spite.",
+   "ar": "دورتك تذكير شهري إنك تشتغلي بالقمر والعناد."
+  },
+  {
+   "id": "j214",
+   "phase": "any",
+   "en": "Your cramps are personal. Your snacks are not to be shared. These are the rules.",
+   "ar": "مغصك شخصي. حلوياتك ما تتقسمش. هاذي القوانين."
+  },
+  {
+   "id": "j215",
+   "phase": "any",
+   "en": "Someone out there is wearing socks with sandals. Whatever you’re going through, it’s not that bad.",
+   "ar": "في مكان ما حد لابس جوارب مع صندل. أي حاجة تعدي بيها، مش بهالسوء."
+  },
+  {
+   "id": "j216",
+   "phase": "pillBreak",
+   "en": "Your body is doing its monthly red carpet. No photographers please.",
+   "ar": "جسمك يدير السجادة الحمرا الشهرية. بدون مصورين لو سمحتوا."
+  },
+  {
+   "id": "j217",
+   "phase": "any",
+   "en": "The best revenge is a good nap and not replying.",
+   "ar": "أحسن انتقام قيلولة باهية وما تردّيش."
+  },
+  {
+   "id": "j218",
+   "phase": "pillActive",
+   "en": "Look at you, being responsible. Disgusting. We love it.",
+   "ar": "شوفي روحك مسؤولة. مقرف. نحبوه."
+  },
+  {
+   "id": "j219",
+   "phase": "any",
+   "en": "You deserve a long bath, a short to-do list and a man who knows where the plates go.",
+   "ar": "تستاهلي حمام طويل، قائمة شغل قصيرة، وراجل يعرف وين تمشي الصحون."
+  },
+  {
+   "id": "j220",
+   "phase": "pillBreak",
+   "en": "Withdrawal bleed: arrives on schedule, leaves without saying goodbye. Rude but reliable.",
+   "ar": "نزيف الانسحاب: يجي في موعده ويمشي من غير ما يسلّم. قليل أدب بس يُعتمد عليه."
+  },
+  {
+   "id": "j221",
+   "phase": "pillActive",
+   "en": "A small pill for a woman, a giant relief for mankind.",
+   "ar": "حبّة صغيرة لامرأة، وراحة كبيرة للبشرية."
+  },
+  {
+   "id": "j222",
+   "phase": "pillActive",
+   "en": "The pill is your daily \"I’ve got this\".",
+   "ar": "الحبّة هي \"أنا قدها\" اليومية متاعك."
+  },
+  {
+   "id": "j223",
+   "phase": "luteal",
+   "en": "Salt cravings, sugar cravings, revenge cravings. Satisfy the first two.",
+   "ar": "رغبة في الملح، رغبة في السكر، رغبة في الانتقام. لبّي الأولتين."
+  },
+  {
+   "id": "j224",
+   "phase": "luteal",
+   "en": "PMS: when your body sends a trailer before the main film.",
+   "ar": "ما قبل الدورة: لما جسمك يبعث إعلان قبل الفيلم."
+  },
+  {
+   "id": "j225",
+   "phase": "pillActive",
+   "en": "Tiny pill, tiny glass of water, giant boss energy.",
+   "ar": "حبّة صغيرة، كاس ماء صغير، وطاقة مديرة ضخمة."
+  },
+  {
+   "id": "j226",
+   "phase": "pillActive",
+   "en": "That pill has been working harder than {him} at his last job.",
+   "ar": "هالحبّة تخدم أكثر من {him} في خدمته الأخيرة."
+  },
+  {
+   "id": "j227",
+   "phase": "any",
+   "en": "The female body: grows life, sheds a lining, still gets asked \"why are you tired?\".",
+   "ar": "جسم المرأة: يكبّر حياة، يطيّح بطانة، وبرغمها يسألوها \"علاش تعبانة؟\"."
+  },
+  {
+   "id": "j228",
+   "phase": "pillActive",
+   "en": "Pill first, coffee second, people third. Maybe.",
+   "ar": "الحبّة أولاً، القهوة ثانياً، الناس ثالثاً. يمكن."
+  },
+  {
+   "id": "j229",
+   "phase": "any",
+   "en": "{him} owes you at least one foot rub for being born a man. It’s in the small print.",
+   "ar": "{him} يتسالك على الأقل تدليك رجلين لأنه تولّد راجل. مكتوب في الشروط."
+  },
+  {
+   "id": "j230",
+   "phase": "any",
+   "en": "The day goes better if you pretend you’re in a film. With good lighting. And a stunt double for chores.",
+   "ar": "النهار يعدي أحسن لو تتخيلي روحك في فيلم. بإضاءة باهية. وبديلة للشغل."
+  },
+  {
+   "id": "j231",
+   "phase": "pillActive",
+   "en": "Time for the pill and maybe a small, well-deserved biscuit.",
+   "ar": "وقت الحبّة ويمكن بسكوتة صغيرة مستاهلة."
+  },
+  {
+   "id": "j232",
+   "phase": "pillBreak",
+   "en": "Pill-free day. The perfect excuse to stay horizontal.",
+   "ar": "يوم بدون حبّة. العذر المثالي إنك تبقي راقدة."
+  },
+  {
+   "id": "j233",
+   "phase": "any",
+   "en": "Rest is productive. Ask any cat.",
+   "ar": "الراحة إنتاجية. اسألي أي قطوس."
+  },
+  {
+   "id": "j234",
+   "phase": "pillActive",
+   "en": "{him}’s contribution today: telling you you’re amazing. He’s practising.",
+   "ar": "مساهمة {him} اليوم: يقولك إنك رائعة. قاعد يتدرّب."
+  },
+  {
+   "id": "j235",
+   "phase": "follicular",
+   "en": "Feeling productive? Write it down before the luteal phase steals it.",
+   "ar": "حاسة روحك منتجة؟ اكتبيها قبل ما المرحلة الأصفرية تسرقها."
+  },
+  {
+   "id": "j236",
+   "phase": "luteal",
+   "en": "You’re not overreacting. You’re reacting at full resolution.",
+   "ar": "إنتي مش مكبّرة. إنتي تتفاعلي بأعلى دقة."
+  },
+  {
+   "id": "j237",
+   "phase": "pillActive",
+   "en": "One pill a day keeps the tiny dictators away.",
+   "ar": "حبّة كل يوم تبعّد الديكتاتوريين الصغار."
+  },
+  {
+   "id": "j238",
+   "phase": "any",
+   "en": "You’re like a candle: warm, lovely, and dangerous if left unattended.",
+   "ar": "إنتي كيف الشمعة: دافية، حلوة، وخطيرة لو خلّوك من غير رقابة."
+  },
+  {
+   "id": "j239",
+   "phase": "any",
+   "en": "You are a limited-time offer. Every day. Price: patience.",
+   "ar": "إنتي عرض لمدة محدودة. كل يوم. السعر: الصبر."
+  },
+  {
+   "id": "j240",
+   "phase": "any",
+   "en": "{him} is not a mind reader, but he’s taking an online course. Results pending.",
+   "ar": "{him} مش يقرا الأفكار، بس داخل كورس أونلاين. النتايج في الطريق."
+  },
+  {
+   "id": "j241",
+   "phase": "pillBreak",
+   "en": "Pill-free days are like the weekend of your pack. Lie in.",
+   "ar": "أيام بدون حبّة كيف عطلة آخر الأسبوع للشريط. طوّلي في الرقاد."
+  },
+  {
+   "id": "j242",
+   "phase": "any",
+   "en": "{him} would take your cramps if he could. He’d also complain for a decade. Better you keep them.",
+   "ar": "{him} لو يقدر ياخذ مغصك كان خذاه. وكان يشكي عشر سنين. الأحسن تخليه عندك."
+  },
+  {
+   "id": "j243",
+   "phase": "any",
+   "en": "Vampires drink blood and live forever. You lose blood monthly and still look better. Who’s winning?",
+   "ar": "مصاصين الدماء يشربوا دم ويعيشوا للأبد. وإنتي تخسري دم كل شهر وبرغمها أحلى. منو الرابح؟"
+  },
+  {
+   "id": "j244",
+   "phase": "any",
+   "en": "You are the human version of a weighted blanket: comforting, heavy on the heart.",
+   "ar": "إنتي النسخة البشرية من البطانية التقيلة: تريّحي وتقيلة على القلب."
+  },
+  {
+   "id": "j245",
+   "phase": "menstrual",
+   "en": "Period day. If anyone asks why you’re grumpy, show them this app.",
+   "ar": "يوم الدورة. لو حد سأل علاش متعكرة، وريه هالتطبيق."
+  },
+  {
+   "id": "j246",
+   "phase": "follicular",
+   "en": "Follicular: a fancy word for \"I feel like a human again\".",
+   "ar": "جريبية: كلمة فخمة معناها \"حاسة روحي إنسانة من جديد\"."
+  },
+  {
+   "id": "j247",
+   "phase": "any",
+   "en": "If anyone annoys you today, remember you’ve seen your own blood and stayed calm.",
+   "ar": "لو حد قلّقك اليوم، تفكّري إنك شفتي دمك وبقيتي هادية."
+  },
+  {
+   "id": "j248",
+   "phase": "luteal",
+   "en": "This is the week to avoid big decisions. Except what to eat. That’s urgent.",
+   "ar": "هذا الأسبوع لازم تبعدي على القرارات الكبيرة. إلا شن تاكلي. هاذي مستعجلة."
+  },
+  {
+   "id": "j249",
+   "phase": "any",
+   "en": "You have survived 100% of your periods. Undefeated champion.",
+   "ar": "عديتي ١٠٠٪ من دوراتك. بطلة ما انهزمتش."
+  },
+  {
+   "id": "j250",
+   "phase": "luteal",
+   "en": "Luteal phase. Hug yourself. Or let him do it. Carefully.",
+   "ar": "المرحلة الأصفرية. احضني روحك. أو خلّيه هو. بحذر."
+  },
+  {
+   "id": "j251",
+   "phase": "pillActive",
+   "en": "Today you swallow one pill and zero nonsense.",
+   "ar": "اليوم تبلعي حبّة وحدة وصفر تفاهات."
+  },
+  {
+   "id": "j252",
+   "phase": "pillBreak",
+   "en": "The new pack is waiting in the drawer like a loyal dog.",
+   "ar": "الشريط الجديد يستنى في الدرج كيف كلب وفي."
+  },
+  {
+   "id": "j253",
+   "phase": "ovulation",
+   "en": "Ovulation: your body’s annual sale, except it happens every month.",
+   "ar": "التبويض: التخفيضات السنوية متاع جسمك، بس تصير كل شهر."
+  },
+  {
+   "id": "j254",
+   "phase": "any",
+   "en": "{him} thinks he’s funny. You let him think it. That’s love.",
+   "ar": "{him} يحسب روحه يضحّك. وإنتي تخلّيه يحسب. هذا هو الحب."
+  },
+  {
+   "id": "j255",
+   "phase": "any",
+   "en": "Your laugh is the best sound in the house. The kettle is a close second.",
+   "ar": "ضحكتك أحلى صوت في الحوش. البرّاد في المركز الثاني."
+  },
+  {
+   "id": "j256",
+   "phase": "any",
+   "en": "If life gives you lemons, ask for chocolate instead. Lemons are rude.",
+   "ar": "لو الحياة عطتك ليمون، اطلبي شوكولاتة بداله. الليمون قليل أدب."
+  },
+  {
+   "id": "j257",
+   "phase": "any",
+   "en": "If you were a dessert, you’d be a chilli chocolate. Sweet, then a slap.",
+   "ar": "لو كنتي حلوى، كنتي شوكولاتة بالفلفل. حلوة وبعدها كف."
+  },
+  {
+   "id": "j258",
+   "phase": "ovulation",
+   "en": "You’re fertile and fabulous. One of those needs managing.",
+   "ar": "إنتي خصبة ورائعة. واحدة منهم تحتاج إدارة."
+  },
+  {
+   "id": "j259",
+   "phase": "follicular",
+   "en": "This week you could run a marathon. Or at least walk to the fridge with purpose.",
+   "ar": "هالأسبوع تقدري تجري ماراثون. أو على الأقل تمشي للثلاجة بهدف."
+  },
+  {
+   "id": "j260",
+   "phase": "any",
+   "en": "Your inner child wants a snack and a nap. Your inner adult agrees.",
+   "ar": "الطفلة اللي فيك تبي حلوى وقيلولة. والكبيرة اللي فيك موافقة."
+  },
+  {
+   "id": "j261",
+   "phase": "any",
+   "en": "Your feelings are not too much. Other people’s buckets are just too small.",
+   "ar": "مشاعرك مش زايدة. سطول الناس هي اللي صغيرة."
+  },
+  {
+   "id": "j262",
+   "phase": "any",
+   "en": "Remember, crying in the shower counts as both hygiene and emotional maintenance.",
+   "ar": "تفكّري، البكا في الدوش يتحسب نظافة وصيانة نفسية مع بعض."
+  },
+  {
+   "id": "j263",
+   "phase": "any",
+   "en": "You’re a rare blend of brains, beauty and \"don’t touch my food\".",
+   "ar": "إنتي خلطة نادرة من مخ وجمال و\"ما تقيسش أكلي\"."
+  },
+  {
+   "id": "j264",
+   "phase": "pillActive",
+   "en": "Daily reminder that you are in charge of your body. The pill is just your assistant.",
+   "ar": "تذكير يومي إنك المسؤولة على جسمك. الحبّة مساعدتك بس."
+  },
+  {
+   "id": "j265",
+   "phase": "pillActive",
+   "en": "Take the pill, pop the blister, feel the power.",
+   "ar": "خوذي الحبّة، افقعي الشريط، حسّي بالقوة."
+  },
+  {
+   "id": "j266",
+   "phase": "menstrual",
+   "en": "Rare steak, red wine, bleeding for days. You are basically a vampire with better skin.",
+   "ar": "لحم نص سوا، نبيذ أحمر، ونزيف كم يوم. إنتي مصاصة دماء بس بشرتك أحلى."
+  },
+  {
+   "id": "j267",
+   "phase": "any",
+   "en": "Life tip: if it costs you your peace, it’s too expensive. Unless it’s shoes.",
+   "ar": "نصيحة: لو تكلفك راحة بالك، غالية. إلا إذا كانت سباط."
+  },
+  {
+   "id": "j268",
+   "phase": "menstrual",
+   "en": "You’re bleeding like a vampire’s buffet. {him}, bring the snacks and keep your neck covered.",
+   "ar": "تنزفي كيف بوفيه مصاص دماء. {him}، جيب الحلويات وغطّي رقبتك."
+  },
+  {
+   "id": "j269",
+   "phase": "pillActive",
+   "en": "You and your pill: the most reliable relationship in this house.",
+   "ar": "إنتي وحبّتك: أكثر علاقة يُعتمد عليها في هالحوش."
+  },
+  {
+   "id": "j270",
+   "phase": "any",
+   "en": "You’re the type of strong that makes other people quietly sit up straight.",
+   "ar": "إنتي من نوع القوة اللي تخلّي الناس يقعدوا مستويين بالشوية."
+  },
+  {
+   "id": "j271",
+   "phase": "pillActive",
+   "en": "You remember birthdays, appointments and his mother’s allergies. One pill is nothing.",
+   "ar": "تتفكري أعياد الميلاد والمواعيد وحساسية أمه. حبّة وحدة ولا حاجة."
+  },
+  {
+   "id": "j272",
+   "phase": "any",
+   "en": "You’re not dramatic. You’re cinematic. There’s a difference, and it has a soundtrack.",
+   "ar": "إنتي مش دراما. إنتي سينما. فيه فرق، وعنده موسيقى تصويرية."
+  },
+  {
+   "id": "j273",
+   "phase": "any",
+   "en": "{him} once said periods can’t be that bad. We buried that version of him. This one learned.",
+   "ar": "{him} مرة قال الدورة مش بهالصعوبة. دفنّا هذيك النسخة منه. هاذي اتعلمت."
+  },
+  {
+   "id": "j274",
+   "phase": "menstrual",
+   "en": "Period sex is a horror film with excellent reviews. Towel recommended.",
+   "ar": "العلاقة وقت الدورة فيلم رعب بتقييمات ممتازة. ننصحوا بالمنشفة."
+  },
+  {
+   "id": "j275",
+   "phase": "luteal",
+   "en": "The luteal phase is like a long Monday that lasts a week.",
+   "ar": "المرحلة الأصفرية كيف نهار اثنين طويل يدوم أسبوع."
+  },
+  {
+   "id": "j276",
+   "phase": "ovulation",
+   "en": "Ovulation week: the only week you’re nice to people for free.",
+   "ar": "أسبوع التبويض: الأسبوع الوحيد اللي تكوني لطيفة مع الناس ببلاش."
+  },
+  {
+   "id": "j277",
+   "phase": "pillActive",
+   "en": "Some people collect stamps. You collect popped blisters.",
+   "ar": "ناس تجمع طوابع. إنتي تجمعي شرايط مفقوعة."
+  },
+  {
+   "id": "j278",
+   "phase": "pillActive",
+   "en": "A pill a day, and the only crying baby is {him} when he’s hungry.",
+   "ar": "حبّة كل يوم، والصغير الوحيد اللي يبكي هو {him} لما يجيع."
+  },
+  {
+   "id": "j279",
+   "phase": "pillBreak",
+   "en": "Pill-free day. The calendar knew this was coming. So did your cramps.",
+   "ar": "يوم بدون حبّة. التقويم كان عارف. والمغص زادة."
+  },
+  {
+   "id": "j280",
+   "phase": "any",
+   "en": "If they can’t handle you at your bleeding, they don’t deserve you at your best.",
+   "ar": "اللي ما يتحمّلكش وإنتي تنزفي، ما يستاهلكش وإنتي في أحسن حالك."
+  },
+  {
+   "id": "j281",
+   "phase": "follicular",
+   "en": "You’re like a phone at 100% battery. Avoid apps that drain you.",
+   "ar": "إنتي كيف تليفون شحنه ١٠٠٪. ابعدي على التطبيقات اللي تشحفك."
+  },
+  {
+   "id": "j282",
+   "phase": "pillBreak",
+   "en": "Your body is on a scheduled maintenance window. Expect delays and cuddles.",
+   "ar": "جسمك في فترة صيانة مجدولة. توقعي تأخير وحضن."
+  },
+  {
+   "id": "j283",
+   "phase": "follicular",
+   "en": "You’ve got energy again. {him} is nervous about the to-do list.",
+   "ar": "رجعتلك الطاقة. و{him} متوتر من قائمة الشغل."
+  },
+  {
+   "id": "j284",
+   "phase": "menstrual",
+   "en": "Period day: perfect for watching sad films and blaming the onions.",
+   "ar": "يوم الدورة: مثالي للأفلام الحزينة وتلومي البصلة."
+  },
+  {
+   "id": "j285",
+   "phase": "any",
+   "en": "Biology gave you pain, blood and hormones. You gave biology an eye roll.",
+   "ar": "البيولوجيا عطتك وجع ودم وهرمونات. وإنتي عطيتيها نظرة استهزاء."
+  },
+  {
+   "id": "j286",
+   "phase": "pillActive",
+   "en": "Your birth control has better time management than the entire government.",
+   "ar": "منع الحمل متاعك عنده إدارة وقت أحسن من الحكومة كلها."
+  },
+  {
+   "id": "j287",
+   "phase": "menstrual",
+   "en": "You are literally made of sugar, spice and iron supplements.",
+   "ar": "إنتي حرفياً مصنوعة من سكر وبهارات وحبوب حديد."
+  },
+  {
+   "id": "j288",
+   "phase": "menstrual",
+   "en": "Bleeding is temporary. Your reputation for being terrifying this week is forever.",
+   "ar": "النزيف مؤقت. وسمعتك إنك مرعبة هالأسبوع للأبد."
+  },
+  {
+   "id": "j289",
+   "phase": "any",
+   "en": "Your body is basically a high-maintenance luxury car. Fuel it with premium snacks.",
+   "ar": "جسمك في الأصل سيارة فخمة صيانتها غالية. عبّيها بحلويات ممتازة."
+  },
+  {
+   "id": "j290",
+   "phase": "pillActive",
+   "en": "Pill day. The only thing you’ll commit to today without reading the small print.",
+   "ar": "يوم الحبّة. الحاجة الوحيدة اللي بتلتزمي بيها اليوم من غير ما تقري الشروط."
+  },
+  {
+   "id": "j291",
+   "phase": "any",
+   "en": "There are two genders: people who share fries and people who are wrong.",
+   "ar": "فيه جنسين: ناس تقسم البطاطا وناس غالطين."
+  },
+  {
+   "id": "j292",
+   "phase": "pillActive",
+   "en": "A tiny pill with the energy of a bouncer: \"Not tonight.\"",
+   "ar": "حبّة صغيرة بطاقة حارس ملهى: \"مش الليلة\"."
+  },
+  {
+   "id": "j293",
+   "phase": "luteal",
+   "en": "Your body is holding water like it’s preparing for a drought.",
+   "ar": "جسمك ماسك الماء كأنه يتجهز للجفاف."
+  },
+  {
+   "id": "j294",
+   "phase": "any",
+   "en": "{him} said he’d do the dishes \"later\". Archaeologists will find them.",
+   "ar": "{him} قال بيغسل الماعون \"بعدين\". علماء الآثار بيلقوه."
+  },
+  {
+   "id": "j295",
+   "phase": "pillActive",
+   "en": "Taking your pill is basically time travel: protecting future you from surprises.",
+   "ar": "خذان الحبّة سفر عبر الزمن: تحمي إنتي في المستقبل من المفاجآت."
+  },
+  {
+   "id": "j296",
+   "phase": "any",
+   "en": "{him} loves you more than his phone. Mostly. Don’t test it during football.",
+   "ar": "{him} يحبك أكثر من تليفونه. غالباً. ما تجربيهاش وقت الكورة."
+  },
+  {
+   "id": "j297",
+   "phase": "pillActive",
+   "en": "Pill day: the closest thing to a superpower that fits in a pocket.",
+   "ar": "يوم الحبّة: أقرب حاجة لقوة خارقة تدخل في الجيب."
+  },
+  {
+   "id": "j298",
+   "phase": "any",
+   "en": "Today’s mission: survive, look good, eat something lovely. Two out of three is a win.",
+   "ar": "مهمة اليوم: عيشي، كوني حلوة، كولي حاجة طيبة. اتنين من ثلاثة فوز."
+  },
+  {
+   "id": "j299",
+   "phase": "any",
+   "en": "{him} wants you to know he’s proud of you. He’s just bad at saying it without a meme.",
+   "ar": "{him} يبيك تعرفي إنه فخور بيك. بس ما يعرفش يقولها من غير ميم."
+  },
+  {
+   "id": "j300",
+   "phase": "menstrual",
+   "en": "Day two: the main event. Grab popcorn. And painkillers.",
+   "ar": "اليوم الثاني: العرض الرئيسي. خوذي فوشار. ومسكّنات."
+  },
+  {
+   "id": "j301",
+   "phase": "pillActive",
+   "en": "Pill day. Your future holidays thank you.",
+   "ar": "يوم حبّة. عطلاتك الجاية تشكرك."
+  },
+  {
+   "id": "j302",
+   "phase": "pillActive",
+   "en": "You’ve got the memory of an elephant and the planning skills of a general. The pill never stood a chance.",
+   "ar": "عندك ذاكرة فيل ومهارات تخطيط جنرال. الحبّة ما عندها حتى فرصة."
+  },
+  {
+   "id": "j303",
+   "phase": "luteal",
+   "en": "Pre-period you is a different woman. She’s hungrier and has better comebacks.",
+   "ar": "إنتي قبل الدورة امرأة تانية. أجوع وردودها أقوى."
+  },
+  {
+   "id": "j304",
+   "phase": "menstrual",
+   "en": "You are the only person who can bleed for five days and still win an argument.",
+   "ar": "إنتي الوحيدة اللي تنزفي خمس أيام وبرغمها تربحي النقاش."
+  },
+  {
+   "id": "j305",
+   "phase": "luteal",
+   "en": "You are not irrational. Everyone else is just being extremely stupid this week.",
+   "ar": "إنتي مش غير منطقية. الناس كلهم بس أغبياء هلبا هالأسبوع."
+  },
+  {
+   "id": "j306",
+   "phase": "ovulation",
+   "en": "Your body thinks it’s a romantic comedy. Plan accordingly.",
+   "ar": "جسمك يحسب روحه فيلم كوميدي رومانسي. خططي على هالأساس."
+  },
+  {
+   "id": "j307",
+   "phase": "menstrual",
+   "en": "A pad, a painkiller and a pint of patience. Order of priority.",
+   "ar": "فوطة، مسكّن، وطاسة صبر. بالترتيب."
+  },
+  {
+   "id": "j308",
+   "phase": "luteal",
+   "en": "If anyone tells you to smile this week, legally you may bite them.",
+   "ar": "لو حد قالك ابتسمي هالأسبوع، قانونياً تقدري تعضّيه."
+  },
+  {
+   "id": "j309",
+   "phase": "pillActive",
+   "en": "Your daily pill: small, round, and more reliable than the bus.",
+   "ar": "حبّتك اليومية: صغيرة، مدوّرة، ويُعتمد عليها أكثر من الحافلة."
+  },
+  {
+   "id": "j310",
+   "phase": "any",
+   "en": "You deserve flowers, but chocolate has better reviews.",
+   "ar": "تستاهلي ورد، بس الشوكولاتة تقييماتها أحسن."
+  },
+  {
+   "id": "j311",
+   "phase": "pillActive",
+   "en": "Pop it like it’s hot.",
+   "ar": "افقعيها كيف إنها سخونة."
+  },
+  {
+   "id": "j312",
+   "phase": "pillActive",
+   "en": "You’re doing great. The pill agrees.",
+   "ar": "إنتي ماشية باهي. والحبّة موافقة."
+  },
+  {
+   "id": "j313",
+   "phase": "menstrual",
+   "en": "Your uterus is the drama queen. You are the actual queen. Know the difference.",
+   "ar": "الرحم ملكة الدراما. وإنتي الملكة الحقيقية. اعرفي الفرق."
+  },
+  {
+   "id": "j314",
+   "phase": "pillActive",
+   "en": "Taking the pill is the most low-key powerful thing you’ll do today.",
+   "ar": "خذان الحبّة أقوى حاجة تديريها اليوم بهدوء."
+  },
+  {
+   "id": "j315",
+   "phase": "any",
+   "en": "You could rule the world. You’d just need a nap first. And snacks. And for everyone to be quiet.",
+   "ar": "تقدري تحكمي العالم. بس تحتاجي قيلولة قبلها. وحلويات. وإن الكل يسكت."
+  },
+  {
+   "id": "j316",
+   "phase": "any",
+   "en": "{him} is training to become a professional hot water bottle. Progress is slow.",
+   "ar": "{him} يتدرب يولي كيس ماء سخون محترف. التقدم بطيء."
+  },
+  {
+   "id": "j317",
+   "phase": "pillActive",
+   "en": "That little tablet is the most loyal thing in your handbag.",
+   "ar": "هالحبّة الصغيرة أوفى حاجة في شنطتك."
+  },
+  {
+   "id": "j318",
+   "phase": "pillActive",
+   "en": "The pill is the only thing you’ll swallow today without a complaint.",
+   "ar": "الحبّة هي الحاجة الوحيدة اللي بتبلعيها اليوم من غير شكوى."
+  },
+  {
+   "id": "j319",
+   "phase": "menstrual",
+   "en": "Period cravings are not a weakness. They are a direct order from headquarters.",
+   "ar": "الرغبة في الأكل وقت الدورة مش ضعف. هي أوامر من القيادة."
+  },
+  {
+   "id": "j320",
+   "phase": "any",
+   "en": "Life update: you are still the most interesting person in any room. Including the bathroom.",
+   "ar": "تحديث: إنتي لتوا أكثر واحدة مثيرة للاهتمام في أي دار. حتى الحمّام."
+  },
+  {
+   "id": "j321",
+   "phase": "pillActive",
+   "en": "Did you take it? Tap the blister and stop wondering at 2 a.m.",
+   "ar": "خذيتيها؟ اضغطي على الشريط وبطّلي تفكري الساعة اتنين الفجر."
+  },
+  {
+   "id": "j322",
+   "phase": "any",
+   "en": "Your inner monologue deserves its own podcast. With a content warning.",
+   "ar": "كلامك مع روحك يستاهل بودكاست. مع تحذير."
+  },
+  {
+   "id": "j323",
+   "phase": "menstrual",
+   "en": "Your body is doing a monthly reset. Unfortunately, it doesn’t come with a fresh install.",
+   "ar": "جسمك يدير إعادة ضبط شهرية. للأسف ما تجيش بتثبيت جديد."
+  },
+  {
+   "id": "j324",
+   "phase": "pillActive",
+   "en": "Pill: swallowed. Stress: lowered. Smugness: rising.",
+   "ar": "الحبّة: مبلوعة. التوتر: نازل. الغرور: طالع."
+  },
+  {
+   "id": "j325",
+   "phase": "any",
+   "en": "Your bed misses you already. Long-distance relationships are hard.",
+   "ar": "فراشك تواحشك من توا. العلاقات من بعيد صعيبة."
+  },
+  {
+   "id": "j326",
+   "phase": "luteal",
+   "en": "PMS is your body’s way of giving you a villain arc. Enjoy it.",
+   "ar": "ما قبل الدورة طريقة جسمك يعطيك قصة الشريرة. استمتعي بيها."
+  },
+  {
+   "id": "j327",
+   "phase": "any",
+   "en": "Mood: wrapped in a duvet, plotting world domination, needs a biscuit first.",
+   "ar": "المزاج: ملفوفة في لحاف، تخطط تحكم العالم، تحتاج بسكوتة قبل."
+  },
+  {
+   "id": "j328",
+   "phase": "luteal",
+   "en": "PMS: when you love him deeply and also want him to stop chewing.",
+   "ar": "ما قبل الدورة: لما تحبيه هلبا وتبيه يبطّل يمضغ."
+  },
+  {
+   "id": "j329",
+   "phase": "luteal",
+   "en": "You’re running on hormones and spite. Surprisingly efficient fuel.",
+   "ar": "إنتي ماشية بالهرمونات والعناد. وقود فعّال بشكل غريب."
+  },
+  {
+   "id": "j330",
+   "phase": "ovulation",
+   "en": "You’re magnetic this week. Mostly to {him}. Also to snacks.",
+   "ar": "إنتي مغناطيس هالأسبوع. أغلبه لـ{him}. وللحلويات زادة."
+  },
+  {
+   "id": "j331",
+   "phase": "pillActive",
+   "en": "Today’s pill is a love letter to your plans.",
+   "ar": "حبّة اليوم رسالة حب لخططك."
+  },
+  {
+   "id": "j332",
+   "phase": "any",
+   "en": "You are not a mess. You are a curated collection of chaos.",
+   "ar": "إنتي مش فوضى. إنتي مجموعة مختارة من الفوضى."
+  },
+  {
+   "id": "j333",
+   "phase": "pillActive",
+   "en": "{him} is not allowed to ask \"did you take it?\" unless you asked him to. The app does the nagging.",
+   "ar": "{him} ممنوع يسأل \"خذيتيها؟\" إلا لو إنتي طلبتي. التطبيق هو اللي ينقّ."
+  },
+  {
+   "id": "j334",
+   "phase": "any",
+   "en": "Honest reminder: you are funnier than you think and scarier than he thinks.",
+   "ar": "تذكير صادق: إنتي تضحّكي أكثر من اللي تحسبي، وتخوّفي أكثر من اللي هو يحسب."
+  },
+  {
+   "id": "j335",
+   "phase": "late",
+   "en": "Late period. If you’re worried, a test or a doctor knows more than this app.",
+   "ar": "دورة متأخرة. لو قلقانة، الاختبار أو الطبيب يعرفوا أكثر من هالتطبيق."
+  },
+  {
+   "id": "j336",
+   "phase": "pillBreak",
+   "en": "Withdrawal bleed: the most reliable guest in the house.",
+   "ar": "نزيف الانسحاب: أكثر ضيف يُعتمد عليه في الحوش."
+  },
+  {
+   "id": "j337",
+   "phase": "any",
+   "en": "Today’s affirmation: \"I am calm. I am collected. I will not throw the remote.\"",
+   "ar": "تأكيد اليوم: \"أنا هادية. أنا متماسكة. ما نرميش الريموت.\""
+  },
+  {
+   "id": "j338",
+   "phase": "pillActive",
+   "en": "The blister is a calendar you can crunch. Treat yourself.",
+   "ar": "الشريط تقويم تقدري تقرمشيه. دلّلي روحك."
+  },
+  {
+   "id": "j339",
+   "phase": "pillActive",
+   "en": "Not all heroes wear capes. Some come in foil.",
+   "ar": "مش كل الأبطال يلبسوا عباية. فيه اللي يجوا في ورق ألمنيوم."
+  },
+  {
+   "id": "j340",
+   "phase": "ovulation",
+   "en": "Your body is sending invitations. Read the RSVP carefully.",
+   "ar": "جسمك قاعد يبعث في دعوات. اقري الرد كويس."
+  },
+  {
+   "id": "j341",
+   "phase": "unknown",
+   "en": "I don’t know where you are in your cycle yet. Mystery suits you.",
+   "ar": "لتوا ما نعرفش وين إنتي في دورتك. الغموض لايقلك."
+  },
+  {
+   "id": "j342",
+   "phase": "ovulation",
+   "en": "Ovulation day. Your face is glowing, your mood is flirting, your calendar is nervous.",
+   "ar": "يوم التبويض. وجهك يلمع، مزاجك يغازل، والتقويم متوتر."
+  },
+  {
+   "id": "j343",
+   "phase": "luteal",
+   "en": "{him} breathed loudly. It was a mistake. He knows.",
+   "ar": "{him} تنفس بصوت عالي. كانت غلطة. هو عارف."
+  },
+  {
+   "id": "j344",
+   "phase": "any",
+   "en": "Every day you don’t commit a crime is a triumph of restraint.",
+   "ar": "كل يوم ما ترتكبيش فيه جريمة انتصار للصبر."
+  },
+  {
+   "id": "j345",
+   "phase": "pillActive",
+   "en": "Today’s pill is tiny but it pays the rent on your freedom.",
+   "ar": "حبّة اليوم صغيرة بس تخلّص إيجار حريتك."
+  },
+  {
+   "id": "j346",
+   "phase": "any",
+   "en": "The audacity of people to talk to you before coffee.",
+   "ar": "وقاحة الناس اللي تكلمك قبل القهوة."
+  },
+  {
+   "id": "j347",
+   "phase": "pillBreak",
+   "en": "Pill holiday. No postcards from the uterus, just cramps.",
+   "ar": "عطلة الحبّة. ما فيش بطاقات بريدية من الرحم، غير مغص."
+  },
+  {
+   "id": "j348",
+   "phase": "any",
+   "en": "Some days you have to be your own cheerleader. Pompoms optional.",
+   "ar": "أيام يلزمك تشجعي روحك. البومبوم اختياري."
+  },
+  {
+   "id": "j349",
+   "phase": "menstrual",
+   "en": "Period day. You’re allowed to be soft, slow and a little bit feral.",
+   "ar": "يوم الدورة. مسموحلك تكوني ناعمة وبطيئة وشوية متوحشة."
+  },
+  {
+   "id": "j350",
+   "phase": "any",
+   "en": "Coffee doesn’t ask questions. Coffee understands.",
+   "ar": "القهوة ما تسألش. القهوة تفهم."
+  },
+  {
+   "id": "j351",
+   "phase": "any",
+   "en": "{him} will never win a staring contest with you. He’s accepted it.",
+   "ar": "{him} عمره ما يربح مسابقة تبحليق معاك. تقبّلها."
+  },
+  {
+   "id": "j352",
+   "phase": "any",
+   "en": "Your period is the only monthly subscription you never signed up for.",
+   "ar": "الدورة هي الاشتراك الشهري الوحيد اللي عمرك ما سجلتي فيه."
+  },
+  {
+   "id": "j353",
+   "phase": "pillBreak",
+   "en": "Your new pack starts soon. Enjoy the intermission.",
+   "ar": "الشريط الجديد يبدا قريب. استمتعي بالاستراحة."
+  },
+  {
+   "id": "j354",
+   "phase": "any",
+   "en": "You’re allowed to be both a masterpiece and a work in progress. Like a cathedral. With cramps.",
+   "ar": "مسموحلك تكوني تحفة ومشروع تحت الإنجاز مع بعض. كيف كاتدرائية. بمغص."
+  },
+  {
+   "id": "j355",
+   "phase": "any",
+   "en": "You’re not difficult. You have standards. Very specific, well-documented standards.",
+   "ar": "إنتي مش صعيبة. عندك معايير. معايير دقيقة وموثقة."
+  },
+  {
+   "id": "j356",
+   "phase": "pillBreak",
+   "en": "Pill holiday. Your uterus is on a beach somewhere, angrily.",
+   "ar": "عطلة الحبّة. الرحم في بحر في مكان ما، زعفان."
+  },
+  {
+   "id": "j357",
+   "phase": "any",
+   "en": "Overthinking is just your brain doing cardio.",
+   "ar": "التفكير الزايد هو مخك يدير رياضة."
+  },
+  {
+   "id": "j358",
+   "phase": "menstrual",
+   "en": "Your mood today: \"don’t touch me, but also bring me food\".",
+   "ar": "مزاجك اليوم: \"ما تقيسنيش، بس جيبلي ماكلة\"."
+  },
+  {
+   "id": "j359",
+   "phase": "pillBreak",
+   "en": "Pill-free days: proof that even your hormones know how to take a holiday.",
+   "ar": "أيام بدون حبّة: الدليل إن حتى الهرمونات تعرف تاخذ عطلة."
+  },
+  {
+   "id": "j360",
+   "phase": "pillActive",
+   "en": "Tap today’s pill. It makes a satisfying little pop. We made sure.",
+   "ar": "اضغطي على حبّة اليوم. تعطي فقعة صغيرة تريّح. تأكدنا."
+  },
+  {
+   "id": "j361",
+   "phase": "ovulation",
+   "en": "Your libido has entered the chat. Typing...",
+   "ar": "الرغبة دخلت المحادثة. تكتب..."
+  },
+  {
+   "id": "j362",
+   "phase": "luteal",
+   "en": "{him}’s survival guide this week: snacks, nods, and absolutely no opinions.",
+   "ar": "دليل نجاة {him} هالأسبوع: حلويات، هز راس، وما فيش آراء نهائياً."
+  },
+  {
+   "id": "j363",
+   "phase": "unknown",
+   "en": "Log a couple of cycles and I’ll start being annoyingly accurate.",
+   "ar": "سجّلي كم دورة وتوا نولّي دقيق بشكل يقلّق."
+  },
+  {
+   "id": "j364",
+   "phase": "any",
+   "en": "Being an adult is mostly pretending you know what you’re doing while eating cereal standing up.",
+   "ar": "إنك تكوني كبيرة أغلبه تتظاهري إنك عارفة شن تديري وإنتي تاكلي سيريال واقفة."
+  },
+  {
+   "id": "j365",
+   "phase": "pillBreak",
+   "en": "Break week. Your body is basically a lava lamp right now. Warm, slow and a bit messy.",
+   "ar": "أسبوع الراحة. جسمك توا كيف مصباح اللافا. سخون، بطيء، ومخربش شوية."
+  },
+  {
+   "id": "j366",
+   "phase": "any",
+   "en": "You’re the reason he checks the weather now. Hero.",
+   "ar": "إنتي السبب اللي ولّى يشوف النشرة الجوية. بطلة."
+  },
+  {
+   "id": "j367",
+   "phase": "any",
+   "en": "{him} is a lot like a pill: small, useful, and best taken daily.",
+   "ar": "{him} يشبه الحبّة: صغير، مفيد، والأحسن ياخذوه كل يوم."
+  },
+  {
+   "id": "j368",
+   "phase": "any",
+   "en": "Your body is not a temple. It’s an amusement park with occasional flooding.",
+   "ar": "جسمك مش معبد. هو مدينة ملاهي فيها فيضانات أحياناً."
+  },
+  {
+   "id": "j369",
+   "phase": "any",
+   "en": "Today, let someone else carry the heavy bags. Literally and emotionally.",
+   "ar": "اليوم خلّي حد غيرك يشيل الشناطي التقال. حرفياً ونفسياً."
+  },
+  {
+   "id": "j370",
+   "phase": "unknown",
+   "en": "I’m still learning your body. It’s complicated. Like you. In a good way.",
+   "ar": "لتوا نتعلم جسمك. معقّد. كيفك. بطريقة باهية."
+  },
+  {
+   "id": "j371",
+   "phase": "any",
+   "en": "{him} has learned that \"do whatever you want\" is a trap. Smart boy.",
+   "ar": "{him} اتعلم إن \"دير اللي تبي\" فخ. ولد ذكي."
+  },
+  {
+   "id": "j372",
+   "phase": "luteal",
+   "en": "Your body is preparing for a period like a city preparing for a storm. Stock up on chocolate.",
+   "ar": "جسمك يتجهز للدورة كيف مدينة تتجهز لعاصفة. خزّني شوكولاتة."
+  },
+  {
+   "id": "j373",
+   "phase": "pillActive",
+   "en": "You did it yesterday. You’ll do it today. Boringly brilliant.",
+   "ar": "درتيها البارح. وبتديريها اليوم. رائعة بطريقة مملة."
+  },
+  {
+   "id": "j374",
+   "phase": "pillBreak",
+   "en": "Break week. {him} has been told that \"is it that time of the month?\" is a crime.",
+   "ar": "أسبوع الراحة. {him} وصله إن \"هذا الوقت من الشهر؟\" جريمة."
+  },
+  {
+   "id": "j375",
+   "phase": "pillActive",
+   "en": "Pill taken? Then the only thing growing in you today is your patience. Barely.",
+   "ar": "خذيتي الحبّة؟ معناها الحاجة الوحيدة اللي تكبر فيك اليوم صبرك. بالكاد."
+  },
+  {
+   "id": "j376",
+   "phase": "any",
+   "en": "Today, don’t fix anyone. You’re not a hardware store.",
+   "ar": "اليوم، ما تصلّحيش حد. إنتي مش محل أدوات."
+  },
+  {
+   "id": "j377",
+   "phase": "menstrual",
+   "en": "Today’s dress code: elasticated waist, zero expectations.",
+   "ar": "لبسة اليوم: خصر مطاطي وصفر توقعات."
+  },
+  {
+   "id": "j378",
+   "phase": "any",
+   "en": "\"Normal\" is a setting on the washing machine. Not a personality.",
+   "ar": "\"عادي\" إعداد في الغسالة. مش شخصية."
+  },
+  {
+   "id": "j379",
+   "phase": "any",
+   "en": "If tired were a sport, you’d have medals and a sponsorship deal.",
+   "ar": "لو التعب رياضة، كان عندك ميداليات وعقد رعاية."
+  },
+  {
+   "id": "j380",
+   "phase": "any",
+   "en": "Nobody is perfect, but you’re consistently close and slightly terrifying.",
+   "ar": "ما حد كامل، بس إنتي دايماً قريبة ومرعبة شوية."
+  },
+  {
+   "id": "j381",
+   "phase": "pillActive",
+   "en": "{him} has never swallowed a daily pill in his life. Remember who’s carrying this team.",
+   "ar": "{him} عمره ما بلع حبّة يومية في حياته. تفكّري منو شادّ الفريق."
+  },
+  {
+   "id": "j382",
+   "phase": "luteal",
+   "en": "Your hormones are throwing a house party and nobody invited the serotonin.",
+   "ar": "الهرمونات عاملة حفلة في الحوش وما حد عزم السيروتونين."
+  },
+  {
+   "id": "j383",
+   "phase": "any",
+   "en": "Your talent for finding the one thing he forgot is frankly forensic.",
+   "ar": "موهبتك في إنك تلقي الحاجة الوحيدة اللي نساها تحقيق جنائي."
+  },
+  {
+   "id": "j384",
+   "phase": "luteal",
+   "en": "Pre-period brain: 30% logic, 70% \"why did he say it like that\".",
+   "ar": "مخ ما قبل الدورة: ٣٠٪ منطق و٧٠٪ \"علاش قالها هكي\"."
+  },
+  {
+   "id": "j385",
+   "phase": "any",
+   "en": "You’re like a cat: lovely, mysterious and absolutely not doing that today.",
+   "ar": "إنتي كيف القطوسة: حلوة وغامضة وأكيد مش بتديري هذاك الشي اليوم."
+  },
+  {
+   "id": "j386",
+   "phase": "pillActive",
+   "en": "{him} would like to formally thank your pill for its service.",
+   "ar": "{him} يبي يشكر حبّتك رسمياً على خدمتها."
+  },
+  {
+   "id": "j387",
+   "phase": "any",
+   "en": "{him} thinks \"a little bit\" of blood is a lot. Bless him and his tiny paper cuts.",
+   "ar": "{him} يحسب \"شوية\" دم هلبا. ربي يهديه هو وجروحه الصغار."
+  },
+  {
+   "id": "j388",
+   "phase": "any",
+   "en": "Everything is better with cheese, a blanket and nobody asking you questions.",
+   "ar": "كل شي أحسن بالجبنة وبطانية وما حد يسألك."
+  },
+  {
+   "id": "j389",
+   "phase": "luteal",
+   "en": "The week where everything is either hilarious or a personal attack.",
+   "ar": "الأسبوع اللي كل شي فيه يا يضحّك يا هجوم شخصي."
+  },
+  {
+   "id": "j390",
+   "phase": "pillActive",
+   "en": "Your pill doesn’t need motivation. Just water.",
+   "ar": "الحبّة ما تحتاجش تحفيز. ماء بس."
+  },
+  {
+   "id": "j391",
+   "phase": "pillActive",
+   "en": "Hormones on schedule. Unlike everyone else in this family.",
+   "ar": "الهرمونات في موعدها. مش كيف باقي العيلة."
+  },
+  {
+   "id": "j392",
+   "phase": "menstrual",
+   "en": "Shed the lining, keep the dignity. Mostly.",
+   "ar": "طيّحي البطانة، وخلّي الكرامة. تقريباً."
+  },
+  {
+   "id": "j393",
+   "phase": "any",
+   "en": "You have resting \"I already know\" face. It’s accurate.",
+   "ar": "عندك وجه \"أنا عارفة من قبل\". وهو دقيق."
+  },
+  {
+   "id": "j394",
+   "phase": "any",
+   "en": "{him} thinks romance is remembering to buy bread. Lower the bar. Gently. With your foot.",
+   "ar": "{him} يحسب الرومانسية إنه يتفكر يشري الخبزة. نزّلي التوقعات. بالشوية. برجلك."
+  },
+  {
+   "id": "j395",
+   "phase": "pillBreak",
+   "en": "Pill pause. Feet up. World down.",
+   "ar": "وقفة الحبّة. الرجلين فوق. والعالم تحت."
+  },
+  {
+   "id": "j396",
+   "phase": "follicular",
+   "en": "Follicular phase. Somewhere, a gym membership is getting nervous.",
+   "ar": "المرحلة الجريبية. في مكان ما، اشتراك في الجيم متوتر."
+  },
+  {
+   "id": "j397",
+   "phase": "pillActive",
+   "en": "The pill and the morning coffee: a power couple.",
+   "ar": "الحبّة وقهوة الصباح: ثنائي قوي."
+  },
+  {
+   "id": "j398",
+   "phase": "pillBreak",
+   "en": "New pack day is coming. Get your popping finger ready.",
+   "ar": "يوم الشريط الجديد جاي. جهزي صبع الفقع."
+  },
+  {
+   "id": "j399",
+   "phase": "pillBreak",
+   "en": "A pause in the pack, not a pause in the pampering.",
+   "ar": "وقفة في الشريط، مش وقفة في الدلال."
+  },
+  {
+   "id": "j400",
+   "phase": "pillActive",
+   "en": "Another day, another pill, another month without a tiny landlord moving in.",
+   "ar": "نهار جديد، حبّة جديدة، وشهر جديد من غير ساكن صغير يدخل."
+  },
+  {
+   "id": "j401",
+   "phase": "pillBreak",
+   "en": "The pack is empty. Your patience is too. Coincidence.",
+   "ar": "الشريط فاضي. وصبرك زادة. صدفة."
+  },
+  {
+   "id": "j402",
+   "phase": "any",
+   "en": "Your vibe today: soft blanket, sharp tongue.",
+   "ar": "طاقتك اليوم: بطانية ناعمة ولسان حاد."
+  },
+  {
+   "id": "j403",
+   "phase": "any",
+   "en": "{him} has been warned: one more \"it’s not that cold\" and the heating is his problem forever.",
+   "ar": "{him} تحذّر: \"مش بهالبرد\" مرة تانية والتدفية ولّت مشكلته للأبد."
+  },
+  {
+   "id": "j404",
+   "phase": "any",
+   "en": "Today you’re allowed one dramatic sigh per hour. Use them all.",
+   "ar": "اليوم مسموحلك تنهيدة درامية وحدة في الساعة. استعمليهم الكل."
+  },
+  {
+   "id": "j405",
+   "phase": "menstrual",
+   "en": "The flood is here. Noah would have needed a bigger boat.",
+   "ar": "الفيضان وصل. نوح كان يحتاج سفينة أكبر."
+  },
+  {
+   "id": "j406",
+   "phase": "pillActive",
+   "en": "Swallow, tap, sparkle.",
+   "ar": "ابلعي، اضغطي، الْمعي."
+  },
+  {
+   "id": "j407",
+   "phase": "ovulation",
+   "en": "This week your body is very, very interested in {him}. Use this information responsibly.",
+   "ar": "هالأسبوع جسمك مهتم بـ{him} هلبا هلبا. استعملي المعلومة بمسؤولية."
+  },
+  {
+   "id": "j408",
+   "phase": "any",
+   "en": "The fridge is not judging you. The fridge is your friend.",
+   "ar": "الثلاجة ما تحكمش عليك. الثلاجة صاحبتك."
+  },
+  {
+   "id": "j409",
+   "phase": "pillBreak",
+   "en": "Today is a free day on the pack. Free as in \"freely eat chocolate\".",
+   "ar": "اليوم يوم حر في الشريط. حر يعني \"كولي شوكولاتة بحرية\"."
+  },
+  {
+   "id": "j410",
+   "phase": "follicular",
+   "en": "Your hormones are basically a motivational speaker this week.",
+   "ar": "الهرمونات هالأسبوع كيف متحدث تحفيزي."
+  },
+  {
+   "id": "j411",
+   "phase": "pillActive",
+   "en": "The pill: your daily appointment with yourself. Never cancelled, never late.",
+   "ar": "الحبّة: موعدك اليومي مع روحك. ما يتلغاش وما يتأخرش."
+  },
+  {
+   "id": "j412",
+   "phase": "pillActive",
+   "en": "A tiny pill, a big glass of water and a smug little smile.",
+   "ar": "حبّة صغيرة، كاس ماء كبير، وابتسامة غرور صغيرة."
+  },
+  {
+   "id": "j413",
+   "phase": "pillActive",
+   "en": "Swallow it now and you can forget about it until tomorrow. Freedom.",
+   "ar": "ابلعيها توا وانسيها لغدوة. حرية."
+  },
+  {
+   "id": "j414",
+   "phase": "pillActive",
+   "en": "That pill is doing quiet, invisible work. Like you, most days.",
+   "ar": "هالحبّة تدير خدمة هادية ومش باينة. كيفك إنتي، أغلب الأيام."
+  },
+  {
+   "id": "j415",
+   "phase": "pillActive",
+   "en": "Today’s pill pairs nicely with tea and quietly judging people.",
+   "ar": "حبّة اليوم تمشي باهي مع الشاهي والحكم على الناس بالشوية."
+  },
+  {
+   "id": "j416",
+   "phase": "any",
+   "en": "Good morning to you and only you. Everyone else is on probation.",
+   "ar": "صباح الخير ليك إنتي بس. الباقي تحت التجربة."
+  },
+  {
+   "id": "j417",
+   "phase": "any",
+   "en": "Your patience is a limited edition. Spend it wisely. Not on {him}.",
+   "ar": "صبرك نسخة محدودة. صرفيه بعقل. مش على {him}."
+  },
+  {
+   "id": "j418",
+   "phase": "pillActive",
+   "en": "Your pill pack is basically an advent calendar with no chocolate. Tragic, but useful.",
+   "ar": "شريط الحبوب في الأصل تقويم أعياد من غير شوكولاتة. مأساوي بس مفيد."
+  },
+  {
+   "id": "j419",
+   "phase": "pillActive",
+   "en": "Your phone will nag you so your brain doesn’t have to.",
+   "ar": "التليفون بينقّ عليك باش مخك ما يلزموش."
+  },
+  {
+   "id": "j420",
+   "phase": "ovulation",
+   "en": "This week, you could talk your way out of a speeding ticket. Don’t test it.",
+   "ar": "هالأسبوع تقدري تقنعي الشرطي يسامحك في مخالفة السرعة. ما تجربيش."
+  },
+  {
+   "id": "j421",
+   "phase": "unknown",
+   "en": "Right now I know nothing. Like {him} at a fashion show.",
+   "ar": "توا ما نعرف حتى شي. كيف {him} في عرض أزياء."
+  },
+  {
+   "id": "j422",
+   "phase": "menstrual",
+   "en": "Today is a \"pyjamas count as clothes\" kind of day.",
+   "ar": "اليوم من نوع \"البيجامة تتحسب لبسة\"."
+  },
+  {
+   "id": "j423",
+   "phase": "luteal",
+   "en": "Snacks are not a want right now. They are a constitutional right.",
+   "ar": "الحلويات توا مش رغبة. حق دستوري."
+  },
+  {
+   "id": "j424",
+   "phase": "ovulation",
+   "en": "Your hormones are on the dance floor. Join them, but watch your drink.",
+   "ar": "الهرمونات على حلبة الرقص. انضمي ليهم، بس ردّي بالك على مشروبك."
+  },
+  {
+   "id": "j425",
+   "phase": "any",
+   "en": "Your body is doing quiet miracles all day. Give it a hot drink and stop bossing it around.",
+   "ar": "جسمك يدير معجزات بالشوية طول النهار. عطيه مشروب سخون وبطّلي تأمريه."
+  },
+  {
+   "id": "j426",
+   "phase": "pillActive",
+   "en": "Small habits, big wins. The pill is the smallest habit with the biggest win.",
+   "ar": "عادات صغيرة، انتصارات كبيرة. الحبّة أصغر عادة بأكبر انتصار."
+  },
+  {
+   "id": "j427",
+   "phase": "any",
+   "en": "Today you’re a limited edition, sold out, with a waiting list.",
+   "ar": "اليوم إنتي نسخة محدودة، مخلصة، وفيه قائمة انتظار."
+  },
+  {
+   "id": "j428",
+   "phase": "pillBreak",
+   "en": "No pill, no problem. Well, some problems. Mostly cramps.",
+   "ar": "ما فيش حبّة، ما فيش مشكلة. يعني شوية مشاكل. أغلبها مغص."
+  },
+  {
+   "id": "j429",
+   "phase": "follicular",
+   "en": "New week, new hormones, new you. Same snacks though.",
+   "ar": "أسبوع جديد، هرمونات جديدة، إنتي جديدة. بس نفس الحلويات."
+  },
+  {
+   "id": "j430",
+   "phase": "any",
+   "en": "Remember: the couch is not lazy, it’s strategic recovery.",
+   "ar": "تفكّري: الكنبة مش كسل، هي استراحة استراتيجية."
+  },
+  {
+   "id": "j431",
+   "phase": "any",
+   "en": "Every month your body proves it can handle a crisis. Your inbox should be scared.",
+   "ar": "كل شهر جسمك يثبت إنه يتعامل مع الأزمات. البريد متاعك لازم يخاف."
+  },
+  {
+   "id": "j432",
+   "phase": "any",
+   "en": "Be the person your dog thinks you are. Or the person the snack drawer fears.",
+   "ar": "كوني الشخص اللي كلبك يحسبه فيك. أو الشخص اللي درج الحلويات يخاف منه."
+  },
+  {
+   "id": "j433",
+   "phase": "menstrual",
+   "en": "If {him} complains about anything today, hand him a cramp and see how he does.",
+   "ar": "لو {him} شكى من أي حاجة اليوم، عطيه مغص وشوفي كيف يدير."
+  },
+  {
+   "id": "j434",
+   "phase": "any",
+   "en": "You’re not moody. You’re seasonal, like a fine wine with a short temper.",
+   "ar": "إنتي مش متقلبة. إنتي موسمية، كيف نبيذ فاخر بعصب قصير."
+  },
+  {
+   "id": "j435",
+   "phase": "ovulation",
+   "en": "An egg walks into a fallopian tube. That’s it. That’s the whole joke. Biology is weird.",
+   "ar": "بيضة دخلت لقناة فالوب. هذا هو. هاذي النكتة كلها. البيولوجيا غريبة."
+  },
+  {
+   "id": "j436",
+   "phase": "pillActive",
+   "en": "Today’s pill is your tiny daily contract with the future. Sign with a tap.",
+   "ar": "حبّة اليوم عقدك الصغير اليومي مع المستقبل. امضي بضغطة."
+  },
+  {
+   "id": "j437",
+   "phase": "ovulation",
+   "en": "Peak fertility, peak flirting, peak \"maybe I’ll learn salsa\".",
+   "ar": "قمة الخصوبة، قمة الغزل، قمة \"يمكن نتعلم سالسا\"."
+  },
+  {
+   "id": "j438",
+   "phase": "pillActive",
+   "en": "Pill check: done? Tap. Not done? Go. Now. We’ll wait.",
+   "ar": "تفقّد الحبّة: خذيتيها؟ اضغطي. لا؟ امشي. توا. نستنوك."
+  },
+  {
+   "id": "j439",
+   "phase": "any",
+   "en": "{him} once got a tiny splinter and asked if he should go to A&E. Remember that today.",
+   "ar": "{him} مرة دخلت فيه شوكة صغيرة وسأل إذا يمشي للطوارئ. تفكّري هذا اليوم."
+  },
+  {
+   "id": "j440",
+   "phase": "any",
+   "en": "Your love language is snacks and being left alone. Mostly snacks.",
+   "ar": "لغة الحب متاعك هي الحلويات وإنهم يخلّوك في حالك. أكثر شي الحلويات."
+  },
+  {
+   "id": "j441",
+   "phase": "menstrual",
+   "en": "Bleeding for days without dying should come with a medal and a parking space.",
+   "ar": "النزيف أيام من غير ما تموتي لازم يجي معاه ميدالية وبلاصة باركينغ."
+  },
+  {
+   "id": "j442",
+   "phase": "menstrual",
+   "en": "You’re bleeding and glowing. Vampires everywhere are jealous.",
+   "ar": "تنزفي وتلمعي. مصاصين الدماء في كل مكان يغاروا."
+  },
+  {
+   "id": "j443",
+   "phase": "any",
+   "en": "{him} is basically a golden retriever who learned to pay bills.",
+   "ar": "{him} في الأصل كلب جولدن ريتريفر تعلّم يخلّص الفواتير."
+  },
+  {
+   "id": "j444",
+   "phase": "pillBreak",
+   "en": "Break week. The perfect time to practise saying \"no\" to literally everything.",
+   "ar": "أسبوع الراحة. الوقت المثالي تتدربي تقولي \"لا\" لكل شي."
+  },
+  {
+   "id": "j445",
+   "phase": "pillBreak",
+   "en": "No pill today. Enjoy the one week a month you’re allowed to forget something.",
+   "ar": "مافيش حبّة اليوم. استمتعي بالأسبوع الوحيد اللي مسموحلك فيه تنسي حاجة."
+  },
+  {
+   "id": "j446",
+   "phase": "any",
+   "en": "{him} thinks you’re the most beautiful woman in the world. He’s not wrong, just biased.",
+   "ar": "{him} يحسبك أحلى امرأة في العالم. مش غالط، بس منحاز."
+  },
+  {
+   "id": "j447",
+   "phase": "any",
+   "en": "Don’t let anyone dull your sparkle. Glitter is hard to clean anyway.",
+   "ar": "ما تخلّي حد يطفّي لمعتك. الجليتر صعيب ينظف أصلاً."
+  },
+  {
+   "id": "j448",
+   "phase": "any",
+   "en": "You’re the reason the WhatsApp group has rules.",
+   "ar": "إنتي السبب اللي مجموعة الواتساب عندها قوانين."
+  },
+  {
+   "id": "j449",
+   "phase": "any",
+   "en": "There’s no wrong way to eat chocolate. Except sharing it unwillingly.",
+   "ar": "ما فيش طريقة غلط لأكل الشوكولاتة. إلا إنك تقسميها غصب عليك."
+  },
+  {
+   "id": "j450",
+   "phase": "luteal",
+   "en": "Bloating: when your jeans become your enemies.",
+   "ar": "الانتفاخ: لما السروال الجينز يولّي عدوك."
+  },
+  {
+   "id": "j451",
+   "phase": "ovulation",
+   "en": "You’re at your most confident. Dangerous. Spend it wisely. Or recklessly.",
+   "ar": "إنتي في أعلى ثقتك. خطير. صرفيها بعقل. أو بتهوّر."
+  },
+  {
+   "id": "j452",
+   "phase": "pillActive",
+   "en": "Take it, tap it, and treat yourself to a long, smug sip of something hot.",
+   "ar": "خوذيها، اضغطي، ودلّلي روحك بشربة طويلة مغرورة من حاجة سخونة."
+  },
+  {
+   "id": "j453",
+   "phase": "any",
+   "en": "{him} is the luckiest man alive and is reminded hourly.",
+   "ar": "{him} أكثر راجل محظوظ في الدنيا ويتذكّر كل ساعة."
+  },
+  {
+   "id": "j454",
+   "phase": "pillActive",
+   "en": "If your pill had a voice, it would say \"you’re welcome\".",
+   "ar": "لو الحبّة عندها صوت، كانت تقول \"العفو\"."
+  },
+  {
+   "id": "j455",
+   "phase": "pillActive",
+   "en": "Pill day. The only thing you’ll pop today that doesn’t involve bubble wrap.",
+   "ar": "يوم الحبّة. الحاجة الوحيدة اللي بتفقعيها اليوم من غير ورق الفقاعات."
+  },
+  {
+   "id": "j456",
+   "phase": "luteal",
+   "en": "This week your love language is \"leave me alone but stay close\".",
+   "ar": "هالأسبوع لغة حبك \"خلّيني في حالي بس ابقى قريب\"."
+  },
+  {
+   "id": "j457",
+   "phase": "any",
+   "en": "Today, be the reason someone checks their tone.",
+   "ar": "اليوم، كوني السبب اللي يخلّي حد يراجع نبرة صوته."
+  },
+  {
+   "id": "j458",
+   "phase": "any",
+   "en": "Reminder: you are the main character. {him} is a supporting role with a snack budget.",
+   "ar": "تذكير: إنتي البطلة. {him} دور ثانوي عنده ميزانية للحلويات."
+  },
+  {
+   "id": "j459",
+   "phase": "follicular",
+   "en": "Good week to plan a trip, a dinner or a small, elegant revenge.",
+   "ar": "أسبوع باهي تخططي لرحلة، أو عشا، أو انتقام صغير وأنيق."
+  },
+  {
+   "id": "j460",
+   "phase": "ovulation",
+   "en": "An egg has been released. Please keep all hands and inside the vehicle.",
+   "ar": "بيضة تطلقت. من فضلكم خلّوا الأيدي داخل المركبة."
+  },
+  {
+   "id": "j461",
+   "phase": "pillBreak",
+   "en": "Pill-free day. It’s like a bank holiday, but with more cramps.",
+   "ar": "يوم بدون حبّة. كيف عطلة رسمية، بس بمغص أكثر."
+  },
+  {
+   "id": "j462",
+   "phase": "pillActive",
+   "en": "Today’s agenda: 1. Pill. 2. Be fabulous. 3. Ignore emails.",
+   "ar": "جدول اليوم: ١. الحبّة. ٢. كوني رائعة. ٣. طنّشي الإيميلات."
+  },
+  {
+   "id": "j463",
+   "phase": "any",
+   "en": "Be gentle with yourself. Be ruthless with the biscuit tin.",
+   "ar": "كوني لطيفة مع روحك. وقاسية مع علبة البسكويت."
+  },
+  {
+   "id": "j464",
+   "phase": "menstrual",
+   "en": "Period day. {him} has been upgraded to full-time snack courier.",
+   "ar": "يوم الدورة. {him} تطوّر لموصّل حلويات بدوام كامل."
+  },
+  {
+   "id": "j465",
+   "phase": "menstrual",
+   "en": "Cramps: proof that your body has a dark sense of humour too.",
+   "ar": "المغص: الدليل إن جسمك عنده حس فكاهة أسود زادة."
+  },
+  {
+   "id": "j466",
+   "phase": "pillActive",
+   "en": "Your daily dose of \"not today, stork\".",
+   "ar": "جرعتك اليومية من \"مش اليوم يا لقلق\"."
+  },
+  {
+   "id": "j467",
+   "phase": "luteal",
+   "en": "The period is coming. Like winter, but wetter.",
+   "ar": "الدورة جاية. كيف الشتاء بس أبل."
+  },
+  {
+   "id": "j468",
+   "phase": "any",
+   "en": "You’re the kind of woman who can cry at an advert and win an argument in the same minute.",
+   "ar": "إنتي من نوع النساء اللي تبكي على إعلان وتربح نقاش في نفس الدقيقة."
+  },
+  {
+   "id": "j469",
+   "phase": "any",
+   "en": "Normal people count sheep. You count everyone who’s annoyed you this year.",
+   "ar": "الناس العاديين يعدّوا خرفان. إنتي تعدّي كل اللي قلّقوك هالعام."
+  },
+  {
+   "id": "j470",
+   "phase": "pillActive",
+   "en": "Your pill is the tiniest bodyguard in history.",
+   "ar": "حبّتك أصغر حارس شخصي في التاريخ."
+  },
+  {
+   "id": "j471",
+   "phase": "any",
+   "en": "Today’s forecast: 80% chance you’re right, 20% chance {him} admits it.",
+   "ar": "توقعات اليوم: ٨٠٪ إنك على حق، و٢٠٪ إن {him} يعترف."
+  },
+  {
+   "id": "j472",
+   "phase": "any",
+   "en": "A balanced diet is a biscuit in each hand.",
+   "ar": "النظام الغذائي المتوازن هو بسكوتة في كل يد."
+  },
+  {
+   "id": "j473",
+   "phase": "pillBreak",
+   "en": "{him} is legally required to fetch things for you this week. Use the law.",
+   "ar": "{him} ملزوم قانونياً يجيبلك الحاجات هالأسبوع. استعملي القانون."
+  },
+  {
+   "id": "j474",
+   "phase": "pillBreak",
+   "en": "No pill, but still a tap? Nope. Just a nap. Genius.",
+   "ar": "ما فيش حبّة، بس ضغطة؟ لا. قيلولة بس. عبقرية."
+  },
+  {
+   "id": "j475",
+   "phase": "any",
+   "en": "Some women are hurricanes. You’re the whole weather system.",
+   "ar": "فيه نساء أعاصير. إنتي النظام الجوي كامل."
+  },
+  {
+   "id": "j476",
+   "phase": "unknown",
+   "en": "New here? Same. Let’s get to know each other, one cycle at a time.",
+   "ar": "جديدة هنا؟ أنا زادة. خلينا نتعرفوا، دورة بعد دورة."
+  },
+  {
+   "id": "j477",
+   "phase": "pillBreak",
+   "en": "No foil to pop today. Pop some popcorn instead.",
+   "ar": "ما فيش ألمنيوم تفقعيه اليوم. افقعي فوشار بداله."
+  },
+  {
+   "id": "j478",
+   "phase": "any",
+   "en": "Not every thought deserves to be spoken. But yours usually do, loudly.",
+   "ar": "مش كل فكرة تستاهل تنقال. بس أفكارك غالباً تستاهل، وبصوت عالي."
+  },
+  {
+   "id": "j479",
+   "phase": "pillBreak",
+   "en": "Blood, blankets and bossing {him} around. Classic break week.",
+   "ar": "دم وبطانيات وتأمير {him}. أسبوع راحة كلاسيكي."
+  },
+  {
+   "id": "j480",
+   "phase": "menstrual",
+   "en": "Hot water bottle: your new best friend. {him}: demoted to second place.",
+   "ar": "الكيس السخون: صاحبك المفضل الجديد. {him}: نزل للمركز الثاني."
+  },
+  {
+   "id": "j481",
+   "phase": "pillBreak",
+   "en": "Pill-free. Guilt-free. Sugar-full.",
+   "ar": "بدون حبّة. بدون ذنب. مليانة سكر."
+  },
+  {
+   "id": "j482",
+   "phase": "menstrual",
+   "en": "Cramps are just your uterus doing CrossFit without asking.",
+   "ar": "المغص هو الرحم يدير كروس فيت من غير ما يستأذن."
+  },
+  {
+   "id": "j483",
+   "phase": "luteal",
+   "en": "PMS week. You’re not hungry, you’re \"eat a horse and the saddle\" hungry.",
+   "ar": "أسبوع ما قبل الدورة. إنتي مش جيعانة، إنتي جيعانة \"ناكل حصان بالسرج\"."
+  },
+  {
+   "id": "j484",
+   "phase": "any",
+   "en": "Remember to stretch. Not for health. For dramatic effect.",
+   "ar": "تفكّري تتمططي. مش للصحة. للتأثير الدرامي."
+  },
+  {
+   "id": "j485",
+   "phase": "any",
+   "en": "The bed is calling. It’s rude not to answer.",
+   "ar": "الفراش يعيّط عليك. عيب ما تردّيش."
+  },
+  {
+   "id": "j486",
+   "phase": "any",
+   "en": "You bleed for a week and don’t die. Scientists call it biology. {him} calls it terrifying.",
+   "ar": "تنزفي أسبوع وما تموتيش. العلماء يسموها بيولوجيا. {him} يسميها رعب."
+  },
+  {
+   "id": "j487",
+   "phase": "follicular",
+   "en": "You’re in your \"say yes to plans\" era. Briefly.",
+   "ar": "إنتي في مرحلة \"نقول إيه للمواعيد\". لفترة قصيرة."
+  },
+  {
+   "id": "j488",
+   "phase": "pillActive",
+   "en": "Your blister pack looks like a tiny keyboard. Type \"not yet\".",
+   "ar": "الشريط يشبه كيبورد صغير. اكتبي \"مش توا\"."
+  },
+  {
+   "id": "j489",
+   "phase": "pillBreak",
+   "en": "A little bleed, a lot of blankets. Recommended dosage.",
+   "ar": "نزيف صغير، بطانيات هلبا. الجرعة الموصى بيها."
+  },
+  {
+   "id": "j490",
+   "phase": "pillBreak",
+   "en": "Your body is closing out the month like a pro. With paperwork in red ink.",
+   "ar": "جسمك يسكّر الشهر كيف المحترفين. بأوراق بالحبر الأحمر."
+  },
+  {
+   "id": "j491",
+   "phase": "follicular",
+   "en": "Energy up, cravings down, chaos optional.",
+   "ar": "الطاقة طالعة، الرغبات نازلة، والفوضى اختيارية."
+  },
+  {
+   "id": "j492",
+   "phase": "pillActive",
+   "en": "Swallow it, tap the button, carry on being terrifyingly competent.",
+   "ar": "بلعيها، اضغطي الزر، وكمّلي كونك مرعبة في الكفاءة."
+  },
+  {
+   "id": "j493",
+   "phase": "any",
+   "en": "Today is a good day to drink water and avoid idiots. One of those is harder.",
+   "ar": "اليوم نهار باهي تشربي ماء وتبعدي على الأغبياء. واحدة منهم أصعب."
+  },
+  {
+   "id": "j494",
+   "phase": "pillActive",
+   "en": "The foil is satisfying to pop. Admit it.",
+   "ar": "الألمنيوم يريّح وإنتي تفقعيه. اعترفي."
+  },
+  {
+   "id": "j495",
+   "phase": "late",
+   "en": "Late again. Cycles move with stress, travel and sleep. Breathe.",
+   "ar": "متأخرة من جديد. الدورة تتحرك بالتوتر والسفر والنوم. تنفّسي."
+  },
+  {
+   "id": "j496",
+   "phase": "ovulation",
+   "en": "{him} has been told to look his best this week. He bought new socks. It’s a start.",
+   "ar": "{him} قالوله يكون في أحسن حالاته هالأسبوع. شرى جوارب جداد. بداية."
+  },
+  {
+   "id": "j497",
+   "phase": "any",
+   "en": "Go easy on the people who annoy you today. They don’t know they’re on a list.",
+   "ar": "خففي على الناس اللي يقلقوك اليوم. ما يعرفوش إنهم في قائمة."
+  },
+  {
+   "id": "j498",
+   "phase": "pillBreak",
+   "en": "Pill-free day. The only routine today is the snack run.",
+   "ar": "يوم بدون حبّة. الروتين الوحيد اليوم مشوار الحلويات."
+  },
+  {
+   "id": "j499",
+   "phase": "any",
+   "en": "Your brain: \"Let’s think about something embarrassing from 2014.\" Sleep: cancelled.",
+   "ar": "مخك: \"خلينا نفكروا في حاجة محرجة من ٢٠١٤\". النوم: ملغي."
+  },
+  {
+   "id": "j500",
+   "phase": "menstrual",
+   "en": "Period day. If it’s soft, warm or covered in chocolate, it’s medicine.",
+   "ar": "يوم الدورة. لو ناعم أو سخون أو مغطى بالشوكولاتة، هو دوا."
+  },
+  {
+   "id": "j501",
+   "phase": "any",
+   "en": "Some people need therapy. Some people need you to stop texting them. Today, you choose.",
+   "ar": "ناس تحتاج علاج نفسي. وناس تحتاجك تبطّلي تبعتيلهم. اليوم إنتي تختاري."
+  },
+  {
+   "id": "j502",
+   "phase": "menstrual",
+   "en": "The Ribena of the female body is on tap again.",
+   "ar": "العصير الأحمر متاع جسم المرأة رجع يتصب."
+  },
+  {
+   "id": "j503",
+   "phase": "any",
+   "en": "{him} once said \"calm down\". He has not been seen since. Allegedly.",
+   "ar": "{him} مرة قال \"اهدي\". من وقتها ما حد شافه. حسب الإشاعات."
+  },
+  {
+   "id": "j504",
+   "phase": "any",
+   "en": "{him}’s main job today is to look at you and say \"wow\". Make sure he’s on shift.",
+   "ar": "المهمة الأساسية لـ{him} اليوم إنه يشوفك ويقول \"واو\". تأكدي إنه في الدوام."
+  },
+  {
+   "id": "j505",
+   "phase": "any",
+   "en": "A woman’s body can grow a human. A man’s body can grow a beer belly. Respect the gap.",
+   "ar": "جسم المرأة يقدر يكبّر إنسان. جسم الراجل يكبّر كرشة. احترموا الفرق."
+  },
+  {
+   "id": "j506",
+   "phase": "any",
+   "en": "Your coffee order is longer than his attention span. Respect.",
+   "ar": "طلبية قهوتك أطول من تركيزه. احترام."
+  },
+  {
+   "id": "j507",
+   "phase": "any",
+   "en": "Being a woman is just taking painkillers and continuing anyway.",
+   "ar": "إنك تكوني امرأة يعني تاخذي مسكّن وتكمّلي عادي."
+  },
+  {
+   "id": "j508",
+   "phase": "pillActive",
+   "en": "You’re one pill away from feeling smugly organised. Go on.",
+   "ar": "إنتي على بعد حبّة من إنك تحسي روحك منظمة بغرور. يلا."
+  },
+  {
+   "id": "j509",
+   "phase": "any",
+   "en": "{him} is not allowed to call any snack \"his\". Everything is community property now.",
+   "ar": "{him} ممنوع يقول على أي حلوى \"متاعي\". كل شي ولّى ملك مشترك."
+  },
+  {
+   "id": "j510",
+   "phase": "any",
+   "en": "Hormones are just your body sending strongly worded emails to itself.",
+   "ar": "الهرمونات هي جسمك يبعث لروحه إيميلات بلهجة شديدة."
+  },
+  {
+   "id": "j511",
+   "phase": "pillActive",
+   "en": "Take your pill, then take over the world. In that order.",
+   "ar": "خوذي الحبّة، وبعدها سيطري على العالم. بالترتيب هذا."
+  },
+  {
+   "id": "j512",
+   "phase": "menstrual",
+   "en": "Today you are a blanket burrito with a dangerous filling.",
+   "ar": "اليوم إنتي ملفوفة في بطانية وحشوتها خطيرة."
+  },
+  {
+   "id": "j513",
+   "phase": "luteal",
+   "en": "Crying at adverts again? Completely normal. That dog was very loyal.",
+   "ar": "تبكي على الإعلانات من جديد؟ عادي جداً. هذاك الكلب كان وفي هلبا."
+  },
+  {
+   "id": "j514",
+   "phase": "pillActive",
+   "en": "The pill: the most boring part of your day and the most important. Like flossing, but for life choices.",
+   "ar": "الحبّة: أملّ حاجة في نهارك وأهم حاجة. كيف خيط الأسنان، بس لقرارات الحياة."
+  },
+  {
+   "id": "j515",
+   "phase": "pillBreak",
+   "en": "{him}’s homework this week: one hot drink every evening, served with a compliment.",
+   "ar": "واجب {him} هالأسبوع: مشروب سخون كل عشية، يتقدّم مع مجاملة."
+  },
+  {
+   "id": "j516",
+   "phase": "any",
+   "en": "Bleeding, cramping, still glowing. Name a more iconic trio.",
+   "ar": "نزيف، مغص، ولتوا تلمعي. سمّي ثلاثي أشهر من هذا."
+  },
+  {
+   "id": "j517",
+   "phase": "pillActive",
+   "en": "That pill has more authority in this house than {him} does.",
+   "ar": "هالحبّة عندها سلطة في الحوش أكثر من {him}."
+  },
+  {
+   "id": "j518",
+   "phase": "pillActive",
+   "en": "The pill is the opposite of a surprise party. And we love it for that.",
+   "ar": "الحبّة عكس حفلة المفاجأة. ونحبوها على هذا."
+  },
+  {
+   "id": "j519",
+   "phase": "any",
+   "en": "You could start a cult with your banana bread alone.",
+   "ar": "تقدري تأسسي طائفة بكيكة الموز متاعك بس."
+  },
+  {
+   "id": "j520",
+   "phase": "menstrual",
+   "en": "{him} has been told that \"is it your period?\" is a question with only wrong answers.",
+   "ar": "{him} وصله إن \"عندك الدورة؟\" سؤال كل أجوبته غالطة."
+  },
+  {
+   "id": "j521",
+   "phase": "luteal",
+   "en": "The calm before the storm. Except you’re not calm. Nobody is calm.",
+   "ar": "الهدوء قبل العاصفة. بس إنتي مش هادية. ما حد هادي."
+  },
+  {
+   "id": "j522",
+   "phase": "any",
+   "en": "You’re the human equivalent of the first sip of tea.",
+   "ar": "إنتي النسخة البشرية من أول شربة شاهي."
+  },
+  {
+   "id": "j523",
+   "phase": "luteal",
+   "en": "Today you cry, tomorrow you conquer. Possibly both before lunch.",
+   "ar": "اليوم تبكي، غدوة تنتصري. ويمكن الزوز قبل الغدوة."
+  },
+  {
+   "id": "j524",
+   "phase": "luteal",
+   "en": "Everything is annoying this week. Especially people who breathe near your food.",
+   "ar": "كل شي يقلّق هالأسبوع. خاصة الناس اللي يتنفسوا قريب من أكلك."
+  },
+  {
+   "id": "j525",
+   "phase": "any",
+   "en": "{him} once tried to understand hormones. He’s still lying down.",
+   "ar": "{him} مرة حاول يفهم الهرمونات. لتوا راقد."
+  },
+  {
+   "id": "j526",
+   "phase": "any",
+   "en": "A gentle reminder that you are not a vending machine for other people’s needs.",
+   "ar": "تذكير بالشوية إنك مش ماكينة بيع لاحتياجات الناس."
+  },
+  {
+   "id": "j527",
+   "phase": "pillBreak",
+   "en": "Your uterus is shedding like a cat in summer. Dramatically and everywhere.",
+   "ar": "الرحم يطيّح كيف قطوس في الصيف. بدراما وفي كل مكان."
+  },
+  {
+   "id": "j528",
+   "phase": "pillActive",
+   "en": "Today’s tiny tablet is sponsored by \"we’re not ready for that\".",
+   "ar": "حبّة اليوم برعاية \"مش جاهزين لهذاك الشي\"."
+  },
+  {
+   "id": "j529",
+   "phase": "any",
+   "en": "You don’t have to like everyone. You just have to not bite them.",
+   "ar": "ما يلزمكش تحبي الكل. بس ما تعضّيهمش."
+  },
+  {
+   "id": "j530",
+   "phase": "pillActive",
+   "en": "Just a pill, just a tap, just you being quietly excellent.",
+   "ar": "حبّة بس، ضغطة بس، وإنتي ممتازة بالشوية."
+  },
+  {
+   "id": "j531",
+   "phase": "pillBreak",
+   "en": "Break week and the only thing you have to take is it easy.",
+   "ar": "أسبوع راحة والحاجة الوحيدة اللي لازم تاخذيها هي راحتك."
+  },
+  {
+   "id": "j532",
+   "phase": "pillBreak",
+   "en": "Break week means you can’t forget a pill. Revolutionary.",
+   "ar": "أسبوع الراحة معناه ما تقدريش تنسي حبّة. ثورة."
+  },
+  {
+   "id": "j533",
+   "phase": "menstrual",
+   "en": "Bleeding and breathing at the same time. Multitasking queen.",
+   "ar": "تنزفي وتتنفسي في نفس الوقت. ملكة تعدد المهام."
+  },
+  {
+   "id": "j534",
+   "phase": "pillBreak",
+   "en": "The pack takes a breath. You take a bath.",
+   "ar": "الشريط ياخذ نفس. وإنتي تاخذي حمام."
+  },
+  {
+   "id": "j535",
+   "phase": "pillBreak",
+   "en": "Pill-free days. Hormones low, standards high.",
+   "ar": "أيام بدون حبّة. الهرمونات طايحة، والمعايير عالية."
+  },
+  {
+   "id": "j536",
+   "phase": "pillActive",
+   "en": "Pill: check. Glow: check. Patience: loading.",
+   "ar": "الحبّة: تمام. اللمعة: تمام. الصبر: قاعد يحمّل."
+  },
+  {
+   "id": "j537",
+   "phase": "follicular",
+   "en": "Follicular phase: when you suddenly want to reorganise the entire kitchen.",
+   "ar": "المرحلة الجريبية: لما فجأة تبي تعاودي ترتبي المطبخ كامل."
+  },
+  {
+   "id": "j538",
+   "phase": "pillActive",
+   "en": "Your body, your rules, your pill. Your button.",
+   "ar": "جسمك، قوانينك، حبّتك. زرّك."
+  },
+  {
+   "id": "j539",
+   "phase": "any",
+   "en": "{him} asked what you want for dinner. The correct answer is \"you know\". He doesn’t. Again.",
+   "ar": "{him} سأل شن تبي للعشا. الجواب الصحيح \"إنت عارف\". ما يعرفش. من جديد."
+  },
+  {
+   "id": "j540",
+   "phase": "pillActive",
+   "en": "One pill. One tap. One less thing to worry about at midnight.",
+   "ar": "حبّة وحدة. ضغطة وحدة. حاجة أقل تقلّقك نص الليل."
+  },
+  {
+   "id": "j541",
+   "phase": "any",
+   "en": "Your emotional range is wider than his entire wardrobe.",
+   "ar": "مدى مشاعرك أوسع من خزانة حوايجه الكل."
+  },
+  {
+   "id": "j542",
+   "phase": "any",
+   "en": "Wrinkles are just proof you laughed at his jokes out of kindness.",
+   "ar": "التجاعيد دليل إنك ضحكتي على نكته من باب الشفقة."
+  },
+  {
+   "id": "j543",
+   "phase": "pillActive",
+   "en": "You took a pill and you’re still the most interesting thing in the room. Effortless.",
+   "ar": "خذيتي حبّة ولتوا إنتي أكثر حاجة مثيرة في الدار. بسهولة."
+  },
+  {
+   "id": "j544",
+   "phase": "pillBreak",
+   "en": "This week the pack takes a nap. You can too.",
+   "ar": "هالأسبوع الشريط راقد. إنتي زادة تقدري."
+  },
+  {
+   "id": "j545",
+   "phase": "pillBreak",
+   "en": "Break week: a perfect time to watch something with lots of blood. Solidarity.",
+   "ar": "أسبوع الراحة: وقت مثالي تتفرجي على حاجة فيها دم هلبا. تضامن."
+  },
+  {
+   "id": "j546",
+   "phase": "any",
+   "en": "If men had periods, there’d be a national holiday and a parade. With free chocolate.",
+   "ar": "لو الرجالة عندهم دورة، كان عيد وطني واستعراض. وشوكولاتة ببلاش."
+  },
+  {
+   "id": "j547",
+   "phase": "pillActive",
+   "en": "Pill taken. Plot twists cancelled.",
+   "ar": "الحبّة مبلوعة. المفاجآت ملغية."
+  },
+  {
+   "id": "j548",
+   "phase": "any",
+   "en": "Your laugh could cure a bad day. Your glare could start one.",
+   "ar": "ضحكتك تشفي نهار خايب. ونظرتك تبدا واحد."
+  },
+  {
+   "id": "j549",
+   "phase": "luteal",
+   "en": "Your hormones are writing angry letters to the management. The management is you.",
+   "ar": "الهرمونات قاعدة تكتب رسائل غضب للإدارة. والإدارة هي إنتي."
+  },
+  {
+   "id": "j550",
+   "phase": "pillBreak",
+   "en": "Break week: vampire season. Draw the curtains, drink something red.",
+   "ar": "أسبوع الراحة: موسم مصاصين الدماء. سكّري الستاير واشربي حاجة حمرا."
+  },
+  {
+   "id": "j551",
+   "phase": "any",
+   "en": "You don’t need a reason to buy flowers. But if he needs one, it’s you.",
+   "ar": "ما يلزمكش سبب باش تشري ورد. بس لو هو يحتاج سبب، السبب إنتي."
+  },
+  {
+   "id": "j552",
+   "phase": "any",
+   "en": "Nothing says romance like him remembering which painkillers you like.",
+   "ar": "ما فيش حاجة رومانسية كيف إنه يتفكر المسكّن اللي تحبيه."
+  },
+  {
+   "id": "j553",
+   "phase": "ovulation",
+   "en": "You’re the main event this week. Everyone else is the opening act.",
+   "ar": "إنتي العرض الرئيسي هالأسبوع. والباقي فقرة افتتاح."
+  },
+  {
+   "id": "j554",
+   "phase": "luteal",
+   "en": "Luteal phase. Your patience is on a payment plan.",
+   "ar": "المرحلة الأصفرية. صبرك توا بالتقسيط."
+  },
+  {
+   "id": "j555",
+   "phase": "pillBreak",
+   "en": "Break week: when the pill takes a holiday and your snack budget doesn’t.",
+   "ar": "أسبوع الراحة: لما الحبّة تاخذ عطلة وميزانية الحلويات لا."
+  },
+  {
+   "id": "j556",
+   "phase": "menstrual",
+   "en": "Period pants: the unsung heroes of modern civilisation.",
+   "ar": "سراويل الدورة: الأبطال المجهولين في الحضارة الحديثة."
+  },
+  {
+   "id": "j557",
+   "phase": "follicular",
+   "en": "Hormones are on your side this week. Use them for good. Or chaos. Both valid.",
+   "ar": "الهرمونات معاك هالأسبوع. استعمليها في الخير. أو في الفوضى. الزوز مقبولين."
+  },
+  {
+   "id": "j558",
+   "phase": "pillActive",
+   "en": "Today’s dose: tiny. Today’s swagger: enormous.",
+   "ar": "جرعة اليوم: صغيرة. ثقة اليوم: ضخمة."
+  },
+  {
+   "id": "j559",
+   "phase": "pillActive",
+   "en": "Pill time is \"me time\" with extra paperwork.",
+   "ar": "وقت الحبّة \"وقت لروحي\" بورق زايد."
+  },
+  {
+   "id": "j560",
+   "phase": "any",
+   "en": "You’re not a morning person. Mornings are not a you person. It’s mutual.",
+   "ar": "إنتي مش إنسانة صباحية. والصباح مش إنسان متاعك. مشاعر متبادلة."
+  },
+  {
+   "id": "j561",
+   "phase": "follicular",
+   "en": "New energy unlocked. Please use it on yourself first.",
+   "ar": "طاقة جديدة تفتحت. استعمليها على روحك أول."
+  },
+  {
+   "id": "j562",
+   "phase": "any",
+   "en": "Pro tip: if {him} asks \"what’s wrong?\", the answer is \"you know what you did\". He doesn’t. Fun.",
+   "ar": "نصيحة: لو {him} سأل \"شني فيك؟\" الجواب \"إنت عارف شن درت\". هو مش عارف. متعة."
+  },
+  {
+   "id": "j563",
+   "phase": "follicular",
+   "en": "{him} wants to know why you’re suddenly cheerful. Let him wonder.",
+   "ar": "{him} يبي يعرف علاش فجأة فرحانة. خلّيه يحتار."
+  },
+  {
+   "id": "j564",
+   "phase": "any",
+   "en": "You are the reason the snack drawer exists. Protect it.",
+   "ar": "إنتي السبب اللي درج الحلويات موجود. احميه."
+  },
+  {
+   "id": "j565",
+   "phase": "any",
+   "en": "Skincare, snacks, silence. The holy trinity.",
+   "ar": "العناية بالبشرة، الحلويات، والسكوت. الثالوث المقدس."
+  },
+  {
+   "id": "j566",
+   "phase": "late",
+   "en": "Your period is fashionably late. Like a celebrity, but less welcome.",
+   "ar": "الدورة متأخرة بأناقة. كيف نجمة، بس أقل ترحيب."
+  },
+  {
+   "id": "j567",
+   "phase": "pillBreak",
+   "en": "Break week. Remember: \"I’m on my period\" is a valid excuse for everything.",
+   "ar": "أسبوع الراحة. تفكّري: \"عندي الدورة\" عذر صالح لكل شي."
+  },
+  {
+   "id": "j568",
+   "phase": "pillActive",
+   "en": "The tiniest act of rebellion against biology. Love it.",
+   "ar": "أصغر تمرّد على البيولوجيا. نحبه."
+  },
+  {
+   "id": "j569",
+   "phase": "pillBreak",
+   "en": "Red is your colour this week. Of course it is.",
+   "ar": "الأحمر لونك هالأسبوع. أكيد."
+  },
+  {
+   "id": "j570",
+   "phase": "any",
+   "en": "You are the only person who can make \"hmm\" sound like a legal threat.",
+   "ar": "إنتي الوحيدة اللي تخلّي \"همم\" تبان تهديد قانوني."
+  },
+  {
+   "id": "j571",
+   "phase": "any",
+   "en": "You can’t pour from an empty cup. Fill it with tea. Or wine. We don’t judge.",
+   "ar": "ما تقدريش تصبي من كاس فارغ. عبّيه شاهي. أو نبيذ. ما نحكموش."
+  },
+  {
+   "id": "j572",
+   "phase": "pillActive",
+   "en": "Same time, same place, same tiny tablet. Very elegant.",
+   "ar": "نفس الوقت، نفس المكان، نفس الحبّة الصغيرة. أنيق هلبا."
+  },
+  {
+   "id": "j573",
+   "phase": "any",
+   "en": "Somewhere a man is complaining about a paper cut. You have survived worse before breakfast.",
+   "ar": "في مكان ما راجل يشكي من جرح ورقة. إنتي عديتي أسوأ منه قبل الفطور."
+  },
+  {
+   "id": "j574",
+   "phase": "any",
+   "en": "Whoever invented heat pads deserves a statue. In chocolate.",
+   "ar": "اللي اخترع الكيس السخون يستاهل تمثال. بالشوكولاتة."
+  },
+  {
+   "id": "j575",
+   "phase": "any",
+   "en": "Your tolerance for nonsense is low. Your tolerance for spicy food is high. Balanced.",
+   "ar": "تحمّلك للتفاهات قليل. وتحمّلك للأكل الحار عالي. متوازن."
+  },
+  {
+   "id": "j576",
+   "phase": "pillBreak",
+   "en": "You’re bleeding on schedule. Somewhere, a Swiss watchmaker weeps with pride.",
+   "ar": "تنزفي في موعدك. في مكان ما، صانع ساعات سويسري يبكي من الفخر."
+  },
+  {
+   "id": "j577",
+   "phase": "ovulation",
+   "en": "This week you’re 100% that girl. The other 0% is also that girl.",
+   "ar": "هالأسبوع إنتي ١٠٠٪ هاذيك البنت. و٠٪ الباقية زادة هي."
+  },
+  {
+   "id": "j578",
+   "phase": "pillActive",
+   "en": "Water, pill, tap. A three-step skincare routine for your future.",
+   "ar": "ماء، حبّة، ضغطة. روتين من ثلاث خطوات لمستقبلك."
+  },
+  {
+   "id": "j579",
+   "phase": "ovulation",
+   "en": "Your fertile window is open. Close it, lock it or put a sign on it. Your call.",
+   "ar": "نافذة الخصوبة مفتوحة. سكّريها، قفليها، أو حطي عليها لافتة. على راحتك."
+  },
+  {
+   "id": "j580",
+   "phase": "pillActive",
+   "en": "Pill time. Somewhere, a stork gets a day off.",
+   "ar": "وقت الحبّة. في مكان ما، لقلق ياخذ يوم عطلة."
+  },
+  {
+   "id": "j581",
+   "phase": "menstrual",
+   "en": "Period day. Bake nothing, clean nothing, forgive nothing.",
+   "ar": "يوم الدورة. ما تطيبي حتى شي، ما تنظفي حتى شي، ما تسامحي حتى شي."
+  },
+  {
+   "id": "j582",
+   "phase": "menstrual",
+   "en": "Your body is evicting a tenant who never moved in. Very dramatic landlord.",
+   "ar": "جسمك يطرّد ساكن عمره ما سكن. مالكة درامية هلبا."
+  },
+  {
+   "id": "j583",
+   "phase": "menstrual",
+   "en": "This is not a bad mood. This is a hormonal performance piece.",
+   "ar": "هذا مش مزاج خايب. هذا عرض فني هرموني."
+  },
+  {
+   "id": "j584",
+   "phase": "any",
+   "en": "Your intuition is never wrong. It’s just early.",
+   "ar": "حدسك عمره ما غلط. بس يجي بكري."
+  },
+  {
+   "id": "j585",
+   "phase": "pillActive",
+   "en": "Pill taken? Tap it. Your future self says thank you.",
+   "ar": "خذيتي الحبّة؟ اضغطي. إنتي في المستقبل تقولك شكراً."
+  },
+  {
+   "id": "j586",
+   "phase": "unknown",
+   "en": "Give me some data and I’ll give you predictions and very questionable jokes.",
+   "ar": "عطيني شوية معلومات ونعطيك توقعات ونكت مشكوك فيها."
+  },
+  {
+   "id": "j587",
+   "phase": "any",
+   "en": "Some people light up a room. You light up the room and then rearrange the furniture.",
+   "ar": "ناس تنوّر الدار. إنتي تنوّريها وبعدها تعاودي ترتبي الأثاث."
+  },
+  {
+   "id": "j588",
+   "phase": "ovulation",
+   "en": "Peak fertility. {him} has been advised to stay calm and keep his trousers on. Probably.",
+   "ar": "قمة الخصوبة. {him} ينصحوه يهدّى ويخلّي سرواله في مكانه. يمكن."
+  },
+  {
+   "id": "j589",
+   "phase": "menstrual",
+   "en": "Today’s mood: horizontal.",
+   "ar": "مزاج اليوم: أفقي."
+  },
+  {
+   "id": "j590",
+   "phase": "pillActive",
+   "en": "The pill is small. Your willpower is not.",
+   "ar": "الحبّة صغيرة. إرادتك لا."
+  },
+  {
+   "id": "j591",
+   "phase": "any",
+   "en": "{him} has been put on snack duty indefinitely. Appeals are not accepted.",
+   "ar": "{him} تحط على مهمة الحلويات بدون نهاية. الطعون مرفوضة."
+  },
+  {
+   "id": "j592",
+   "phase": "late",
+   "en": "Your cycle is taking the scenic route this month.",
+   "ar": "دورتك ماخذة الطريق السياحي هالشهر."
+  },
+  {
+   "id": "j593",
+   "phase": "any",
+   "en": "Your dark humour is a love language. {him} is fluent.",
+   "ar": "الفكاهة السودا متاعك لغة حب. و{him} يتكلمها بطلاقة."
+  },
+  {
+   "id": "j594",
+   "phase": "pillBreak",
+   "en": "The bleeding is on time. Everything else in your life can be late today.",
+   "ar": "النزيف في موعده. وكل شي تاني في حياتك يقدر يتأخر اليوم."
+  },
+  {
+   "id": "j595",
+   "phase": "pillActive",
+   "en": "Remember the old days of wondering if you took it? Now there’s a pop and a timestamp. Progress.",
+   "ar": "تتفكري أيام كنتي تفكري إذا خذيتيها؟ توا فيه فقعة ووقت مسجّل. تقدّم."
+  },
+  {
+   "id": "j596",
+   "phase": "any",
+   "en": "You’re not \"too sensitive\". You’re well calibrated.",
+   "ar": "إنتي مش \"حساسة زايد\". إنتي معايرة مضبوط."
+  },
+  {
+   "id": "j597",
+   "phase": "pillActive",
+   "en": "Every pill is a vote for the life you planned.",
+   "ar": "كل حبّة صوت للحياة اللي خططتيلها."
+  },
+  {
+   "id": "j598",
+   "phase": "any",
+   "en": "{him} is legally required to say \"you look nice\" before you ask. Check if he did.",
+   "ar": "{him} ملزوم قانونياً يقول \"تهبلي\" قبل ما تسألي. شوفي إذا قالها."
+  },
+  {
+   "id": "j599",
+   "phase": "any",
+   "en": "{him} is great at many things. Folding fitted sheets is not one of them.",
+   "ar": "{him} شاطر في حاجات هلبا. طي الشراشف مش منهم."
+  },
+  {
+   "id": "j600",
+   "phase": "any",
+   "en": "You are an exceptional human being with a mild snack dependency.",
+   "ar": "إنتي إنسانة استثنائية عندها تعلّق خفيف بالحلويات."
+  },
+  {
+   "id": "j601",
+   "phase": "follicular",
+   "en": "Energy is coming back. Try not to fix everyone’s life at once.",
+   "ar": "الطاقة راجعة. حاولي ما تصلّحيش حياة الناس كلهم في يوم واحد."
+  },
+  {
+   "id": "j602",
+   "phase": "pillBreak",
+   "en": "{him} has been reminded that your hot water bottle outranks him this week.",
+   "ar": "{him} تذكّر إن الكيس السخون أعلى منه رتبة هالأسبوع."
+  },
+  {
+   "id": "j603",
+   "phase": "pillActive",
+   "en": "Every popped pill is a small \"I chose this\".",
+   "ar": "كل حبّة مفقوعة \"أنا اخترت هذا\" صغيرة."
+  },
+  {
+   "id": "j604",
+   "phase": "pillActive",
+   "en": "Pill time. You know the drill. The drill is very short.",
+   "ar": "وقت الحبّة. عارفة التدريب. والتدريب قصير هلبا."
+  },
+  {
+   "id": "j605",
+   "phase": "pillBreak",
+   "en": "Pill-free. Stress-free would be nice too. One out of two.",
+   "ar": "بدون حبّة. بدون توتر كان يكون باهي زادة. واحد من اتنين."
+  },
+  {
+   "id": "j606",
+   "phase": "late",
+   "en": "Late cycle: the only time everyone wants something red to show up.",
+   "ar": "دورة متأخرة: الوقت الوحيد اللي الكل يبي حاجة حمرا تبان."
+  },
+  {
+   "id": "j607",
+   "phase": "any",
+   "en": "You are proof that sweet things can also bite.",
+   "ar": "إنتي الدليل إن الحاجات الحلوة تعضّ زادة."
+  },
+  {
+   "id": "j608",
+   "phase": "pillActive",
+   "en": "Pill o’clock. The most important appointment of the day, and it takes two seconds.",
+   "ar": "وقت الحبّة. أهم موعد في النهار، وياخذ ثانيتين."
+  },
+  {
+   "id": "j609",
+   "phase": "menstrual",
+   "en": "This week you’re the Queen of Hearts. \"Off with their heads\" is a mood.",
+   "ar": "هالأسبوع إنتي ملكة القلوب. \"اقطعوا روسهم\" مزاج."
+  },
+  {
+   "id": "j610",
+   "phase": "any",
+   "en": "Laughing at your own jokes is self-care.",
+   "ar": "إنك تضحكي على نكتك عناية بالنفس."
+  },
+  {
+   "id": "j611",
+   "phase": "follicular",
+   "en": "Hormones rising like bread in a warm oven. Very wholesome.",
+   "ar": "الهرمونات طالعة كيف الخبزة في فرن سخون. شي يريّح."
+  },
+  {
+   "id": "j612",
+   "phase": "any",
+   "en": "You’re not lazy. You’re in energy-saving mode, like a very attractive laptop.",
+   "ar": "إنتي مش كسلانة. إنتي في وضع توفير الطاقة، كيف لابتوب حلو هلبا."
+  },
+  {
+   "id": "j613",
+   "phase": "follicular",
+   "en": "Follicular phase. The world is slightly less annoying. Slightly.",
+   "ar": "المرحلة الجريبية. الدنيا أقل إزعاج شوية. شوية بس."
+  },
+  {
+   "id": "j614",
+   "phase": "luteal",
+   "en": "Luteal phase: when even the toaster feels judgmental.",
+   "ar": "المرحلة الأصفرية: لما حتى المحمصة تحسيها تحكم عليك."
+  },
+  {
+   "id": "j615",
+   "phase": "unknown",
+   "en": "No data yet. I’m like a detective with no clues and a very nice outfit.",
+   "ar": "ما فيش معلومات لتوا. أنا كيف محقق من غير أدلة بلبسة حلوة هلبا."
+  },
+  {
+   "id": "j616",
+   "phase": "any",
+   "en": "If you were a vegetable, you’d be a cute-cumber. He wrote that. He’s not allowed to write things anymore.",
+   "ar": "لو كنتي خضرة، كنتي خيارة حلوة. هو كتبها. ممنوع يكتب من توا."
+  },
+  {
+   "id": "j617",
+   "phase": "pillBreak",
+   "en": "Today the only pill is the chill pill. Take two.",
+   "ar": "اليوم الحبّة الوحيدة هي حبّة الروقان. خوذي زوز."
+  },
+  {
+   "id": "j618",
+   "phase": "menstrual",
+   "en": "The uterus is cleaning house. Unfortunately, it uses a hose.",
+   "ar": "الرحم ينظف الحوش. للأسف يستعمل خرطوم."
+  },
+  {
+   "id": "j619",
+   "phase": "follicular",
+   "en": "This is the part of the month where you like people. Enjoy it while it lasts.",
+   "ar": "هذا الجزء من الشهر اللي تحبي فيه الناس. استمتعي قبل ما يخلص."
+  },
+  {
+   "id": "j620",
+   "phase": "ovulation",
+   "en": "One egg, one mission, zero chance if you’re careful.",
+   "ar": "بيضة وحدة، مهمة وحدة، وصفر فرصة لو تحرصي."
+  },
+  {
+   "id": "j621",
+   "phase": "any",
+   "en": "{him} is a man of simple needs: food, sleep and you not being cross with him.",
+   "ar": "{him} راجل احتياجاته بسيطة: ماكلة، نوم، وإنك ما تكونيش زعفانة عليه."
+  },
+  {
+   "id": "j622",
+   "phase": "ovulation",
+   "en": "Your hormones are basically a dating app right now. Swipe carefully.",
+   "ar": "الهرمونات توا كيف تطبيق مواعدة. اسحبي بحذر."
+  },
+  {
+   "id": "j623",
+   "phase": "pillActive",
+   "en": "Today the pill does its job. Tonight, {him} does the dishes. Fair’s fair.",
+   "ar": "اليوم الحبّة تدير خدمتها. والليلة {him} يغسل الماعون. العدل عدل."
+  },
+  {
+   "id": "j624",
+   "phase": "any",
+   "en": "Your favourite exercise is jumping to conclusions. And you’re usually right.",
+   "ar": "رياضتك المفضلة القفز للاستنتاجات. وغالباً تطلعي على حق."
+  },
+  {
+   "id": "j625",
+   "phase": "any",
+   "en": "{him} would fight a bear for you. Then complain about it for a week. Typical.",
+   "ar": "{him} يتعارك مع دب على خاطرك. وبعدها يشكي أسبوع كامل. العادة."
+  },
+  {
+   "id": "j626",
+   "phase": "unknown",
+   "en": "Tap \"my period started\" when it does, and watch me get smarter.",
+   "ar": "اضغطي \"بدت الدورة\" لما تبدا، وشوفيني نولّي أذكى."
+  },
+  {
+   "id": "j627",
+   "phase": "pillActive",
+   "en": "Today’s pill: small enough to swallow, important enough to tap the button.",
+   "ar": "حبّة اليوم: صغيرة تتبلع، ومهمة باش تضغطي الزر."
+  },
+  {
+   "id": "j628",
+   "phase": "luteal",
+   "en": "{him} has been put on high alert. The biscuit supply chain must not break.",
+   "ar": "{him} في حالة تأهب قصوى. سلسلة توريد البسكويت ما لازمهاش تتقطع."
+  },
+  {
+   "id": "j629",
+   "phase": "menstrual",
+   "en": "Cramps don’t care about your schedule. Cancel the schedule.",
+   "ar": "المغص ما يهمهوش جدولك. ألغي الجدول."
+  },
+  {
+   "id": "j630",
+   "phase": "pillActive",
+   "en": "The pill doesn’t care if you’re having a bad day. It just wants a glass of water.",
+   "ar": "الحبّة ما يهمهاش إذا نهارك خايب. تبي كاس ماء بس."
+  },
+  {
+   "id": "j631",
+   "phase": "any",
+   "en": "Pain is temporary. Your side-eye is eternal.",
+   "ar": "الوجع مؤقت. نظرتك الجانبية أبدية."
+  },
+  {
+   "id": "j632",
+   "phase": "any",
+   "en": "Self-care can be a bath. It can also be cancelling everything and eating cereal for dinner.",
+   "ar": "العناية بالنفس ممكن حمام. وممكن تلغي كل شي وتتعشي سيريال."
+  },
+  {
+   "id": "j633",
+   "phase": "any",
+   "en": "Your brain has 47 tabs open and one of them is playing music. Close none. Chaos is home.",
+   "ar": "مخك فيه ٤٧ صفحة مفتوحة وحدة منهم تشغّل موسيقى. ما تسكّري حتى وحدة. الفوضى هي الحوش."
+  },
+  {
+   "id": "j634",
+   "phase": "pillBreak",
+   "en": "Break week: you get the blood, he gets the chores. Balance.",
+   "ar": "أسبوع الراحة: إنتي عندك الدم وهو عنده الشغل. توازن."
+  },
+  {
+   "id": "j635",
+   "phase": "pillActive",
+   "en": "Pop, tap, done. Faster than his \"five minutes\".",
+   "ar": "فقعة، ضغطة، خلاص. أسرع من \"خمس دقايق\" متاعه."
+  },
+  {
+   "id": "j636",
+   "phase": "any",
+   "en": "Being emotional just means your heart works properly. Unlike the printer.",
+   "ar": "إنك تكوني حساسة يعني قلبك يخدم كويس. مش كيف الطابعة."
+  },
+  {
+   "id": "j637",
+   "phase": "any",
+   "en": "Hydrate. Not because it fixes everything, but because then you can blame something else.",
+   "ar": "اشربي ماء. مش لأنه يصلّح كل شي، بس باش يكون عندك حاجة تانية تلوميها."
+  },
+  {
+   "id": "j638",
+   "phase": "luteal",
+   "en": "You can’t be held responsible for anything you say this week. It’s in the contract.",
+   "ar": "ما تتحاسبيش على أي حاجة تقوليها هالأسبوع. مكتوب في العقد."
+  },
+  {
+   "id": "j639",
+   "phase": "pillActive",
+   "en": "Swallow it before the coffee kicks in and you start organising the whole house.",
+   "ar": "ابلعيها قبل ما تخدم القهوة وتبدي ترتبي الحوش الكل."
+  },
+  {
+   "id": "j640",
+   "phase": "late",
+   "en": "A little late. Be kind to yourself today. If it keeps going, check in with your doctor.",
+   "ar": "تأخير شوية. كوني لطيفة مع روحك اليوم. لو كمّل، شوفي طبيبك."
+  },
+  {
+   "id": "j641",
+   "phase": "luteal",
+   "en": "Your skin is breaking out, your patience is breaking down. Something’s got to give, and it’s the chocolate.",
+   "ar": "بشرتك طالع فيها حب، وصبرك ينهار. لازم حاجة تتنازل، وهي الشوكولاتة."
+  },
+  {
+   "id": "j642",
+   "phase": "follicular",
+   "en": "This week you’re the CEO, the planner, and the person who actually replies to messages.",
+   "ar": "هالأسبوع إنتي المديرة والمخططة واللي ترد فعلاً على الرسائل."
+  },
+  {
+   "id": "j643",
+   "phase": "pillActive",
+   "en": "The pill is the least dramatic thing about you. That’s saying something.",
+   "ar": "الحبّة أقل حاجة درامية فيك. وهذا يعني حاجة."
+  },
+  {
+   "id": "j644",
+   "phase": "any",
+   "en": "Your hormones may change weekly, but your taste in men has been consistently questionable. Sorry, {him}.",
+   "ar": "هرموناتك تتبدل كل أسبوع، بس ذوقك في الرجالة مشكوك فيه بثبات. سامحنا يا {him}."
+  },
+  {
+   "id": "j645",
+   "phase": "any",
+   "en": "You deserve the last bite. And the first bite. And the bites in between.",
+   "ar": "تستاهلي آخر لقمة. وأول لقمة. واللقمات اللي بيناتهم."
+  },
+  {
+   "id": "j646",
+   "phase": "any",
+   "en": "There’s no problem chocolate can’t solve. Except the problem of no chocolate.",
+   "ar": "ما فيش مشكلة الشوكولاتة ما تحلهاش. إلا مشكلة إن ما فيش شوكولاتة."
+  },
+  {
+   "id": "j647",
+   "phase": "pillBreak",
+   "en": "Bleeding is expected this week. Mercy is not. For him.",
+   "ar": "النزيف متوقع هالأسبوع. الرحمة لا. ليه."
+  },
+  {
+   "id": "j648",
+   "phase": "any",
+   "en": "You give the best advice and follow none of it. Very human.",
+   "ar": "تعطي أحسن نصايح وما تتبعي حتى وحدة. إنسانية هلبا."
+  },
+  {
+   "id": "j649",
+   "phase": "pillBreak",
+   "en": "{him} is on hot water bottle duty for the next few days. He’s been promoted.",
+   "ar": "{him} على مهمة الكيس السخون الأيام الجاية. خذا ترقية."
+  },
+  {
+   "id": "j650",
+   "phase": "any",
+   "en": "You’ve had a uterus longer than {him} has had a driving licence. Experience matters.",
+   "ar": "عندك رحم من قبل ما {him} ياخذ رخصة سياقة. الخبرة تفرق."
+  },
+  {
+   "id": "j651",
+   "phase": "pillActive",
+   "en": "The blister pops, the confetti flies, the uterus files a complaint. Ignore it.",
+   "ar": "الشريط يتفقع، الكونفيتي يطير، والرحم يقدّم شكوى. طنّشيه."
+  },
+  {
+   "id": "j652",
+   "phase": "any",
+   "en": "Today you get to be soft. Tomorrow you can go back to being terrifying.",
+   "ar": "اليوم من حقك تكوني ناعمة. وغدوة ترجعي مرعبة."
+  },
+  {
+   "id": "j653",
+   "phase": "any",
+   "en": "Unpopular opinion: you’re right about that thing. Yes, that one.",
+   "ar": "رأي مش شعبي: إنتي على حق في هذيك الحاجة. إيه، هذيك."
+  },
+  {
+   "id": "j654",
+   "phase": "any",
+   "en": "{him} owes you breakfast. He doesn’t know yet. Surprise him with the bill.",
+   "ar": "{him} يتسالك فطور. لتوا ما يعرفش. فاجئيه بالفاتورة."
+  },
+  {
+   "id": "j655",
+   "phase": "any",
+   "en": "A wise woman once said \"no\". It was you. It was great.",
+   "ar": "امرأة حكيمة مرة قالت \"لا\". كانت إنتي. كانت روعة."
+  },
+  {
+   "id": "j656",
+   "phase": "any",
+   "en": "You are a whole snack and an entire meal. Possibly with dessert.",
+   "ar": "إنتي وجبة خفيفة وغدوة كاملة. ويمكن بالحلو زادة."
+  },
+  {
+   "id": "j657",
+   "phase": "any",
+   "en": "{him} would cross oceans for you. He’d still get lost going to the shop.",
+   "ar": "{him} يقطع البحور على خاطرك. وبرغمها يتلف وهو ماشي للحانوت."
+  },
+  {
+   "id": "j658",
+   "phase": "pillActive",
+   "en": "Your pill streak is more impressive than anything on his CV.",
+   "ar": "سلسلة الحبوب متاعك أقوى من أي حاجة في سيرته الذاتية."
+  },
+  {
+   "id": "j659",
+   "phase": "any",
+   "en": "{him} once said \"you’re overreacting\". The next sound was the door. He’s fine now. Mostly.",
+   "ar": "{him} مرة قال \"إنتي مكبّرة الموضوع\". الصوت اللي بعده كان الباب. توا باهي. تقريباً."
+  },
+  {
+   "id": "j660",
+   "phase": "ovulation",
+   "en": "The egg has left the nest. It’s on a little adventure. Let’s keep it that way.",
+   "ar": "البيضة طلعت من العش. في مغامرة صغيرة. خلّيها هكي."
+  },
+  {
+   "id": "j661",
+   "phase": "pillBreak",
+   "en": "Intermission. Ice cream is served in the foyer.",
+   "ar": "استراحة. البوظة تتقدّم في البهو."
+  },
+  {
+   "id": "j662",
+   "phase": "any",
+   "en": "The secret to a happy marriage is two blankets.",
+   "ar": "سر الزواج السعيد بطانيتين."
+  },
+  {
+   "id": "j663",
+   "phase": "pillActive",
+   "en": "Daily pill, daily pop, daily proof you’ve got your life together. Mostly.",
+   "ar": "حبّة يومية، فقعة يومية، ودليل يومي إن حياتك مرتبة. تقريباً."
+  },
+  {
+   "id": "j664",
+   "phase": "menstrual",
+   "en": "Today, your uterus is a toddler. Give it what it wants and don’t make eye contact.",
+   "ar": "اليوم الرحم كيف طفل صغير. عطيه اللي يبيه وما تطلّيش في عيونه."
+  },
+  {
+   "id": "j665",
+   "phase": "any",
+   "en": "You are the plot twist {him} didn’t see coming. Every single day.",
+   "ar": "إنتي المفاجأة اللي {him} ما توقعهاش. كل يوم."
+  },
+  {
+   "id": "j666",
+   "phase": "menstrual",
+   "en": "You are currently bleeding and still nicer than most people. Remarkable.",
+   "ar": "إنتي تنزفي توا وبرغم هذا أحنّ من نص الناس. شي يحيّر."
+  },
+  {
+   "id": "j667",
+   "phase": "any",
+   "en": "Love is when he hands you the remote without being asked. Marriage is when he hides the last cookie for you.",
+   "ar": "الحب لما يعطيك الريموت قبل ما تطلبي. الزواج لما يخبّيلك آخر بسكوتة."
+  },
+  {
+   "id": "j668",
+   "phase": "ovulation",
+   "en": "You smell nicer this week. That’s not a compliment, that’s biology.",
+   "ar": "ريحتك أحلى هالأسبوع. هاذي مش مجاملة، هاذي بيولوجيا."
+  },
+  {
+   "id": "j669",
+   "phase": "any",
+   "en": "You can be a strong independent woman and still need help opening a jar. Give it to him. Let him feel useful.",
+   "ar": "تقدري تكوني امرأة قوية ومستقلة وبرغم تحتاجي مساعدة في فتح برطمان. عطيه ليه. خلّيه يحس روحه مفيد."
+  },
+  {
+   "id": "j670",
+   "phase": "any",
+   "en": "{him} thinks he’s the boss of the house. That’s adorable. Let him keep thinking it.",
+   "ar": "{him} يحسب روحه مدير الحوش. شي يحنّن. خلّيه على حسابه."
+  },
+  {
+   "id": "j671",
+   "phase": "any",
+   "en": "{him} isn’t perfect, but he’s yours, and that’s a terrible consumer warranty.",
+   "ar": "{him} مش كامل، بس متاعك، وهذا ضمان سيء جداً للمستهلك."
+  },
+  {
+   "id": "j672",
+   "phase": "menstrual",
+   "en": "Period day. You’ve lost more blood this week than {him} has in his whole life.",
+   "ar": "يوم الدورة. خسرتي دم هالأسبوع أكثر من {him} في حياته كلها."
+  },
+  {
+   "id": "j673",
+   "phase": "any",
+   "en": "The best things in life are free. The second best are chocolate and expensive.",
+   "ar": "أحلى حاجات في الحياة ببلاش. اللي بعدها شوكولاتة وغالية."
+  },
+  {
+   "id": "j674",
+   "phase": "any",
+   "en": "Love is letting someone see you with a heat pad, mascara on your chin and murder in your eyes.",
+   "ar": "الحب إنك تخلّي واحد يشوفك بكيس سخون والماسكارا على دقنك والقتل في عيونك."
+  },
+  {
+   "id": "j675",
+   "phase": "pillActive",
+   "en": "Pill day: the daily reminder that you plan ahead and {him} plans lunch.",
+   "ar": "يوم الحبّة: تذكير يومي إنك تخططي للمستقبل و{him} يخطط للغدوة."
+  },
+  {
+   "id": "j676",
+   "phase": "any",
+   "en": "Marriage is just two people agreeing to watch each other eat crisps in bed forever.",
+   "ar": "الزواج هو اتنين يتفقوا يتفرجوا على بعض ياكلوا شيبس في الفراش للأبد."
+  },
+  {
+   "id": "j677",
+   "phase": "pillActive",
+   "en": "Water, pill, then a snack as a reward. Positive reinforcement works.",
+   "ar": "ماء، حبّة، وبعدها حلوى كمكافأة. التعزيز الإيجابي يخدم."
+  },
+  {
+   "id": "j678",
+   "phase": "any",
+   "en": "Ordinary people have bad days. You have plot development.",
+   "ar": "الناس العاديين عندهم أيام خايبة. إنتي عندك تطوّر في القصة."
+  }
+ ]
+}

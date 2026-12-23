@@ -110,7 +110,7 @@ export interface DoseEvent {
   note?: string;
 }
 
-export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent';
+export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent' | 'jokeState' | 'jokeAck';
 
 export interface RecordMap {
   period: PeriodRecord;
@@ -122,4 +122,7 @@ export interface RecordMap {
   reward: Reward;
   art: Art;
   doseEvent: DoseEvent;
+  jokeState: import('./jokes').JokeState;
+  /** written only by him: which round's heads-up he has seen */
+  jokeAck: { round: number; lowRound?: number };
 }

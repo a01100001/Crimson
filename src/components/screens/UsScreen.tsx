@@ -97,6 +97,8 @@ function signalText(app: ReturnType<typeof useApp>, x: Signal) {
   if (x.code === 'kiss') return s.us.kinds.kiss;
   if (x.code === 'note') return `${s.us.kinds.note}: “${x.text ?? ''}”`;
   if (x.code === 'sos') return s.us.kinds.sos;
+  if (x.code === 'jokes') return s.us.kinds.jokes;
+  if (x.code === 'jokesLow') return s.us.kinds.jokesLow;
   if (x.code === 'claim') return fmt(s.us.kinds.claim, { reward: rewardText(lang, x.rewardId ?? '') });
   const b = prefs.partnerButtons.find((p) => p.code === x.code);
   return x.label || (b ? buttonLabel(s, b) : x.code);

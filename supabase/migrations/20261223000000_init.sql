@@ -29,7 +29,7 @@ create table public.members (
 create table public.records (
   couple_id uuid not null references public.couples (id) on delete cascade,
   id text not null check (id ~ '^[0-9a-f]{32}$'),
-  kind text not null check (kind in ('period', 'log', 'prefs', 'note', 'moodmsg', 'signal', 'reward', 'art', 'doseEvent')),
+  kind text not null check (kind in ('period', 'log', 'prefs', 'note', 'moodmsg', 'signal', 'reward', 'art', 'doseEvent', 'jokeState', 'jokeAck')),
   iv text not null check (length(iv) <= 64),
   ct text not null check (length(ct) <= 400000), -- photos for the silhouette are the largest records
   deleted boolean not null default false,

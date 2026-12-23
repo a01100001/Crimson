@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
 const DEFAULT_CFG = {
   name: 'Döngü',
   icon: '/icons/ay-192.png',
-  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder' },
+  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new' },
 };
 
 async function config() {
@@ -65,7 +65,7 @@ self.addEventListener('push', (event) => {
         data = event.data ? event.data.json() : {};
       } catch (e) {}
       const cfg = await config();
-      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder'];
+      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes'];
       const k = kinds.includes(data.k) ? data.k : 'signal';
       // Body text is always neutral: no health words ever reach the lock screen.
       const body = k === 'reminder' && typeof data.l === 'string' && data.l ? data.l.slice(0, 80) : cfg.texts[k] || DEFAULT_CFG.texts[k];
