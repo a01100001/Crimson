@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { fmt } from '@/i18n';
 import type { Days } from '@/fokus/pace';
+import type { CardWords } from '@/games/cards/cards';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { NAV_ICONS } from '@/lib/content';
@@ -13,7 +14,7 @@ import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
-export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days } {
+export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords } {
   const j = JSON.parse(text) as Record<string, unknown>;
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
   const names: Record<string, string> = {};
@@ -22,13 +23,16 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
   for (const [k, v] of Object.entries((j.lines as object) ?? {})) if (/^[\w.]{1,30}$/.test(k) && Array.isArray(v)) lines[k] = v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim().slice(0, 400));
   const tales = typeof j.tales === 'string' ? j.tales.slice(0, 200_000) : undefined;
   if (tales) parseTales(tales, names); // throws on a line that the stage can't read
-  if (!Object.keys(names).length && !Object.keys(lines).length && !tales) throw new Error('pack');
   const days: Days = {};
   for (const k of ['her', 'him', 'us', 'heart'] as const) {
     const v = (j.days as Record<string, unknown> | undefined)?.[k];
     if (typeof v === 'string' && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) days[k] = v;
   }
-  return { names, lines, tales, days };
+  // what the family's cards are called; the pictures are in the app, the names never are
+  const cards: CardWords = {};
+  for (const [k, v] of Object.entries((j.cards as object) ?? {})) if (/^[a-z]{2,20}$/.test(k) && v && typeof v === 'object') { const c: CardWords[string] = {}; for (const [f, n] of [['name', 60], ['quote', 200], ['story', 700]] as const) { const t = (v as Record<string, unknown>)[f]; if (typeof t === 'string' && t.trim()) c[f] = t.trim().slice(0, n); } if (Object.keys(c).length) cards[k] = c; }
+  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales) throw new Error('pack');
+  return { names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}) };
 }
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
@@ -39,7 +43,7 @@ export function FokusTools() {
   const [note, setNote] = useState('');
   const [packMsg, setPackMsg] = useState('');
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
-  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const song = readSong(vault);
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();

@@ -10,7 +10,7 @@ import type { Item, Vault } from '@/lib/vault';
 import { applyTheme, readTheme } from './theme';
 import { applyLang, LANGS, readLang, type Lang, type Strings } from '@/i18n';
 
-export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report' | 'fokus';
+export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report' | 'fokus' | 'games';
 
 interface Ctx {
   vault: Vault;
@@ -54,7 +54,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
   const [today, setToday] = useState(() => todayLocal());
   const [tab, setTab] = useState<Tab>(() => {
     const t = typeof window !== 'undefined' ? new URLSearchParams(location.search).get('tab') : null;
-    if (t === 'us' || t === 'fokus') return t;
+    if (t === 'us' || t === 'fokus' || t === 'games') return t;
     return 'today';
   });
   const [logDate, setLogDate] = useState<ISODate>(() => todayLocal());
@@ -76,6 +76,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       if (e.data?.type !== 'open') return;
       if (String(e.data.url).includes('tab=us')) setTab('us');
       if (String(e.data.url).includes('tab=fokus')) setTab('fokus');
+      if (String(e.data.url).includes('tab=games')) setTab('games');
     };
     navigator.serviceWorker?.addEventListener('message', onMsg);
     return () => {
@@ -127,7 +128,8 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       lang,
       s: LANGS[lang],
       setLang,
-      signals: vault.list('signal').sort((a, b) => b.data.at.localeCompare(a.data.at)),
+      // a turn in the card game only rings the other phone; it isn't something somebody said
+      signals: vault.list('signal').filter((x) => x.data.code !== 'cards').sort((a, b) => b.data.at.localeCompare(a.data.at)),
       rewards: vault.list('reward').sort((a, b) => b.data.round - a.data.round),
       today,
       periods,

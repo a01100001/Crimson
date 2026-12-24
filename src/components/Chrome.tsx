@@ -1,6 +1,7 @@
 'use client';
 import { NAV_ICONS } from '@/lib/content';
 import { dateLong } from '@/i18n';
+import { waiting } from '@/lib/cardsTurn';
 import { useApp, type Tab } from './AppContext';
 import { Icon } from './Icon';
 import { ThemeButton } from './ThemeSwitcher';
@@ -23,12 +24,14 @@ export function TopBar({ title }: { title?: string }) {
 }
 
 export function Nav() {
-  const { tab, go, theme, meta, s } = useApp();
+  const { tab, go, theme, meta, s, vault } = useApp();
+  const turn = waiting(vault, meta.role), dot = turn === 'mine' || turn === 'moved';
   const items: { t: Tab; label: string; d: string }[] = [
     { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
     { t: 'calendar', label: s.nav.calendar, d: NAV_ICONS.calendar },
     ...(meta.role === 'tracker' ? [{ t: 'log' as Tab, label: s.nav.log, d: NAV_ICONS.log }] : []),
     { t: 'fokus', label: s.fokus.tab, d: NAV_ICONS.fokus },
+    { t: 'games', label: s.nav.games, d: NAV_ICONS.games },
     { t: 'us', label: s.nav.us, d: NAV_ICONS.us },
   ];
   return (
@@ -37,6 +40,7 @@ export function Nav() {
         <button key={i.t} type="button" aria-current={tab === i.t ? 'page' : undefined} onClick={() => go(i.t)}>
           <Icon d={i.d} width={theme.iconW} />
           {i.label}
+          {i.t === 'games' && dot && <span className="nav-dot"><span className="sr-only">{s.nav.gamesTurn}</span></span>}
         </button>
       ))}
     </nav>

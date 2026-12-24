@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { applyLang, LANGS, readLang, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents } from '@/lib/calendarShare';
 import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
@@ -23,6 +23,7 @@ import { Today } from './screens/Today';
 import { UsScreen } from './screens/UsScreen';
 import { PillHistory } from './screens/PillHistory';
 import { ReportScreen } from './screens/ReportScreen';
+import { Games, warmGames } from './games';
 import { FokusPeek } from './fokus/FokusPeek';
 import { FokusTab, Knock } from './fokus/Arrival';
 import { applyTheme, readTheme } from './theme';
@@ -71,6 +72,8 @@ function Screens() {
     void planHellos(hello, prefs.pill?.enabled ? prefs.pill.time : undefined).catch(() => undefined);
   }, [meta, hello, prefs.pill]);
 
+  useEffect(() => warmGames(), []);
+
   // Calendar sharing: republish predicted days when the prediction moves.
   const published = useRef('');
   useEffect(() => {
@@ -92,6 +95,7 @@ function Screens() {
         {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
         {tab === 'us' && <UsScreen />}
         {tab === 'fokus' && <FokusTab />}
+        {tab === 'games' && <Suspense fallback={null}><Games /></Suspense>}
         {tab === 'settings' && <SettingsScreen />}
         {tab === 'pill' && <PillHistory />}
         {tab === 'report' && <ReportScreen />}

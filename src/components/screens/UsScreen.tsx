@@ -9,6 +9,7 @@ import { meter } from '@/lib/meter';
 import type { IconName, LoveNote, PartnerButton, Signal } from '@/lib/types';
 import { readIous, settle } from '@/lib/book';
 import { useApp } from '../AppContext';
+import { waiting } from '@/lib/cardsTurn';
 import { TopBar } from '../Chrome';
 import { cue } from '../fokus/useFokus';
 import { Icon } from '../Icon';
@@ -696,10 +697,18 @@ function HisUs() {
 }
 
 export function UsScreen() {
-  const { meta, s } = useApp();
+  const { meta, s, vault, go } = useApp();
+  // the push for a turn in the card game opens this screen
+  const turn = waiting(vault, meta.role);
   return (
     <main className="screen">
       <TopBar title={s.nav.us} />
+      {(turn === 'mine' || turn === 'moved') && (
+        <div className="card list-item">
+          <span className="grow card-body">{s.us.gameTurn}</span>
+          <button type="button" className="btn btn-small" onClick={() => go('games')}>{s.nav.games}</button>
+        </div>
+      )}
       {meta.role === 'tracker' ? <HerUs /> : <HisUs />}
     </main>
   );

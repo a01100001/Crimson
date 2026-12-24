@@ -459,6 +459,19 @@ input[type='range'] {
   min-height: 52px;
   justify-content: center;
 }
+.nav button {
+  position: relative;
+  min-width: 0;
+}
+.nav-dot {
+  position: absolute;
+  top: 0;
+  inset-inline-end: calc(50% - 17px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0357f;
+}
 .nav button[aria-current='page'] {
   color: var(--text);
   font-weight: 700;

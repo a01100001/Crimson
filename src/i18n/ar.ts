@@ -37,7 +37,7 @@ export const ar: Strings = {
     day: '{n} يوم',
   },
 
-  nav: { today: 'اليوم', calendar: 'التقويم', log: 'التسجيل', us: 'احنا', settings: 'الإعدادات', theme: 'الشكل', themeLabel: 'الشكل: {name}. غيّري' },
+  nav: { today: 'اليوم', calendar: 'التقويم', log: 'التسجيل', us: 'احنا', games: 'ألعاب', gamesTurn: 'دورك', settings: 'الإعدادات', theme: 'الشكل', themeLabel: 'الشكل: {name}. غيّري' },
 
   themes: {
     pick: 'اختاري شكل',
@@ -441,6 +441,7 @@ export const ar: Strings = {
     pAddPhoto: 'زيد صورة',
     pButtonLabel: 'كلام الزر',
     kinds: { jokes: 'النكت خلصت. وقت تكتب جداد.', jokesLow: 'النكت قربت تخلص.', fokusLow: 'فوكس يبّي كلام جديد.', hot: 'ضغطت على زر السخونة. روّح للحوش.', kiss: 'بوسة', note: 'كلمة', sos: 'نجدة حضن. روّح للحوش.', claim: 'جاية تطلب حقها: {reward}' },
+    gameTurn: 'دورك في الحرب على الكرسي المليح.',
     localOnly: 'على هالتليفون بس، فما يتبعت شي. شغّلي المزامنة باش يوصله.',
     pName: 'اسمك',
     target: 'كم بوسة لين تتلوّن كامل',

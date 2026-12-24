@@ -27,7 +27,7 @@ export const en = {
     day: '{n} day',
   },
 
-  nav: { today: 'Today', calendar: 'Calendar', log: 'Log', us: 'Us', settings: 'Settings', theme: 'Theme', themeLabel: 'Theme: {name}. Change' },
+  nav: { today: 'Today', calendar: 'Calendar', log: 'Log', us: 'Us', games: 'Games', gamesTurn: 'It’s your turn', settings: 'Settings', theme: 'Theme', themeLabel: 'Theme: {name}. Change' },
 
   themes: {
     pick: 'Pick a theme',
@@ -432,6 +432,7 @@ export const en = {
     pAddPhoto: 'Add a photo',
     pButtonLabel: 'Button text',
     kinds: { jokes: 'The jokes ran out. Time to write new ones.', jokesLow: 'The jokes are running low.', fokusLow: 'Foküs needs new material.', hot: 'She pressed the hot button. Come home.', kiss: 'A kiss', note: 'A note', sos: 'Hug SOS. Go home.', claim: 'She’s collecting: {reward}' },
+    gameTurn: 'It’s your turn in the war for the good chair.',
     localOnly: 'Only on this phone, so nothing is sent. Turn on sync to reach him.',
     pName: 'Your name',
     target: 'Kisses needed to fill you in',

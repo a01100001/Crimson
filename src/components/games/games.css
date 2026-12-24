@@ -1,0 +1,18 @@
+.games-title{margin:0}
+.games-tile{display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.games-tile b{display:block;font-size:18px;line-height:1.2}
+.games-tile .sub{display:block}
+.games-pic{flex:none;width:84px;height:84px;border-radius:20px;overflow:hidden;display:grid;place-items:center}
+.games-in{width:100%;height:100%;object-fit:cover;display:block}
+.games-cards{box-shadow:0 0 0 2px #ff4fa3,0 0 14px #38e8ff}
+.games-castle{background:#2b3a67;box-shadow:0 0 0 2px #8dff6a,0 0 14px #ffd24a}
+.games-castle .games-in{object-fit:contain}
+.games-news{display:block;margin-top:4px;font-size:14px;font-weight:600}
+.games-hot::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0357f;margin-inline-end:6px}
+.games-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 14px;background:#fff6d6;color:#2b1a33;font-size:15px;font-weight:600;border-radius:14px}
+.games-pill button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#2b1a33;color:#fff;font:inherit;cursor:pointer}
+.kg-due>.games-pill{position:fixed;top:0;inset-inline:0;z-index:95;height:calc(env(safe-area-inset-top) + 56px);padding-top:env(safe-area-inset-top);border-radius:0}
+.kg-due .kg-play,.kg-due .kg-cover,.kg-due .kg-deck{top:calc(env(safe-area-inset-top) + 56px)}
+.kg-due .kg-page{padding-top:calc(env(safe-area-inset-top) + 70px)}
+.kg-link{align-self:center;min-height:44px;background:none;border:0;text-decoration:underline;opacity:.8}
+.kg-stale{display:grid;gap:10px;text-align:center}
