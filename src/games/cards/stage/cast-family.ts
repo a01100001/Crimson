@@ -1,5 +1,4 @@
-// The people who came with the wedding, and a bird. In here they're only
-// drawings: who they are is in the family file.
+// A wedding’s worth of people, and a bird.
 import { arm, blush, boots, clamp, cream, during, fig, gold, INK, key, legs, mix, TAU, type Figure, type Mo, type Pen } from './rig';
 const S = Math.sin, C = Math.cos;
 
