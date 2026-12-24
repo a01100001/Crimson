@@ -11,8 +11,9 @@ const dir = mkdtempSync(join(tmpdir(), 'tales-'));
 await build({ stdin: { contents: "export * from './src/fokus/stories'; export { CAST_NAMES, PROP_NAMES, SET_NAMES, ACTS } from './src/fokus/stage/world'; export { CLIP_NAMES } from './src/fokus/stage/anim'; export { CAMS } from './src/fokus/stage/shots';", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', outfile: join(dir, 'm.mjs'), logLevel: 'error' });
 writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
 const M = await import(pathToFileURL(join(dir, 'm.mjs')));
+const extra = process.argv.slice(2).filter((a) => !a.startsWith('--')); // files outside the repo, such as the family file's tales
 const at = join(root, 'content/fokus/tales');
-const tales = readdirSync(at).filter((f) => f.endsWith('.txt')).sort().flatMap((f) => M.parseTales(readFileSync(join(at, f), 'utf8')));
+const tales = readdirSync(at).filter((f) => f.endsWith('.txt')).sort().map((f) => join(at, f)).concat(extra).flatMap((f) => M.parseTales(readFileSync(f, 'utf8')));
 const errs = [];
 const ids = new Set();
 let pics = 0;

@@ -1,0 +1,295 @@
+# Same rules as in 01. In these, the last picture before the ending goes one
+# step too far, and nobody in it notices.
+
+=== flatmate | slides | The Flatmate
+ask: Do you ever get lonely here?
+lead: I had a flatmate once. That reminds me of him.
+den mid | :startle@-1.2 | ghost:idle@0.9 | - | When I moved into my house, there was already a ghost in it. He'd died there in 1604, and never got round to leaving.
+den mid | :point@-1.2 | ghost:shrug@0.9 | - | I asked him to go. He said that he'd been there for four hundred years. I said that I'd paid a deposit.
+den fox | :talk | - | - | Privately: I've lived with worse. He doesn't eat, he doesn't sleep, and he never uses up the hot water.
+den mid | :read@-1.2 | ghost:point@0.9 | - | So we wrote some house rules. Mine was no moaning after ten at night. His was no breathing before nine in the morning.
+? He wants me to sign it.
+a: Sign it // You made me sign that. I haven't breathed before nine in years.
+den mid | :stare@-0.9 | ghost:listen@0.9 | - | I signed. Every morning he stood next to my bed until nine o'clock, listening.
+b: Ask for eight o'clock // You got me one extra hour of breathing. I think of you every time.
+den mid | :talk@-1.1 | ghost:think@0.9 | - | We argued about it all night. Then it was nine, so it didn't matter, and we had breakfast. I had breakfast. He watched.
+=
+den wide | :hide@-2.2 | knight:sneak@0 ghost:shout@1.8 | - | Then one night a burglar climbed in. The ghost finally did his job. [WOOO!]
+den foe | - | knight:shake@0 | - | The burglar was too frightened to move. We waited for an hour, out of politeness. Then we gave him a blanket.
+kitchen wide | :sit@-2.1 | knight:eat@0.1 ghost:listen@1.9 | soup@-1,0.5 | That was three years ago. He's still too frightened to move. He pays rent on the first of the month.
+hall wide | :listen@-2.2 | ghost:shout@0.2 knight:read@1.8 | - | They've started a choir. One of them is dead and the other one can't sing. I've got a ticket for every Tuesday, for ever.
+moral: And that is why I always knock before I go into my own kitchen. | late
+trophy: book, House Rules
+
+=== duel-at-dawn | comic | The Duel at Dawn
+ask: Are you a morning person?
+lead: No. That reminds me of my duel.
+hall mid | :sit@-1.0,0.35 | dent:shout@1.0 | chair@-1.0,-0.45 | I once sat too close to a knight's favourite chair. His name was Sir Dent. He said that we had to fight, at dawn, to the death.
+hall fox | :think | - | - | "All right," I said. "What's dawn?"
+hall foe | - | dent:think@0 | - | He went a bit quiet. "It's a time," he said. "It's in the morning. I've heard people talk about it."
+tower mid | - | hen:sleep@0 | - | Neither of us had ever seen one. So we paid a hen to wake us up. The hen overslept.
+field wide | asd:guard@-2.0 | dent:guard@1.6 | - | We both got there at two in the afternoon. We agreed not to tell anybody.
+? We're here now. What do we do?
+a: Fight anyway // Two in the afternoon isn't dawn. We looked it up.
+field mid | asd:swing@-1.3 | dent:swing@1.3 | - | So we fought. I won. Then he won. But it wasn't dawn, so none of it counted, and we both had to go home alive.
+b: Try again tomorrow // "Try again tomorrow," you said. It's still tomorrow.
+camp mid | :sleep@-1.2 | dent:sleep@1.1 | - | We slept in the field, to be sure. When we woke up it was Thursday. We'd gone to bed on Monday.
+=
+field wide | :sleep@-1.9 | dent:sleep@0.2 monk:read@2.0 | - | In the end the judge changed the rules. We both lie down, and the first one to wake up wins.
+field wide | :sleep@-2.3 | dent:sleep@-0.6 king:sleep@1.1 monk:sleep@2.7 | - | The king came to watch, and he fell asleep too. Nobody ran the country for nine days. They were our best nine days.
+field wide | :sleep@-2.0 | dent:sleep@-0.3 farmer:point@1.5 mouse:cheer@2.6 | sign@3.4,-0.5 | That was four years ago. Officially, it's still going on. There's a gift shop.
+moral: And that is why nobody's allowed to wake me up. I'm in the middle of a duel. | slow
+trophy: bell, Dawn
+
+=== dragon-jumper | film | The Best Nine Seconds
+ask: Will you knit me something?
+lead: I'm not taking orders at the moment. That reminds me of my best customer.
+hill wide | :hide@-2.2 | dragon:shout@0.9 | fire@2.7,0.3 | There was a dragon who burned down a village every day. The army went to talk to him. It's a much smaller army now.
+hill mid | :think@-1.4 | dragon:shake@1.1 | - | I went to have a look. He wasn't angry. He was shivering.
+hill fox | :talk | - | - | Think about it. All of the fire is on the inside. Nobody ever asks him about the outside.
+field wide | :knit@-2.1 | baldsheep:idle@-0.4 baldsheep:shake@1.0 baldsheep:guard@2.4 | yarn@-1.2,0.6 | So I knitted him a jumper. It took all the wool in the valley. The sheep were very brave about it.
+? It's nearly finished. What's missing?
+a: Holes for the wings // You remembered his wings. Nobody ever remembers his wings.
+garden wide | :brag@-2.2 | dragon:cry@1.9 | jumper@-0.4,-0.3 | Nobody had ever thought about his wings before. He cried so much that he put out the village.
+b: A high neck // A high neck, you said. On a DRAGON. I had to hire a ladder.
+garden wide | :point@-2.2 | monk:startle@-0.7 dragon:shake@1.8 | ladder@0.4,-0.6 | It took me, a monk and a ladder to get it over his head. Halfway down he said that it was dark and warm, and asked us to stop there for a bit.
+=
+garden mid | :cheer@-1.5 | dragonknit:dance@1.1 | - | It fitted. For the first time in his life, he was warm. He was so happy that he danced.
+garden mid | :startle@-1.6 | dragonknit:shout@1.0 | fire@-0.35,0.7%0.8 | Then he sneezed. [ATCHOO!]
+hill mid | :stare@-1.4 | dragon:idle@1.1 | fire@0,0.4%0.35 | Wool burns. He'd worn it for nine seconds. He said that they were the best nine seconds of his life, and ordered eleven more.
+stable wide | :knit@-2.2 | cow:idle@0.2 cow:idle@2.1 | yarn@-1.3,0.6 | That was six years ago. I'm on number two hundred and four. He pays me in cows. I don't ask whose.
+road wide | :sneak@-2.4 | baldsheep:guard@-0.6 baldsheep:shout@0.8 baldsheep:guard@2.2 | flagblue@3.3,-0.6 | The sheep have started a union. Their flag is made of cotton. It's meant to hurt.
+moral: And that is why, when a sheep looks at me, I look at the floor. | creep
+trophy: yarn, Nine Seconds
+
+=== or-a-goat | slides | The Chosen One, or a Goat
+ask: Do you believe in fate?
+lead: I was chosen once. That reminds me of the prophecy.
+hall wide | :listen@-1.9 | mage:read@0.4 cook:startle@2.2 | - | A wizard came to my castle with a very old book. "On the longest night," she read, "a one-armed fox will save us all."
+hall foe | - | mage:read@0 | - | Everybody clapped. Then she read the next line. "Or a goat."
+hall mid | :offer@-1.1 | goat:eat@1.0 | - | So there were two of us. I offered him some of my lunch, to be friendly. He ate the bowl.
+hall fox | :talk | - | - | Privately: I didn't mind sharing. But they'd already made the statue, and it had horns.
+? The longest night is a month away.
+a: Train with the goat // You made me train with a goat. He ate the timetable.
+field mid | asd:swing@-1.4 | goat:eat@1.1 | sign@2.4,-0.5 | We trained every day. I learned to fight in the dark. He learned that he could eat a sign.
+b: Let the goat do it // You gave my destiny to a goat. He ate that too.
+stable mid | :shrug@-1.2 | goat:brag@0.9 | - | I told him that he could have it. He looked at me for a long time. Then he was sick on my foot, and I felt that he'd accepted.
+=
+gate wide | asd:guard@-2.3 | goat:idle@-0.7 troll:walk@1.9 | - | On the longest night, something enormous came out of the dark. The goat and I stood side by side.
+gate mid | :peek@-1.4 | troll:offer@1.0 | letter@-0.3,0.5%0.55 | It was a troll, and he was very embarrassed. Years ago he'd torn the last page out of the book, to wrap a fish in. He was bringing it back.
+library mid | - | mage:cry@0.6 scribe:point@-0.6 | - | We read the last page. It said, "Add salt. Serves four."
+kitchen mid | :stare@-1.2 | cook:brag@0.9 | soup@-0.1,0.5 | It wasn't a prophecy. It was a cookbook. A "one-armed fox" is a kind of mushroom. "Or a goat" was about the cheese.
+kitchen wide | :eat@-2.4 | goat:eat@-0.9 troll:eat@0.9 mage:eat@2.6 | soup@0,0.8 | We made it anyway, and it did save us all. Everybody had been so busy with the prophecy that nobody had bought any food.
+moral: And that is why I read to the end of a recipe before I save anybody. | wrong
+trophy: soup, Serves Four
+
+=== brown-island | comic | The Brown Island
+ask: How do you never get lost?
+lead: I was lost for two years once. That reminds me of the island.
+library mid | :point@-1.4 | - | stainmap@0.4,0.1 | I bought an old map at the market. In the middle of the sea there was a big brown island, and nobody had ever been there.
+shore wide | :brag@-2.1 | cow:idle@-0.2 hedgehog:cheer@1.3 monk:startle@2.4 | - | I wanted to be the one who found it. So I got a ship and a crew: a cow, a hedgehog, and a monk who thought that it was a ferry.
+ship wide | :point@-2.0 | cow:shake@0 monk:think@1.7 | - | We sailed for forty days. On day nine the monk asked if we'd be back for lunch.
+ship mid | :startle@-1.2 | hedgehog:eat@0.9 | stainmap@0,-0.4 | When we got there, there was only water. The hedgehog licked the map. "Gravy," he said.
+? The crew are looking at you.
+a: Tell them the truth // You told them about the gravy. The monk's written a hymn.
+ship wide | :sad@-2.0 | cow:idle@0 monk:cheer@1.8 | - | I told them that we'd crossed an ocean to find somebody's lunch. The monk was delighted. He said that it was the first thing all month that he'd understood.
+b: Say that we're very close // "Very close," you said. We weren't. We never were.
+ship wide | :brag@-2.0 | cow:cheer@0 monk:sleep@1.8 | - | "We're very close," I said. I said it every morning for a year. The cow stopped writing home.
+=
+shore wide | :shake@-2.0 | hedgehog:shrug@-0.4 cow:idle@1.4 | basket@2.7,0.3 | On the way back we hit a real island. It had waterfalls, and fruit, and no king. But it wasn't brown, so we kept going. [BONK]
+market mid | :shout@-1.2 | farmer:shrug@0.9 | stainmap@0,-0.6%0.7 | When I got home, I took the map back to the man who'd sold it to me. He was very sorry about it. Then he charged me for the gravy.
+ship wide | :salute@-2.0 | cow:guard@0.3 hedgehog:bow@1.9 | - | The cow's still out there. She's a captain now. There was a vote, and only she was awake.
+moral: And that is why I lick every map before I trust it. | crash
+trophy: stainmap, The Brown Island
+
+=== better-half | slides | My Better Half
+ask: Can I take a picture of you?
+lead: You'll have to ask my painting. That reminds me of it.
+hall mid | :stare@-1.2 | scribe:brag@1.7,-0.3 | portrait@0.4,-0.1 | A painter once came to my castle. He paints everybody a little bit better than they are. He gave me a tail.
+hall wide | :idle@-2.6 | lady:cheer@-0.6 king:laugh@2.2 bard:cheer@3.2 | portrait@0.7,-0.2 | It was very good. At my birthday, people stood around it all night. One of them asked me to hold her coat.
+hall fox | :talk | - | - | Privately: in that picture I've got a tail like a cloud. I'd have talked to it too.
+road wide | :drag@-1.5 | - | portrait@0.3,0 | Then it started to get invitations. I was allowed to come along, to carry it.
+? The king next door has offered it a job.
+a: Let it take the job // You got my painting a job. It earns more than I do.
+court wide | :peek@-2.6 | king:talk@-0.7 scribe:listen@2.4 | portrait@0.9,-0.1 | It was a great success. It never interrupts, and it always looks you in the eye. Just the one eye.
+b: Hide behind it and do the talking // You put me behind my own painting. For a YEAR.
+court wide | :hide@0.9,-0.9 | king:laugh@-1.2 scribe:listen@2.6 | portrait@0.9,0.2 | I stood behind it and did the talking. The king said that it was so much cleverer than that fox.
+=
+court mid | - | king:think@-0.9 | portraitflip@0.7,0 | Then one day the cleaner put it back upside down. It stayed like that for five weeks. The king said that it looked thoughtful.
+hall wide | :cry@-1.9 | king:cry@2.1 lady:cry@3.1 | portrait@0.6,-0.3 cake@-0.7,0.4 | Last spring it retired. There was a cake. I gave a speech, and I cried. It didn't, which I thought was cold.
+den mid | :sit@-1.1 | - | portrait@0.8,-0.1 | It lives with me now. We don't talk about work.
+moral: And that is why I always hold the door open for a painting. | tilt
+trophy: portrait, Employee of the Year
+
+=== song-about-me | film | The Song About Me
+ask: What's that you're humming?
+lead: Nothing. Legally, it's nothing. That reminds me of the singer.
+field wide | :walk@-0.6 | bard:walk@1.3 | - | One morning a singer started to follow me. He sang about everything I did, while I was doing it.
+kitchen mid | :eat@-1.1 | bard:shout@0.9 | - | "The fox is having some soup," he sang. "He's blowing on it. He's blowing on it again."
+forest wide | :hide@-2.3 | bard:shout@-0.8 knight:listen@1.2 knight:dance@2.6 | leaves@-2.3,0.9 | Then there was a war, and I hid behind a bush. He sang four verses about the bush. By the end the enemy were joining in.
+forest fox | :stare | - | - | I like music. I just don't like being in it.
+? How do I get rid of him?
+a: Be very, very boring // You told me to be boring. It's his best-selling album.
+den wide | :sit@-1.6 | bard:cry@0.6 lady:cry@2.1 | - | I sat still for nine days. He sang about it for nine days. People came from other countries, and wept.
+b: Send him after the enemy // You sent him to Sir Dent. Sir Dent hasn't had a bath since.
+camp wide | :listen@-2.3 | dent:cry@-0.3 bard:shout@1.4 | bucket@-1.2,0.4 | I told him to follow Sir Dent, their bravest knight. That night we all heard "Dent Is Crying in the Bath". They stopped the war for a week, out of respect.
+=
+garden mid | :think@-1.1 | bard:cry@0.9 | - | Then one day he lost his voice. It was so quiet. I opened a door, and I had no idea how I'd done.
+garden mid | :listen@-1.0 | bard:startle@0.8 | - | I felt sorry for him. So I started to follow him, and I sang about what he was doing.
+forest wide | :shout@-1.8 | bard:walk@0.4 owl:startle@2.4 | - | What he was doing was following me. So that's what I sang. We went round the same tree until Wednesday.
+moral: And that is why I close the door before I do anything interesting. | late
+trophy: drum, The Bush, Verse Four
+
+=== not-a-tree | film | The Forest Can't Keep a Secret
+ask: Can you keep a secret?
+lead: I can. The forest can't. That reminds me of one autumn.
+autumn wide | :idle@-1.6 | - | secret@0.7,0.3 | There's an old forest behind my castle. If you tell a tree a secret, it grows a leaf. And in autumn, all of the leaves come down.
+autumn mid | :think@-1.1 | - | secret@0.6,0.3 | I picked one up. It said, "The king can't swim." The king is the head of our navy.
+autumn wide | :peek@-2.7 | cook:sneak@-1.1 king:hide@0.4 monk:sneak@1.7 owl:startle@3.0 | leaves@-0.3,0.8 | By lunchtime half of the kingdom was there, looking for leaves. Nobody would say why.
+autumn foe | - | granny:guard@0 | - | This is Granny. She's ninety, she makes jam, and she'd brought the biggest bag.
+? There's a leaf with my name on it.
+a: Read it // Yes. It's still in my ear. We're not discussing it.
+autumn mid | :startle@-1.0 | - | secret@0.6,0.3 | It said, "He keeps her lost hairpin in his left ear, so that he's got something of hers." That's nobody's business. I ate the leaf.
+b: Burn the whole pile // You said "burn them". Granny hasn't been asked to a party since.
+autumn wide | :shake@-2.4 | cook:startle@-0.8 granny:run@1.6 king:cry@2.9 | fire@0.4,0.4 | So we burned the lot. It turns out that that's how you hear them. All of them. Out loud. At the same time.
+=
+autumn wide | :stare@-2.4 | cook:think@-0.8 granny:guard@0.6 king:think@2.0 | basket@-1.5,0.7 | In the end there was one leaf left, at the very top of the biggest tree. We stood under it for three days.
+autumn mid | :stare@-1.1 | - | secret@0.6,0.3 | On Sunday it came down. I read it to everybody. It said, "I am not a tree."
+autumn mid | :startle@-1.5 | troll:shrug@0.9 | leaves@2.1,0.4 | The tree coughed. It was a troll. He'd only stopped to ask the way. But people kept telling him things, and he was too polite to interrupt.
+moral: And that is why I say "excuse me" to every tree, and then I wait. | creep
+trophy: secret, Not a Tree
+
+=== inspector | comic | Health and Safety
+ask: Be careful today, please.
+lead: Careful. That reminds me of the inspector.
+gate mid | a:idle@-1.2 | hedgehog:read@0.9 | - | In the middle of a war, a hedgehog knocked on my gate. He was from Health and Safety.
+moat mid | :shrug@-1.2 | hedgehog:point@0.8 | - | He looked at my moat. "Somebody could fall into that," he said. "Yes," I said.
+dungeon mid | :stare@-1.2 | hedgehog:brag@0.8 | flowers@0,0.4 | He looked at my dungeon. He said that it was a bit gloomy, and that a plant would help.
+wall wide | :peek@-2.8 | hedgehog:shout@-0.6 knight:startle@1.2 knight:startle@2.6 | ladder@0.3,-0.7 | Then the enemy attacked. He went out alone and stopped them all. Their ladder was wobbly.
+? He's got his pen out. What do I do?
+a: Let him inspect the enemy too // You let him inspect the enemy. They sent you a card.
+camp wide | :laugh@-2.6 | hedgehog:point@-0.9 knight:cry@1.0 giant:cry@2.8 | pantsfold@0.0,0.6%0.7 | He was in their camp for an hour. He took away their catapult, and he gave them a cushion.
+b: Offer him a biscuit // You tried to bribe a hedgehog. The kitchen's still closed.
+gate mid | :offer@-1.1 | hedgehog:startle@0.9 | biscuits@0,0.6 | He looked at the biscuit. Then he looked at me. "Has this got nuts in it?" he said, and he closed my kitchen.
+=
+field wide | asd:stare@-2.6 | hedgehog:guard@0 dent:shrug@2.5 | - | In the end we were allowed to finish the war, if everybody stayed two metres apart.
+road wide | a:walk@-2.4 | knight:walk@-0.9 dent:walk@0.5 giant:walk@2.1 | - | It was across a road. So both armies had to hold hands, look left, look right, and cross together.
+field wide | a:sad@-2.4 | knight:shrug@-0.4 dent:cry@1.1 hedgehog:cry@2.3 | flowers@0.3,0.7 | Only one man was hurt. He got a splinter. We held a minute's silence for him. He was standing right there.
+moral: And that is why my sword has a handrail. | slow
+trophy: railsword, Approved
+
+=== perfect-robbery | slides | The Perfect Robbery
+ask: Did you lock the door?
+lead: Twice. From the outside. That reminds me of the perfect robbery.
+den wide | :point@-2.3 | mole:listen@-0.6 mouse:listen@0.6 goose:idle@1.9 | - | The king next door had borrowed my best lamp and never given it back. So I put a team together, to steal it.
+den mid | - | mole:brag@0 | - | The mole digs the tunnels. He's the best there is. He's never seen one of them.
+den foe | - | goose:shout@0 | - | The goose does the screaming. There's no screaming in the plan. He just does it. [HONK!]
+cave wide | :sneak@-2.2 | mole:sneak@0.2 mouse:sneak@1.3 goose:sneak@2.5 | lantern@-1.1,0.5 | We dug all night. We went left at the big rock. We came up in the dark, in somebody's bedroom.
+den wide | :startle@-2.2 | mole:idle@0.4 mouse:cheer@1.5 goose:idle@2.7 | lantern@-1.0,0.5 | And there was my lamp. "He's even got the same chair as me," I said. "And the same bed. The man's obsessed."
+? What do we take?
+a: Take everything // You said "take everything". I'm still looking for the teapot.
+road wide | :drag@-2.0 | mouse:push@0.6 goose:run@2.2 | barrow@-0.7,0.2 chest@1.5,-0.5 | We took the lot. It took us four trips. I remember thinking that he had very good taste.
+b: Only the lamp. Leave a note // You made me leave a note. I had to read that note.
+den mid | :brag@-1.0 | mole:cheer@1.0 | letter@0.1,0.5%0.7 | We only took the lamp. I left a note on the pillow. It said, "You should be ashamed of yourself."
+=
+den mid | :cry@-0.6 | - | - | In the morning I went home, and I'd been robbed.
+den wide | :point@-2.3 | mole:think@-0.3 mouse:read@0.9 goose:guard@2.2 | - | I sent for the three best detectives in the country. It was the mole, the mouse and the goose. They were shocked. They'd never seen such professional work.
+dungeon mid | :wave@-1.2 | goose:sit@0.9 | - | By lunchtime the goose had arrested himself. We told him that he could go. He says that he needs to be made an example of.
+moral: And that is why I lock my house from the outside. | wrong
+trophy: lantern, My Own Lamp
+
+=== third-end | film | One Noodle
+ask: Shall we have noodles tonight?
+lead: How long are they? That reminds me of the night market.
+market wide | :listen@-1.9 | cook:brag@0.9 | noodles@-0.5,0.5 | There's a cook at the night market who makes one noodle a day. Only one. It's very long.
+market foe | - | cook:point@0 | - | He's got one rule. A long noodle means a long life. So you must never, ever bite it.
+market mid | :eat@0 | - | - | I started at eight o'clock. At midnight I was still going. I'd stopped enjoying it at about nine.
+market mid | :sit@-1.5 | bear:sit@1.5 | noodleline@0 | Then I looked up. There was a bear at the next table. He'd started at the other end.
+? We're getting very close to each other.
+a: Bite it // You made me bite it. That's eleven years. I'm keeping a list.
+market wide | :startle@-2.0 | cook:cry@0.1 bear:startle@2.2 | - | I bit it. The cook screamed. He worked it out on a piece of paper, and it had cost me eleven years. The bear lost six, and he'd only come for the company.
+b: Keep going // "Keep going," you said. The bear still writes to me.
+market mid | :stare@-0.75 | bear:sit@0.75 | - | We kept going. Our noses touched. I've never been that close to somebody without knowing his name. It's Alan.
+=
+market mid | :think@-1.7 | bear:idle@1.7 | noodlethird@0 | When we'd finished, there was still some noodle left. We looked at it for a while. It had a third end.
+market wide | :shake@-2.2 | cook:hide@0.9 bear:hide@2.6 | noodlethird@-0.6 | Then somebody pulled it.
+market wide | :salute@-2.2 | cook:bow@0.8 bear:bow@2.4 | barrow@-0.6,0 | We tied it to a cart, very politely, and we all went home. In the morning the cart was gone. So was the street.
+moral: And that is why I always look up at the sky before I say "enjoy your meal". | creep
+trophy: noodles, The Third End
+
+=== good-years | slides | The Good Years
+ask: Do you think that I should be in charge?
+lead: Of everything? That reminds me of the election.
+gate wide | :wave@-2.0 | king:wave@0.4 horse:idle@2.2 | - | The king next door went on holiday for two weeks. So the country needed somebody else to be in charge.
+hall wide | :brag@-2.1 | goose:shout@0.1 | chair@2.0,-0.5 turnip@2.0,0.35 | There were three of us. There was me. There was a goose. And there was a turnip, which somebody had left there by accident.
+hall foe | - | goose:shout@0 | - | "HONK," said the goose. People liked that he said what he was thinking.
+hall mid | - | farmer:listen@-0.8 granny:cheer@2.0 | turnip@0.6,0.3 | The turnip didn't say anything. People said that they finally felt listened to.
+? It's time for my speech. What do I say?
+a: Promise them free cheese // You promised them cheese. They still ask me about the cheese.
+hall wide | :offer@-2.0 | mouse:cheer@0.1 mouse:cheer@1.1 mouse:dance@2.1 | cheese@-0.9,0.5 | I promised free cheese for everybody. I won every mouse in the country. Mice can't vote.
+b: Tell them the truth // You told me to be honest. At an ELECTION.
+hall wide | :shrug@-2.0 | granny:startle@-0.2 farmer:startle@1.2 lady:fall@2.7 | - | I said that I'd probably be quite bad at it. A woman in the front row had to be carried out.
+=
+court wide | :sad@-2.4 | farmer:cheer@-1.0 granny:cheer@2.0 goose:cry@3.1 | turnipking@0.5,-0.4 | The turnip won. It wasn't even close.
+court wide | :salute@-2.2 | knight:bow@-0.8 scribe:bow@2.2 | turnipking@0.6,-0.4 | It ruled for two weeks. It started no wars. It put up no taxes. It never once looked at anybody's wife. People still call them the good years.
+court mid | - | scribe:shout@-1.2 | turnips@0.6,0.4 | Then there was the scandal. Somebody found a second turnip, in a small flat in town.
+kitchen mid | :bow@-1.1 | cook:cry@0.9 | soup@-0.1,0.6 | It resigned that evening. We had it with butter. There was a flag on it.
+moral: And that is why I stand up when a salad comes in. | slow
+trophy: turnipking, The Good Years
+
+=== nobody-attacked | comic | The Morning Nobody Attacked
+ask: Who's your best friend?
+lead: You are. But that reminds me of the morning nobody attacked.
+gate wide | asd:guard@-2.0 | dent:charge@1.6 | - | Sir Dent is a knight from the castle next door. For nine years, he's attacked my castle every morning at nine o'clock.
+tower mid | asd:listen@0 | - | - | One morning he didn't come. It got to ten past nine. I'd put my helmet on for nothing.
+hall mid | a:shout@-1.1 | potato:shrug@0.9 | - | "Maybe he's found another castle," said {squire}, who carries my things. I didn't speak to him until Friday.
+? It's half past nine, and still nobody.
+a: Go and see if he's all right // You made me visit my enemy. I'd have gone anyway. Don't tell him.
+field wide | asd:walk@-0.8 | - | sign@1.6,-0.4 | So I walked to his house. I took my sword with me, so that he wouldn't think that I was worried.
+b: Shout something rude at his castle // You made me shout about his mother. She heard. She was lovely about it.
+wall mid | :shout@0 | - | - | I shouted something about his mother. Nobody shouted back. That's when I knew that it was serious.
+=
+hall mid | a:stare@-1.5 | dent:sit@1.2,0.9 | bed@1.4,-0.4 | He was at home, with a cold. "I'm so sorry," he said. "I didn't want to let you down."
+hall mid | asd:charge@-1.4 | dent:cheer@1.4,0.5 | bed@1.5,-0.9 | I didn't want him to get out of practice. So I attacked his bedroom. By noon I'd taken the pillow.
+hall wide | a:sit@-2.1 | dent:sit@-0.4 lady:offer@1.7 | soup@0.6,0.7%0.7 | Then his mother came in and asked if I was staying for lunch. We stopped the war to lay the table.
+tower mid | :cheer@-0.7 | - | rock@0.8,0.4%0.4 | The next morning, at nine o'clock, a rock came through my window. I've kept it. I nearly cried. [CRASH!]
+moral: And that is why, if I'm ever nice to you before nine, you should call a doctor. | late
+trophy: rock, Get Well Soon
+
+=== whats-for-dinner | comic | What Do You Want for Dinner?
+ask: What do you want for dinner?
+lead: Don't. Two kingdoms nearly fell over that. That reminds me of them.
+court wide | :hide@-2.5 | queen:brag@-0.2 lord:brag@1.3 | - | {queen} and {lord} are the two most frightening people that I know. Then they got married, and now they have to agree on dinner.
+hall foe | - | queen:talk@0 | - | "What do you want?" said the queen.
+hall foe | - | lord:shrug@0 | - | "I don't mind," said her husband. "What do you want?"
+road wide | - | crow:fly@-1.2 knight:run@0.8 | letter@2.6,0%0.7 | That was on Monday. By Wednesday they were doing it by post, because of the tension.
+camp wide | - | knight:cry@-1.6 knight:think@0.0 horse:startle@1.8 | - | The two armies weren't allowed to eat first. By Friday, one of the soldiers had started looking at his horse.
+? They've asked me to decide.
+a: Say "soup" // You said "soup". They've never been closer.
+court wide | :startle@-2.3 | queen:shout@-0.2 lord:shout@1.3 | - | "Soup," I said. "NOT SOUP," they both said, at the same time. Then they looked at each other. It was the first thing that they'd agreed on all year.
+b: Make them both write it down // You made them write it down. The poor man still can't read.
+court wide | :peek@-2.5 | scribe:dizzy@-0.8 queen:shrug@0.7 lord:shrug@2.1 | letter@-1.6,0.6%0.6 | They both wrote, "Whatever you want." The man who had to read it out has gone to live by the sea.
+=
+kitchen mid | - | queen:eat@-0.8 lord:eat@0.8 | cheese@0,0.6 | At midnight I found them in the kitchen. They were eating cheese in front of the cupboard, standing up, in the dark. They looked very happy.
+library mid | :read@-1.1 | scribe:cry@0.9 | - | So now there's a peace treaty. It's four hundred pages long. Page one says that she isn't hungry. Page two gives her half of his.
+court mid | - | queen:brag@-0.9 lord:cry@1.0 | plate@0,0.7 | Page three isn't there. She ate it. She said that she only wanted a taste.
+moral: And that is why I always order for three, even when I'm alone. | crash
+trophy: plate, Page Three
+
+=== every-evening | film | The End of the World, Every Evening
+ask: Can you leave a light on?
+lead: I always do. That reminds me of the butler.
+hall mid | :idle@-1.2 | moth:bow@0.8 | - | There's a queen in a dark castle, and she's got a butler. He's a moth. His name is Poopy Butt-ler, and nobody irons a shirt like him.
+dungeon wide | :peek@-2.3 | warlock:shout@0.8 | torch@2.6,-0.3 | Every evening, when he's finished the ironing, he goes down to the cellar, turns into something terrible, and starts to end the world.
+dungeon foe | - | warlock:shout@0 | - | He's good at it. The sky goes green. The dead sit up. All of the milk goes off. [RUMBLE]
+? He's nearly at the last word.
+a: Light a lamp // You told me to light a lamp. That's twice you've saved the world this year.
+dungeon mid | :offer@-1.2 | warlock:startle@1.0 | lantern@-0.1,0.6 | I lit my lamp. He stopped in the middle of the word. "Oh," he said. "That's nice." He's still a moth.
+b: Mention a stain on the tablecloth // You stopped the end of the world with a tablecloth.
+dungeon mid | :point@-1.2 | warlock:startle@1.0 | - | I said that there was a stain on the good tablecloth. He went white. "Red wine?" he said. The dead had to wait.
+=
+dungeon mid | :sit@-1.2 | moth:sit@1.1 | lantern@0,0.5 | So we sat down next to my lamp. He looked at it for four hours. He told me that it was the most beautiful thing that he'd ever seen. He tells me that every night.
+hall mid | :stretch@-1.1 | moth:offer@0.9 | biscuits@0,0.6 | In the morning he never remembers any of it. He brings me a biscuit, and he asks if I slept well.
+dungeon wide | :wave@-2.4 | ghost:sit@-0.6 ghost:sit@0.7 ghost:sit@2.0 | basket@-1.5,0.6 | The dead still sit up every evening at seven. They bring their own sandwiches now. They say that it was better last season.
+moral: And that is why the world's still here. You're welcome. It's one lamp. | tilt
+trophy: torch, Same Time Tomorrow

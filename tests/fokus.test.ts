@@ -218,3 +218,11 @@ describe('the optional AI', () => {
     expect(readAnswer({})).toBeNull();
   });
 });
+
+describe('the couple’s own corner', () => {
+  it('keeps their private words out of everything that is published', () => {
+    const src = ['content/fokus/tales/01-first-six.txt', 'content/fokus/tales/02-second-shelf.txt', 'src/fokus/data/lines.json', 'src/fokus/data/tales.json', 'src/i18n/en.ts', 'src/i18n/ar.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    // written backwards, so that this file doesn't publish them either
+    for (const w of ['someer', 'cismim', 'smeem', 'aveem', 'amatemat']) expect(src.toLowerCase()).not.toContain([...w].reverse().join('').toLowerCase());
+  });
+});

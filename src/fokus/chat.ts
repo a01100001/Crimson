@@ -88,6 +88,7 @@ export function answer(raw: string, him: string): Answer {
     [/\b(how old|birthday|your age)\b/, 'chat.birthday'],
     [/\b(work|boss|job|meeting|office|colleague\w*|email)\b/, 'chat.work'],
     [/\b(should i|what do i do|advice|what would you do|decide)\b/, 'chat.advice'],
+    [/\b(restaurant|reservation|table for|book (us|a table)|fully booked|maitre)\b/, 'chat.booked'],
     [/\b(food|dinner|lunch|breakfast|ramen|sushi|dumpling\w*|noodles|cook\w*|hungry|eat)\b/, 'chat.food'],
     [/\b(weather|rain\w*|snow\w*|cold out|sunny|umbrella)\b/, 'chat.weather'],
     [/\b(knit\w*|yarn|wool|scarf|crochet)\b/, 'interest.knit'],

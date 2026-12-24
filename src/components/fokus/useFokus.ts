@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { choose, fill, freshFokus, lineId, LINES_LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
 import { minutesOf } from '@/fokus/life';
-import { parseTales, type Tale } from '@/fokus/stories';
+import { parseTales, PUBLIC_NAMES, type Tale } from '@/fokus/stories';
 import { packDay } from '@/lib/pill';
 import { FOKUS_PREFS } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
@@ -129,7 +129,7 @@ export function useFokus() {
     })();
   }, [her, data, lines, state, tales.length, untold.length, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

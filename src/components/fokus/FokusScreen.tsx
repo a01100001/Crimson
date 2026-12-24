@@ -17,6 +17,7 @@ import { getCity, getWeather, skyOf } from '@/lib/weather';
 import { NAV_ICONS } from '@/lib/content';
 import { TopBar } from '../Chrome';
 import { FokusTools } from './FokusTools';
+import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
@@ -117,7 +118,9 @@ export function FokusScreen() {
 
   // ---- hello
   const greeted = useRef(false);
-  const gifts = vault.list('fokusGift').filter((g) => !(state.gifts ?? []).includes(g.id));
+  const allGifts = vault.list('fokusGift');
+  const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && g.data.dinner.date >= today).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
+  const gifts = allGifts.filter((g) => !g.data.dinner && !(state.gifts ?? []).includes(g.id));
   useEffect(() => {
     if (!data || !ready || greeted.current) return;
     greeted.current = true;
@@ -302,6 +305,10 @@ export function FokusScreen() {
         </div>
       )}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
+
+      {her && dinner?.data.dinner && (
+        <InviteCard key={dinner.id} inv={{ id: dinner.id, text: dinner.data.text, dinner: dinner.data.dinner }} opened={(state.gifts ?? []).includes(dinner.id)} onAccept={() => void update((x) => ({ ...x, gifts: [...(x.gifts ?? []), dinner.id] }))} />
+      )}
 
       {gift && (
         <section className="note-card" aria-label={s.fokus.gift}>

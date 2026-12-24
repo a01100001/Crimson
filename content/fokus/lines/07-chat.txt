@@ -192,6 +192,14 @@ You've lost me, but I'm enjoying the company.
 I nodded. I don't know if you saw. I'd no idea why I was nodding.
 Hm. That's one for somebody with a brain. Ask {him}. Tell him that I sent you, he'll be flattered.
 My head's full of wool and that didn't stick to any of it. Try again?
+## chat.booked
+A table? Let me look. No. We're fully booked. It's empty, but it's fully booked.
+I'm the head waiter there. I got the job because I was already standing up.
+You can't book. It books you. There's an envelope. It's all very dramatic.
+Have you got a reservation? No? Neither has anybody else. That's what makes it special.
+Smart shoes, clean hands, no geese. Those are the rules. The last one's recent.
+The kitchen's wherever you two are. That's why the reviews are so mixed.
+
 ## push.hello
 Psst. Nothing's wrong. I just like the sound of my own knock.
 Hello, old friend. Got a minute? I've got a chair and an opinion.

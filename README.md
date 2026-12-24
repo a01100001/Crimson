@@ -10,7 +10,7 @@ she tracks, he gets discreet signals. Next.js PWA + Supabase.
 - English UI, Libyan Arabic toggle (RTL)
 - Partner mode: one-tap buttons, hug SOS (long press), mood translator, love notes
 - Silhouette meter: kisses and notes reveal a photo; when full, she picks a reward category, gets a random item with 3 re-rolls, and can cash it in
-- Foküs: a one-armed plush fox (own 3D model, drawn live, no downloaded assets) with his own home and day, about 1,760 lines, tales with choices, visits on other screens, pill reminders that always say "pill", and a scripted chat that hands anything serious to people. An outside AI is optional and off
+- Foküs: a one-armed plush fox (own 3D model, drawn live, no downloaded assets) with his own home and day, about 1,760 lines, 21 tales with choices, sealed dinner invitations, visits on other screens, pill reminders that always say "pill", and a scripted chat that hands anything serious to people. An outside AI is optional and off
 - Weather (Open-Meteo) with outfit advice and a "hormone forecast"
 - Discreet pushes (Web Push / VAPID), reminders, ICS calendar feed (opt-in)
 - Face ID / fingerprint (WebAuthn) or PIN lock, discreet Home Screen name/icon

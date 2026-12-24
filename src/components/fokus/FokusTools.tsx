@@ -5,6 +5,7 @@ import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
+import { InviteForm } from './Invite';
 import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
@@ -99,9 +100,10 @@ export function FokusTools() {
         </label>
         <button type="submit" className="btn btn-ghost" disabled={!note.trim()}>{s.common.add}</button>
       </form>
+      <InviteForm />
       {gifts.map((g) => (
         <div key={g.id} className="list-item">
-          <span className="grow card-body" dir="auto">{g.data.text} <span className="small">· {(state.gifts ?? []).includes(g.id) ? s.fokus.giftFound : s.fokus.giftWaiting}</span></span>
+          <span className="grow card-body" dir="auto">{g.data.dinner ? `${g.data.dinner.date} · ${g.data.dinner.time}` : g.data.text} <span className="small">· {(state.gifts ?? []).includes(g.id) ? (g.data.dinner ? s.fokus.dinnerAccepted : s.fokus.giftFound) : g.data.dinner ? s.fokus.dinnerWaiting : s.fokus.giftWaiting}</span></span>
           <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => vault.remove('fokusGift', g.id)}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
         </div>
       ))}

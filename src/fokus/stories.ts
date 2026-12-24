@@ -21,12 +21,12 @@ export interface Tale {
   trophy: { prop: string; name: string };
 }
 /** Names that stay on their phones; these are what everybody else sees. */
-export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', squire: 'Sir Spud' };
+export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', squire: 'Sir Spud', house: 'The Restaurant That Isn’t There' };
 export type Names = typeof PUBLIC_NAMES;
 
 export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
   const n: Names = { ...PUBLIC_NAMES, ...names };
-  const text = src.replace(/\{(queen|lord|squire)\}/g, (_, k: keyof Names) => n[k]);
+  const text = src.replace(/\{(queen|lord|squire|house)\}/g, (_, k: keyof Names) => n[k]);
   const out: Tale[] = [];
   for (const block of text.split(/^=== /m).slice(1)) {
     const [head, ...lines] = block.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));

@@ -1341,3 +1341,28 @@ code.code {
 }
 @keyframes fk-lean { from { transform: translateY(105%) rotate(8deg); } }
 @keyframes fk-say { from { opacity: 0; transform: translateY(8px); } }
+
+/* the invitation */
+.fk-envelope { position: relative; display: block; width: 100%; min-height: 148px; border: 0; border-radius: 14px; background: linear-gradient(#fbeed8, #f1dcbd); color: #4a2c22; overflow: hidden; text-align: center; box-shadow: 0 10px 26px rgb(40 20 30 / 0.18); cursor: pointer; font: inherit; }
+.fk-flap { position: absolute; inset: 0 0 42% 0; background: linear-gradient(#f7e4c6, #ecd1aa); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.fk-seal { position: absolute; left: 50%; top: 40%; width: 46px; height: 46px; padding: 0; margin: -4px 0 0 -23px; border: 0; border-radius: 48% 52% 50% 50%; background: radial-gradient(circle at 35% 30%, #cf4b55, #96252f 70%); box-shadow: 0 3px 8px rgb(80 10 20 / 0.4); display: grid; place-items: center; }
+.fk-seal i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #140e12 0 24%, #7fb4d6 26% 62%, #5a3420 64% 72%, #fdfbf6 74%); }
+.fk-env-text { position: absolute; inset: auto 12px 12px; display: grid; gap: 2px; font-size: 14px; }
+.fk-env-text b { font-size: 16px; }
+.fk-big { min-height: 220px; cursor: default; }
+.fk-big .fk-seal { width: 72px; height: 72px; margin-left: -36px; cursor: pointer; }
+.fk-big .fk-seal i { width: 34px; height: 34px; }
+.fk-menu { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px 20px; border-radius: 14px; background: #fffaf0; color: #3c2620; box-shadow: inset 0 0 0 1px #d9b04a, inset 0 0 0 5px #fffaf0, inset 0 0 0 6px #ecd9a6; }
+.fk-menu p { margin: 0; }
+.fk-menu .small { color: #7a5a4c; }
+.fk-house { font-family: var(--head); font-size: 26px; line-height: 1.15; }
+.fk-when { font-weight: 700; }
+.fk-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; }
+.fk-waiter { font-style: italic; font-size: 14px; }
+.fk-table { text-align: start; width: 100%; border: 0; font: inherit; color: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-envelope:not(.fk-big) .fk-seal { animation: fk-seal 3.2s ease-in-out infinite; }
+  .fk-menu { animation: fk-menu 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+  @keyframes fk-seal { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-7deg) scale(1.06); } 95% { transform: rotate(6deg); } }
+  @keyframes fk-menu { from { transform: translateY(26px) rotate(-1.5deg); opacity: 0; } }
+}

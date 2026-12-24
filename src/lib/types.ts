@@ -125,6 +125,15 @@ export interface DoseEvent {
   note?: string;
 }
 
+/** An invitation to their own restaurant: he picks the evening and the menu, and they cook it themselves. */
+export interface Dinner {
+  date: ISODate;
+  time: string;
+  menu: string[];
+  /** the day on which the envelope turns up at Foküs's */
+  arrives: ISODate;
+}
+
 export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent' | 'jokeState' | 'jokeAck' | 'fokusState' | 'fokusLine' | 'fokusGift' | 'fokusPack' | 'fokusImage' | 'fokusSong';
 
 export interface RecordMap {
@@ -145,7 +154,7 @@ export interface RecordMap {
   /** a line Ata wrote for him */
   fokusLine: { key: string; text: string; at: string };
   /** a note from Ata that Foküs finds and hands over */
-  fokusGift: { text: string; at: string };
+  fokusGift: { text: string; at: string; dinner?: Dinner };
   /** names, family stories and lines that must never be in the public code */
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; at: string };
   /** their own pictures for the hot button */

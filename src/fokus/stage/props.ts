@@ -42,6 +42,35 @@ const shirtAndSock = (g: G) => {
   put(g, geo('sockline', () => { const q = new THREE.Shape(); q.moveTo(-0.08, 0.3); q.lineTo(0.08, 0.3); q.lineTo(0.08, -0.08); q.quadraticCurveTo(0.3, -0.12, 0.28, -0.24); q.lineTo(-0.02, -0.26); q.quadraticCurveTo(-0.1, -0.2, -0.08, 0.3); return new THREE.ExtrudeGeometry(q, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); }), paint('#4d8f8a', 'cloth'), [0.0, 1.32, -0.03]);
   for (const x of [-0.95, -0.55, 0.0]) box(g, '#d9b98a', [x, 1.64, 0.02], [0.035, 0.12, 0.03]);
 };
+/** him, as he would like to be remembered: with a tail */
+const portrait = (g: G, flip = false) => {
+  for (const s of [1, -1]) cyl(g, '#7a5638', [s * 0.42, 0.75, -0.08], [0.035, 1.5, 0.035], [0, 0, s * 0.12]);
+  cyl(g, '#7a5638', [0, 0.75, -0.4], [0.035, 1.6, 0.035], [0.42, 0, 0]);
+  box(g, '#7a5638', [0, 0.62, 0.02], [1.2, 0.06, 0.16]);
+  const q = new THREE.Group(); q.position.set(0, 1.32, 0.02); q.rotation.set(-0.06, 0, flip ? Math.PI : 0); g.add(q);
+  box(q, '#2f4a5c', [0, 0, 0], [1.0, 1.2, 0.05]);
+  for (const s of [1, -1]) { box(q, '#d9b04a', [s * 0.54, 0, 0.02], [0.11, 1.4, 0.11], undefined, 0.3, 0.8); box(q, '#d9b04a', [0, s * 0.64, 0.02], [1.18, 0.11, 0.11], undefined, 0.3, 0.8); }
+  const w = paint('#fbfaff', 'fuzz'); const k = paint('#1c1820', 'fuzz');
+  const flat = (c: THREE.Material, x: number, y: number, a: number, b: number, r = 0, z = 0.035) => put(q, SPH(), c, [x, y, z], [a, b, 0.014], [0, 0, r]);
+  for (let i = 0; i < 8; i++) flat(w, 0.2 + 0.2 * Math.sin(i * 0.36), -0.42 + i * 0.105, 0.13 - Math.abs(i - 5) * 0.012, 0.12);
+  flat(w, -0.08, -0.36, 0.2, 0.24);
+  flat(k, -0.18, -0.5, 0.08, 0.06, 0, 0.045); flat(k, 0.02, -0.5, 0.08, 0.06, 0, 0.045);
+  for (const s of [1, -1]) put(q, CONE4(), w, [-0.08 + s * 0.15, 0.3, 0.036], [0.09, 0.32, 0.014], [0, 0, -s * 0.18]);
+  flat(w, -0.08, 0.05, 0.27, 0.2, 0, 0.045); for (const s of [1, -1]) flat(w, -0.08 + s * 0.22, 0.0, 0.12, 0.09, s * 0.4, 0.044);
+  flat(paint('#6a3a1e', 'glaze', 0.2), -0.18, 0.07, 0.042, 0.05, 0, 0.058); flat(paint('#120d12', 'glaze', 0.1), -0.18, 0.07, 0.022, 0.028, 0, 0.068);
+  put(q, RBOX(0.1, 0.02, 0.02, 0.008), k, [0.03, 0.075, 0.06], 1, [0, 0, 0.12]); // a wink
+  flat(k, -0.08, -0.02, 0.034, 0.024, 0, 0.066);
+  put(q, RBOX(0.12, 0.016, 0.02, 0.006), k, [-0.05, -0.075, 0.06], 1, [0, 0, 0.25]);
+};
+const eye = (g: G, at: V, r: number, rim: string, iris: string) => {
+  const q = new THREE.Group(); q.position.set(...at); q.scale.setScalar(r); g.add(q);
+  put(q, SPH(), paint(rim, 'metal', 0.25), [0, 0, 0], [1.25, 1.25, 0.4]);
+  put(q, SPH(), paint('#fdfbf6', 'glaze', 0.15), [0, 0, 0.12], [1.02, 1.02, 0.42]);
+  put(q, SPH(), paint(iris, 'glaze', 0.1), [0, 0, 0.3], [0.78, 0.78, 0.32]);
+  for (let k = 0; k < 14; k++) box(q, new THREE.Color(iris).multiplyScalar(0.6).getStyle(), [Math.cos(k * 0.449) * 0.52, Math.sin(k * 0.449) * 0.52, 0.545], [0.3, 0.035, 0.02], [0, 0, k * 0.449]);
+  put(q, SPH(), paint('#120d12', 'glaze', 0.05), [0, 0, 0.5], [0.34, 0.34, 0.2]);
+  put(q, SPH(), new THREE.MeshBasicMaterial({ color: '#ffffff' }), [-0.26, 0.3, 0.63], 0.09);
+};
 const PROPS: Record<string, (g: THREE.Group) => void> = {
   soup: (g) => {
     cyl(g, '#3b3a44', [0, 0.42, 0], [0.55, 0.62, 0.55], undefined, 0.5, 0.5);
@@ -119,6 +148,47 @@ const PROPS: Record<string, (g: THREE.Group) => void> = {
   scissors: (g) => { const m = paint('#d3d9e1', 'metal', 0.2); for (const s of [1, -1]) { const q = new THREE.Group(); q.rotation.z = s * 0.34; g.add(q); q.position.y = 0.7; put(q, geo('sblade', () => { const p = new THREE.Shape(); p.moveTo(-0.055, -0.05); p.lineTo(0.06, -0.05); p.lineTo(0.03, 0.75); p.lineTo(-0.02, 0.82); p.closePath(); return new THREE.ExtrudeGeometry(p, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.006, bevelSegments: 1 }); }), m, [0, 0, s * 0.014]); box(q, '#d3d9e1', [0, -0.2, 0], [0.06, 0.34, 0.03], undefined, 0.2, 0.9); put(q, TOR(0.24), paint('#2b1d40', 'glaze'), [s * 0.05, -0.5, 0], [0.13, 0.17, 0.16]); } sph(g, '#e0b24a', [0, 0.7, 0.04], 0.045, undefined, 0.2); },
   spoons: (g) => { box(g, '#8a6238', [0, 0.36, 0], [1.3, 0.09, 0.8]); for (const x of [-0.55, 0.55]) for (const z of [-0.3, 0.3]) cyl(g, '#7a5638', [x, 0.17, z], [0.045, 0.34, 0.045]); for (let k = 0; k < 11; k++) { const q = new THREE.Group(); q.position.set(-0.55 + k * 0.11, 0.6, 0.12 + 0.04 * Math.sin(k * 2)); q.scale.setScalar(1.35); q.rotation.set(1.05, 0.12 * Math.sin(k * 3), 0); g.add(q); const m = k % 3 ? paint('#cfd5dd', 'metal', 0.2) : paint('#a57b4b', 'wood'); put(q, SPH(), m, [0, 0, -0.18], [0.042, 0.016, 0.062]); put(q, CYL(), m, [0, 0, 0.04], [0.011, 0.34, 0.011], [Math.PI / 2, 0, 0]); } },
   needle: (g) => { const q = new THREE.Group(); q.position.set(0, 0.62, 0); q.rotation.z = 0.5; g.add(q); cyl(q, '#d9b98a', [0, 0, 0], [0.022, 1.1, 0.022]); cone(q, '#d9b98a', [0, 0.6, 0], [0.022, 0.12, 0.022]); sph(q, '#c8553d', [0, -0.56, 0], 0.06, undefined, 0.3); },
+  portrait: (g) => { portrait(g); },
+  portraitflip: (g) => { portrait(g, true); },
+  jumper: (g) => {
+    line(g);
+    const red = paint('#d2454c', 'cloth'); const cream = paint('#fff1dc', 'cloth');
+    for (let k = 0; k < 9; k++) put(g, RBOX(0.86 - Math.abs(k - 4) * 0.012, 0.115, 0.16, 0.05), k % 3 === 1 ? cream : red, [0, 0.5 + k * 0.11, 0.02]);
+    for (let k = 0; k < 4; k++) put(g, RBOX(0.36, 0.1, 0.17, 0.045), k % 2 ? cream : red, [0, 1.47 + k * 0.09, 0.02]);
+    for (const s of [1, -1]) { for (let k = 0; k < 5; k++) put(g, RBOX(0.2, 0.15, 0.15, 0.05), k % 3 === 1 ? cream : red, [s * (0.48 + k * 0.13), 1.3 - k * 0.1, 0.02], 1, [0, 0, s * -0.65]); put(g, SPH(), paint('#2b1d22', 'cloth'), [s * 0.27, 1.12, 0.1], [0.06, 0.13, 0.02]); }
+  },
+  stainmap: (g) => { PROPS.map(g); const q = new THREE.Group(); q.position.set(0, 0.72, 0); q.rotation.x = -0.25; g.add(q); for (const [x, y, r] of [[-0.12, 0.08, 0.17], [0.02, 0.12, 0.13], [-0.2, -0.04, 0.1], [0.06, -0.02, 0.12], [0.2, -0.16, 0.035], [-0.02, -0.2, 0.05]]) put(q, SPH(), paint('#8a4f24', 'glaze', 0.3), [x, y, 0.012], [r, r * 0.86, 0.012]); },
+  slipper: (g) => { put(g, SPH(), paint('#3f6b9a', 'cloth'), [0, 0.05, 0], [0.24, 0.05, 0.52]); put(g, HALF(), paint('#4f7fb3', 'cloth'), [0, 0.07, 0.17], [0.23, 0.2, 0.34]); put(g, SPH(), paint('#fff1dc', 'fuzz'), [0, 0.27, 0.2], 0.075); },
+  turnipking: (g) => { PROPS.throne(g); const q = new THREE.Group(); q.position.set(0, 0.62, 0.06); q.scale.setScalar(0.92); g.add(q); PROPS.turnip(q); const c = new THREE.Group(); c.position.set(0, 0.8, 0); c.scale.setScalar(0.8); q.add(c); PROPS.crown(c); },
+  turnips: (g) => { for (const [x, z, k] of [[-0.42, 0, 1], [0.44, 0.05, 0.92]]) { const q = new THREE.Group(); q.position.set(x, 0, z); q.scale.setScalar(k); q.rotation.y = x * 2; g.add(q); PROPS.turnip(q); } },
+  railsword: (g) => { const q = new THREE.Group(); q.position.y = 0.12; g.add(q); const st = paint('#cfd5dd', 'metal', 0.25); put(q, RBOX(0.15, 1.25, 0.045, 0.02), st, [0, 0.95, 0]); cone(q, '#cfd5dd', [0, 1.68, 0], [0.075, 0.22, 0.024]); box(q, '#b98a3e', [0, 0.32, 0], [0.52, 0.08, 0.1], undefined, 0.4, 0.8); cyl(q, '#5d3b28', [0, 0.14, 0], [0.045, 0.32, 0.045]); for (const y of [0.55, 0.95, 1.35]) box(q, '#a57b4b', [0.17, y, 0], [0.22, 0.045, 0.045]); box(q, '#a57b4b', [0.28, 0.95, 0], [0.06, 1.0, 0.07]); put(q, SPH(), paint('#d2333c', 'cloth'), [0.28, 1.47, 0], 0.055); },
+  noodleline: (g) => { put(g, geo('nline', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-1.3, 0.62, 0.52], [-0.95, 0.3, 0.55], [-0.55, 0.5, 0.42], [-0.2, 0.3, 0.55], [0.15, 0.48, 0.42], [0.45, 0.3, 0.55], [0.75, 0.75, 0.6], [0.98, 1.22, 0.55]].map((p) => new THREE.Vector3(p[0], p[1], p[2]))), 60, 0.032, 8)), paint('#f3d58b', 'glaze', 0.3)); },
+  noodlethird: (g) => { PROPS.noodleline(g); put(g, geo('n3', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.0, 0.38, 0.48], [0.05, 0.1, 0.2], [-0.05, 0.6, -0.6], [0.1, 1.1, -1.4], [0.0, 2.6, -2.2]].map((p) => new THREE.Vector3(p[0], p[1], p[2]))), 50, 0.032, 8)), paint('#f3d58b', 'glaze', 0.3)); },
+  secret: (g) => { const q = new THREE.Group(); q.position.set(0, 0.72, 0); q.rotation.set(-0.12, 0, -0.25); g.add(q); put(q, geo('bigleaf', () => { const s = new THREE.Shape(); s.moveTo(0, -0.6); s.bezierCurveTo(0.62, -0.35, 0.5, 0.35, 0, 0.72); s.bezierCurveTo(-0.5, 0.35, -0.62, -0.35, 0, -0.6); return new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2, curveSegments: 18 }); }), paint('#e0813a', 'leaf'), [0, 0, 0]); cyl(q, '#8a4f24', [0, 0.02, 0.03], [0.012, 1.25, 0.012]); cyl(q, '#8a4f24', [0, -0.74, 0], [0.02, 0.3, 0.02]); for (let k = 0; k < 4; k++) box(q, '#5a2c14', [0.01, 0.26 - k * 0.15, 0.045], [0.44 - (k % 2) * 0.14, 0.03, 0.01]); },
+  toaster: (g) => { put(g, RBOX(0.8, 0.52, 0.46, 0.12), paint('#cfd5dd', 'metal', 0.22), [0, 0.34, 0]); for (const z of [0.09, -0.09]) box(g, '#2b2a30', [0, 0.6, z], [0.56, 0.02, 0.07]); put(g, RBOX(0.46, 0.4, 0.06, 0.05), paint('#c98a48', 'straw'), [0, 0.72, 0.09]); put(g, RBOX(0.38, 0.32, 0.066, 0.04), paint('#efc98a', 'straw'), [0, 0.72, 0.09]); box(g, '#2b2a30', [0.43, 0.42, 0], [0.06, 0.07, 0.14]); },
+  /** a door that looks back */
+  eyedoor: (g) => {
+    box(g, '#5a3a52', [0, 1.15, -0.05], [1.5, 2.3, 0.1]);
+    for (let k = 0; k < 6; k++) put(g, RBOX(0.215, 2.1, 0.09, 0.02), paint(k % 2 ? '#3f6f73' : '#377075', 'wood'), [-0.55 + k * 0.22, 1.06, 0.02]);
+    put(g, TOR(0.09, Math.PI), paint('#d9b04a', 'metal', 0.3), [0, 2.1, 0], [0.72, 0.5, 1]);
+    for (const s of [1, -1]) cyl(g, '#d9b04a', [s * 0.72, 1.05, 0], [0.065, 2.1, 0.065], undefined, 0.3, 0.8);
+    eye(g, [-0.27, 1.42, 0.1], 0.18, '#cfd5dd', '#7a4426'); eye(g, [0.27, 1.42, 0.1], 0.18, '#e3b94a', '#7fb4d6');
+    sph(g, '#d9b04a', [0.4, 0.92, 0.12], 0.055, undefined, 0.25); box(g, '#c79a4b', [0, 0.05, 0.22], [1.6, 0.1, 0.5]);
+  },
+  bracelets: (g) => {
+    box(g, '#7d2f3f', [0, 0.32, 0], [1.3, 0.14, 0.7]); for (const s of [1, -1]) { put(g, TOR(0.09), paint(s < 0 ? '#cfd5dd' : '#e3b94a', 'metal', 0.25), [s * 0.31, 0.62, -0.05], [0.24, 0.24, 0.26]); eye(g, [s * 0.31, 0.44, 0.1], 0.13, s < 0 ? '#cfd5dd' : '#e3b94a', s < 0 ? '#7a4426' : '#7fb4d6'); }
+  },
+  invite: (g) => {
+    const q = new THREE.Group(); q.position.set(0, 0.62, 0); q.rotation.set(-0.16, 0, 0.06); g.add(q);
+    box(q, '#fff1dc', [0, 0, 0], [1.15, 0.78, 0.04]);
+    for (const s of [1, -1]) box(q, '#dcc3a0', [s * 0.27, 0.14, 0.026], [0.66, 0.018, 0.008], [0, 0, s * 0.6]);
+    cyl(q, '#a8323c', [0, -0.05, 0.035], [0.13, 0.035, 0.13], [Math.PI / 2, 0, 0], 0.3); eye(q, [0, -0.05, 0.055], 0.062, '#a8323c', '#7fb4d6');
+  },
+  laidtable: (g) => {
+    put(g, geo('cloth2', () => new THREE.LatheGeometry([[0, 0.88], [0.78, 0.88], [0.84, 0.82], [0.88, 0.45], [0.93, 0.12]].map(([x, y]) => new THREE.Vector2(x, y)), 30)), new THREE.MeshStandardMaterial({ color: '#fffaf1', side: THREE.DoubleSide, roughness: 0.9 }), [0, 0, 0]);
+    for (const s of [1, -1]) { cyl(g, '#f1e4d2', [s * 0.42, 0.9, 0.12], [0.24, 0.025, 0.24], undefined, 0.2); cyl(g, '#ffffff', [s * 0.42, 0.915, 0.12], [0.17, 0.02, 0.17], undefined, 0.2); cyl(g, '#d9b04a', [s * 0.42, 1.0, -0.28], [0.012, 0.18, 0.012], undefined, 0.3, 0.8); sph(g, '#a8323c', [s * 0.42, 1.14, -0.28], [0.075, 0.09, 0.075], undefined, 0.1); }
+    cyl(g, '#fbf5e6', [0, 1.06, 0], [0.045, 0.32, 0.045]); put(g, FLAME(), new THREE.MeshBasicMaterial({ color: '#ffd27a' }), [0, 1.29, 0], [0.04, 0.08, 0.04]).name = 'flame';
+  },
   kite: (g) => { put(g, geo('kite', () => { const s = new THREE.Shape(); s.moveTo(0, 0.7); s.lineTo(0.45, 0.1); s.lineTo(0, -0.7); s.lineTo(-0.45, 0.1); s.closePath(); return new THREE.ShapeGeometry(s); }), mat('#e08a35'), [0.4, 2.5, 0], 1, [0, 0, -0.4]); for (let k = 0; k < 5; k++) sph(g, k % 2 ? '#a8323c' : '#4d8f8a', [0.05 - k * 0.12, 1.75 - k * 0.2, 0], [0.09, 0.05, 0.03]); },
 };
 export const PROP_NAMES = Object.keys(PROPS);

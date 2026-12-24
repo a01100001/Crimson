@@ -57,6 +57,7 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 1. ve 2. adımı yapmadan da uygulama ve hap hatırlatması eskisi gibi çalışır. Sadece Foküs'un selamları gelmez, hafızası da iki telefon arasında eşitlenmez.
 
 - **Aile hikayeleri ve lakaplar**: bu repoda yok, çünkü repo herkese açık. Sana ayrıca verilen `family-pack.json` dosyasını kendi telefonundan yükle: Foküs sekmesi → en altta "Family file". Şifrelenip Rima'nın telefonuna geçer.
+- **Yemek daveti**: Foküs sekmesi → "Invite her to dinner". Günü, saati ve menüyü yaz, zarfın ne zaman geleceğini seç. Rima mühürlü zarfı Foküs'un evinde bulur.
 - **Şarkınız**: Foküs sekmesi → "Your own recording" ile kendi ses dosyanı yükle. Yüklenmezse Foküs kendi melodisini mırıldanır, resmi kaydın linki de durur.
 - **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
   `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`
