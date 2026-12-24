@@ -8,7 +8,8 @@ import { getLock } from '@/lib/lock';
 import { registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
-import { planHellos, storyUntil } from '@/lib/fokusSync';
+import { planCapsuleDay, planHellos, storyUntil } from '@/lib/fokusSync';
+import { nextOpening } from '@/lib/letters';
 import { FOKUS_PREFS, type ThemeId } from '@/lib/types';
 import { loadFokus, readState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
@@ -32,7 +33,8 @@ import { applyTheme, readTheme } from './theme';
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
 function Screens() {
-  const { tab, lang, theme, vault, meta, pred, s, prefs } = useApp();
+  const { tab, lang, theme, vault, meta, pred, s, prefs, today } = useApp();
+  const capsule = nextOpening(vault, meta.role, today);
   const fokus = { ...FOKUS_PREFS, ...prefs.fokus };
   // a stranger doesn't write to her: his voice starts once she has let him in
   const him = meta.role === 'tracker' ? readState(vault) : undefined;
@@ -69,9 +71,10 @@ function Screens() {
   }, [lang, theme.id, s.push, meta.role, hello, pillVoice]);
 
   useEffect(() => {
-    if (meta.mode !== 'cloud' || meta.role !== 'tracker') return;
-    void planHellos(hello, prefs.pill?.enabled ? prefs.pill.time : undefined).catch(() => undefined);
-  }, [meta, hello, prefs.pill]);
+    if (meta.mode !== 'cloud') return;
+    if (meta.role === 'partner') return void planCapsuleDay(capsule).catch(() => undefined);
+    void planHellos(hello, prefs.pill?.enabled ? prefs.pill.time : undefined, false, capsule).catch(() => undefined);
+  }, [meta, hello, prefs.pill, capsule]);
 
   useEffect(() => { warmGames(); warmLetters(); }, []);
 

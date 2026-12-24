@@ -2,7 +2,7 @@
 // Plans when Foküs says hello on her lock screen. The server only learns the
 // times; why he comes and what he says stay on the phone.
 import { hash } from '@/fokus/life';
-import { addDays, todayLocal, type ISODate } from './dates';
+import { addDays, diffDays, todayLocal, type ISODate } from './dates';
 import { sb } from './supabase';
 
 const STORY = 'dongu.fokusStory';
@@ -28,9 +28,24 @@ const at = (date: ISODate, minutes: number) => {
   return new Date(y, m - 1, d, Math.floor(minutes / 60), minutes % 60);
 };
 
+/** The morning a capsule opens, once it is near enough to plan. The hello is the usual one and doesn't say why. */
+export function capsuleHello(day: ISODate | undefined, now: Date): Date | undefined {
+  if (!day || diffDays(todayLocal(now), day) > 10) return undefined;
+  const t = at(day, 600);
+  return t > now ? t : undefined;
+}
+const CAPSULE = 'dongu.capsuleDay';
+/** His phone has no other hellos, so this one is planned by itself, once. */
+export async function planCapsuleDay(day: ISODate | undefined): Promise<void> {
+  const t = capsuleHello(day, new Date());
+  if (!t || localStorage.getItem(CAPSULE) === day) return;
+  const { error } = await sb().from('fokus_nudges').insert({ due_at: t.toISOString() });
+  if (!error || error.code === '23505') localStorage.setItem(CAPSULE, day!); // 23505: planned already
+}
+
 /** Rewrites the plan for the next ten days. Once a day is enough. */
-export async function planHellos(on: boolean, pillTime?: string, force = false): Promise<void> {
-  const key = `${todayLocal()}|${on}|${pillTime ?? ''}`;
+export async function planHellos(on: boolean, pillTime?: string, force = false, capsule?: ISODate): Promise<void> {
+  const key = `${todayLocal()}|${on}|${pillTime ?? ''}${capsule ? `|${capsule}` : ''}`;
   try {
     if (!force && localStorage.getItem(DONE) === key) return;
   } catch {
@@ -43,6 +58,8 @@ export async function planHellos(on: boolean, pillTime?: string, force = false):
     const rows = helloTimes(todayLocal(), 10, pillTime).map((x) => at(x.date, x.minutes)).filter((d) => d > now).map((d) => ({ due_at: d.toISOString() }));
     const story = Number(localStorage.getItem(STORY_DUE) ?? 0); // the visit after a rough day stays in the plan
     if (story > now.getTime()) rows.push({ due_at: new Date(story).toISOString() });
+    const day = capsuleHello(capsule, now);
+    if (day) rows.push({ due_at: day.toISOString() });
     if (rows.length) await sb().from('fokus_nudges').insert(rows);
   }
   localStorage.setItem(DONE, key);

@@ -3,6 +3,7 @@ import { capsules, capsulesFor, dropDraft, elapsed, isReady, openedBy, openLette
 import { randomId } from '@/lib/crypto';
 import { MemoryKV, Vault } from '@/lib/vault';
 import { deriveKeys, newSalt } from '@/lib/crypto';
+import { capsuleHello } from '@/lib/fokusSync';
 import { FakeServer, pair } from './fake-server';
 
 const swap = async (...v: Vault[]) => { for (const x of [...v, ...v]) await x.sync(); };
@@ -125,6 +126,14 @@ describe('the capsule', () => {
     expect(suggestStart('2030-05-09', '05-09')).toBe('2030-05-09');
     expect(suggestStart('2030-06-01')).toBe('2030-06-01');
     expect(elapsed({ starts: '2030-01-01', opens: '2031-01-01' }, '2030-07-02')).toBeCloseTo(0.5, 1);
+  });
+
+  it('says hello that morning, and plans it only when it is near', () => {
+    const day = '2031-05-09';
+    expect(capsuleHello(day, new Date(2031, 3, 1))).toBeUndefined();
+    expect(capsuleHello(day, new Date(2031, 4, 2))).toEqual(new Date(2031, 4, 9, 10, 0));
+    expect(capsuleHello(day, new Date(2031, 4, 9, 12))).toBeUndefined();
+    expect(capsuleHello(undefined, new Date())).toBeUndefined();
   });
 
   it('is shut once both notes are in, and opens a year later', async () => {

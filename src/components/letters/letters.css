@@ -50,7 +50,7 @@
 .lt-say .btn { margin-top: 6px; }
 .lt-skip { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); min-height: 44px; padding: 0 22px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; }
 .lt-letter { left: 6%; right: 6%; top: 8%; bottom: 8%; border-radius: 4px; background: linear-gradient(var(--lt-paper) 0 49%, #eadfc8 50%, var(--lt-paper) 51%); box-shadow: 0 2px 8px rgb(30 15 25 / 0.2); }
-.lt-fold { position: absolute; left: 50%; top: 50%; width: min(86vw, 400px); height: min(76vh, 560px); margin-left: calc(min(86vw, 400px) / -2); margin-top: calc(min(76vh, 560px) / -2); perspective: 1200px; opacity: 0; }
+.lt-fold { position: absolute; left: 50%; top: 50%; width: min(calc(100vw - 48px), 430px); height: min(76vh, 560px); margin-left: calc(min(calc(100vw - 48px), 430px) / -2); margin-top: calc(min(76vh, 560px) / -2); perspective: 1200px; opacity: 0; }
 .lt-fold i { position: absolute; left: 0; right: 0; height: 33.4%; background: var(--lt-paper); box-shadow: inset 0 0 24px rgb(150 110 60 / 0.12); }
 .lt-fold i:nth-child(1) { top: 33.3%; z-index: 1; }
 .lt-fold i:nth-child(2) { top: 0; transform-origin: 50% 100%; border-radius: 6px 6px 0 0; z-index: 2; }
@@ -93,7 +93,9 @@
 .lt-ground { position: relative; line-height: 0; }
 .lt-line { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 86%; padding: 8px 14px; border-radius: 14px; background: #fffaf0; color: #3a2a2e; font-size: 14px; line-height: 1.3; font-weight: 700; text-align: center; box-shadow: 0 4px 14px rgb(20 8 20 / 0.35); }
 .lt-dig { width: min(100vw, 480px); }
-.lt-dig .gr { border-radius: 20px; }
+.lt-stage.lt-rising { background: linear-gradient(var(--gr-sky1) 50%, var(--gr-soil2) 50%); }
+.lt-rising .lt-motes { display: none; }
+.lt-rising .lt-skip { color: #fff; }
 .gr { display: block; width: 100%; height: auto; }
 .gr * { transform-box: fill-box; }
 .gr-stars { opacity: 0; }
@@ -127,9 +129,10 @@
   .lt-shard:nth-child(4) { --x: 80px; --y: 70px; --r: 90deg; } .lt-shard:nth-child(5) { --x: -20px; --y: 110px; --r: -120deg; } .lt-shard:nth-child(6) { --x: -120px; --y: 40px; --r: -210deg; }
   @keyframes lt-shard { 60% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--r)) scale(0.7); opacity: 0; } }
   .lt-env[data-state='opening'] .lt-flap { animation: lt-flap 0.6s 0.35s cubic-bezier(0.5, 0, 0.4, 1) forwards; }
-  @keyframes lt-flap { 50% { z-index: 2; } 51% { z-index: 0; } 100% { transform: rotateX(178deg); z-index: 0; } }
+  @keyframes lt-flap { 50% { z-index: 2; } 51% { z-index: 0; } 100% { transform: rotateX(178deg); z-index: -1; } }
   .lt-env[data-state='opening'] .lt-in, .lt-env[data-state='opening'] .lt-front, .lt-env[data-state='opening'] .lt-label { animation: lt-drop 0.7s 1.75s ease-in forwards; }
-  .lt-env[data-state='opening'] .lt-flap i { animation: lt-gone 0.3s 1.75s forwards; }
+  .lt-env[data-state='opening'] .lt-flap i { animation: lt-lift 0.7s 1.75s ease-in forwards; }
+  @keyframes lt-lift { to { transform: translateY(-75vh); opacity: 0; } } /* it hangs upside down, so up is down */
   @keyframes lt-drop { to { transform: translateY(75vh); opacity: 0; } }
   @keyframes lt-gone { to { opacity: 0; } }
   .lt-env[data-state='opening'] .lt-letter { animation: lt-out 1s 0.85s cubic-bezier(0.3, 0, 0.2, 1) forwards, lt-gone 0.12s 2.05s forwards; }
@@ -141,7 +144,9 @@
   .lt-fold i:nth-child(3) { animation: lt-down 0.6s 2.45s cubic-bezier(0.3, 0, 0.3, 1.1) backwards; }
   @keyframes lt-up { from { transform: rotateX(-178deg); } }
   @keyframes lt-down { from { transform: rotateX(178deg); } }
-  .lt-reading .lt-read { animation: fade-in 0.35s ease-out; }
+  .lt-live { animation: lt-settle 0.4s ease-out; }
+  @keyframes lt-settle { from { transform: scale(0.95); } }
+  .lt-live ~ .lt-foot, .lt-live ~ .lt-actions { animation: fade-in 0.6s 1.6s backwards; }
   .lt-ink { animation: lt-ink 0.6s calc(250ms + var(--d)) ease-out backwards; }
   span.lt-ink { display: inline-block; }
   @keyframes lt-ink { from { opacity: 0; transform: translateY(5px); } }
@@ -151,12 +156,12 @@
   .lt-env[data-state='closing'] .lt-letter { animation: lt-into 0.9s 0.15s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
   @keyframes lt-into { from { transform: translateY(-120%); } }
   .lt-env[data-state='closing'] .lt-flap { animation: lt-shut 0.5s 1.15s cubic-bezier(0.5, 0, 0.4, 1) backwards; }
-  @keyframes lt-shut { from { transform: rotateX(178deg); z-index: 0; } 49% { z-index: 0; } 50% { z-index: 2; } }
+  @keyframes lt-shut { from { transform: rotateX(178deg); z-index: -1; } 49% { z-index: -1; } 50% { z-index: 2; } }
   .lt-pool { position: absolute; inset: 0; animation: lt-pool 1s 1.75s cubic-bezier(0.2, 0.7, 0.3, 1) backwards, lt-gone 0.05s 2.95s forwards; }
   @keyframes lt-pool { from { transform: scale(0); } 70% { transform: scale(1.02, 0.94); } 85% { transform: scale(0.96, 1.03); } }
   .lt-printed { position: absolute; inset: 0; animation: lt-show2 0.05s 2.95s backwards; }
   @keyframes lt-show2 { from { opacity: 0; } to { opacity: 1; } }
-  .lt-stamp { position: absolute; left: 50%; top: 41%; width: 17%; margin-left: -8.5%; height: 46%; margin-top: -40%; animation: lt-stamp 1.5s 2.35s both; }
+  .lt-stamp { position: absolute; left: 50%; top: 2%; width: 21%; margin-left: -10.5%; height: 49%; animation: lt-stamp 1.5s 2.35s both; }
   @keyframes lt-stamp { 0% { transform: translateY(-70vh); } 38% { transform: translateY(-14%); } 42%, 58% { transform: translateY(0); } 100% { transform: translateY(-80vh); } }
   .lt-sealing .lt-hero { animation: lt-arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards, lt-bump 0.25s 2.95s, lt-away 0.75s 4s cubic-bezier(0.6, -0.2, 0.7, 0.5) forwards; }
   @keyframes lt-bump { 40% { transform: scale(0.965) translateY(5px); } }
@@ -188,6 +193,8 @@
   .gr-is-open .gr-note { animation: gr-drop 0.8s cubic-bezier(0.3, 0, 0.4, 1.2) backwards; }
   @keyframes gr-drop { from { transform: translate(60px, -90px) rotate(70deg); opacity: 0; } }
 
+  .gr-year, .gr-chamber { animation: fade-in 0.9s ease-out; }
+
   /* into the ground */
   .gr-is-closing .gr-n1 { animation: gr-drop 0.8s 0.2s cubic-bezier(0.3, 0, 0.4, 1.2) backwards; }
   .gr-is-closing .gr-n2 { animation: gr-drop 0.8s 0.6s cubic-bezier(0.3, 0, 0.4, 1.2) backwards; }
@@ -211,8 +218,8 @@
   @keyframes gr-beam { from { opacity: 0; transform: scale(0.3, 0.5); } to { opacity: 0.85; transform: none; } }
   .gr-is-rising .gr-n1 { animation: gr-out1 1.6s 3.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
   .gr-is-rising .gr-n2 { animation: gr-out2 1.6s 4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
-  @keyframes gr-out1 { to { transform: translate(-46px, -44px) rotate(-24deg) scale(1.5); } }
-  @keyframes gr-out2 { to { transform: translate(52px, -58px) rotate(18deg) scale(1.5); } }
+  @keyframes gr-out1 { to { transform: translate(-34px, -26px) rotate(-22deg) scale(1.45); } }
+  @keyframes gr-out2 { to { transform: translate(44px, -40px) rotate(16deg) scale(1.45); } }
   .gr-is-rising .gr-sway { animation: gr-aside 1s 1.4s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
   @keyframes gr-aside { to { transform: rotate(-58deg) translate(-10px, 4px); } }
 }

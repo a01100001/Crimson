@@ -19,7 +19,7 @@ export function ReadLetter({ o, live, onClose }: { o: Opened; live: boolean; onC
   const [told, setTold] = useState(!!o.told);
   return (
     <div className="lt-read">
-      <Paper head={labelOf(w, o)} text={o.text} sign={him} live={live} />
+      <Paper head={labelOf(w, o)} text={o.text} sign={him} live={live && !reducedMotion()} />
       <p className="small lt-foot">{fmt(w.written, { date: day(s, o.sealed) })}</p>
       <div className="lt-actions">
         {meta.role === 'tracker' && (told ? <span className="small">{fmt(w.told, { name: him })}</span> : (

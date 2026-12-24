@@ -91,6 +91,7 @@ export const seasonOf = (d: string): Season => {
   const m = Number(d.slice(5, 7));
   return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
 };
+const TURF = 'M0 157Q85 141 170 149T340 155';
 const SPOTS = [[24, 153], [52, 148], [84, 145], [118, 146], [226, 151], [258, 153], [288, 154], [318, 154]];
 
 function Flakes({ season }: { season: Season }) {
@@ -165,12 +166,13 @@ export type GroundPhase = 'open' | 'shut' | 'ready' | 'closing' | 'rising';
 export function Ground({ phase, g, day, notes, knock = 0 }: { phase: GroundPhase; g: number; day: string; notes: number; knock?: number }) {
   const id = useId(), season = seasonOf(day), a = Math.PI * (1 - Math.min(1, Math.max(0, g)));
   const sun = [170 + Math.cos(a) * 142, 122 - Math.sin(a) * 96];
+  const turf = season === 'winter' ? 'var(--gr-snow)' : season === 'autumn' ? '#b98a4a' : '#7bae67';
   const deep = phase === 'shut' || phase === 'ready' || phase === 'rising';
   return (
     <svg viewBox="0 0 340 262" className={`gr gr-is-${phase}`} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--gr-sky1)" /><stop offset="1" stopColor="var(--gr-sky2)" /></linearGradient>
-        <linearGradient id={`${id}e`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--gr-soil1)" /><stop offset="1" stopColor="var(--gr-soil2)" /></linearGradient>
+        <linearGradient id={`${id}e`} gradientUnits="userSpaceOnUse" x1="0" y1="144" x2="0" y2="262"><stop offset="0" stopColor="var(--gr-soil1)" /><stop offset="1" stopColor="var(--gr-soil2)" /></linearGradient>
         <radialGradient id={`${id}l`}><stop offset="0" stopColor="#ffe9a8" stopOpacity="0.95" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}b`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffeeb5" stopOpacity="0.9" /><stop offset="1" stopColor="#ffeeb5" stopOpacity="0" /></linearGradient>
       </defs>
@@ -186,19 +188,19 @@ export function Ground({ phase, g, day, notes, knock = 0 }: { phase: GroundPhase
       <path d="M0 262V157Q85 141 170 149T340 155V262Z" fill={`url(#${id}e)`} />
       <g opacity="0.5">{[[30, 190, 6], [66, 232, 8], [112, 184, 4], [246, 186, 5], [292, 226, 9], [316, 186, 4], [222, 244, 5], [140, 246, 4]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.7} fill="var(--gr-stone)" />)}</g>
       <g transform="translate(286 200)" className="gr-mole"><ellipse rx="19" ry="14" fill="var(--gr-hole)" /><g className="gr-peek"><ellipse cy="3" rx="11" ry="10" fill="#5b4a48" /><ellipse cy="6" rx="4" ry="3" fill="#f0a6a0" /><circle cx="-4.500" cy="0" r="1.300" fill="#fff" /><circle cx="4.500" cy="0" r="1.300" fill="#fff" /></g></g>
-      <path d="M0 157Q85 141 170 149T340 155" fill="none" stroke={season === 'winter' ? 'var(--gr-snow)' : season === 'autumn' ? '#b98a4a' : '#7bae67'} strokeWidth={season === 'winter' ? 9 : 6} strokeLinecap="round" />
+      <path d={TURF} fill="none" stroke={turf} strokeWidth={season === 'winter' ? 9 : 6} strokeLinecap="round" />
       {season === 'spring' && SPOTS.map(([x, y], i) => <g key={x} transform={`translate(${x} ${y - 3})`}><path d="M0 0v-7" stroke="#5f9a55" strokeWidth="1.500" /><circle cy="-9" r="3" fill={['#f7b5c6', '#ffd76b', '#b9a7f5'][i % 3]} /></g>)}
       {season === 'summer' && SPOTS.map(([x, y]) => <path key={x} d={`M${x - 4} ${y}q1-8 3-10M${x} ${y}v-11M${x + 4} ${y}q-1-7-3-9`} stroke="#5f9a55" strokeWidth="1.600" fill="none" strokeLinecap="round" />)}
       {season === 'autumn' && SPOTS.map(([x, y], i) => <path key={x} d={`M${x} ${y - 7}q6 3 0 8q-6-5 0-8`} fill={['#d9793a', '#c9542f', '#e0a63c'][i % 3]} transform={`rotate(${i * 50} ${x} ${y - 3})`} />)}
 
-      {!deep && <g className="gr-hole"><ellipse cx="170" cy="152" rx="62" ry="9" fill="var(--gr-hole)" /><path d="M108 152Q116 226 170 228T232 152Z" fill="var(--gr-hole)" /></g>}
-      {deep && <ellipse cx="170" cy="207" rx="62" ry="27" fill="var(--gr-hole)" opacity="0.75" />}
+      {!deep && <g className="gr-hole"><ellipse cx="170" cy="152" rx="62" ry="9" fill="var(--gr-hole)" /><path d="M108 152C98 196 104 236 172 236S246 196 232 152Z" fill="var(--gr-hole)" /></g>}
+      {deep && <ellipse cx="170" cy="207" rx="62" ry="27" fill="var(--gr-hole)" fillOpacity="0.75" className="gr-chamber" />}
       {(phase === 'ready' || phase === 'rising') && <circle cx="170" cy="204" r="70" fill={`url(#${id}l)`} className="gr-glow" />}
-      {phase === 'rising' && <path d="M150 122L96-10H244L190 122Z" fill={`url(#${id}b)`} className="gr-beam" />}
+      {phase === 'rising' && <path d="M146 92L92-10H256L200 92Z" fill={`url(#${id}b)`} className="gr-beam" />}
       <g transform={deep ? 'translate(172 206)' : 'translate(172 122)'}>
         <g className="gr-move"><g key={knock} className={knock ? 'gr-knock' : undefined}><Can notes={notes} /></g></g>
       </g>
-      {phase === 'closing' && <g className="gr-fill"><path d="M108 150Q116 226 170 228T232 150Q170 143 108 150Z" fill={`url(#${id}e)`} /><path d="M106 151Q170 145 234 152" fill="none" stroke={season === 'winter' ? 'var(--gr-snow)' : '#7bae67'} strokeWidth="7" strokeLinecap="round" /></g>}
+      {phase === 'closing' && <g className="gr-fill"><path d="M98 148C84 196 96 242 172 242S260 196 246 152Q208 152 170 149T98 148Z" fill={`url(#${id}e)`} /><path d={TURF} fill="none" stroke={turf} strokeWidth={season === 'winter' ? 9 : 6} strokeLinecap="round" /></g>}
       {phase === 'open' && <g transform="translate(262 146)"><g transform="rotate(14)"><rect x="-2" y="-62" width="4" height="48" rx="2" fill="#a87b4c" /><path d="M-8-66h16v5h-16z" fill="#7a5632" /><path d="M-9-16h18v12q0 12-9 18q-9-6-9-18z" fill="#aab4bd" /></g></g>}
       {deep && <Plant g={g} bloom={phase === 'ready' || phase === 'rising'} />}
       {phase === 'closing' && <g className="gr-sprout"><Plant g={0} /></g>}
