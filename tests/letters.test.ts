@@ -94,6 +94,28 @@ describe('sealed letters', () => {
   });
 });
 
+describe('sync', () => {
+  it('sends what was written while it was already busy sending', async () => {
+    const { him, server } = await pair(), ids = [randomId(), randomId(), randomId(), randomId()];
+    await Promise.all(ids.map((id, i) => sealLetter(him, id, draft(`letter ${i}`))));
+    for (let i = 0; i < 100 && server.rows.size < 4; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(server.rows.size).toBe(4); // nobody had to call sync
+    expect(await him.waiting(ids[3])).toBe(false);
+  });
+});
+
+describe('sync, again', () => {
+  it('never forgets an entry that was saved while it was ticking off others', async () => {
+    const { her, him } = await pair();
+    her.startLive(); him.startLive();
+    for (let i = 0; i < 12; i++) await sealLetter(him, randomId(), draft(`letter ${i}`)); // each lands in the middle of the last one's round
+    await him.sync();
+    await her.sync();
+    expect(sealedFor(her)).toHaveLength(12);
+    expect(await him.pending()).toBe(0);
+  });
+});
+
 describe('the capsule', () => {
   it('knows its days', () => {
     expect(yearAfter('2031-05-09')).toBe('2032-05-09');

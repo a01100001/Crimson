@@ -16,15 +16,15 @@
 .lt-w1 { --wax: #b98330; --wax-hi: #f1cd80; --wax-lo: #6c4410; }
 .lt-w2 { --wax: #4d4a8c; --wax-hi: #a19fe0; --wax-lo: #24214f; }
 .lt-in, .lt-front, .lt-letter, .lt-flap { position: absolute; display: block; }
-.lt-in { inset: 0; border-radius: 6%/8%; background: linear-gradient(var(--e3), var(--e2)); box-shadow: 0 6px 16px rgb(30 15 25 / 0.28); }
-.lt-front { inset: 0; border-radius: 6%/8%; overflow: hidden; }
+.lt-in { inset: 0; border-radius: 7px; background: linear-gradient(var(--e3), var(--e2)); box-shadow: 0 6px 16px rgb(30 15 25 / 0.28); }
+.lt-front { inset: 0; border-radius: 7px; overflow: hidden; }
 .lt-front i { position: absolute; inset: 0; }
 .lt-front i:first-child { background: linear-gradient(90deg, var(--e2), var(--e1) 40%, var(--e1) 60%, var(--e2)); clip-path: polygon(0 4%, 50% 58%, 100% 4%, 100% 100%, 0 100%); }
 .lt-front i:last-child { background: linear-gradient(var(--e1), var(--e2)); clip-path: polygon(0 100%, 0 97%, 44% 55%, 50% 52%, 56% 55%, 100% 97%, 100% 100%); opacity: 0.9; }
 .lt-flap { inset: 0 0 38% 0; transform-origin: 50% 0; transform-style: preserve-3d; }
-.lt-flap i { position: absolute; inset: 0; background: linear-gradient(var(--e1), var(--e2) 92%); clip-path: polygon(0 0, 100% 0, 100% 5%, 55% 94%, 50% 98%, 45% 94%, 0 5%); filter: brightness(1.03); border-radius: 6% 6% 0 0; }
-.lt-label { position: absolute; inset: auto 6% 5%; height: 34%; display: grid; place-content: center; text-align: center; font-family: var(--head); font-size: 13px; line-height: 1.2; overflow: hidden; text-shadow: 0 0 5px var(--e1), 0 0 3px var(--e1); }
-.lt-seal { position: absolute; left: 50%; top: 45%; width: 27%; aspect-ratio: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px rgb(40 5 15 / 0.4)); }
+.lt-flap i { position: absolute; inset: 0; background: linear-gradient(var(--e1), var(--e2) 92%); clip-path: polygon(0 0, 100% 0, 100% 5%, 55% 88%, 50% 92%, 45% 88%, 0 5%); filter: brightness(1.03); border-radius: 7px 7px 0 0; }
+.lt-label { position: absolute; inset: auto 5% 3%; height: 39%; display: grid; place-content: center; text-align: center; font-family: var(--head); font-size: 12.5px; line-height: 1.16; text-wrap: balance; overflow: hidden; text-shadow: 0 0 5px var(--e1), 0 0 3px var(--e1); }
+.lt-seal { position: absolute; left: 50%; top: 38%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px rgb(40 5 15 / 0.4)); }
 .lt-wax { display: block; width: 100%; height: 100%; overflow: visible; }
 .lt-env[data-state='open'] .lt-flap { transform: translateY(1px) rotateX(180deg); opacity: 0.9; z-index: -1; }
 .lt-env[data-state='open'] { margin-top: 22%; aspect-ratio: 1.6; }
@@ -40,7 +40,7 @@
 .lt-motes i { position: absolute; left: calc(var(--n) * 10% + 3%); top: calc(20% + var(--n) * 7%); width: 4px; height: 4px; border-radius: 50%; background: var(--ovul); opacity: 0.35; }
 .lt-hero { position: relative; width: min(82vw, 350px); }
 .lt-big .lt-label { font-size: 21px; line-height: 1.22; inset: auto 7% 6%; height: 32%; }
-.lt-big .lt-seal { width: 25%; top: 43%; }
+.lt-big .lt-seal { width: 25%; top: 41%; }
 .lt-tap { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; border-radius: 50%; position: relative; }
 .lt-tap::before { content: ''; position: absolute; inset: -18%; border-radius: 50%; }
 .lt-tap::after { content: ''; position: absolute; inset: -8%; border-radius: 50%; border: 2px solid var(--wax-hi); opacity: 0; }
@@ -156,7 +156,7 @@
   @keyframes lt-pool { from { transform: scale(0); } 70% { transform: scale(1.02, 0.94); } 85% { transform: scale(0.96, 1.03); } }
   .lt-printed { position: absolute; inset: 0; animation: lt-show2 0.05s 2.95s backwards; }
   @keyframes lt-show2 { from { opacity: 0; } to { opacity: 1; } }
-  .lt-stamp { position: absolute; left: 50%; top: 43%; width: 17%; margin-left: -8.5%; height: 46%; margin-top: -40%; animation: lt-stamp 1.5s 2.35s both; }
+  .lt-stamp { position: absolute; left: 50%; top: 41%; width: 17%; margin-left: -8.5%; height: 46%; margin-top: -40%; animation: lt-stamp 1.5s 2.35s both; }
   @keyframes lt-stamp { 0% { transform: translateY(-70vh); } 38% { transform: translateY(-14%); } 42%, 58% { transform: translateY(0); } 100% { transform: translateY(-80vh); } }
   .lt-sealing .lt-hero { animation: lt-arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards, lt-bump 0.25s 2.95s, lt-away 0.75s 4s cubic-bezier(0.6, -0.2, 0.7, 0.5) forwards; }
   @keyframes lt-bump { 40% { transform: scale(0.965) translateY(5px); } }

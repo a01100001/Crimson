@@ -74,6 +74,7 @@ export class Vault {
   private listeners = new Set<Listener>();
   private unsub?: () => void;
   private syncing?: Promise<void>;
+  private again = false;
   lastSyncError?: string;
 
   constructor(
@@ -185,9 +186,16 @@ export class Vault {
   }
 
   private async queue(id: string) {
-    const box = (await this.kv.get<string[]>(OUTBOX)) ?? [];
-    if (!box.includes(id)) box.push(id);
-    await this.kv.set(OUTBOX, box);
+    await this.outbox((box) => (box.includes(id) ? box : [...box, id]));
+  }
+
+  private boxTurn: Promise<unknown> = Promise.resolve();
+  /** One change to the list at a time: an entry saved while a round of sending
+   * was ticking off its own would otherwise fall off the list and never go out. */
+  private outbox(change: (box: string[]) => string[]): Promise<void> {
+    const run = this.boxTurn.then(async () => this.kv.set(OUTBOX, change((await this.kv.get<string[]>(OUTBOX)) ?? [])));
+    this.boxTurn = run.catch(() => undefined);
+    return run;
   }
 
   /** Is this one still only on this phone? */
@@ -201,8 +209,17 @@ export class Vault {
 
   sync(): Promise<void> {
     if (!this.remote) return Promise.resolve();
+    this.again = true;
     if (!this.syncing) {
-      this.syncing = this.doSync().finally(() => {
+      this.syncing = (async () => {
+        // Something written while a round is under way gets a round of its own,
+        // instead of waiting on this phone until the app is opened again.
+        while (this.again) {
+          this.again = false;
+          await this.doSync();
+          if (this.lastSyncError) break;
+        }
+      })().finally(() => {
         this.syncing = undefined;
       });
     }
@@ -244,8 +261,7 @@ export class Vault {
           if (c) c.updatedAt = r.updated_at;
           done.add(r.id);
         }
-        const after = ((await this.kv.get<string[]>(OUTBOX)) ?? []).filter((id) => !done.has(id));
-        await this.kv.set(OUTBOX, after);
+        await this.outbox((now) => now.filter((id) => !done.has(id)));
       }
       const since = (await this.kv.get<string>(LAST_PULL)) ?? null;
       const rows = await remote.pull(since);
