@@ -11,12 +11,15 @@ import type { FoodId } from '@/fokus/stage/den';
 import type { Tale } from '@/fokus/stories';
 import { burst, haptic, reducedMotion } from '@/lib/fx';
 import { aiPossible, askAi } from '@/lib/fokusAi';
+import { isOver } from '@/lib/book';
 import { diffDays, todayLocal } from '@/lib/dates';
 import { soundOn } from '@/lib/sound';
 import { getCity, getWeather, skyOf } from '@/lib/weather';
 import { NAV_ICONS } from '@/lib/content';
 import { TopBar } from '../Chrome';
 import { FokusTools } from './FokusTools';
+import { BookPrompt, BookSheet } from './Book';
+import { DentAtTheDoor } from './Dent';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
 import { openRoom, webgl, type Room } from './room';
@@ -40,7 +43,8 @@ export function FokusScreen() {
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite'>(null);
+  const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
   const [talking, setTalking] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -119,8 +123,10 @@ export function FokusScreen() {
   // ---- hello
   const greeted = useRef(false);
   const allGifts = vault.list('fokusGift');
-  const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && g.data.dinner.date >= today).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
-  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !(state.gifts ?? []).includes(g.id));
+  const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && !isOver(g.data.dinner, today, minutesOf(new Date()))).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
+  // Sir Dent hears about it when she has opened the envelope; on Ata's side he has known all along
+  const coming = her ? (dinner && (state.gifts ?? []).includes(dinner.id) ? dinner : undefined) : allGifts.filter((g) => g.data.dinner && !isOver(g.data.dinner, today, minutesOf(new Date())) && diffDays(today, g.data.dinner.date) <= 14).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
+  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !g.data.page && !g.data.iou && !(state.gifts ?? []).includes(g.id));
   useEffect(() => {
     if (!data || !ready || greeted.current) return;
     greeted.current = true;
@@ -307,8 +313,10 @@ export function FokusScreen() {
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (
-        <InviteCard key={dinner.id} inv={{ id: dinner.id, text: dinner.data.text, dinner: dinner.data.dinner }} opened={(state.gifts ?? []).includes(dinner.id)} onAccept={() => void update((x) => ({ ...x, gifts: [...(x.gifts ?? []), dinner.id] }))} />
+        <InviteCard key={dinner.id} inv={{ id: dinner.id, text: dinner.data.text, dinner: dinner.data.dinner }} opened={(state.gifts ?? []).includes(dinner.id)} onAccept={() => void update((x) => ({ ...x, gifts: [...(x.gifts ?? []), dinner.id] }))} onSheet={(on) => setSheet(on ? 'invite' : null)} />
       )}
+      {coming?.data.dinner && <DentAtTheDoor key={`${coming.id}${today}`} id={coming.id} dinner={coming.data.dinner} before={allGifts.filter((g) => g.data.dinner && g.data.at < coming.data.at).length} />}
+      <BookPrompt onOpen={(id) => { setPage(id); setSheet('book'); }} />
 
       {gift && (
         <section className="note-card" aria-label={s.fokus.gift}>
@@ -353,6 +361,7 @@ export function FokusScreen() {
         <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
         <button type="button" className="chip" aria-pressed={talking} onClick={() => { setTalking(!talking); if (!msgs.length && bubble) setMsgs([{ text: bubble }]); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
+        <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>
@@ -389,6 +398,7 @@ export function FokusScreen() {
           <a className="btn btn-ghost" href={OFFICIAL_SONG} target="_blank" rel="noopener noreferrer">{s.fokus.songLink}</a>
         </Sheet>
       )}
+      {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
       {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
       {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => setTale(null)} onDone={finished} />}
     </main>

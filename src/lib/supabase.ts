@@ -1,6 +1,6 @@
 'use client';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Remote, Row } from './vault';
+import { PHOTO_ID, type Remote, type Row } from './vault';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -18,23 +18,35 @@ export function sb(): SupabaseClient {
   return client;
 }
 
+/** everything that comes after this row, in the order of the pages */
+const after = (r: { at: string; id: string }) => `updated_at.gt."${r.at}",and(updated_at.eq."${r.at}",id.gt.${r.id})`;
 const COLS = 'id, kind, iv, ct, deleted, updated_at';
 
 export function supabaseRemote(coupleId: string, userId: string): Remote {
   return {
     async pull(since) {
       const out: Row[] = [];
-      let cursor = since;
+      let at: { at: string; id: string } | null = null;
       for (;;) {
-        let q = sb().from('records').select(COLS).eq('couple_id', coupleId).order('updated_at', { ascending: true }).limit(500);
-        if (cursor) q = q.gt('updated_at', cursor);
+        // Rows that were saved together share a time, so the page break needs the id as well.
+        let q = sb().from('records').select(COLS).eq('couple_id', coupleId).not('id', 'like', `${PHOTO_ID}%`).order('updated_at', { ascending: true }).order('id', { ascending: true }).limit(500);
+        if (at) q = q.or(after(at));
+        else if (since) q = q.gt('updated_at', since);
         const { data, error } = await q;
         if (error) throw new Error(error.message);
         out.push(...(data as Row[]));
         if (!data || data.length < 500) break;
-        cursor = (data[data.length - 1] as Row).updated_at;
+        const last = data[data.length - 1] as Row;
+        at = { at: last.updated_at, id: last.id };
       }
       return out;
+    },
+    async pullPhotos(from) {
+      let q = sb().from('records').select(COLS).eq('couple_id', coupleId).like('id', `${PHOTO_ID}%`).order('updated_at', { ascending: true }).order('id', { ascending: true }).limit(6);
+      if (from) q = q.or(after(from));
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return data as Row[];
     },
     async push(rows) {
       if (!rows.length) return [];
@@ -48,12 +60,14 @@ export function supabaseRemote(coupleId: string, userId: string): Remote {
       if (error) throw new Error(error.message);
       return data as Row[];
     },
-    subscribe(onRow) {
+    subscribe(onRow, onGap) {
       const ch = sb()
         .channel(`records:${coupleId}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'records', filter: `couple_id=eq.${coupleId}` }, (p) => {
           const r = p.new as Row & { couple_id?: string };
-          if (r && r.id) onRow({ id: r.id, kind: r.kind, iv: r.iv, ct: r.ct, deleted: r.deleted, updated_at: r.updated_at });
+          // Live messages have a size limit, and a photo that is over it arrives without its contents.
+          if (r && r.id && (!r.iv || !r.ct)) onGap?.();
+          else if (r && r.id) onRow({ id: r.id, kind: r.kind, iv: r.iv, ct: r.ct, deleted: r.deleted, updated_at: r.updated_at });
         })
         .subscribe();
       return () => {

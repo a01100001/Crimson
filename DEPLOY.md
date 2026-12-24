@@ -46,7 +46,7 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 
 Actions sekmesinde **Backup** ve **Keep alive** workflow'larını bir kez elle "Run workflow" ile dene.
 Yedekler `backups` branch'ine şifreli `.gpg` dosyası olarak düşer (son 12 hafta tutulur).
-Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump` (aynı Supabase projesine).
+Geri yükleme: `cat backup-YYYY-MM-DD.dump.gpg* | gpg -d > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump` (aynı Supabase projesine).
 
 ## Foküs (sonradan eklenenler)
 Uygulamayı Foküs'tan önce kurduysan sırayla:
@@ -58,6 +58,10 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 
 - **Aile hikayeleri ve lakaplar**: bu repoda yok, çünkü repo herkese açık. Sana ayrıca verilen `family-pack.json` dosyasını kendi telefonundan yükle: Foküs sekmesi → en altta "Family file". Şifrelenip Rima'nın telefonuna geçer.
 - **Yemek daveti**: Foküs sekmesi → "Invite her to dinner". Günü, saati ve menüyü yaz, zarfın ne zaman geleceğini seç. Rima mühürlü zarfı Foküs'un evinde bulur.
+- **Menü**: Rima zarfı açtıktan sonra ikiniz de kendi telefonunuzdan yemek ekler, değiştirir, çıkarırsınız. Kimse diğerinin yazdığını sessizce silemez.
+- **Sir Dent**: davet günlerinde Foküs sekmesinde ikinizi de rahatsız eder. Bildirim göndermez, içeri de giremez.
+- **Hatıra defteri**: Foküs sekmesi → "Guest book". Her yemek için ikinizden birer cümle ve kişi başı 6 fotoğraf. Fotoğraf telefonda küçültülür (yaklaşık 200 KB), şifrelenir ve sadece sayfası açılınca çözülür. Ücretsiz Supabase (500 MB) yaklaşık 1.300 fotoğraf alır; 1.000'e gelince sana uyarı çıkar. Haftalık yedek fotoğrafları da kapsar.
+- **Hesap**: defterdeki her gecenin altında. Seçilen ödeme "Us" sekmesindeki borç listesine yazılır.
 - **Şarkınız**: Foküs sekmesi → "Your own recording" ile kendi ses dosyanı yükle. Yüklenmezse Foküs kendi melodisini mırıldanır, resmi kaydın linki de durur.
 - **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
   `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`

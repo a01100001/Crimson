@@ -128,6 +128,9 @@ export interface DoseEvent {
 /** One change to a dinner's menu, from either phone. The dish itself is the record's text; empty means taken off. */
 export interface DishEntry { dinner: string; from: Role; replaces?: string }
 
+/** One of them on one evening's page in the guest book; the sentence is the record's text. */
+export interface PageEntry { dinner: string; from: Role; photos?: string[] }
+
 /** An invitation to their own restaurant: he picks the evening, both write the menu, and they cook it themselves. */
 export interface Dinner {
   date: ISODate;
@@ -158,7 +161,7 @@ export interface RecordMap {
   /** a line Ata wrote for him */
   fokusLine: { key: string; text: string; at: string };
   /** a note from Ata that Foküs finds and hands over */
-  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry };
+  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string } };
   /** names, family stories and lines that must never be in the public code */
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; at: string };
   /** their own pictures for the hot button */

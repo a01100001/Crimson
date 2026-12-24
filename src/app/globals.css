@@ -1358,6 +1358,40 @@ code.code {
 .fk-house { font-family: var(--head); font-size: 26px; line-height: 1.15; }
 .fk-when { font-weight: 700; }
 .fk-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; }
+/* Sir Dent, who would like a table */
+.fk-dent { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; }
+.fk-dent img { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; flex: none; }
+.fk-dent p { margin: 0; }
+/* the guest book */
+.fk-leaf, .fk-report { display: grid; gap: 12px; padding: 18px 16px; border-radius: 12px; background: #fffaf0; color: #3c2620; box-shadow: inset 0 0 0 1px #e3cf9d; }
+.fk-leaf h3, .fk-report h3 { margin: 0; font-family: var(--head); font-size: 20px; line-height: 1.2; }
+.fk-leaf p, .fk-report p, .fk-bill p { margin: 0; }
+.fk-leaf .small, .fk-report .small { color: #7a5a4c; }
+.fk-wrote { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.fk-foot { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; border-top: 1px dashed #d9c08a; font-style: italic; }
+.fk-foot img { flex: none; }
+.fk-leaf .btn-ghost, .fk-report .btn-ghost { background: #fff6e2; color: #5a3325; border-color: #c9ae78; }
+.fk-leaf .input { background: #fff; color: #3c2620; border-color: #c9ae78; }
+.fk-leaf .input::placeholder { color: #7a5a4c; opacity: 1; }
+.fk-snap { width: 92px; height: 92px; padding: 0; border: 4px solid #fff; border-radius: 4px; background: #efe2c6; box-shadow: 0 2px 8px rgb(60 30 20 / 0.22); overflow: hidden; cursor: pointer; }
+.fk-snap:nth-child(3n + 1) { transform: rotate(-1.6deg); }
+.fk-snap:nth-child(3n + 2) { transform: rotate(1.3deg); }
+.fk-snap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fk-quiet { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.fk-bill { display: grid; gap: 10px; padding: 16px 14px; background: #fff; color: #2c2622; box-shadow: 0 6px 18px rgb(60 30 20 / 0.14); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); padding-bottom: 24px; }
+.fk-bill ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.fk-bill li { display: flex; align-items: baseline; gap: 6px; }
+.fk-bill li span:last-child { text-align: end; }
+.fk-bill li i { flex: 1; min-width: 14px; border-bottom: 1px dotted #a8937c; }
+.fk-collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fk-collage .fk-snap { width: 100%; height: auto; aspect-ratio: 1; }
+.fk-report dl { margin: 0; display: grid; gap: 12px; }
+.fk-report dt { font-family: var(--head); font-size: 28px; line-height: 1.1; color: #a8323c; }
+.fk-report dd { margin: 0; font-size: 15px; line-height: 1.35; }
+.fk-report figure { margin: 0; display: grid; gap: 8px; }
+.fk-report figcaption { font-weight: 700; }
+.fk-bar { display: grid; gap: 3px; font-size: 14px; }
+.fk-bar i { display: block; height: 12px; border-radius: 3px; background: #d9a441; min-width: 4px; }
 /* the menu both of them write on */
 .fk-dishes { display: grid; gap: 12px; width: 100%; text-align: start; }
 .fk-dishes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 17px; }

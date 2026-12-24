@@ -66,5 +66,6 @@ export async function writeDish(vault: Vault, dinnerId: string, from: Role, text
 /** An invitation goes with everything that was written on its menu. */
 export async function removeDinner(vault: Vault, dinnerId: string): Promise<void> {
   const ids = vault.list('fokusGift').filter((x) => x.data.dish?.dinner === dinnerId).map((x) => x.id);
+  if (vault.list('fokusGift').some((x) => x.data.page?.dinner === dinnerId && (x.data.text || x.data.page.photos?.length))) return; // somebody has written in the book
   for (const id of [...ids, dinnerId]) await vault.remove('fokusGift', id);
 }

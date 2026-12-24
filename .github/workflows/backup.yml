@@ -35,6 +35,9 @@ jobs:
           /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --schema=public --data-only --no-owner -Fc -f db.dump
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "out/backup-$(date -u +%F).dump.gpg" db.dump
           rm db.dump
+          # GitHub refuses files over 100 MB, so a large one goes up in parts.
+          f="out/backup-$(date -u +%F).dump.gpg"
+          if [ "$(stat -c %s "$f")" -gt 90000000 ]; then split -b 90m -d "$f" "$f.part" && rm "$f"; fi
       - name: Commit to backups branch
         run: |
           set -euo pipefail
@@ -44,9 +47,13 @@ jobs:
             git clone --quiet --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" b
             cd b && git checkout --orphan backups && git rm -rfq . && cd ..
           }
-          cp out/*.gpg b/
+          cp out/* b/
           cd b
-          ls -1t *.gpg | tail -n +13 | xargs -r git rm -q --ignore-unmatch # keep the 12 newest
-          ls -1t *.gpg | tail -n +13 | xargs -r rm -f
-          git add -A && git commit -qm "backup $(date -u +%F)" && git push -q origin backups
-# Restore: gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump
+          # Keep the 12 newest weeks. The branch is always one single commit: the
+          # guest book's photos make a dump grow, and old commits would keep every
+          # copy for ever.
+          ls -1 | grep -oE '^backup-[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort -ru | tail -n +13 | while read -r old; do rm -f "$old".dump.gpg*; done
+          git checkout -q --orphan fresh
+          git add -A && git commit -qm "backup $(date -u +%F)"
+          git push -qf origin fresh:backups
+# Restore: cat backup-YYYY-MM-DD.dump.gpg* | gpg -d > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump

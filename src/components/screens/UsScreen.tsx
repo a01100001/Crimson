@@ -7,6 +7,7 @@ import { fmt, timeAgo } from '@/i18n';
 import { DEFAULT_BUTTONS, ICONS, NAV_ICONS, PARTNER_MOODS, pickForDay } from '@/lib/content';
 import { meter } from '@/lib/meter';
 import type { IconName, LoveNote, PartnerButton, Signal } from '@/lib/types';
+import { readIous, settle } from '@/lib/book';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { cue } from '../fokus/useFokus';
@@ -345,6 +346,31 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
   );
 }
 
+/** Halves of the restaurant bill. The one who's owed says when it has been paid. */
+function BillDebts() {
+  const { s, vault, meta, prefs } = useApp();
+  const all = readIous(vault);
+  if (!all.length) return null;
+  const other = meta.role === 'tracker' ? prefs.hisName || 'Ata' : prefs.herName || 'Rima';
+  const show = (owes: 'me' | 'them') => {
+    const list = all.filter((x) => (x.owes === meta.role) === (owes === 'me'));
+    if (!list.length) return null;
+    const title = fmt(owes === 'me' ? s.fokus.owesHim : s.fokus.owesHer, { name: other });
+    return (
+      <section className="stack" aria-label={title}>
+        <span className="label">{title}</span>
+        {[...list.filter((x) => !x.paidAt), ...list.filter((x) => x.paidAt).slice(0, 5)].map((x) => (
+          <div key={x.id} className="list-item">
+            <span className="grow"><span className="card-body" style={{ display: 'block' }}>{fmt(s.fokus.pay[x.what], { n: x.n })}</span>{x.paidAt && <span className="small">{s.us.paid}</span>}</span>
+            {owes === 'them' && !x.paidAt && <button type="button" className="btn btn-small btn-ghost" onClick={(e) => { burst(e.currentTarget, 'kisses', 10); void settle(vault, x.id); }}>{s.us.pMarkPaid}</button>}
+          </div>
+        ))}
+      </section>
+    );
+  };
+  return <>{show('them')}{show('me')}</>;
+}
+
 function HerUs() {
   const app = useApp();
   const { s, theme, prefs, signals, vault, today, toast } = app;
@@ -392,6 +418,7 @@ function HerUs() {
       <SosButton />
       <PaintAta />
       <Ledger />
+      <BillDebts />
 
       <span className="label">{s.us.moodTitle}</span>
       <div className="wrap" role="group" aria-label={s.us.moodTitle}>
@@ -507,6 +534,7 @@ function HisUs() {
         </label>
       </section>
       <Ledger asPartner />
+      <BillDebts />
 
       <section className="stack" aria-label={s.us.pHitap}>
         <span className="label">{s.us.pHitap}</span>

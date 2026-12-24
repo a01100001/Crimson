@@ -71,6 +71,7 @@ export const GUESTS: Record<string, (i: number) => Figure> = {
     steel(p);
     p.face = helmet(p.head, 0, '#b4bbc7', '#7fb2dd', true);
     topHat(p.head, [0, 0.72, 0]);
+    p.h += 0.36;
     for (const s of [1, -1]) put(p.head, TUBE('duketash', [[0, 0, 0], [0.13, 0.035, -0.01], [0.24, -0.01, -0.05], [0.33, 0.09, -0.12]], 0.042), paint('#3a2620', 'fuzz'), [0, 0.2, 0.43], [s, 1, 1]);
     put(p.top, DRAPE('dukecape', [[0.29, 1.34], [0.45, 1.18], [0.5, 0.92], [0.56, 0.55], [0.62, 0.14]], 9, 0.08, Math.PI * 0.6, Math.PI * 0.8), paint('#5d2f58', 'cloth'), [0, 0, -0.02], [0.95, 1.06, 0.95]);
     return p;
@@ -84,6 +85,7 @@ export const GUESTS: Record<string, (i: number) => Figure> = {
     put(p.head, HALF(), paint('#d2454c', 'cloth'), [0, 0.6, 0], [0.42, 0.34, 0.42]);
     for (let k = 0; k < 16; k++) sph(p.head, k % 2 ? '#fff1dc' : '#d2454c', [Math.sin(k * 0.3927) * 0.42, 0.6, Math.cos(k * 0.3927) * 0.42], [0.085, 0.065, 0.06], undefined, 'cloth');
     sph(p.head, '#fff1dc', [0, 0.97, 0], 0.11, undefined, 'fuzz');
+    p.h += 0.2;
     // and a lollipop
     const st = new THREE.Group();
     cyl(st, '#fff6ea', [0, 0.1, 0], [0.014, 0.44, 0.014]);
@@ -104,6 +106,22 @@ export const GUESTS: Record<string, (i: number) => Figure> = {
     cone(b, '#fff1dc', [0, 0.02, 0.05], [0.17, 0.36, 0.17], [Math.PI, 0, 0], 'cloth');
     for (let k = 0; k < 13; k++) { const a = k * 2.4; const r = 0.055 * Math.sqrt(k); const at: V = [Math.sin(a) * r, 0.24 + 0.05 * Math.cos(k), 0.05 + Math.cos(a) * r]; for (let q = 0; q < 5; q++) sph(b, ['#d9404f', '#f7c9d4', '#f0cf6a'][k % 3], [at[0] + Math.sin(q * 1.257) * 0.045, at[1], at[2] + Math.cos(q * 1.257) * 0.045], 0.036, undefined, 'cloth'); sph(b, '#e8b23a', [at[0], at[1] + 0.025, at[2]], 0.026); }
     p.off = { o: b, kind: 'plate' };
+    return p;
+  },
+  /** Sir Dent as both of the people who have the table */
+  dentboth: () => {
+    const p = person({ cloth: '#e9a524', ...DENT, trim: '#d18f17' });
+    p.face = helmet(p.head, 0, '#b4bbc7', '#7fb2dd', true);
+    // her half
+    put(p.top, DRAPE('halfdress', [[0.372, 1.0], [0.425, 0.72], [0.465, 0.55], [0.5, 0.38], [0.503, 0.35]], 8, 0.06, 0, Math.PI), paint('#f7ecd8', 'cloth'), [0, 0, 0], [0.95, 1.06, 0.84]);
+    for (let i = 0; i < 9; i++) sph(p.top, '#d9404f', [0.13 + 0.1 * (i % 3), 0.5 + 0.12 * Math.floor(i / 3) + 0.03 * (i % 2), 0.41 - 0.05 * (i % 3)], [0.03, 0.036, 0.014], [0, 0.4, 0], 'cloth');
+    const m = paint('#33211b', 'fuzz', 0.6);
+    for (let k = 0; k < 34; k++) put(p.head, SPH(), m, [0.3 + 0.13 * Math.sin(k * 2.1) * (k < 16 ? 1 : 0.6) + (k < 16 ? -0.1 : 0.14), 0.86 - k * 0.032, -0.02 + 0.2 * Math.cos(k * 2.1)], 0.085);
+    for (const q of [1, -1]) put(p.head, SPH(), paint('#fff6ea', 'cloth'), [0.2 + q * 0.1, 0.94, 0.22], [0.12, 0.055, 0.05], [0, 0, q * 0.5]);
+    // his half
+    const b = paint('#4a3024', 'fuzz', 0.7);
+    for (let i = 0; i < 44; i++) { const a = 0.06 + 1.45 * ((i * 0.618) % 1); put(p.head, SPH(), i % 3 ? b : paint('#5c3e2e', 'fuzz', 0.7), [-0.43 * Math.sin(a), 0.2 - 0.3 * ((i * 0.37) % 1), 0.43 * Math.cos(a)], [0.075, 0.07, 0.055]); }
+    for (let i = 0; i < 18; i++) put(p.head, SPH(), b, [-0.05 - 0.3 * ((i * 0.618) % 1), 0.8 - 0.1 * ((i * 0.618) % 1), -0.1 + 0.4 * ((i * 0.37) % 1)], 0.085);
     return p;
   },
   /** somebody we're not allowed to show, played by a turnip */

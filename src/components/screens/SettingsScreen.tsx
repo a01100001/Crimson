@@ -585,8 +585,8 @@ export function SettingsScreen() {
         <button
           type="button"
           className="btn btn-ghost"
-          onClick={() => {
-            const blob = new Blob([JSON.stringify(vault.exportPlain(), null, 2)], { type: 'application/json' });
+          onClick={async () => {
+            const blob = new Blob([JSON.stringify(await vault.exportPlain(), null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dongu-${app.today}.json`;

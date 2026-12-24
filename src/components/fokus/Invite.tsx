@@ -14,10 +14,14 @@ const long = (d: ISODate, lang: string) => new Intl.DateTimeFormat(lang === 'ar'
 export interface Invited { id: string; text: string; dinner: Dinner }
 
 /** What she sees at his place: a sealed envelope, or the evening that's coming. */
-export function InviteCard({ inv, opened, onAccept }: { inv: Invited; opened: boolean; onAccept: () => void }) {
+export function InviteCard({ inv, opened, onAccept, onSheet }: { inv: Invited; opened: boolean; onAccept: () => void; onSheet?: (open: boolean) => void }) {
   const { s, lang, house, names, vault } = useFokus();
   const news = useMenuNews(inv.id);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenOnly] = useState(false);
+  const setOpen = (v: boolean) => {
+    setOpenOnly(v);
+    onSheet?.(v);
+  };
   const [seal, setSeal] = useState(opened);
   const d = inv.dinner;
   const dishes = readMenu(vault, inv.id).on;

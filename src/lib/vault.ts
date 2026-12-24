@@ -25,7 +25,10 @@ export interface KV {
 export interface Remote {
   pull(since: string | null): Promise<Row[]>;
   push(rows: Row[]): Promise<Row[]>; // returns rows as stored (server timestamps)
-  subscribe?(onRow: (row: Row) => void): () => void;
+  /** Photos of the guest book, a few at a time, oldest first. When this exists, `pull` leaves them out. */
+  pullPhotos?(after: { at: string; id: string } | null): Promise<Row[]>;
+  /** `onGap` when something changed but was too big to be sent along */
+  subscribe?(onRow: (row: Row) => void, onGap?: () => void): () => void;
   notifyPartner?(signalId: string, kind?: string): Promise<void>;
 }
 
@@ -40,6 +43,13 @@ type Listener = () => void;
 const REC = 'rec:';
 const OUTBOX = 'outbox';
 const LAST_PULL = 'lastPull';
+const LAST_PHOTO = 'lastPhoto';
+
+/** Photos in the guest book pile up for years, so they aren't decrypted when
+ * the app opens. Their ids start with this, and `read` opens one at a time. */
+export const PHOTO_ID = 'f0c05b00c';
+export const photoId = () => PHOTO_ID + randomId().slice(PHOTO_ID.length);
+const isPhoto = (id: string) => id.startsWith(PHOTO_ID);
 
 export class MemoryKV implements KV {
   map = new Map<string, unknown>();
@@ -75,7 +85,7 @@ export class Vault {
   }
 
   async load(): Promise<void> {
-    const keys = (await this.kv.keys()).filter((k) => k.startsWith(REC));
+    const keys = (await this.kv.keys()).filter((k) => k.startsWith(REC) && !isPhoto(k.slice(REC.length)));
     for (const k of keys) {
       const row = await this.kv.get<Row>(k);
       if (row) await this.absorb(row, false);
@@ -98,6 +108,12 @@ export class Vault {
 
   /** Decrypts a row into the cache. Rows that fail to decrypt are ignored (wrong key / tampered). */
   private async absorb(row: Row, persist: boolean): Promise<boolean> {
+    if (isPhoto(row.id)) {
+      const had = await this.kv.get<Row>(REC + row.id);
+      if (had && had.updated_at >= row.updated_at) return false;
+      await this.kv.set(REC + row.id, row);
+      return true;
+    }
     const current = this.cache.get(row.id);
     if (current && current.updatedAt > row.updated_at) return false;
     if (persist) await this.kv.set(REC + row.id, row);
@@ -125,6 +141,17 @@ export class Vault {
     return v && v.kind === kind ? (v.data as RecordMap[K]) : undefined;
   }
 
+  /** One record straight from this phone's storage. The way to open a photo. */
+  async read<K extends RecordKind>(kind: K, id: string): Promise<RecordMap[K] | undefined> {
+    const row = await this.kv.get<Row>(REC + id);
+    if (!row || row.deleted || row.kind !== kind) return undefined;
+    try {
+      return await open<RecordMap[K]>(this.keys, { iv: row.iv, ct: row.ct }, this.aad(row));
+    } catch {
+      return undefined;
+    }
+  }
+
   async idFor(kind: RecordKind, naturalKey: string): Promise<string> {
     return stableId(this.keys, kind, naturalKey);
   }
@@ -134,7 +161,7 @@ export class Vault {
     const sealed = await seal(this.keys, data, this.aad({ id, kind }));
     const row: Row = { id, kind, ...sealed, deleted: false, updated_at: new Date().toISOString() };
     await this.kv.set(REC + id, row);
-    this.cache.set(id, { kind, data: structuredClone(data), updatedAt: row.updated_at });
+    if (!isPhoto(id)) this.cache.set(id, { kind, data: structuredClone(data), updatedAt: row.updated_at });
     await this.queue(id);
     this.emit();
     void this.sync();
@@ -186,9 +213,13 @@ export class Vault {
         const later = rows.filter((r) => LATER_KINDS.has(r.kind));
         // One at a time at most a few hundred KB each; if the server doesn't know
         // them yet they simply wait on this phone.
-        for (let i = 0; i < later.length; i += 4) {
+        const small = later.filter((r) => !isPhoto(r.id));
+        const parts: Row[][] = [];
+        for (let i = 0; i < small.length; i += 4) parts.push(small.slice(i, i + 4));
+        for (const r of later) if (isPhoto(r.id)) parts.push([r]);
+        for (const part of parts) {
           try {
-            stored.push(...(await remote.push(later.slice(i, i + 4))));
+            stored.push(...(await remote.push(part)));
           } catch {
             break;
           }
@@ -217,8 +248,24 @@ export class Vault {
       if (newest) await this.kv.set(LAST_PULL, newest);
       this.lastSyncError = undefined;
       if (changed) this.emit();
+      if (remote.pullPhotos) await this.fetchPhotos(remote);
     } catch (e) {
       this.lastSyncError = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  /** A new phone may have years of these to fetch, so it remembers how far it got. */
+  private async fetchPhotos(remote: Remote) {
+    let at = (await this.kv.get<{ at: string; id: string }>(LAST_PHOTO)) ?? null;
+    for (;;) {
+      const rows = await remote.pullPhotos!(at);
+      if (!rows.length) return;
+      let changed = false;
+      for (const r of rows) if (await this.absorb(r, true)) changed = true;
+      const last = rows[rows.length - 1];
+      at = { at: last.updated_at, id: last.id };
+      await this.kv.set(LAST_PHOTO, at);
+      if (changed) this.emit();
     }
   }
 
@@ -226,7 +273,7 @@ export class Vault {
     if (!this.remote?.subscribe || this.unsub) return;
     this.unsub = this.remote.subscribe(async (row) => {
       if (await this.absorb(row, true)) this.emit();
-    });
+    }, () => void this.sync());
   }
 
   stop() {
@@ -241,9 +288,15 @@ export class Vault {
   }
 
   /** Plain JSON export of the decrypted data, for her own backup. */
-  exportPlain() {
+  async exportPlain() {
     const out: Record<string, unknown[]> = {};
     for (const [id, v] of this.cache) (out[v.kind] ??= []).push({ id, ...(v.data as object) });
+    for (const k of await this.kv.keys()) {
+      const id = k.slice(REC.length);
+      if (!k.startsWith(REC) || !isPhoto(id)) continue;
+      const data = await this.read('fokusImage', id);
+      if (data) (out.guestBookPhotos ??= []).push({ id, ...data });
+    }
     return out;
   }
 }
