@@ -2,7 +2,7 @@
 // more, and nothing is ever written over: two phones that haven't talked for a
 // day still end up at the same table. They travel as `fokusGift` records, so
 // the server needs nothing new, and they never hold back a pill entry.
-import { FAVOURS } from '@/games/cards/cards';
+import { EDITION, FAVOURS } from '@/games/cards/cards';
 import { apply, legal, replay, type Move, type Side, type Table } from '@/games/cards/engine';
 import { entries, latest, load, save } from './cardsTurn';
 import { diffDays, type ISODate } from './dates';
@@ -12,13 +12,13 @@ import type { Vault } from './vault';
 export { seenMoves, setSeenMoves, waiting } from './cardsTurn';
 export type Winner = Role | 'draw' | 'none';
 export type CardsEntry =
-  | { k: 'match'; no: number; seed: number; first: Side; world: number; by: Role; final?: number }
+  | { k: 'match'; no: number; seed: number; first: Side; world: number; by: Role; final?: number; /** which cards were in the box; none means the first edition */ ed?: number }
   | { k: 'move'; match: string; n: number; by: Role; m: Move; /** whose turn it is after this */ next: Role | 'over' }
   | { k: 'result'; no: number; won: Winner; day: ISODate; final?: number };
 
 export const SIDE: Record<Role, Side> = { tracker: 0, partner: 1 };
 export const roleOf = (s: Side): Role => (s === 0 ? 'tracker' : 'partner');
-export interface Pair { id: string; no: number; seed: number; first: Side; world: number; final?: number; moves: Move[]; table: Table; result?: Winner }
+export interface Pair { id: string; no: number; seed: number; first: Side; world: number; final?: number; ed?: number; moves: Move[]; table: Table; result?: Winner }
 export interface Result { no: number; won: Winner; day: ISODate; final?: number }
 
 const now = () => new Date().toISOString();
@@ -28,8 +28,8 @@ export function readResults(vault: Vault): Result[] {
 }
 export function readPair(vault: Vault): Pair | undefined {
   const p = latest(vault); if (!p) return undefined;
-  const { no, seed, first, world, final } = p.match, moves = p.moves.map((x) => x.m);
-  return { id: p.id, no, seed, first, world, final, moves, table: replay(seed, first, moves), result: p.won };
+  const { no, seed, first, world, final, ed } = p.match, moves = p.moves.map((x) => x.m);
+  return { id: p.id, no, seed, first, world, final, ed, moves, table: replay(seed, first, moves, ed ?? 1), result: p.won };
 }
 
 let chain: Promise<unknown> = Promise.resolve();
@@ -43,7 +43,7 @@ export const startPair = (vault: Vault, by: Role, today: ISODate, us?: string, s
   const final = us && today.slice(5) === us && !results.some((r) => r.final === year) ? year : undefined;
   // the last match has been told; only who won it is kept
   for (const x of entries(vault)) if (x.c.k === 'move' || (x.c.k === 'match' && x.c.no < no)) await vault.remove('fokusGift', x.id);
-  await put(vault, `match:${no}`, { k: 'match', no, seed, first: (no % 2 ? 0 : 1) as Side, world: no % 3, by, ...(final ? { final } : {}) });
+  await put(vault, `match:${no}`, { k: 'match', no, seed, first: (no % 2 ? 0 : 1) as Side, world: no % 3, by, ed: EDITION, ...(final ? { final } : {}) });
 });
 
 /** One move of mine. Answers true when it's the other one's turn to look. */
@@ -72,6 +72,6 @@ export function readCup(vault: Vault, today: ISODate, us?: string): Cup {
 }
 
 // ---- the match against the fox stays on this phone
-export interface BotMatch { id: string; seed: number; first: Side; world: number; at: string; bot: true; moves: Move[] }
+export interface BotMatch { id: string; seed: number; first: Side; world: number; at: string; bot: true; ed?: number; moves: Move[] }
 export const readBot = () => load<BotMatch>('dg-cards-fox');
 export const saveBot = (m: BotMatch) => save('dg-cards-fox', m);

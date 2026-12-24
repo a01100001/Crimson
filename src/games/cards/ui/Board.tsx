@@ -12,7 +12,7 @@ import { BigCard, RowMark, SmallCard, uiWords, type Look } from './CardFace';
 import { Deck } from './Deck';
 import { Portrait } from './Portrait';
 
-export interface Match { id: string; seed: number; first: Side; world: number; at: string; bot?: boolean; final?: boolean; moves: Move[] }
+export interface Match { id: string; seed: number; first: Side; world: number; at: string; bot?: boolean; final?: boolean; /** which cards were in the box when it began */ ed?: number; moves: Move[] }
 export interface BoardProps {
   match: Match; me: Side; names: [string, string]; look: Look;
   /** how many moves this phone has already shown */
@@ -24,7 +24,7 @@ const Candle = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 28" className={
 
 export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, favours, sound, onSound }: BoardProps) {
   const s = uiWords(look.lang), them = other(me), foe = names[them];
-  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first)), running = useRef(false), live = useRef(true);
+  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first, match.ed ?? 1)), running = useRef(false), live = useRef(true);
   const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row } | null>(null), [asking, setAsking] = useState(false);
   const [banner, setBanner] = useState<{ a: string; b?: string; k?: number } | null>(null), [bubble, setBubble] = useState(''), [info, setInfo] = useState<string | null>(null), [ended, setEnded] = useState(false), [swap, setSwap] = useState<string[]>([]), [fav, setFav] = useState<string | undefined>(), [recap, setRecap] = useState(false);
   const [seenRows, setSeenRows] = useState<[number, number]>([2, 5]), [whole, setWhole] = useState(false), drag = useRef<{ y: number; x: number; far: boolean } | null>(null);

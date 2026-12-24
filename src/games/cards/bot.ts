@@ -4,7 +4,7 @@ import { CARD } from './cards';
 import { apply, MAX_PLAYS, other, plays, sum, swaps, type Move, type Side, type Table } from './engine';
 
 /** roughly what a card is worth in somebody's hand; found by letting two of him play thousands of matches */
-const FEEL: Partial<Record<string, number>> = { mum: 8, dad: 7.5, cheeks: 8, dj: 8, father: 8, mother: 9, brother: 7, bird: 8, dent: 8, dragon: 8, warlock: 8, echo: 7.5, letter: 9, treaty: 7, granny: 6, exchange: 5, ambassador: 5, egg: 7, weekend: 8, butler: 6, snail: 7, queen: 8, dog: 6, sword: 7, box: 10, kazoo: 11, door: 11, fort: 9, hands: 9, chocolate: 9, tickets: 11, squire: 6, lord: 7.5, knight: 6.5, mage: 6.5, lamppost: 5, unfinished: 6, cavalry: 6, heron: 5.5, volcano: 6.5, owls: 7, beetroot: 7.5, cactus: 7.5, hat: 7, troll: 8, sun: 7, goat: 6, radishes: 6.5, kettle: 5.5, boot: 6.5 };
+const FEEL: Partial<Record<string, number>> = { tortoise: 8.5, mum: 8, dad: 7.5, cheeks: 8, dj: 8, father: 8, mother: 9, brother: 7, bird: 8, dent: 8, dragon: 8, warlock: 8, echo: 7.5, letter: 9, treaty: 7, granny: 6, exchange: 5, ambassador: 5, egg: 7, weekend: 8, butler: 6, snail: 7, queen: 8, dog: 6, sword: 7, box: 10, kazoo: 11, door: 11, fort: 9, hands: 9, chocolate: 9, tickets: 11, squire: 6, lord: 7.5, knight: 6.5, mage: 6.5, lamppost: 5, unfinished: 6, cavalry: 6, heron: 5.5, volcano: 6.5, owls: 7, beetroot: 7.5, cactus: 7.5, hat: 7, troll: 8, sun: 7, goat: 6, radishes: 6.5, kettle: 5.5, boot: 6.5 };
 export const worth = (id: string) => FEEL[id] ?? CARD[id].power + (CARD[id].skill ? 1 : 0);
 
 export interface Mood { /** 0 plays the first thing that looks nice, 1 thinks about it */ care: number; rand: () => number }

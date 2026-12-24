@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '@/games/cards/cards.css';
+import { EDITION } from '@/games/cards/cards';
 import { replay, type Move } from '@/games/cards/engine';
 import { Album } from '@/games/cards/ui/Album';
 import { Board, type Match } from '@/games/cards/ui/Board';
@@ -16,7 +17,7 @@ import { useApp } from '../AppContext';
 import { PillLine } from './PillLine';
 
 type Page = 'lobby' | 'bot' | 'pair' | 'album';
-const over = (m: { seed: number; first: 0 | 1; moves: Move[] }) => replay(m.seed, m.first, m.moves).over !== undefined;
+const over = (m: { seed: number; first: 0 | 1; ed?: number; moves: Move[] }) => replay(m.seed, m.first, m.moves, m.ed ?? 1).over !== undefined;
 
 export function CardGame({ onExit }: { onExit: () => void }) {
   const { vault, meta, lang, prefs, today, version } = useApp(), me = SIDE[meta.role], s = uiWords(lang);
@@ -32,7 +33,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
   useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, []);
 
   // against the fox: only on this phone
-  const newBot = () => { const m: BotMatch = { id: `fox${Date.now()}`, seed: crypto.getRandomValues(new Int32Array(1))[0], first: bot?.first === me ? (me === 0 ? 1 : 0) : me, world: ((bot?.world ?? -1) + 1) % 3, at: '', bot: true, moves: [] }; setBotSeen(0); setBot(m); saveBot(m); setPage('bot'); };
+  const newBot = () => { const m: BotMatch = { id: `fox${Date.now()}`, seed: crypto.getRandomValues(new Int32Array(1))[0], first: bot?.first === me ? (me === 0 ? 1 : 0) : me, world: ((bot?.world ?? -1) + 1) % 3, at: '', bot: true, ed: EDITION, moves: [] }; setBotSeen(0); setBot(m); saveBot(m); setPage('bot'); };
   const moveBot = useCallback((m: Move, n: number) => setBot((b) => { if (!b || b.moves.length !== n) return b; const next = { ...b, moves: [...b.moves, m] }; saveBot(next); return next; }), []);
 
   // against each other: every move is a record, and the other phone rings when it's their turn
@@ -48,7 +49,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
     if (!p || done) { await startPair(vault, meta.role, today, us); if (readPair(vault)?.first !== me) void ring(); }
     const now = readPair(vault); if (!now) return; setSeen(seenMoves(now.id)); setPage('pair');
   };
-  const match = useMemo<Match | undefined>(() => (pair ? { id: pair.id, seed: pair.seed, first: pair.first, world: pair.world, at: '', final: pair.final !== undefined, moves: pair.moves } : undefined), [pair]);
+  const match = useMemo<Match | undefined>(() => (pair ? { id: pair.id, seed: pair.seed, first: pair.first, world: pair.world, at: '', final: pair.final !== undefined, ed: pair.ed, moves: pair.moves } : undefined), [pair]);
   const onSound = (v: boolean) => { setSound(v); setOn(v); };
 
   const state = waiting(vault, meta.role), live = pair && pair.table.over === undefined;

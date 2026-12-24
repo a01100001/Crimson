@@ -17,6 +17,8 @@ export interface Card {
   skill?: SkillId;
   /** favours aren't dealt: each stands for a kind of reward, and opens when one of those has really been done */
   favour?: string;
+  /** the edition it came in with; none means that it was there from the start */
+  since?: number;
   /** printed at the bottom of the card */
   quote: string;
   /** what Foküs remembers about them, on a long press */
@@ -174,6 +176,10 @@ export const CARDS: Card[] = [
     quote: 'She’s missing one needle. Everybody sit down.',
     story: 'Once, one of her needles went missing. She locked the door, and she put the key somewhere that she said nobody would dare to look. A wizard was with us. He’d prepared a spell all week. “Not in the house,” she said. He put it away.' },
 
+  { id: 'tortoise', name: 'The Tortoise Who Owns Everything', row: 'court', power: 1, skill: 'offyougo', since: 2,
+    quote: '“I love you all. But you’re not a serious army.”',
+    story: 'He owns the street, and he owns the rain on it. I went to ask him for a cup of sugar. He looked at me for an hour. I could hear the neck. Then he said two words, and he shut the door, and the door was him. It’s the best meeting that I’ve ever had.' },
+
   { id: 'father', name: 'The Father-in-Law and His Döner', row: 'court', power: 6, skill: 'doner',
     quote: '“You’re thin. Eat.”',
     story: 'He looks at you over his glasses, for as long as it takes. Then he breaks his döner in half, and he gives you the bigger half, and he says that it’s the smaller one. I’ve seen men get medals from kings. They didn’t look that happy.' },
@@ -212,7 +218,11 @@ export const CARDS: Card[] = [
 ];
 
 export const CARD: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]));
-export const DEALT = CARDS.filter((c) => !c.favour);
+/** Goes up by one whenever new cards are added. A match is dealt again from its
+ * seed on every phone, so it has to keep the deck that it began with. */
+export const EDITION = 2;
+export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && (c.since ?? 1) <= edition);
+export const DEALT = dealtIn(EDITION);
 export const FAVOURS = CARDS.filter((c) => c.favour);
 
 export interface CardNames { queen?: string; lord?: string; squire?: string }

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { burst, haptic } from '@/lib/fx';
 import { dateLong, fmt } from '@/i18n';
 import { applyFlow } from '@/lib/cycle';
@@ -10,6 +10,11 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { HotSheet } from '../fokus/HotSheet';
 import { cue } from '../fokus/useFokus';
+
+// He's fetched when she opens this screen. If the phone's offline and he's never been here, he just doesn't come.
+const him = () => import('../Tortoise');
+const TortoiseButton = lazy(() => him().then((m) => ({ default: m.TortoiseButton }), () => ({ default: (() => null) as unknown as typeof import('../Tortoise').TortoiseButton })));
+const TortoiseSheet = lazy(() => him().then((m) => ({ default: m.TortoiseSheet }), () => ({ default: (() => null) as unknown as typeof import('../Tortoise').TortoiseSheet })));
 
 function Slider({ id, label, value, words, onChange }: { id: string; label: string; value: number; words: string[]; onChange: (n: number) => void }) {
   return (
@@ -29,6 +34,7 @@ export function LogScreen() {
   const [log, setLog] = useState<DailyLog>(() => existing ?? { date: logDate, cramp: 0, energy: 2, sleep: 2 });
   const [saved, setSaved] = useState(false);
   const [hot, setHot] = useState(false);
+  const [old, setOld] = useState(false);
 
   useEffect(() => {
     setLog(logs.find((l) => l.date === logDate) ?? { date: logDate, cramp: 0, energy: 2, sleep: 2 });
@@ -36,6 +42,8 @@ export function LogScreen() {
     // reload only when the date changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [logDate]);
+
+  useEffect(() => void him().catch(() => undefined), []);
 
   const set = (p: Partial<DailyLog>) => {
     setLog((l) => ({ ...l, ...p }));
@@ -91,6 +99,8 @@ export function LogScreen() {
       </div>
 
       <Slider id="cramp" label={s.log.cramp} value={log.cramp ?? 0} words={s.log.levels} onChange={(n) => set({ cramp: n })} />
+      {logDate === today && !!log.cramp && <Suspense fallback={null}><TortoiseButton onClick={() => setOld(true)} /></Suspense>}
+      {old && <Suspense fallback={null}><TortoiseSheet level={log.cramp ?? 0} onClose={() => setOld(false)} /></Suspense>}
 
       <span className="label">{s.log.physical}</span>
       <div className="wrap" role="group" aria-label={s.log.physical}>

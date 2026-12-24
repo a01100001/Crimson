@@ -1,7 +1,7 @@
 // The rules. A match is a seed and a list of moves, nothing else: both phones
 // play the same list and always arrive at the same table. That's why a turn
 // can wait for a day, and why nothing is ever overwritten.
-import { CARD, DEALT, ROWS, type Row } from './cards';
+import { CARD, dealtIn, EDITION, ROWS, type Row } from './cards';
 import { NUM, type SkillId } from './skills';
 
 export type Side = 0 | 1;
@@ -48,8 +48,8 @@ function rand(t: Table): number { // mulberry32
   return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
 }
 
-export function deal(seed: number, first: Side = 0): Table {
-  const t: Table = { rng: seed | 0, deck: DEALT.map((c) => c.id), hands: [[], []], gone: [[], []], field: [], weather: [], turn: first, plays: 0, ready: [false, false], left: [false, false], locked: [false, false], candles: [CANDLES, CANDLES], round: 1, first, uid: 1, rounds: [] };
+export function deal(seed: number, first: Side = 0, edition = EDITION): Table {
+  const t: Table = { rng: seed | 0, deck: dealtIn(edition).map((c) => c.id), hands: [[], []], gone: [[], []], field: [], weather: [], turn: first, plays: 0, ready: [false, false], left: [false, false], locked: [false, false], candles: [CANDLES, CANDLES], round: 1, first, uid: 1, rounds: [] };
   for (let i = t.deck.length - 1; i > 0; i--) { const j = Math.floor(rand(t) * (i + 1)); [t.deck[i], t.deck[j]] = [t.deck[j], t.deck[i]]; }
   for (let i = 0; i < HAND; i++) for (const s of [0, 1] as Side[]) t.hands[s].push(t.deck.pop()!);
   return t;
@@ -175,6 +175,13 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
   switch (k) {
     case 'cardigan': { const v = best(t, mine(), -1); if (v) { v.mod += NUM.cardigan; hit([v]); } else hit([]); break; }
     case 'knows': { const top = t.deck.slice(-4); if (hand.length && top.length) { const a = hand.reduce((x, y) => (CARD[y].power < CARD[x].power ? y : x)), b = top.reduce((x, y) => (CARD[y].power > CARD[x].power ? y : x)); hand.splice(hand.indexOf(a), 1, b); t.deck.splice(t.deck.indexOf(b), 1); t.deck.unshift(a); } hit([]); break; }
+    case 'offyougo': { // back where it came from, with nothing to show for it
+      const v = strong(); if (v) {
+        hit([v]); if (skillOf(v) === 'dead') { v.mod = 0; v.base = CARD[v.card].power; say({ e: 'back', uid: v.uid }); }
+        else { t.field = t.field.filter((x) => x !== v); if (v.shape !== 'osban') t.hands[v.owner].push(v.card); say({ e: 'home', uids: [v.uid], by: id }); }
+      }
+      drawCards(me, 1); break; // somebody always brings him something
+    }
     case 'cheeks': { const l: Unit[] = []; for (let i = 0; i < 3; i++) { const f = theirs(); if (!f.length) break; const v = blamed(f[Math.floor(rand(t) * f.length)], me)!; v.mod -= NUM.cheeks; l.push(v); } if (l.length) { hit([...new Set(l)]); sweep(id); } break; }
     case 'drop': { // nobody knows what he's going to play, and that includes him
       const n = Math.floor(rand(t) * 4), v = n === 0 ? theirs() : n === 1 ? mine() : [];
@@ -225,7 +232,7 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
 }
 
 /** the table after a list of moves; anything that isn't allowed is skipped */
-export function replay(seed: number, first: Side, moves: Move[]): Table { return moves.reduce((t, m) => apply(t, m).table, deal(seed, first)); }
+export function replay(seed: number, first: Side, moves: Move[], edition = EDITION): Table { return moves.reduce((t, m) => apply(t, m).table, deal(seed, first, edition)); }
 
 /** every way to put a card down */
 export function plays(t: Table, side: Side = t.turn): Extract<Move, { t: 'play' }>[] {
