@@ -8,6 +8,8 @@ import { planComfort } from '@/lib/fokusSync';
 import { FOKUS_PREFS, type DailyLog } from '@/lib/types';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
+import '../blanket/blanket.css';
+import { YarnHint } from '../blanket/YarnHint';
 import { HotSheet } from '../fokus/HotSheet';
 import { cue } from '../fokus/useFokus';
 
@@ -119,6 +121,8 @@ export function LogScreen() {
           </button>
         ))}
       </div>
+
+      <YarnHint date={logDate} moods={log.moods ?? []} />
 
       {hot && <HotSheet onClose={() => setHot(false)} />}
 

@@ -35,6 +35,13 @@ export class Kit {
   /** how the food in front of him is eaten */
   style: 'bowl' | 'hand' | 'cup' = 'bowl';
 
+  /** what is on his needles: the row he's on, and the one before it */
+  private wool: THREE.MeshStandardMaterial[] = [];
+  setWool(now: string, before: string) {
+    this.wool[0].color.set(now);
+    this.wool[1].color.set(before);
+  }
+
   constructor(rig: Rig) {
     this.build();
     for (const n of Object.keys(this.items) as ItemName[]) {
@@ -219,8 +226,8 @@ export class Kit {
       n2.position.set(0.1, -0.05, 0.02);
       g.add(n1, n2);
       for (const q of [n1, n2]) { this.put(q, C(0.012, 0.007, 0.42, 10), wood, [0, 0.14, 0]); this.put(q, S(0.024, 12), red, [0, -0.075, 0]); }
-      const A = this.mat('#c8553d', 1);
-      const B = this.mat('#f0d9a8', 1);
+      const A = (this.wool[0] = this.mat('#c8553d', 1));
+      const B = (this.wool[1] = this.mat('#f0d9a8', 1));
       for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) this.put(g, new THREE.CapsuleGeometry(0.013, 0.026, 3, 7), r % 4 < 2 ? A : B, [-0.075 + c * 0.03, 0.02 - r * 0.032, 0.02 + 0.03 * Math.sin(r * 0.5)], [0, 0, c % 2 ? 0.45 : -0.45]);
     }
     { // tray for offering things

@@ -27,6 +27,9 @@ const PALETTE: Record<ThemeId, { wall: string; wall2: string; floor: string; rug
   seker: { wall: '#ffc9b5', wall2: '#ffb29c', floor: '#d99a6c', rug: '#8fd5c8', rug2: '#fff1c9', wood: '#b0724a', bed: '#ff8f80', pillow: '#fff8f1', accent: '#ffc94d' },
 };
 
+/** as many stripes as fit between the foot of the bed and the pillow */
+export const WOOL_MAX = 14;
+
 export class Den {
   readonly group = new THREE.Group();
   spot: Spot = 'rug';
@@ -51,6 +54,7 @@ export class Den {
   private flames: THREE.Mesh[] = [];
   private stand!: THREE.Object3D;
   private trophies = new THREE.Group();
+  private blanket = new THREE.Group();
 
   constructor(private stage: Stage, theme: ThemeId) {
     this.build(theme);
@@ -151,7 +155,8 @@ export class Den {
     pil.scale.set(0.34, 0.13, 0.46);
 
     // a knitted blanket, stripe by stripe, folded over the foot of the bed
-    for (let i = 0; i < 7; i++) this.add(new THREE.TorusGeometry(0.5, 0.045, 8, 28, Math.PI), this.std(i % 2 ? c.rug : c.rug2, 1), [0.42 + i * 0.075, 0.2, 0], bed, [0, Math.PI / 2, 0]).scale.set(1.22, 0.42, 1);
+    bed.add(this.blanket);
+    this.setWool(Array.from({ length: 7 }, (_, i) => (i % 2 ? c.rug : c.rug2)));
     // yarn, with needles in it
     const yarn = new THREE.Group();
     yarn.position.set(-0.98, 0, 0.62);
@@ -427,6 +432,12 @@ export class Den {
   /** Armour is either on him or on the stand. */
   setArmorOut(out: boolean) {
     this.stand.visible = !out;
+  }
+
+  /** The blanket on his bed: her latest days, a stripe each. It creeps up towards the pillow. */
+  setWool(colors: string[]) {
+    this.blanket.clear();
+    colors.slice(-WOOL_MAX).reverse().forEach((c, i) => this.add(new THREE.TorusGeometry(0.5, 0.045, 8, 28, Math.PI), this.std(c, 1), [0.87 - i * 0.075, 0.2, 0], this.blanket, [0, Math.PI / 2, 0]).scale.set(1.22, 0.42, 1));
   }
 
   /** Little souvenirs from his wars, along the skirting board and the sill. */

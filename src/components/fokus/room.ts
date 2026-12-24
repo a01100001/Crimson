@@ -20,6 +20,8 @@ export interface Room {
   play(clip: Clip): void;
   feed(food: FoodId): void;
   look(theme: ThemeId, bg: string, hour: number, rain: boolean, trophies: string[]): void;
+  /** the colours of the blanket he's knitting, the latest one last */
+  wool(colors: string[]): void;
   hit(x: number, y: number): 'head' | 'metal' | 'body' | null;
   spot(): Spot;
   pause(on: boolean): void;
@@ -39,6 +41,12 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   const st = new Stage({ canvas, model: buf, background: bg, reduced, shadows: true });
   let den = new Den(st, theme);
   let worn: ThemeId = theme;
+  let wool: string[] = [];
+  const spin = () => {
+    if (!wool.length) return;
+    den.setWool(wool);
+    st.anim.kit.setWool(wool[wool.length - 1], wool[wool.length - 2] ?? wool[0]);
+  };
   st.onFrame = (dt) => {
     den.update(dt);
     den.frame();
@@ -78,10 +86,17 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
         den.place(spot);
         st.play(clip);
         worn = id;
+        spin();
       }
       (st.scene.background as InstanceType<typeof THREE.Color>).set(color);
       den.setHour(hour, rain);
       den.setTrophies(trophies);
+      redraw();
+    },
+    wool(colors) {
+      if (colors.join() === wool.join()) return;
+      wool = colors;
+      spin();
       redraw();
     },
     hit: (x, y) => (den.spot === 'out' ? null : st.hit(x, y)),

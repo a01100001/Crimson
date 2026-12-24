@@ -1,6 +1,7 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import '@/fokus/teller.css';
+import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
 import { factFor, lineId, subjects } from '@/fokus/brain';
 import { answer, answerHim, type Act } from '@/fokus/chat';
@@ -19,6 +20,10 @@ import { getCity, getWeather, skyOf } from '@/lib/weather';
 import { NAV_ICONS } from '@/lib/content';
 import { TopBar } from '../Chrome';
 import { CapsuleDay } from '../letters/LettersCard';
+import { YARNS } from '@/lib/blanket';
+import { FilmCard, FilmShelf } from '../blanket/FilmCard';
+import { isNews, useBlankets } from '../blanket/useBlankets';
+import { WORDS as WOOL } from '../blanket/words';
 import { FokusTools } from './FokusTools';
 import { BookPrompt, BookSheet } from './Book';
 import { DentAtTheDoor } from './Dent';
@@ -29,6 +34,8 @@ import { Sheet } from './Sheet';
 import { readSong } from './song';
 import { TaleSheet } from './TaleSheet';
 import { useFokus } from './useFokus';
+
+const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({ default: m.BlanketSheet })));
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
 const FOODS: FoodId[] = ['ramen', 'sushi', 'dumplings', 'mochi', 'date', 'chocolate', 'cheese', 'cookie', 'tea', 'wrap', 'berries', 'cereal'];
@@ -45,7 +52,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket'>(null);
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
   const [talking, setTalking] = useState(false);
@@ -99,6 +106,12 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     if (ready) dress();
   }, [ready, dress]);
+  // the blanket on his bed is hers
+  const blanket = useBlankets().at(-1);
+  const wool = (blanket?.rows ?? []).slice(-14).map((r) => YARNS[r.yarn]).join();
+  useEffect(() => {
+    if (ready && wool) room.current?.wool(wool.split(','));
+  }, [ready, wool]);
   useEffect(() => {
     if (ready) room.current?.go(cur.spot, cur.clip);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -328,6 +341,7 @@ export function FokusScreen({ first }: { first?: string }) {
       )}
       {coming?.data.dinner && <DentAtTheDoor key={`${coming.id}${today}`} id={coming.id} dinner={coming.data.dinner} before={allGifts.filter((g) => g.data.dinner && g.data.at < coming.data.at).length} />}
       <CapsuleDay />
+      <FilmCard />
       <BookPrompt onOpen={(id) => { setPage(id); setSheet('book'); }} />
 
       {gift && (
@@ -374,6 +388,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="chip" aria-pressed={talking} onClick={() => { setTalking(!talking); if (!msgs.length && bubble) setMsgs([{ text: bubble }]); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
+        <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>
@@ -407,10 +422,12 @@ export function FokusScreen({ first }: { first?: string }) {
         <Sheet title={s.fokus.more} onClose={() => setSheet(null)}>
           <button type="button" className="btn" onClick={() => play('hum')}>{sound === 'hum' ? s.fokus.stop : s.fokus.hum}</button>
           {song && <button type="button" className="btn btn-ghost" onClick={() => play('song')}>{sound === 'song' ? s.fokus.stop : `${s.fokus.ourSong}: ${song.name.replace(/\.\w+$/, '')}`}</button>}
+          <FilmShelf />
           <a className="btn btn-ghost" href={OFFICIAL_SONG} target="_blank" rel="noopener noreferrer">{s.fokus.songLink}</a>
         </Sheet>
       )}
       {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
+      {sheet === 'blanket' && <Suspense fallback={null}><BlanketSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
       {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => setTale(null)} onDone={finished} />}
     </main>

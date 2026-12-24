@@ -1,0 +1,70 @@
+/* the blanket he knits, its pattern, and the film of the year */
+.bl-box { gap: 14px; }
+.bl-scene { height: 190px; border-radius: 18px; overflow: hidden; background: #4b4274; display: grid; place-items: end center; }
+.bl-scene canvas { width: 100%; height: 100%; display: block; }
+.bl-scene img { height: 92%; width: auto; }
+.bl-says { margin: 0; font-size: 17px; line-height: 1.4; text-wrap: pretty; min-height: 2.8em; }
+.bl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bl-tabs .chip { min-height: 44px; justify-content: center; padding-inline: 6px; }
+.bl-fabric { display: grid; justify-items: center; direction: ltr; cursor: pointer; padding-bottom: 14px; }
+.bl-piece { display: block; width: 100%; }
+.bl-piece + .bl-piece { position: relative; z-index: 0; }
+.bl-day { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: 0 2px 14px rgb(20 8 26 / 0.22); }
+.bl-day > div { flex: 1; min-height: 44px; display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center; }
+.bl-day .icon-btn { font-size: 26px; line-height: 1; }
+.bl-day .icon-btn:disabled { opacity: 0.35; }
+[dir='rtl'] .bl-day .icon-btn span { transform: scaleX(-1); }
+.bl-dot { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 50%; margin-inline-end: 0.4em; vertical-align: -0.08em; box-shadow: inset 0 0 0 1px rgb(20 8 26 / 0.28); }
+.bl-whole { display: block; margin-inline: auto; }
+.bl-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 15px; }
+.bl-key li { display: flex; align-items: baseline; }
+.bl-key .small { margin-inline-start: auto; }
+.bl-news { position: relative; }
+.bl-news::after { content: ''; position: absolute; top: 4px; inset-inline-end: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--period); }
+.bl-hint { display: flex; align-items: center; margin: 0; }
+.bl-hint .bl-dot { width: 16px; height: 16px; flex: none; transition: background 0.3s; }
+
+.bl-pattern { padding: 20px 16px; border-radius: 12px; background: #fffaf0; color: #33231f; box-shadow: inset 0 0 0 1px #e3cf9d; font-size: 15px; line-height: 1.45; }
+.bl-pattern h3 { margin: 0 0 4px; font-family: var(--head); font-size: 25px; line-height: 1.15; }
+.bl-pattern h4 { margin: 24px 0 8px; font-family: var(--head); font-size: 18px; }
+.bl-pattern h5 { margin: 0 0 4px; font-size: 14px; }
+.bl-pattern p { margin: 0; }
+.bl-pattern ol { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 8px; }
+.bl-facts { margin: 16px 0 0; display: grid; gap: 8px; }
+.bl-facts div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+.bl-facts dt { color: #7a5a4c; }
+.bl-facts dd { margin: 0; font-weight: 600; }
+.bl-need { list-style: none; margin: 0; padding: 0; }
+.bl-need li { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid #eedfba; }
+.bl-need small { grid-column: 2 / -1; font-size: 13px; color: #7a5a4c; }
+.bl-ball { width: 34px; height: 34px; grid-row: span 2; }
+.bl-note { font-size: 14px; color: #6b4d41; margin-top: 10px !important; }
+.bl-month { padding: 10px 0; border-bottom: 1px solid #eedfba; break-inside: avoid; }
+.bl-month ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; }
+.bl-month li { white-space: nowrap; }
+.bl-pattern footer { margin-top: 16px; font-size: 14px; color: #7a5a4c; }
+.bl-paper { display: none; }
+@media print {
+  .bl-printing > *:not(.bl-paper) { display: none !important; }
+  .bl-printing .bl-paper { display: block; }
+  .bl-paper .bl-pattern { box-shadow: none; padding: 0; background: #fff; color: #000; font-size: 11pt; }
+  .bl-paper .bl-dot, .bl-paper canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .bl-paper .bl-need { columns: 2; }
+  .bl-paper .bl-need li { break-inside: avoid; }
+}
+
+/* the film */
+.yf { position: fixed; inset: 0; z-index: 60; background: #1d1027; color: #f7ead2; display: grid; place-items: center; outline: none; }
+.yf-frame { position: relative; width: min(100vw, calc(100dvh * 9 / 16)); height: 100dvh; max-height: calc(100vw * 2.2); overflow: hidden; }
+.yf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yf-bars { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px; display: flex; gap: 4px; direction: ltr; }
+.yf-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgb(247 234 210 / 0.28); overflow: hidden; }
+.yf-bars i::after { content: ''; display: block; height: 100%; width: calc(var(--k, 0) * 100%); background: #f7ead2; }
+.yf-top { position: absolute; top: calc(env(safe-area-inset-top) + 20px); right: 6px; display: flex; gap: 4px; }
+.yf-top button { width: 44px; height: 44px; border: 0; background: none; color: inherit; display: grid; place-items: center; }
+.yf-side { position: absolute; top: 80px; bottom: 110px; border: 0; background: none; padding: 0; width: 34%; }
+.yf-side.back { left: 0; }
+.yf-side.next { right: 0; }
+.yf-end { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); display: flex; justify-content: center; gap: 10px; }
+.yf-end button { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: #e3ae45; color: #2a1735; font-weight: 700; }
+.yf-end button + button { background: none; color: #f7ead2; box-shadow: inset 0 0 0 1.5px rgb(247 234 210 / 0.6); }
