@@ -103,7 +103,7 @@ function signalText(app: ReturnType<typeof useApp>, x: Signal) {
   if (x.code === 'jokesLow') return s.us.kinds.jokesLow;
   if (x.code === 'fokusLow') return s.us.kinds.fokusLow;
   if (x.code === 'hot') return s.us.kinds.hot;
-  if (x.code === 'claim') return fmt(s.us.kinds.claim, { reward: rewardText(lang, x.rewardId ?? '') });
+  if (x.code === 'claim') return fmt(s.us.kinds.claim, { reward: rewardText(lang, x.rewardId ?? '') || x.text || '' });
   const b = prefs.partnerButtons.find((p) => p.code === x.code);
   return x.label || (b ? buttonLabel(s, b) : x.code);
 }
@@ -263,7 +263,7 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
       {rewards.length === 0 && <span className="sub">{s.us.noRewards}</span>}
       {rewards.map(({ id, data: r }) => {
         // 1) she picks a category
-        if (!r.rewardId) {
+        if (!r.rewardId && !r.text) {
           return asPartner ? (
             <div key={id} className="list-item"><span className="grow card-body">{s.us.pending}</span></div>
           ) : (
@@ -279,7 +279,7 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
             </div>
           );
         }
-        const text = rewardText(lang, r.rewardId);
+        const text = r.text ?? rewardText(lang, r.rewardId);
         const cat = r.category ? cats[r.category] : '';
         // 2) a random item; up to 3 re-rolls, then she keeps it
         if (!r.keptAt) {
@@ -327,7 +327,7 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
                 className="btn btn-small"
                 onClick={async () => {
                   await vault.put('reward', { ...r, claimedAt: new Date().toISOString() }, { id });
-                  await send({ code: 'claim', rewardId: r.rewardId }, 'claim');
+                  await send({ code: 'claim', rewardId: r.rewardId, text: r.text }, 'claim');
                   toast(s.us.claimed);
                 }}
               >

@@ -93,6 +93,7 @@ export interface Reward {
   rewardId?: string; // then the item comes at random
   seen?: string[]; // items already rolled for this reward
   rerolls: number; // re-rolls used (max 3)
+  text?: string; // not from the catalogue: what he had put in the chest
   keptAt?: string;
   claimedAt?: string;
   paidAt?: string;
@@ -131,6 +132,9 @@ export interface DishEntry { dinner: string; from: Role; replaces?: string }
 /** One of them on one evening's page in the guest book; the sentence is the record's text. */
 export interface PageEntry { dinner: string; from: Role; photos?: string[] }
 
+/** The castle game: how far each of them has come, and what he has put in its last chest. */
+export type CastleEntry = { what: 'progress'; of: Role; progress: import('@/game/castle').Progress } | { what: 'prize' };
+
 /** An invitation to their own restaurant: he picks the evening, both write the menu, and they cook it themselves. */
 export interface Dinner {
   date: ISODate;
@@ -161,7 +165,7 @@ export interface RecordMap {
   /** a line Ata wrote for him */
   fokusLine: { key: string; text: string; at: string };
   /** a note from Ata that Foküs finds and hands over */
-  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string } };
+  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string }; castle?: CastleEntry };
   /** names, family stories and lines that must never be in the public code */
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; at: string };
   /** their own pictures for the hot button */

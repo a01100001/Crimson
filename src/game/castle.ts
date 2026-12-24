@@ -12,7 +12,7 @@ import { burst, haptic } from '@/lib/fx';
 import { setSound, soundOn } from '@/lib/sound';
 import type { ThemeId } from '@/lib/types';
 
-export interface Progress { stars: Record<number, 1 | 2 | 3>; tries?: number; chest?: string }
+export interface Progress { stars: Record<number, 1 | 2 | 3>; chest?: string }
 export const freshProgress = (): Progress => ({ stars: {} });
 /** the first level that hasn't been won yet */
 export const reached = (p: Progress): number => { let n = 1; while (n < LAST && p.stars[n]) n++; return n; };
@@ -20,7 +20,8 @@ export const reached = (p: Progress): number => { let n = 1; while (n < LAST && 
 export function merge(a: Progress, b: Progress): Progress {
   const stars = { ...a.stars };
   for (const [n, s] of Object.entries(b.stars)) stars[Number(n)] = Math.max(stars[Number(n)] ?? 0, s) as 1 | 2 | 3;
-  return { stars, tries: Math.max(a.tries ?? 0, b.tries ?? 0) || undefined, chest: a.chest ?? b.chest };
+  const chest = a.chest ?? b.chest;
+  return chest ? { stars, chest } : { stars };
 }
 
 export interface Setup {
@@ -33,8 +34,11 @@ export interface Setup {
   open?: boolean;
   /** what is in the chest; nothing yet shows a marked placeholder */
   prize?: string;
-  /** he packed the chest himself */
+  /** the chest is only being tried out, and says so */
+  placeholder?: boolean;
+  /** he packs the chest himself, with this */
   his?: boolean;
+  onPack?: () => void;
   /** one line that must never be missed, such as pill time; it stays above everything */
   notice?: { text: string; button: string } | null;
   face: (name: 'brag' | 'laugh' | 'sad' | 'stare' | 'think' | 'peek' | 'wave' | 'listen') => string;
@@ -120,7 +124,7 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
       const i = now - base - 1, up = i >= 5, col = up ? 9 - i : i;
       return `<section class="cg-room${open ? '' : ' shut'}" data-room="${id}" aria-label="${esc(w.rooms[id])}">${roomArt(id)}<h3><span>${esc(w.rooms[id])}</span></h3>${Array.from({ length: 10 }, (_, q) => node(base + q + 1)).join('')}${here ? `<img class="cg-here" src="${s.face('peek')}" alt="" style="left:${10 + col * 20}%;top:${up ? 48.4 : 96.4}%">` : ''}</section>`;
     }).join('');
-    stage.innerHTML = `<div class="cg-map"><header class="cg-top"><button type="button" class="cg-icon" data-do="exit" aria-label="${esc(w.back)}">${svg(BACK)}</button><div class="cg-name"><h2>${esc(w.title)}</h2><span>${esc(w.sub)}</span></div><span class="cg-count" aria-label="${total()} ${esc(w.stars)}">${star(true)}<b>${total()}</b></span>${soundBtn()}</header><div class="cg-scroll" tabindex="-1"><div class="cg-roof" aria-hidden="true">${roof()}</div>${rooms}<div class="cg-foot">${s.progress.chest ? `<button type="button" class="btn btn-ghost" data-do="chest">${esc(w.chestAgain)}</button>` : ''}</div></div><footer class="cg-play"><button type="button" class="btn" data-level="${now}">${esc(w.play)}<small>${esc(w.level)} ${now} · <span lang="en" dir="ltr">${esc(NAMES[now - 1])}</span></small></button></footer></div>`;
+    stage.innerHTML = `<div class="cg-map"><header class="cg-top"><button type="button" class="cg-icon" data-do="exit" aria-label="${esc(w.back)}">${svg(BACK)}</button><div class="cg-name"><h2>${esc(w.title)}</h2><span>${esc(w.sub)}</span></div><span class="cg-count" aria-label="${total()} ${esc(w.stars)}">${star(true)}<b>${total()}</b></span>${soundBtn()}</header><div class="cg-scroll" tabindex="-1"><div class="cg-roof" aria-hidden="true">${roof()}</div>${rooms}<div class="cg-foot">${s.progress.chest ? `<button type="button" class="btn btn-ghost" data-do="chest">${esc(w.chestAgain)}</button>` : ''}</div></div><footer class="cg-play"><button type="button" class="btn" data-level="${now}">${esc(w.play)}<small>${esc(w.level)} ${now} · <span lang="en" dir="ltr">${esc(NAMES[now - 1])}</span></small></button>${s.his ? `<button type="button" class="link-btn" data-do="pack">${esc(s.prize ? w.packed : w.pack)}</button>` : ''}</footer></div>`;
     const sc = $('.cg-scroll')!, node = stage.querySelector<HTMLElement>(`.cg-node[data-level="${at}"]`);
     if (node) { const a = node.getBoundingClientRect(), b = sc.getBoundingClientRect(); sc.scrollTop += a.top - b.top - b.height * 0.55; }
   }
@@ -148,7 +152,6 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
     const seed = (Date.now() ^ (k * 7919) ^ Math.floor(Math.random() * 1e9)) >>> 0;
     game = new Game(l, rng(seed));
     clock = l.seconds ?? 0;
-    s.progress = { ...s.progress, tries: (s.progress.tries ?? 0) + 1 };
     stage.innerHTML = `<div class="cg-round" data-room="${id}"><div class="cg-scene">${roomArt(id)}</div><header class="cg-top"><button type="button" class="cg-icon" data-do="map" aria-label="${esc(w.map)}">${svg(X)}</button><div class="cg-name"><h2>${esc(w.level)} ${k}</h2><span lang="en" dir="ltr">${esc(NAMES[k - 1])}</span></div>${soundBtn()}</header><div class="cg-hud"><ul class="cg-goals" aria-label="${esc(w.goals)}">${goalList().map((g) => `<li data-goal="${g}">${picTag(THING[g], 34)}<b></b><span class="sr-only">${esc(w.things[g])}</span></li>`).join('')}</ul><img class="cg-fox" src="${s.face('listen')}" alt=""><div class="cg-left${l.seconds ? ' rush' : ''}"><b></b><span>${esc(l.seconds ? w.seconds : w.moves)}</span></div></div><div class="cg-board"><canvas tabindex="0" role="application" aria-label="${esc(w.board)}"></canvas><div class="cg-shout" aria-hidden="true" lang="en" dir="ltr"></div></div></div>`;
     fillPics();
     const wrap = $('.cg-board')!;
@@ -289,7 +292,6 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
       haptic('heartbeat');
       fox('sad');
       const miss = goalList().filter((g) => (game!.goals[g] ?? 0) > 0);
-      s.onProgress(s.progress);
       sheet = `<h2>${esc(l.seconds ? w.lostTime : w.lostMoves)}</h2><p class="cg-miss">${esc(w.short)}: ${miss.map((g) => `<span>${picTag(THING[g], 28)}<b>${game!.goals[g]}</b></span>`).join('')}</p><p lang="en" dir="ltr">“${esc(one(LOST))}”</p><button type="button" class="btn" data-level="${n}">${esc(w.again)}</button><button type="button" class="link-btn" data-do="map">${esc(w.map)}</button>`;
       await new Promise((ok) => later(350, () => ok(0)));
       if (gone || board !== me) return;
@@ -335,13 +337,14 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
       later(s.reduced ? 100 : 700, () => {
         const e = $('.cg-prize')!;
         e.hidden = false;
-        e.innerHTML = `<p class="cg-gift${s.prize ? '' : ' none'}">${esc(s.prize || w.chestEmpty)}</p><small>${esc(s.his ? w.chestHis : s.prize ? w.chestLedger : '')}</small>`;
+        e.innerHTML = `<p class="cg-gift${s.placeholder ? ' none' : ''}">${esc(s.prize || w.chestEmpty)}</p><small>${esc(s.his ? w.chestHis : s.prize && !s.placeholder ? w.chestLedger : '')}</small>`;
         tell(s.prize || w.chestEmpty);
-        if (!s.progress.chest && s.progress.stars[LAST]) {
+        if (!s.progress.stars[LAST]) return;
+        if (!s.progress.chest) {
           s.progress = { ...s.progress, chest: new Date().toISOString() };
           s.onProgress(s.progress);
-          s.onChest();
         }
+        s.onChest();
       });
     });
   }
@@ -353,6 +356,7 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
     if (b.dataset.level) { noise('step', 3); return round(Number(b.dataset.level)); }
     if (b.dataset.do === 'exit') return s.onExit();
     if (b.dataset.do === 'map') return map();
+    if (b.dataset.do === 'pack') return s.onPack?.();
     if (b.dataset.do === 'chest') return chest(false);
     if (b.dataset.do === 'sound') { setSound(!soundOn()); b.outerHTML = soundBtn(); noise('match', 2); }
   };
@@ -366,7 +370,7 @@ export function mountCastle(root: HTMLElement, first: Setup): Castle {
       s = { ...s, ...x, progress: x.progress ? merge(s.progress, x.progress) : s.progress };
       if ('notice' in x) drawNotice();
       if (x.theme && x.theme !== old.theme) board?.theme(x.theme);
-      if (view === 'map' && (x.theme !== undefined && x.theme !== old.theme || x.words !== undefined && x.words !== old.words || x.progress && total() !== Object.values(old.progress.stars).reduce((a: number, b) => a + b, 0) || x.open !== undefined && x.open !== old.open)) map();
+      if (view === 'map' && (x.theme !== undefined && x.theme !== old.theme || x.words !== undefined && x.words !== old.words || x.progress && total() !== Object.values(old.progress.stars).reduce((a: number, b) => a + b, 0) || x.open !== undefined && x.open !== old.open || 'prize' in x && x.prize !== old.prize)) map();
     },
     open: round,
     chest: () => chest(false),

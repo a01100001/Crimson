@@ -12,6 +12,7 @@ export interface Words {
   tips: Record<Tip, string>;
   tipNew: string;
   chest: string; chestTap: [string, string, string]; chestIn: string; chestEmpty: string; chestLedger: string; chestAgain: string; chestHis: string;
+  pack: string; packed: string; packTitle: string; packSub: string; packPh: string; packSave: string; packLate: string; pillText: string; pillGo: string;
 }
 
 export const WORDS: Record<'en' | 'ar', Words> = {
@@ -36,7 +37,8 @@ export const WORDS: Record<'en' | 'ar', Words> = {
       ink: 'Ink spreads whenever you leave it alone for a move. Match next to it.',
     },
     tipNew: 'New',
-    chest: 'The chest', chestTap: ['It’s locked. Tap it.', 'Tap it harder.', 'One more. With feeling.'], chestIn: 'It was yours all along', chestEmpty: 'PLACEHOLDER. Nobody has said yet what goes in here.', chestLedger: 'It’s written down in Us. He can’t get out of it.', chestAgain: 'Look in the chest', chestHis: 'You packed this one yourself. Act surprised.',
+    chest: 'The chest', chestTap: ['It’s locked. Tap it.', 'Tap it harder.', 'One more. With feeling.'], chestIn: 'It was yours all along', chestEmpty: 'A note: “Still wrapping it. Shout at me.”', chestLedger: 'It’s written down in Us. He can’t get out of it.', chestAgain: 'Look in the chest', chestHis: 'You packed this one yourself. Act surprised.',
+    pack: 'Fill the chest behind level 100', packed: 'Change what’s in the chest', packTitle: 'What’s in the chest?', packSub: 'She finds it after level 100, and it goes straight into what you owe her. Promise something you’ll really do.', packPh: 'One weekend away. She picks where, I carry everything.', packSave: 'Lock it in', packLate: 'She has already opened it, so this one is settled.', pillText: 'Pill time. The castle can wait.', pillGo: 'To my pill',
   },
   ar: {
     title: 'القلعة اللي جنبنا', sub: 'مية سرقة صغيرة', back: 'رجوع', map: 'الخريطة', sound: 'الصوت', stars: 'نجوم', level: 'مرحلة', of: 'من',
@@ -59,7 +61,8 @@ export const WORDS: Record<'en' | 'ar', Words> = {
       ink: 'الحبر يزيد كل ما تخلّيه حركة. طابقي جنبه.',
     },
     tipNew: 'جديد',
-    chest: 'الصندوق', chestTap: ['مسكّر. المسيه.', 'المسيه أقوى.', 'مرة ثانية، ومن قلبك.'], chestIn: 'كان متاعك من الأول', chestEmpty: 'PLACEHOLDER. مازال ما حد قال شن يتحط هنا.', chestLedger: 'مكتوبة في «احنا». ما عنداش وين يهرب.', chestAgain: 'شوفي الصندوق', chestHis: 'هادا انت اللي عبّيته. اعمل روحك متفاجئ.',
+    chest: 'الصندوق', chestTap: ['مسكّر. المسيه.', 'المسيه أقوى.', 'مرة ثانية، ومن قلبك.'], chestIn: 'كان متاعك من الأول', chestEmpty: 'ورقة: «مازلت نلفّ فيها. عيّطي عليّ.»', chestLedger: 'مكتوبة في «احنا». ما عنداش وين يهرب.', chestAgain: 'شوفي الصندوق', chestHis: 'هادا انت اللي عبّيته. اعمل روحك متفاجئ.',
+    pack: 'عبّي الصندوق اللي بعد المرحلة 100', packed: 'بدّل اللي في الصندوق', packTitle: 'شن في الصندوق؟', packSub: 'تلقاه بعد المرحلة 100، ويتسجّل طول في اللي عليك ليها. اوعدها بحاجة تديرها بالحق.', packPh: 'ويكاند برّا. هي تختار وين، وأنا نشيل كل شي.', packSave: 'سكّر عليه', packLate: 'فتحته خلاص، فهادي محسومة.', pillText: 'وقت الحبة. القلعة تستنّى.', pillGo: 'لحبّتي',
   },
 };
 

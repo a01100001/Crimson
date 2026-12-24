@@ -39,7 +39,7 @@ export function FokusTools() {
   const [note, setNote] = useState('');
   const [packMsg, setPackMsg] = useState('');
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
-  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const song = readSong(vault);
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();
