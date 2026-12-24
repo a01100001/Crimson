@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { CONE4, FLAME, HALF, RBOX, SPH, TOR, CYL, CONE, geo, paint, put, type G, type Stuff, type V } from './paint';
 
+import { MORE, saying } from './props-more';
+
 // Things that lie around in his memories (and end up on his shelf).
 
 /** what a thing of this colour is usually made of */
@@ -191,8 +193,15 @@ const PROPS: Record<string, (g: THREE.Group) => void> = {
   },
   kite: (g) => { put(g, geo('kite', () => { const s = new THREE.Shape(); s.moveTo(0, 0.7); s.lineTo(0.45, 0.1); s.lineTo(0, -0.7); s.lineTo(-0.45, 0.1); s.closePath(); return new THREE.ShapeGeometry(s); }), mat('#e08a35'), [0.4, 2.5, 0], 1, [0, 0, -0.4]); for (let k = 0; k < 5; k++) sph(g, k % 2 ? '#a8323c' : '#4d8f8a', [0.05 - k * 0.12, 1.75 - k * 0.2, 0], [0.09, 0.05, 0.03]); },
 };
+Object.assign(PROPS, MORE);
 export const PROP_NAMES = Object.keys(PROPS);
+export const isProp = (n: string) => PROP_NAMES.includes(n) || /^says=[A-Z0-9_!?-]{1,24}$/.test(n);
 export function makeProp(name: string): THREE.Group {
+  if (name.startsWith('says=')) {
+    const q = new THREE.Group();
+    saying(q, name.slice(5));
+    return q;
+  }
   const f = PROPS[name];
   if (!f) throw new Error(`unknown prop ${name}`);
   const g = new THREE.Group();

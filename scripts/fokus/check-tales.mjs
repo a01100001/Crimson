@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = new URL('../../', import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), 'tales-'));
-await build({ stdin: { contents: "export * from './src/fokus/stories'; export { CAST_NAMES, PROP_NAMES, SET_NAMES, ACTS } from './src/fokus/stage/world'; export { CLIP_NAMES } from './src/fokus/stage/anim'; export { CAMS } from './src/fokus/stage/shots';", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', outfile: join(dir, 'm.mjs'), logLevel: 'error' });
+await build({ stdin: { contents: "export * from './src/fokus/stories'; export { CAST_NAMES, PROP_NAMES, isProp, SET_NAMES, ACTS } from './src/fokus/stage/world'; export { CLIP_NAMES } from './src/fokus/stage/anim'; export { CAMS } from './src/fokus/stage/shots';", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', outfile: join(dir, 'm.mjs'), logLevel: 'error' });
 writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
 const M = await import(pathToFileURL(join(dir, 'm.mjs')));
 const extra = process.argv.slice(2).filter((a) => !a.startsWith('--')); // files outside the repo, such as the family file's tales
@@ -34,7 +34,7 @@ for (const t of tales) {
     if (!M.CAMS.includes(s.cam)) bad(`camera ${s.cam}`);
     if (s.fox && !M.CLIP_NAMES.includes(s.fox.clip)) bad(`movement ${s.fox.clip}`);
     for (const c of s.cast) { if (!M.CAST_NAMES.includes(c.kind)) bad(`nobody called ${c.kind}`); if (!M.ACTS.includes(c.act)) bad(`act ${c.act}`); if (!(c.n > 0)) bad(`${c.kind} x ${c.n}`); if (Math.abs(c.x ?? 0) > 6) bad(`${c.kind} is off stage`); }
-    for (const p of s.props) { if (!M.PROP_NAMES.includes(p.name)) bad(`no prop ${p.name}`); if (Math.abs(p.x ?? 0) > 6) bad(`${p.name} is off stage`); }
+    for (const p of s.props) { if (!M.isProp(p.name)) bad(`no prop ${p.name}`); if (Math.abs(p.x ?? 0) > 6) bad(`${p.name} is off stage`); }
     const w = s.cap.split(/\s+/).length;
     if (w > 40) bad(`${w} words in one picture: "${s.cap.slice(0, 50)}…"`);
     if (/[{}]/.test(s.cap)) bad('unfilled name');

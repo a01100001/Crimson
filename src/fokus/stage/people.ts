@@ -213,7 +213,7 @@ export function face(h: G, o: { skin: string; brow?: string; iris?: string; bear
 
 // ---- things they wear and carry
 
-function hairCap(h: G, c: string, s: V = [0.41, 0.4, 0.4]) {
+export function hairCap(h: G, c: string, s: V = [0.41, 0.4, 0.4]) {
   put(h, HALF(), paint(c, 'fuzz', 0.7), [0, 0.4, -0.035], s, [-0.3, 0, 0]);
 }
 function hairLong(h: G) { // hers
@@ -258,7 +258,7 @@ function plume(h: G, c: string, at: V, droop = false) {
   }
 }
 /** plate over the clothes: chest, shoulders, shins */
-function plates(p: Figure, c = '#9aa1ac', emblem?: { cloth: string; mark: 'chevron' | 'dots' | 'paw' | 'turnip'; ink: string }) {
+export function plates(p: Figure, c = '#9aa1ac', emblem?: { cloth: string; mark: 'chevron' | 'dots' | 'paw' | 'turnip'; ink: string }) {
   const w = p.wide;
   const t = p.tall;
   put(p.top, LATHE('cuirass', [[0.435, 0.7], [0.425, 0.78], [0.415, 0.92], [0.4, 1.08], [0.345, 1.25], [0.235, 1.36]], 34), steel(c), [0, 0, 0], [w, t, w * 0.92]);
@@ -287,7 +287,7 @@ function plates(p: Figure, c = '#9aa1ac', emblem?: { cloth: string; mark: 'chevr
   }
 }
 /** three kinds of helmet, one with an owner's face in it */
-function helmet(h: G, kind: 0 | 1 | 2, c: string, crest: string, dented = false): Face | undefined {
+export function helmet(h: G, kind: 0 | 1 | 2, c: string, crest: string, dented = false): Face | undefined {
   if (kind === 0) { // great helm: a bucket with opinions
     put(h, LATHE('bucket', [[0.4, 0.0], [0.41, 0.06], [0.405, 0.42], [0.385, 0.58], [0.3, 0.72], [0.14, 0.785], [0, 0.8]], 34), steel(c));
     box(h, '#0f0c12', [0, 0.41, 0.375], [0.52, 0.05, 0.06], undefined, 'plain', 0.02);
@@ -323,7 +323,7 @@ function crownOn(h: G, y: number, r: number, c = '#e0b24a') {
     sph(h, k % 2 ? '#b5343b' : '#3f8f9a', [Math.sin(a + 0.45) * r * 1.04, y + 0.065, Math.cos(a + 0.45) * r * 1.04], [0.03, 0.03, 0.02], [0, a + 0.45, 0], 'glaze');
   }
 }
-function cape(p: Figure, c: string, lining: string, long = 0.05) {
+export function cape(p: Figure, c: string, lining: string, long = 0.05) {
   const w = p.wide;
   const prof = [[0.27, 1.33], [0.42, 1.2], [0.47, 0.95], [0.52, 0.6], [0.6, long]];
   put(p.top, DRAPE('cape' + long, prof, 9, 0.08, Math.PI * 0.6, Math.PI * 0.8), paint(c, 'cloth'), [0, 0, -0.02], [w, p.tall, w]);
@@ -331,7 +331,7 @@ function cape(p: Figure, c: string, lining: string, long = 0.05) {
 }
 
 const HOUSE = ['#3f6b9a', '#7a9a4e', '#8a5a9e', '#c98a35', '#4d8f8a', '#a8553d'];
-type Made = Figure;
+export type Made = Figure;
 /** a chain with an eye in it. Each of them wears the other one's. */
 function bangle(p: Figure, arm: 0 | 1, chain: string, iris: string) {
   const h = p.arms[arm].hand;

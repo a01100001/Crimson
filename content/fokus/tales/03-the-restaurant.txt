@@ -1,0 +1,133 @@
+# Same rules as in 01 and 02. Several of these happen at {house}: a very small
+# restaurant with one table for two, where the two guests also do the cooking.
+
+=== on-a-mission | film | On a Mission
+ask: Where did you go, when I lost you?
+lead: I wasn't lost. I was on a mission. That reminds me of the mission.
+den mid | :hug@-0.55 | smallgirl:laugh@0.75 | - | Once, there was a small girl who had a toy fox. That was me. We did everything together. She did the crying, and I did the listening.
+road wide | :sit@-0.4 | - | chest@1.3,-0.3 | One day we went on a long journey. When it was over, one of us wasn't there.
+road fox | :talk | - | - | People say that she lost me. I'd like to be very clear about this. I lost HER.
+market mid | :talk@-1.2 | farmer:think@0.9 | - | So I started to look. I asked everybody. "She's this tall," I said. "She's got a lot of hair, and she's missing a fox."
+? Where do I look first?
+a: Look by the sea // You sent me to the sea. I asked a snail. He's still thinking about it.
+shore mid | :read@-1.2 | snail:think@0.8 | - | I asked a snail if he'd seen her. He thought about it for two days. Then he said, "Seen who?"
+b: Look from somewhere high up // You sent me up a mountain. I could see everybody's house. Nobody was on the roof, waving.
+hill mid | :peek@-0.4 | goat:shrug@1.2 | - | I climbed the highest hill in the country. I could see every house in it. Nobody had written "SHE'S IN HERE" on the roof.
+=
+road wide | :brag@-1.7 | - | poster@0.5,0 | It took years. I put up a poster in every country. I drew it myself. It was mostly hair.
+market wide | :sad@-2.3 | farmer:offer@-0.6 granny:offer@0.9 knight:offer@2.4 | broccoli@-0.78,0.5,0.88%0.5 broccoli@0.62,0.5,0.72%0.5 broccoli@2.2,0.5,0.88%0.5 | People were very kind. They kept bringing me broccoli.
+road mid | :stare@-1.2 | - | foxposter@0.6,0 | Then, one day, I saw another poster on the road. It was much older than mine. It was done in crayon.
+road wide | :walk@-2.6 | curls:walk@2.4 | foxposter@0,-0.7 | She'd been looking for me, too. All that time. We'd been going round the world in the same direction, at the same speed.
+road mid | :sit@0 | - | - | So I sat down, and I waited for her to catch me up.
+den mid | :hug@-0.5 | curls:hug@0.7 | - | It took her eleven minutes. She's got a bit taller. I haven't mentioned it.
+moral: And that is why, if you ever lose me again, you should stand still. One of us has to. | slow
+trophy: foxposter, Much Older Than Mine
+
+=== the-customer | comic | The Customer
+ask: Shall we have fish tonight?
+lead: Not so loud. That reminds me of the customer.
+supper wide | :salute@-2.2 | curls:wave@0.2 hoodie:wave@1.5 | - | I'm the head waiter at a very small restaurant called {house}. These two are the guests. They're also the cooks.
+supper mid | :startle@-1.3 | fishguest:bow@0.9 | - | One evening the door opened, and a fish came in. He was very well dressed. He'd booked.
+supper mid | :offer@-1.3 | fishguest:sit@0.9,0.2 | chair@0.9,-0.35 | I took his coat. It was wet. I gave him the best chair, and I gave him the menu. Then I remembered what's on the menu.
+supper mid | :stare@-1.4 | - | menucard@0.5,0.3 | It's quite a short menu.
+supper foe | - | fishguest:read@0 | - | He read the first line.
+supper fox | :stare | - | - | Nobody said anything.
+supper wide | :stare@-2.6 | fishguest:listen@-0.9 curls:listen@0.9 hoodie:listen@2.2 | - | Nobody said anything for forty minutes.
+? He's pointing at the first line.
+a: Say that it isn't a menu // You told a fish that it wasn't a menu. He's put us in his will.
+supper mid | :talk@-1.2 | fishguest:think@0.8 | - | "That isn't the menu," I said. "It's a list of our friends." He looked at it again. "You've got a lot of friends called Salad," he said.
+b: Recommend the chicken // "I'd have the chicken," you said. There was a hen at the next table.
+supper wide | :shrug@-2.2 | fishguest:listen@-0.4 hen:startle@1.6 | menucard@0.65,-0.3%0.75 | "I'd recommend the chicken," I said. That's when I noticed who was at the next table.
+=
+supper mid | - | curls:eat@-1.2 hoodie:eat@1.2 | fishdish@0,0.4 fishhat@2.2,-0.3 | Anyway. We had fish.
+supper fox | :talk | - | - | I know how that looks.
+supper wide | :offer@-2.8 | curls:eat@-1.4 fishguest:eat@0,-0.75 hoodie:eat@1.4 | fishdish@0,0.55 fishhat@2.5,-0.3 | He was sitting behind the candles. He'd ordered it for the whole table. "It's my uncle's recipe," he said.
+supper wide | :stare@-2.6 | curls:listen@-0.9 fishguest:brag@0.4 hoodie:listen@1.7 | - | Nobody asked what had happened to the uncle.
+moral: And that is why the first line on our menu now says "Sorry". | creep
+trophy: fishhat, Table for the Whole Family
+
+=== whose-pinch | slides | A Pinch of Salt
+ask: How much salt should I put in?
+lead: Step away from the pan. That reminds me of the war.
+kitchen mid | :read@-1.2 | cook:listen@0.9 | soup@-0.15,0.6 | My cook had a very old recipe for soup. It said, "Add a pinch of salt."
+kitchen foe | - | potato:think@0 | - | "Whose pinch?" said {squire}. He carries my things. He isn't really allowed to ask questions, and this is why.
+hall wide | :startle@-2.4 | giant:brag@1.7 | saltheap@0,0.3 | So we asked a giant for a pinch. It came in a cart.
+hall mid | :stare@-1.2 | mouse:cry@0.95,0.2 | saltgrain@0.15,0.2 | Then we asked a mouse. She gave us one grain. It was all that she had. She made a speech about it.
+court wide | :hide@-2.6 | king:shout@-0.7 queen:shout@0.9 | - | The king said that a pinch was his pinch, because he was the king. {queen} said that hers was better, because hers was hers. So there was a war.
+? Both armies are at my gate. They want an answer.
+a: Measure everybody's fingers // You had two armies measured. Four of them got married.
+field wide | :read@-2.7 | scribe:point@-1.2 knight:offer@0.5 knight:offer@1.7 | - | We measured nine thousand pairs of fingers. They had to hold hands while they waited. It went a bit quiet. Then somebody laughed. Then there were four weddings.
+b: Leave the salt out // "Leave it out," you said. It's the only thing that both sides have ever agreed about.
+gate wide | :run@-2.3 | knight:charge@0.3 dent:charge@1.5 cook:charge@2.7 | - | "We could leave it out," I said. Both armies turned and looked at me. Then they chased me, together, for a week. The cook was in front.
+=
+road wide | :wave@-2.0 | granny:walk@0.9 | basket@2.1,-0.2 | Then we had an idea. We found the woman who'd written the recipe. She was ninety-six, and she'd been in the garden.
+field wide | :listen@-2.4 | granny:offer@-0.5 king:startle@1.1 queen:startle@2.4 | - | She put two fingers in the salt. She didn't even look. "That's a pinch," she said, and she threw it over her shoulder.
+field mid | - | king:cry@-0.6 knight:startle@0.9 | whiteflag@2.0,-0.4 | It went in the king's eye. He surrendered.
+court wide | :salute@-2.2 | knight:guard@-1.0 knight:guard@1.6 | goldpinch@0.3,0 | So now there's an official pinch. It's made of gold, and it's got two guards. If you want to make soup, you need an appointment.
+kitchen mid | :read@-1.2 | cook:startle@0.9 | soup@-0.15,0.6 | We got one for a Tuesday. We put the salt in. It was perfect. Then I read out the next line. "Stir for a while."
+hall wide | :hide@-2.6 | king:listen@-0.9 queen:listen@0.5 knight:guard@1.9 | - | Nobody moved. Then, very quietly, somebody put his helmet back on.
+moral: And that is why I eat out. | crash
+trophy: goldpinch, The Official Pinch
+
+=== a-table-please | comic | A Table, Please
+ask: Is there a table free tonight?
+lead: For you two, always. That reminds me of the man who won't stop asking.
+gate mid | asd:guard@-1.2 | dent:charge@1.1 | - | Sir Dent is a knight. Every morning, he attacks my castle. We're both very punctual.
+supper mid | :salute@-1.2 | dent:offer@0.9 | - | In the evenings I'm the head waiter at {house}. And every evening, he comes to the door and asks for a table. We're full. We've got one table, and it isn't his.
+supper mid | :shake@-1.2 | dentduke:brag@0.9 | - | On Monday he came back as a duke. "We're full, Your Grace," I said.
+supper mid | :point@-1.2 | dentflorist:offer@0.9 | - | On Tuesday he came to deliver some flowers. He'd got a knife and fork in them.
+supper mid | :stare@-1.3 | dentcoat:wave@0.9 | - | On Wednesday he came as two children in a long coat. It's normally the other way round.
+supper mid | :offer@-1.7 | - | denttable@0.6,0.1 | On Thursday he came as the table. I'd laid him before I noticed.
+? He's very good. He hasn't moved. What do I do?
+a: Serve dinner on him // You had me serve dinner on a knight. He's still got the candle.
+supper wide | :hide@-2.8 | curls:eat@-1.35 hoodie:eat@1.35 | denttable@0,0.2 | Our two guests had four courses on him. They said that the table was a bit warm, and that it cried during the toast.
+b: Pretend that you haven't noticed // You made me dust him. I went round the ears.
+supper mid | :pet@-0.95 | - | denttable@0.5,0 | I didn't say a word. I dusted him. I pushed him nearer to the wall. At midnight the table said, "Thank you."
+=
+supper mid | :listen@-1.2 | dent:cry@0.9 | - | Nobody had ever asked him why. So I asked him. "I just want to know what it's like in there," he said.
+supper wide | :point@-2.6 | dent:peek@-1.2 curls:laugh@1.2 hoodie:laugh@2.4 | - | So I let him look through the door. It was two people eating pasta, and laughing at nothing.
+supper mid | :stare@-1.2 | dent:cry@0.8 | - | He watched for an hour. "Is that all it is?" he said. "That's all it is," I said. He had to go and stand behind a tree.
+supper wide | :shake@-2.2 | dent:hug@0.45 | chair@1.5,0.25 | The next evening he was back. He wanted a table for two. He's met somebody. It's a chair.
+moral: And that is why, before I sit down anywhere, I say hello. | wrong
+trophy: denttable, Thursday
+
+=== staring-contest | slides | Nil-Nil
+ask: Why are you looking at my bracelet?
+lead: I'm the referee. That reminds me of the match.
+supper wide | :salute@-2.4 | curls:cheer@0.2 hoodie:cheer@1.5 | - | There are two people who each wear a bracelet with an eye on it. She's got his eye. He's got hers. They think that it's romantic.
+supper mid | :peek@-1.5 | - | staredown@0.6,0 | One night they took them off to wash up, and left them on the table. When I came to tidy, the bracelets were looking at each other.
+supper fox | :think | - | - | I know that look. It was a staring contest. The first one who blinks loses.
+supper mid | :stare@-1.5 | - | staredown@0.6,0 | They haven't got eyelids.
+? It's one in the morning, and they're still going.
+a: Turn one of them round // You turned one round to face the wall. The wall looked away first.
+supper mid | :point@-1.4 | - | staredown@0.6,0!b | I turned them to face the wall, so that they could both have a rest. In the morning the wall had moved.
+b: Sit down and watch // You told me to watch. I came third.
+supper mid | :cry@-1.4,0.2 | - | staredown@0.6,0 | I sat down and watched. By three o'clock my eyes were streaming. I came third, and I wasn't even playing.
+=
+supper wide | :sleep@-2.4 | curls:hug@0.3 hoodie:hug@1.5 | - | In the morning the two people came back, and put them on. "There you are," they said. The bracelets didn't look up.
+road wide | :read@-0.1,-0.4 | hoodie:walk@-2.7 curls:walk@2.7 | - | So now it goes on all day. He goes to work, and she goes to town. Two wrists, eleven streets, and neither of them looks away.
+market mid | - | hoodie:listen@-1.0 farmer:shrug@0.9 | - | People think that he's checking the time.
+den mid | :sit@-1.4 | - | says=NIL-NIL@0.6,-0.1 | That was years ago. I go and look at the score every night. It's still nil-nil. It's the best match that I've ever seen.
+moral: And that is why, if somebody looks at me for a very long time, I say "well played". | creep
+trophy: bracelets, Nil-Nil
+
+=== one-star | film | One Star
+ask: Was the soup all right?
+lead: It was hot. That's all I've ever wanted. That reminds me of the critic.
+supper mid | :shake@-1.2 | cook:shake@0.9 | - | One day we heard that a food critic was coming. He's the most important one in the world. He once closed a restaurant by sighing.
+supper wide | :bow@-2.3 | critic:walk@2.3 | - | He arrived at seven o'clock exactly. He was a snail.
+supper wide | :wave@-2.5 | critic:walk@2.1 | laidtable@-1.1,-0.2%0.85 | "Your table's just over here, sir," I said. It was four metres away. That was in March.
+? He's got as far as the rug. The soup's ready.
+a: Carry him // You made me carry a critic. "Rushed", he wrote.
+supper mid | :offer@-0.8 | critic:shout@0.75 | - | I tried to pick him up. He took out his notebook, and he wrote one word. "Rushed."
+b: Move the table // You moved the table. Nobody's ever overtaken him before.
+supper wide | :drag@-1.9 | critic:startle@1.6 | laidtable@0,0%0.85 | So I pushed the table towards him. He stopped, and he waited politely for it to go past.
+=
+kitchen mid | - | cook:sleep@0.0!r | soup@-1.2,0.6 fire@1.9,0.3%0.6 | We kept the soup warm. The cook slept next to it. He sang to it, on the bad nights.
+supper wide | :sad@-2.4 | critic:walk@0.6 | laidtable@-1.1,-0.2%0.85 | In the second year he was nearly there. Then he turned round. He'd left his pen by the door.
+supper wide | :cheer@-2.4 | cook:cheer@-0.9 critic:walk@1.0 curls:cheer@2.6 | cake@2.0,0.5%0.7 | In the third year he passed the lamp, and we had a small party. Children had been born. One of them was called Soup.
+supper mid | :salute@-1.5 | critic:eat@0.8,0.3 | laidtable@0.4,-0.6%0.85 soup@1.3,0.75%0.42 | After four years, he got to his table. He looked at the soup. He smelled it. He tasted it.
+supper foe | - | critic:shout@0 | - | "It's cold," he said. And he took away a star.
+supper wide | :cry@-2.2 | cook:cry@-0.7 critic:walk@1.6 | says=OPEN@2.9,-0.7 | He also said that the service was slow.
+moral: And that is why we only serve cold soup now. He's coming back. He set off in March. | late
+trophy: soup, One Star

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { ANIMALS } from './animals';
 import { CYL, RBOX, SPH, disposePaint, paint, put } from './paint';
+import { GUESTS, STRAYS } from './guests';
 import { PEOPLE, type Arm, type Face, type Mood } from './people';
 
 // The cast of his memories and what they can do. People reach for things the
 // way he does: an act names the spot a hand should be at.
 
-export { makeProp, PROP_NAMES } from './props';
+export { makeProp, PROP_NAMES, isProp } from './props';
 export { makeSet, SET_NAMES, type SetInfo } from './sets';
 export const disposeWorld = disposePaint;
 
@@ -39,17 +40,17 @@ export interface Actor {
   /** keeps feet on the ground when this is false */
   flying?: boolean;
 }
-export const CAST_NAMES = [...Object.keys(PEOPLE), ...Object.keys(ANIMALS)];
+export const CAST_NAMES = [...Object.keys(PEOPLE), ...Object.keys(GUESTS), ...Object.keys(ANIMALS), ...Object.keys(STRAYS)];
 
 export function makeActor(kind: string, i = 0): Actor {
-  const P = PEOPLE[kind];
+  const P = PEOPLE[kind] ?? GUESTS[kind];
   if (P) {
     const r = P(i);
     if (r.weapon) r.top.add(r.weapon.o);
     if (r.off) r.top.add(r.off.o);
     return { g: r.g, body: r.body, top: r.top, arms: r.arms, legs: r.legs, wings: [], head: r.head, face: r.face, weapon: r.weapon, off: r.off, person: true, tall: r.tall, wide: r.wide, gown: r.gown, belly: r.belly, act: 'idle', phase: i * 1.7 + kind.length, h: r.h };
   }
-  const A = ANIMALS[kind];
+  const A = ANIMALS[kind] ?? STRAYS[kind];
   if (!A) throw new Error(`unknown actor ${kind}`);
   const r = A(i);
   return { g: r.g, body: r.body, top: r.body, arms: [], legs: r.legs, wings: r.wings, head: r.head, tail: r.tail, face: r.face, person: false, tall: 1, wide: 1, gown: false, belly: 1, act: 'idle', phase: i * 1.7 + kind.length, h: r.h };

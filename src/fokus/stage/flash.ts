@@ -1,3 +1,4 @@
+import { HALF_WIDTH } from './props-more';
 import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
 import type { Cam, Shot } from './shots';
@@ -157,7 +158,7 @@ export class FlashEngine {
     };
     if (this.stage.fox.visible) see(fx, this.stage.fox.position.y + 1.65, 0.8);
     this.actors.forEach((a) => see(a.g.position.x, a.g.position.y + a.h * a.g.scale.y + this.lift(a), Math.max(0.4, a.h * 0.26)));
-    this.shot!.props.forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && see(p.x, 1, 0.4));
+    this.shot!.props.forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && see(p.x, 1, p.name.startsWith('says=') ? 0.85 : (HALF_WIDTH[p.name] ?? 0.4) * (HALF_WIDTH[p.name] ? p.s ?? 1 : 1)));
     if (lo > hi) { lo = -2; hi = 2; }
     const c = this.stage.camera;
     const cx = (lo + hi) / 2;
