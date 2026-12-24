@@ -48,8 +48,10 @@ export interface FokusPrefs {
   pillVoice: boolean;
   /** Ata may see it when she logs "hot" */
   shareHot: boolean;
+  /** the optional AI may answer what he has no line for; off until she turns it on */
+  ai: boolean;
 }
-export const FOKUS_PREFS: FokusPrefs = { peek: 'calm', hello: true, pillVoice: true, shareHot: false };
+export const FOKUS_PREFS: FokusPrefs = { peek: 'calm', hello: true, pillVoice: true, shareHot: false, ai: false };
 
 export interface PartnerButton {
   code: string;

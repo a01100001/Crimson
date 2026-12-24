@@ -10,6 +10,7 @@ import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId } from '@/fokus/stage/den';
 import type { Tale } from '@/fokus/stories';
 import { burst, haptic, reducedMotion } from '@/lib/fx';
+import { aiPossible, askAi } from '@/lib/fokusAi';
 import { diffDays, todayLocal } from '@/lib/dates';
 import { soundOn } from '@/lib/sound';
 import { getCity, getWeather, skyOf } from '@/lib/weather';
@@ -25,7 +26,7 @@ import { useFokus } from './useFokus';
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
 const FOODS: FoodId[] = ['ramen', 'sushi', 'dumplings', 'mochi', 'date', 'chocolate', 'cheese', 'cookie', 'tea', 'wrap', 'berries', 'cereal'];
-interface Msg { me?: boolean; text: string; acts?: { label: string; act: Act }[] }
+interface Msg { me?: boolean; ai?: boolean; text: string; acts?: { label: string; act: Act }[] }
 
 /** A still picture for phones that can't do 3D. */
 const face = (d: Doing) => (d.asleep ? 'sleep' : d.clip === 'eat' ? 'listen' : d.spot === 'window' ? 'think' : 'peek');
@@ -248,11 +249,22 @@ export function FokusScreen() {
     }
   };
   const list = useRef<HTMLDivElement>(null);
-  const send = () => {
+  const send = async () => {
     const t = draft.trim();
     if (!t) return;
     setDraft('');
     const a = answer(t, names.him);
+    const nothing = !a.text && a.key === 'chat.unknown';
+    if (nothing && her && f.fokus.ai && aiPossible()) {
+      const turns = [...msgs, { me: true, text: t }].map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text }));
+      setMsgs((m) => [...m.slice(-30), { me: true, text: t }]);
+      room.current?.play('think');
+      const got = await askAi(turns);
+      if (!mounted.current) return;
+      setMsgs((m) => [...m, got ? { text: got, ai: true } : { text: say([['chat.unknown', 1]])?.text ?? '' }]);
+      setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 30);
+      return;
+    }
     const line = a.text ?? say([[a.key ?? 'chat.unknown', 1]])?.text ?? '';
     setMsgs((m) => [...m.slice(-30), { me: true, text: t }, { text: line, acts: a.acts }]);
     busy(90_000);
@@ -266,7 +278,7 @@ export function FokusScreen() {
   const gift = her ? gifts[0] : undefined;
 
   return (
-    <main className="screen fk-screen-page">
+    <main className={`screen fk-screen-page${talking ? ' fk-talking' : ''}`}>
       <TopBar title={s.fokus.title} />
       <section className="fk-room" aria-label={s.fokus.room}>
         {flat ? (
@@ -314,6 +326,7 @@ export function FokusScreen() {
             {msgs.map((m, i) => (
               <div key={i} className={m.me ? 'fk-line fk-me' : 'fk-line'}>
                 <p>{m.text}</p>
+                {m.ai && <span className="small" lang={f.lang} dir="auto">{s.fokus.aiMark}</span>}
                 {!!m.acts?.length && (
                   <div className="wrap">
                     {m.acts.map((a) => <button key={a.label} type="button" className="btn btn-small" onClick={() => void act(a.act)}>{a.label}</button>)}
@@ -322,7 +335,7 @@ export function FokusScreen() {
               </div>
             ))}
           </div>
-          <form className="row" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); void send(); }}>
             <input className="input" dir="auto" aria-label={s.fokus.talkPlaceholder} placeholder={s.fokus.talkPlaceholder} value={draft} maxLength={400} onChange={(e) => setDraft(e.target.value)} />
             <button type="submit" className="btn btn-small" disabled={!draft.trim()}>{s.fokus.send}</button>
           </form>

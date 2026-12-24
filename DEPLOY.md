@@ -13,6 +13,7 @@ Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gide
 ## 1. Supabase
 1. supabase.com → **Sign in with GitHub** → New project (region: Frankfurt `eu-central-1`, Türkiye'ye en yakını).
 2. **SQL Editor** → `supabase/migrations/20261223000000_init.sql` dosyasının tamamını yapıştır → Run.
+   Sonra `supabase/migrations/20261224000000_fokus.sql` dosyasını da aynı şekilde yapıştır → Run. İlkini daha önce çalıştırdıysan sadece bunu çalıştırman yeter; var olan verilere dokunmaz.
    (CLI kullanırsan: `npx supabase link --project-ref <ref>` sonra `npx supabase db push`.)
 3. **Authentication → Providers → Email**: Email açık kalsın, "Confirm email" açık.
 4. **Authentication → Email Templates → Magic Link**: içeriğe `{{ .Token }}` ekle (uygulama 6 haneli kod kullanıyor, link değil). Örnek: `Your code: {{ .Token }}`
@@ -24,7 +25,7 @@ Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gide
 npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:sen@ornek.com CRON_SECRET=<uzun-rastgele> APP_ORIGIN=https://<vercel-adresin>
-npx supabase functions deploy send-push calendar-feed reminders
+npx supabase functions deploy send-push calendar-feed reminders fokus-chat
 ```
 `supabase/config.toml` hangi fonksiyonun login istemediğini zaten söylüyor (takvim beslemesi ve cron).
 Sonra **SQL Editor**'da `supabase/cron.sql` dosyasını aç, `<PROJECT_REF>` ve `<CRON_SECRET>` yerlerini doldur, Run. Bu, hatırlatıcıları 15 dakikada bir çalıştırır (hap hatırlatıcısı, takip hatırlatıcısı ve sana giden uyarı bu sayede zamanında gelir).
@@ -47,6 +48,20 @@ Actions sekmesinde **Backup** ve **Keep alive** workflow'larını bir kez elle "
 Yedekler `backups` branch'ine şifreli `.gpg` dosyası olarak düşer (son 12 hafta tutulur).
 Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump` (aynı Supabase projesine).
 
+## Foküs (sonradan eklenenler)
+Uygulamayı Foküs'tan önce kurduysan sırayla:
+1. SQL Editor → `supabase/migrations/20261224000000_fokus.sql` → Run.
+2. `npx supabase functions deploy reminders fokus-chat`
+3. Vercel yeni sürümü kendisi kurar. İki telefonda da uygulamayı bir kez kapatıp aç.
+
+1. ve 2. adımı yapmadan da uygulama ve hap hatırlatması eskisi gibi çalışır. Sadece Foküs'un selamları gelmez, hafızası da iki telefon arasında eşitlenmez.
+
+- **Aile hikayeleri ve lakaplar**: bu repoda yok, çünkü repo herkese açık. Sana ayrıca verilen `family-pack.json` dosyasını kendi telefonundan yükle: Foküs sekmesi → en altta "Family file". Şifrelenip Rima'nın telefonuna geçer.
+- **Şarkınız**: Foküs sekmesi → "Your own recording" ile kendi ses dosyanı yükle. Yüklenmezse Foküs kendi melodisini mırıldanır, resmi kaydın linki de durur.
+- **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
+  `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`
+  Vercel'e `NEXT_PUBLIC_FOKUS_AI` = `on` ekle ve yeniden deploy et. Rima da Settings → Foküs'tan açmadıkça hiçbir şey gitmez. Açıkken sadece sohbette yazdığı son birkaç mesaj gider; kayıtlar, ruh hali ve hap bilgisi gitmez.
+
 ## 5. Telefonlar
 1. **Önce gizli görünüm kararı**: Ana ekranda "Döngü" mü, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
 2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+).
@@ -61,6 +76,8 @@ Geri yükleme: `gpg -d backup-YYYY-MM-DD.dump.gpg > db.dump && pg_restore --data
 - Face ID kilidi bir gizlilik ekranı; asıl koruma şifreleme ve telefonun kendi kilidi.
 - iPhone web bildirimlerinde titreşim deseni uygulanmaz; SOS bildirimi yine gelir.
 - Hap hatırlatıcıları için sunucu şunları bilir: hatırlatma saati, hap olmayan günler ve "bugün işaretledi" bilgisi. Neyin hatırlatıldığını bilmez.
+- Foküs'un selamları için sunucu sadece saati bilir. Ne söyleyeceği telefonda seçilir.
+- Hap hatırlatmasında Foküs'un cümlesi "pill" kelimesini açıkça söyler ve kilit ekranında görünür. Settings → Foküs'tan kapatılırsa ya da gizli görünüm açıksa eski nötr metin gelir.
 - Hap modunda ovülasyon ve doğurgan günler gösterilmez (kombine haplarda aynı şekilde geçerli değil); ara/placebo günleri "withdrawal bleed" olarak görünür.
 - Takvim paylaşımı açıkken tahmini tarihler (nötr başlıklarla) sunucuda şifresiz durur.
 - Libya Arapçası metinleri Claude yazdı, ana dili Libya Arapçası olan biri kontrol etmedi. En az emin olduğum kelimeler `src/i18n/ar.ts` başında listeli ve satırlarda `// ?` ile işaretli.

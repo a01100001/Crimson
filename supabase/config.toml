@@ -2,6 +2,9 @@
 [functions.send-push]
 verify_jwt = true
 
+[functions.fokus-chat]
+verify_jwt = true
+
 [functions.calendar-feed]
 verify_jwt = false # calendar apps cannot send a login; the feed uses its own secret token
 

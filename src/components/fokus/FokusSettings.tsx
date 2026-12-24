@@ -1,6 +1,7 @@
 'use client';
 import { fmt } from '@/i18n';
 import { FOKUS_PREFS, type FokusPrefs } from '@/lib/types';
+import { aiPossible } from '@/lib/fokusAi';
 import { useApp } from '../AppContext';
 
 /** Her switches for him. */
@@ -9,7 +10,7 @@ export function FokusSettings() {
   const p: FokusPrefs = { ...FOKUS_PREFS, ...prefs.fokus };
   const set = (x: Partial<FokusPrefs>) => void savePrefs({ fokus: { ...p, ...x } });
   const cloud = meta.mode === 'cloud';
-  const row = (k: 'hello' | 'pillVoice' | 'shareHot', title: string, sub?: string) => (
+  const row = (k: 'hello' | 'pillVoice' | 'shareHot' | 'ai', title: string, sub?: string) => (
     <label className="toggle">
       <span className="stack" style={{ gap: 2 }}>
         <span>{title}</span>
@@ -31,6 +32,7 @@ export function FokusSettings() {
       {cloud && row('hello', s.fokus.setHello, s.fokus.setHelloSub)}
       {cloud && prefs.pill?.enabled && row('pillVoice', s.fokus.setPillVoice, s.fokus.setPillVoiceSub)}
       {row('shareHot', fmt(s.fokus.setShareHot, { him: prefs.hisName || 'Ata' }))}
+      {cloud && aiPossible() && row('ai', s.fokus.setAi, s.fokus.setAiSub)}
     </div>
   );
 }

@@ -111,3 +111,25 @@ do $$ begin
   assert (select count(*) from public.reminders) = 0, 'partner cannot read her reminders';
 end $$;
 reset role;
+
+-- ---- Foküs: new record kinds, hellos are per person, the AI counter is server-only
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into public.records (couple_id, id, kind, iv, ct) values (public.my_couple(), repeat('f', 32), 'fokusState', 'iv', 'ct');
+insert into public.fokus_nudges (due_at) values (now() + interval '1 hour');
+do $$ begin
+  perform pg_temp.expect_error($q$ insert into public.records (couple_id, id, kind, iv, ct) values (public.my_couple(), repeat('d', 32), 'nonsense', 'iv', 'ct') $q$, 'unknown kinds are still refused');
+  perform pg_temp.expect_error($q$ insert into public.fokus_nudges (user_id, due_at) values ('bbbbbbbb-0000-0000-0000-000000000002', now()) $q$, 'cannot plan a hello for someone else');
+  perform pg_temp.expect_error($q$ select public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 100) $q$, 'the counter is not hers to call');
+  perform pg_temp.expect_error($q$ select * from public.fokus_ai_use $q$, 'the counter is not readable');
+end $$;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+do $$ begin
+  assert (select count(*) from public.fokus_nudges) = 0, 'partner cannot see when he visits';
+end $$;
+reset role;
+do $$ begin
+  assert public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 2), 'first use';
+  assert public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 2), 'second use';
+  assert not public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 2), 'third is over the limit';
+end $$;

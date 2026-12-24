@@ -656,7 +656,9 @@ export const en = {
     setPillVoice: 'He says when it’s pill time',
     setPillVoiceSub: 'The lock screen then says that it’s pill time. Turn it off for the neutral text.',
     setShareHot: '{him} can see it in the calendar when I log “Hot”',
-    setSong: 'Our song',
+    setAi: 'Let an AI answer when he has no line',
+    setAiSub: 'What you type in his chat then goes to an outside AI service, a few messages at a time. Your logs, moods and pill never do.',
+    aiMark: 'Answered by an AI',
     // his side
     hisTitle: 'Foküs, behind the scenes',
     hisSub: '{her} doesn’t see this part. What you write here shows up as his.',

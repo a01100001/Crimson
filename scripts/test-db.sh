@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the migration against a throwaway local PostgreSQL with a minimal
+# Runs the migrations against a throwaway local PostgreSQL with a minimal
 # stand-in for Supabase's auth schema and roles, then runs tests/db.sql.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,6 +19,8 @@ trap cleanup EXIT
 "${RUN[@]}" "$PGBIN/pg_ctl" -D "$DATA/db" -o "-p $PORT -k $SOCK -c listen_addresses=''" -w start >/dev/null
 PSQL=(psql -h "$SOCK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -f "$ROOT/tests/db-supabase-stub.sql"
-"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261223000000_init.sql"
+for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f"; done
+# the Foküs migration must be safe to run again
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261224000000_fokus.sql" 2>/dev/null
 "${PSQL[@]}" -o /dev/null -f "$ROOT/tests/db.sql"
 echo "DB tests passed"

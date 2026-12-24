@@ -8,7 +8,9 @@ import { getLock } from '@/lib/lock';
 import { registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
-import type { ThemeId } from '@/lib/types';
+import { planHellos, storyUntil } from '@/lib/fokusSync';
+import { FOKUS_PREFS, type ThemeId } from '@/lib/types';
+import { loadFokus } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
 import { Nav } from './Chrome';
@@ -29,6 +31,7 @@ type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { 
 
 function Screens() {
   const { tab, lang, theme, vault, meta, pred, s, prefs } = useApp();
+  const { hello, pillVoice } = { ...FOKUS_PREFS, ...prefs.fokus };
   // Pill reminders: refresh the server's pill-free days once a day.
   useEffect(() => {
     if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
@@ -40,12 +43,28 @@ function Screens() {
       const m = document.cookie.match(/(?:^|; )dg=([^;]+)/);
       const dg = m && isDisguise(m[1]) ? m[1] : 'none';
       const d = DISGUISES[dg];
-      void writeSwConfig({ name: d.name, icon: `/icons/${d.icon === 'theme' ? theme.id : d.icon}-192.png`, texts: s.push });
+      const base = { name: d.name, icon: `/icons/${d.icon === 'theme' ? theme.id : d.icon}-192.png`, texts: s.push };
+      // His lines reach the lock screen only if she wants them there, and never
+      // while the app is dressed up as something else.
+      if (dg !== 'none' || meta.role !== 'tracker' || (!hello && !pillVoice)) return void writeSwConfig(base);
+      void loadFokus().then((f) => {
+        const say = (k: string, on: boolean) => (on ? (f.lines[k] ?? []).filter((t) => !/\{/.test(t)) : []);
+        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil() });
+      }).catch(() => writeSwConfig(base));
     };
     update();
     window.addEventListener('dongu:disguise', update);
-    return () => window.removeEventListener('dongu:disguise', update);
-  }, [lang, theme.id, s.push]);
+    window.addEventListener('fokus:sw', update);
+    return () => {
+      window.removeEventListener('dongu:disguise', update);
+      window.removeEventListener('fokus:sw', update);
+    };
+  }, [lang, theme.id, s.push, meta.role, hello, pillVoice]);
+
+  useEffect(() => {
+    if (meta.mode !== 'cloud' || meta.role !== 'tracker') return;
+    void planHellos(hello, prefs.pill?.enabled ? prefs.pill.time : undefined).catch(() => undefined);
+  }, [meta, hello, prefs.pill]);
 
   // Calendar sharing: republish predicted days when the prediction moves.
   const published = useRef('');

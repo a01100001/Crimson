@@ -4,7 +4,8 @@ import { burst, haptic } from '@/lib/fx';
 import { dateLong, fmt } from '@/i18n';
 import { applyFlow } from '@/lib/cycle';
 import { FLOWS, MOODS, MUCUS, SYMPTOMS } from '@/lib/content';
-import type { DailyLog } from '@/lib/types';
+import { planComfort } from '@/lib/fokusSync';
+import { FOKUS_PREFS, type DailyLog } from '@/lib/types';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { HotSheet } from '../fokus/HotSheet';
@@ -23,7 +24,7 @@ function Slider({ id, label, value, words, onChange }: { id: string; label: stri
 }
 
 export function LogScreen() {
-  const { s, logDate, today, logs, periods, vault, toast, go } = useApp();
+  const { s, logDate, today, logs, periods, vault, toast, go, prefs } = useApp();
   const existing = logs.find((l) => l.date === logDate);
   const [log, setLog] = useState<DailyLog>(() => existing ?? { date: logDate, cramp: 0, energy: 2, sleep: 2 });
   const [saved, setSaved] = useState(false);
@@ -58,7 +59,11 @@ export function LogScreen() {
     burst(saveBtn.current, 'confetti', 18);
     haptic('success');
     toast(s.log.saved);
-    if (logDate === today) cue('log');
+    if (logDate === today) {
+      cue('log');
+      const rough = (clean.moods ?? []).some((k) => ['aglamakli', 'hassas', 'kaygi', 'lonely', 'overwhelmed'].includes(k));
+      if (rough && vault.online && { ...FOKUS_PREFS, ...prefs.fokus }.hello) void planComfort();
+    }
   };
 
   return (

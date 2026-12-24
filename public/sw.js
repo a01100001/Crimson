@@ -45,8 +45,15 @@ self.addEventListener('fetch', (event) => {
 const DEFAULT_CFG = {
   name: 'Döngü',
   icon: '/icons/ay-192.png',
-  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new' },
+  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new', pill: 'Pill time', fokus: 'Psst. Got a minute?' },
+  // Lines Foküs may use on this phone. Empty = he stays out of it.
+  pillLines: [],
+  nudgeLines: [],
+  helloLines: [],
+  storyLines: [],
+  storyUntil: 0,
 };
+const oneOf = (a) => (Array.isArray(a) && a.length ? String(a[Math.floor(Math.random() * a.length)]).slice(0, 180) : '');
 
 async function config() {
   try {
@@ -65,23 +72,40 @@ self.addEventListener('push', (event) => {
         data = event.data ? event.data.json() : {};
       } catch (e) {}
       const cfg = await config();
-      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes'];
+      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes', 'fokus'];
       const k = kinds.includes(data.k) ? data.k : 'signal';
       // Body text is always neutral: no health words ever reach the lock screen.
       const body = k === 'reminder' && typeof data.l === 'string' && data.l ? data.l.slice(0, 80) : cfg.texts[k] || DEFAULT_CFG.texts[k];
+      let title = cfg.name;
+      let text = body;
+      if (k === 'reminder' && data.p) {
+        // Her choice in Settings: he says plainly that it is pill time.
+        const line = oneOf(data.p === 'nudge' ? cfg.nudgeLines : cfg.pillLines);
+        if (/pill/i.test(line)) {
+          title = cfg.texts.pill || DEFAULT_CFG.texts.pill;
+          text = line;
+        }
+      }
+      if (k === 'fokus') {
+        const line = oneOf(cfg.storyUntil > Date.now() ? cfg.storyLines : cfg.helloLines);
+        if (line) {
+          title = 'Foküs';
+          text = line;
+        }
+      }
       const opts = {
-        body,
+        body: text,
         icon: cfg.icon,
         badge: '/icons/badge-96.png',
-        tag: k,
+        tag: data.p ? 'pill' : k,
         renotify: true,
-        data: { url: k === 'reminder' ? '/' : '/?tab=us' },
+        data: { url: k === 'reminder' ? '/' : k === 'fokus' ? '/?tab=fokus' : '/?tab=us' },
       };
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];
         opts.requireInteraction = true;
       }
-      await self.registration.showNotification(cfg.name, opts);
+      await self.registration.showNotification(title, opts);
     })(),
   );
 });

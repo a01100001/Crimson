@@ -1,7 +1,7 @@
 // Called every 15 minutes by pg_cron (see supabase/cron.sql) with x-cron-secret.
 // Sends due reminders as discreet pushes.
 import { adminClient, json, sendAll } from '../_shared/env.ts';
-import { isDue, type EventRow, type ReminderRow } from '../_shared/logic.ts';
+import { HELLO_LATE_MS, isDue, reminderPayload, type EventRow, type ReminderRow } from '../_shared/logic.ts';
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get('CRON_SECRET');
@@ -37,8 +37,30 @@ Deno.serve(async (req) => {
     }
     if (!targets.length) continue;
     const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').in('user_id', targets);
-    sent += await sendAll(admin, subs ?? [], { k: 'reminder', l: r.label });
+    sent += await sendAll(admin, subs ?? [], reminderPayload(r.kind, r.label));
     await admin.from('reminders').update({ last_sent_on: localDate }).eq('id', r.id);
+  }
+
+  // Foküs saying hello. Kept apart and last: whatever goes wrong here, the
+  // pill reminders above have already gone out.
+  try {
+    const { data: due } = await admin
+      .from('fokus_nudges')
+      .select('id, user_id')
+      .is('sent_at', null)
+      .lte('due_at', now.toISOString())
+      .gte('due_at', new Date(now.getTime() - HELLO_LATE_MS).toISOString());
+    const said = new Set<string>();
+    for (const n of due ?? []) {
+      await admin.from('fokus_nudges').update({ sent_at: now.toISOString() }).eq('id', n.id);
+      if (said.has(n.user_id)) continue; // one hello at a time
+      said.add(n.user_id);
+      const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', n.user_id);
+      sent += await sendAll(admin, subs ?? [], { k: 'fokus' });
+    }
+    await admin.from('fokus_nudges').delete().lt('due_at', new Date(now.getTime() - 7 * 86_400_000).toISOString());
+  } catch (e) {
+    console.error('hello failed', (e as Error).message);
   }
   return json({ sent });
 });

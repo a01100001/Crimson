@@ -1,13 +1,23 @@
 // Pure helpers used by the edge functions (and unit-tested in Node).
 
-export type PushKind = 'signal' | 'gift' | 'sos' | 'claim' | 'reminder' | 'jokes';
+export type PushKind = 'signal' | 'gift' | 'sos' | 'claim' | 'reminder' | 'jokes' | 'fokus';
 export const PARTNER_PUSH_KINDS: PushKind[] = ['signal', 'gift', 'sos', 'claim', 'jokes'];
 
 /** What travels through the push service. Deliberately contains no health data. */
 export interface PushPayload {
   k: PushKind;
   l?: string; // neutral label chosen by the user, e.g. "Küçük bir hatırlatma"
+  /** her own pill reminder: her phone may show that it is pill time, if she wants that */
+  p?: 'pill' | 'nudge';
 }
+
+/** What a reminder carries. The heads-up to the partner stays unmarked. */
+export function reminderPayload(kind: ReminderKind, label: string): PushPayload {
+  return { k: 'reminder', l: label, ...(kind === 'pill' ? { p: 'pill' as const } : kind === 'pill_nudge' ? { p: 'nudge' as const } : {}) };
+}
+
+/** A hello that is more than two hours late is not worth sending. */
+export const HELLO_LATE_MS = 2 * 3_600_000;
 
 export type ReminderKind = 'daily' | 'period_soon' | 'pms_soon' | 'pill' | 'pill_nudge' | 'pill_partner';
 export interface ReminderRow {

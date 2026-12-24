@@ -32,29 +32,29 @@ export function answer(raw: string, him: string): Answer {
     return { serious: true, text: "This isn't one for a toy, and it isn't your fault. If you're in danger now, call 112 or your local emergency number. If you can, get to somebody you trust and tell them exactly what you told me." };
 
   // ---- her pill: the app's own page, never his opinion
-  if (has(t, /\bpill\b/, /\bcontracepti/, /\bblister\b/)) {
-    if (has(t, /\b(miss|missed|forgot|forget|late|two|double|threw up|vomit|sick|antibiotic|skip|stop|pregnan|safe|protected|switch|bleed)/))
-      return { serious: true, text: "That one's not for me to answer, and I won't guess. Open the missed-pill page: it shows what your own leaflet says. If you're not sure, a pharmacist will tell you in a minute.", acts: [{ label: 'Open Today', act: { go: 'today' } }, { label: 'Pill history', act: { go: 'pill' } }] };
-    if (has(t, /\b(history|report|doctor|export|pdf|month)/)) return { text: "It's all in the pill history: every day, every tap, and a report that you can print for your doctor.", acts: [{ label: 'Pill history', act: { go: 'pill' } }, { label: 'Doctor report', act: { go: 'report' } }] };
-    return { text: 'Your pack is on Today. Tap the pill for today once you’ve swallowed it. The real one, not the picture.', acts: [{ label: 'Open Today', act: { go: 'today' } }] };
+  if (has(t, /\bpills?\b/, /\bcontracepti/, /\bblisters?\b/, /\bbirth control\b/)) {
+    const risky = has(t, /\b(miss\w*|forgot\w*|forget|late|two|double|extra|mistake|wrong|threw up|vomit\w*|sick|antibiotics?|skip\w*|stop\w*|pregnan\w*|safe|protected|switch\w*|bleed\w*|side effects?|instead)\b/);
+    if (!risky && has(t, /\b(history|report|doctor|export|pdf|months?)\b/)) return { text: "It's all in the pill history: every day, every tap, and a report that you can print for your doctor.", acts: [{ label: 'Pill history', act: { go: 'pill' } }, { label: 'Doctor report', act: { go: 'report' } }] };
+    if (!risky && has(t, /\b(where|open|show|remind\w*|time|today|set up|settings?|log|mark|tap)\b/)) return { text: "Your pack is on Today. Tap today's pill once you've swallowed it. The real one, not the picture.", acts: [{ label: 'Open Today', act: { go: 'today' } }, { label: 'Open Settings', act: { go: 'settings' } }] };
+    return { serious: true, text: "That one's not for me to answer, and I won't guess. Open the missed-pill page: it shows what your own leaflet says. If you're not sure, a pharmacist will tell you in a minute.", acts: [{ label: 'Open Today', act: { go: 'today' } }, { label: 'Pill history', act: { go: 'pill' } }] };
   }
   if (has(t, /\bpregnan/, /\bmiscarr/, /\bchest pain\b/, /\bfaint/, /\bcan'?t breathe\b/, /\bfever\b/, /\blump\b/, /\bovulat\w* pain\b/, /\bheavy bleeding\b/, /\b(what|which) (medicine|painkiller|dose)\b/, /\bibuprofen|paracetamol|antidepress/))
     return { serious: true, text: "That's a question for a doctor or a pharmacist, not for a fox. If it's strong, sudden or frightening, ring one now. What I can do is keep a note of it for you in today's log.", acts: [{ label: "Write it in today's log", act: { go: 'log' } }] };
 
   // ---- the app
   if (has(t, /\bhow (do|can) i\b/, /\bwhere('s| is| are| can| do)\b/, /\bhelp\b/, /\bshow me\b/, /\bopen\b/, /\bsettings?\b/, /\bwhat can you do\b/, /\bnotification/, /\breminder/)) {
-    if (has(t, /\b(theme|colou?r|dark|light)\b/)) return { text: "Top of every screen, there's a button with a dot and the theme's name. Moonlight, Sage or Candy. I look good in all three." };
-    if (has(t, /\b(period|bleed\w*) (start|end|began|over)|\b(start|end) (my |of my )?period\b/)) return { text: 'Tap the day in Calendar and mark the start or the end. Got it wrong? Same place, same tap.', acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
-    if (has(t, /\b(log|write|note|symptom|mood)\b/)) return { text: 'Log is the page with the drops and the moods. Tick what fits, leave what does not, save.', acts: [{ label: 'Open Log', act: { go: 'log' } }] };
-    if (has(t, /\b(calendar|next period|when)\b/)) return { text: "Calendar shows what's coming as a guess and what's been as a fact. Don't mix them up. I did, once, with a wedding.", acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
-    if (has(t, /\b(kiss|reward|owe|voucher|photo|picture)\b/)) return { text: `Us is where you send kisses until ${him}'s all coloured in. Then he owes you something. It's a good system. I'd have invented it.`, acts: [{ label: 'Open Us', act: { go: 'us' } }] };
-    if (has(t, /\b(notification|reminder|quiet|mute|sound|peek|stop (coming|popping))\b/)) return { text: 'Settings. You can choose how often I stick my head in, what I may say on your lock screen, and the sounds. I won’t sulk. Much.', acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
-    if (has(t, /\b(lock|pin|face|password|privacy|private|who can see)\b/)) return { text: "Settings has the lock. And everything you write is scrambled on your phone before it goes anywhere. Only your two phones can read it. I can read it too, but I'm in on it.", acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
-    if (has(t, /\bwhat can you do\b|\bhelp\b/)) return { text: "I can find things in the app, tell you what happened to me, eat what you give me and sit with you when it's a bad day. I'm also a decent paperweight.", acts: [{ label: 'Tell me a story', act: { tale: true } }, { label: 'Feed him', act: { feed: true } }] };
+    if (has(t, /\b(themes?|colou?r|dark|light)\b/)) return { text: "Top of every screen, there's a button with a dot and the theme's name. Moonlight, Sage or Candy. I look good in all three." };
+    if (has(t, /\b(periods?|bleed\w*) (start|end|began|over)|\b(start|end) (my |of my )?period\b/)) return { text: 'Tap the day in Calendar and mark the start or the end. Got it wrong? Same place, same tap.', acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+    if (has(t, /\b(log|write|note|symptoms?|moods?)\b/)) return { text: 'Log is the page with the drops and the moods. Tick what fits, leave what does not, save.', acts: [{ label: 'Open Log', act: { go: 'log' } }] };
+    if (has(t, /\b(calendars?|next period|when)\b/)) return { text: "Calendar shows what's coming as a guess and what's been as a fact. Don't mix them up. I did, once, with a wedding.", acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+    if (has(t, /\b(kiss(?:es)?|rewards?|owe|vouchers?|photos?|pictures?)\b/)) return { text: `Us is where you send kisses until ${him}'s all coloured in. Then he owes you something. It's a good system. I'd have invented it.`, acts: [{ label: 'Open Us', act: { go: 'us' } }] };
+    if (has(t, /\b(notifications?|reminders?|quiet|mute|sounds?|peeks?|stop (coming|popping))\b/)) return { text: 'Settings. You can choose how often I stick my head in, what I may say on your lock screen, and the sounds. I won’t sulk. Much.', acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
+    if (has(t, /\b(lock|pin|face|passwords?|privacy|private|who can see)\b/)) return { text: "Settings has the lock. And everything you write is scrambled on your phone before it goes anywhere. Only your two phones can read it. I can read it too, but I'm in on it.", acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
+    if (has(t, /\bwhat can you do\b|^ (please )?help( me)?[ !?]*$/)) return { text: "I can find things in the app, tell you what happened to me, eat what you give me and sit with you when it's a bad day. I'm also a decent paperweight.", acts: [{ label: 'Tell me a story', act: { tale: true } }, { label: 'Feed him', act: { feed: true } }] };
   }
 
   // ---- things he can do
-  if (has(t, /\b(story|stories|memory|memories|remember when|tell me (something|about))\b/, /\bwhat happened to you\b/)) return { key: 'push.story', acts: [{ label: 'Tell me', act: { tale: true } }] };
+  if (has(t, /\b(story|stories|memory|memories|remember when|tell me something)\b/, /\bwhat happened to you\b/)) return { key: 'push.story', acts: [{ label: 'Tell me', act: { tale: true } }] };
   if (has(t, /\b(sing|song|hum|music)\b/)) return { text: "I don't sing. I hum. It's like singing with the door closed.", acts: [{ label: 'Hum, then', act: { hum: true } }] };
   if (has(t, /\b(eat|hungry|snack|feed)\b/) && has(t, /\byou\b/)) return { key: 'hungry', acts: [{ label: 'Feed him', act: { feed: true } }] };
 
