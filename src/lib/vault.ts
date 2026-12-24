@@ -4,6 +4,8 @@
 // last-write-wins on the server's updated_at.
 
 import { open, randomId, seal, stableId, type Keys } from './crypto';
+import { todayLocal } from './dates';
+import { veil } from './letters';
 import { LATER_KINDS, type RecordKind, type RecordMap } from './types';
 
 export interface Row {
@@ -116,6 +118,9 @@ export class Vault {
     }
     const current = this.cache.get(row.id);
     if (current && current.updatedAt > row.updated_at) return false;
+    // What was written here and is still waiting to go out is newer, whatever the
+    // two clocks say: it is about to be stored on top of this one anyway.
+    if (persist && current && ((await this.kv.get<string[]>(OUTBOX)) ?? []).includes(row.id)) return false;
     if (persist) await this.kv.set(REC + row.id, row);
     if (row.deleted) {
       this.cache.delete(row.id);
@@ -183,6 +188,11 @@ export class Vault {
     const box = (await this.kv.get<string[]>(OUTBOX)) ?? [];
     if (!box.includes(id)) box.push(id);
     await this.kv.set(OUTBOX, box);
+  }
+
+  /** Is this one still only on this phone? */
+  async waiting(id: string): Promise<boolean> {
+    return !!this.remote && ((await this.kv.get<string[]>(OUTBOX)) ?? []).includes(id);
   }
 
   async pending(): Promise<number> {
@@ -290,7 +300,7 @@ export class Vault {
   /** Plain JSON export of the decrypted data, for her own backup. */
   async exportPlain() {
     const out: Record<string, unknown[]> = {};
-    for (const [id, v] of this.cache) (out[v.kind] ??= []).push({ id, ...(v.data as object) });
+    for (const [id, v] of this.cache) (out[v.kind] ??= []).push({ id, ...(v.kind === 'fokusGift' ? veil(v.data as RecordMap['fokusGift'], this, todayLocal()) : (v.data as object)) });
     for (const k of await this.kv.keys()) {
       const id = k.slice(REC.length);
       if (!k.startsWith(REC) || !isPhoto(id)) continue;
