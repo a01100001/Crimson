@@ -110,7 +110,7 @@ function Reminders() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const label = { period_soon: s.settings.remPeriod, pms_soon: s.settings.remPms, daily: s.settings.remDaily };
+  const label = { period_soon: meta.role === 'tracker' ? s.settings.remPeriod : s.partnerWords.remPeriod, pms_soon: meta.role === 'tracker' ? s.settings.remPms : s.partnerWords.remPms, daily: s.settings.remDaily };
   const update = (i: number, p: Partial<RemRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   return (

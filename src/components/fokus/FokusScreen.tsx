@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import '@/fokus/teller.css';
 import { fmt } from '@/i18n';
 import { factFor, lineId, subjects } from '@/fokus/brain';
-import { answer, type Act } from '@/fokus/chat';
+import { answer, answerHim, type Act } from '@/fokus/chat';
 import { oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
@@ -270,7 +270,7 @@ export function FokusScreen({ first }: { first?: string }) {
     const t = draft.trim();
     if (!t) return;
     setDraft('');
-    const a = answer(t, names.him);
+    const a = her ? answer(t, names.him) : answerHim(t, names.him, names.her === 'old friend' ? 'Rima' : names.her);
     const nothing = !a.text && a.key === 'chat.unknown';
     if (nothing && her && f.fokus.ai && aiPossible()) {
       const turns = [...msgs, { me: true, text: t }].map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text }));

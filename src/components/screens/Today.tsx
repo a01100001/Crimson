@@ -34,12 +34,14 @@ export function Today() {
   const hello = fmt(s.today[greeting(new Date().getHours())], { hitap: name || '' }).replace(' ,', ',').replace(' .', '.');
 
   const big = pred.cycleDay ? fmt(s.ring.big, { n: pred.cycleDay }) : '–';
+  const him = s.partnerWords;
+  const subNone = isTracker ? s.ring.subNone : him.ringNone;
   const sub = !pred.hasData
-    ? s.ring.subNone
+    ? subNone
     : pred.phase === 'late'
       ? s.ring.subLate
       : pred.daysUntilNext === undefined
-        ? s.ring.subNone
+        ? subNone
         : pred.daysUntilNext <= 0
           ? s.ring.subToday
           : pred.daysUntilNext === 1
@@ -88,7 +90,9 @@ export function Today() {
     app.toast(s.common.saved);
   };
 
+  // The tips talk to her, so his phone shows them as what she is being told.
   const tips = s.tips[key];
+  const tipsTitle = isTracker ? s.today.tipsTitle : him.tipsTitle;
 
   return (
     <main className="screen">
@@ -145,7 +149,7 @@ export function Today() {
             {inPms ? s.today.pmsCardTitleNow : fmt(s.today.pmsCardTitle, { n: Math.max(1, diffDays(today, pred.pms.start)) })}
           </span>
           <span className="card-body">{isTracker ? s.today.pmsCardBody : s.partnerHints.luteal}</span>
-          {pred.pmsLearnt && <span className="small" style={{ color: 'inherit', opacity: 0.8 }}>{s.today.pmsLearnt}</span>}
+          {pred.pmsLearnt && <span className="small" style={{ color: 'inherit', opacity: 0.8 }}>{isTracker ? s.today.pmsLearnt : him.pmsLearnt}</span>}
         </div>
       )}
       {!pill && pred.hasData && !isTracker && !['menstrual', 'late'].includes(pred.phase) && !inPms && (
@@ -153,7 +157,7 @@ export function Today() {
       )}
       {!pill && pred.irregular && pred.nextWindow && pred.nextStart && (
         <p className="sub">
-          {s.today.irregular} {fmt(s.today.window, { start: dateShort(s, pred.nextStart), from: dateShort(s, pred.nextWindow.start), to: dateShort(s, pred.nextWindow.end) })}
+          {isTracker ? s.today.irregular : him.irregular} {fmt(s.today.window, { start: dateShort(s, pred.nextStart), from: dateShort(s, pred.nextWindow.start), to: dateShort(s, pred.nextWindow.end) })}
         </p>
       )}
 
@@ -218,12 +222,12 @@ export function Today() {
         </div>
       )}
 
-      <section className="stack" aria-label={s.today.tipsTitle}>
-        <span className="label">{s.today.tipsTitle}</span>
+      {(isTracker || pill || pred.hasData) && <section className="stack" aria-label={tipsTitle}>
+        <span className="label">{tipsTitle}</span>
         <div className="list-item"><span className="grow card-body"><b>{s.today.tipFood}.</b> {tips.food}</span></div>
         <div className="list-item"><span className="grow card-body"><b>{s.today.tipMove}.</b> {tips.move}</span></div>
         <div className="list-item"><span className="grow card-body"><b>{s.today.tipRest}.</b> {tips.rest}</span></div>
-      </section>
+      </section>}
 
       {insights.length > 0 && (
         <section className="stack" aria-label={s.today.insightsTitle}>

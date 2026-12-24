@@ -109,3 +109,28 @@ export function answer(raw: string, him: string): Answer {
   for (const [r, k] of F) if (r.test(t)) return k === 'mood.hot' ? { key: k, acts: [{ label: 'I need a minute', act: { hot: true } }] } : { key: k };
   return { key: 'chat.unknown', acts: [{ label: 'Tell me a story', act: { tale: true } }] };
 }
+
+/**
+ * The same conversation on Ata's phone. Her pill and her log are not his, and
+ * the help that names him as the one to run to must not send him to himself.
+ */
+export function answerHim(raw: string, him: string, her: string): Answer {
+  const a = answer(raw, him);
+  const go = (t: Tab) => !!a.acts?.some((x) => x.act.go === t);
+  if (a.acts?.some((x) => x.act.sos))
+    return {
+      serious: true,
+      text: `I'm not going to joke about this. I'm glad you said it. Are you thinking about ending your life right now? If you might act on it, call 112 now, or the emergency number where you are. Please don't be alone with this: go to ${her}, or ring her, and say it exactly as you said it to me. I'm a toy, and you deserve a real person tonight.`,
+    };
+  if (go('pill') || go('report') || /\byour pack\b/i.test(a.text ?? ''))
+    return a.serious
+      ? { serious: true, text: `That one's not for me to answer, and I won't guess. ${her}'s own leaflet says what to do, and it's on her phone. If she's not sure, a pharmacist will tell her in a minute.` }
+      : { text: `The pack is ${her}'s, and it lives on her phone. What she shares with you is on Today.`, acts: [{ label: 'Open Today', act: { go: 'today' } }] };
+  if (go('log'))
+    return a.serious
+      ? { serious: true, text: "That's a question for a doctor or a pharmacist, not for a fox. If it's strong, sudden or frightening, ring one now." }
+      : { text: `Writing the day down is ${her}'s department. What she's written is in Calendar.`, acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+  if (/mark the start or the end/.test(a.text ?? '')) return { text: `Only ${her} can mark that, on her own phone. You can look at it in Calendar.`, acts: a.acts };
+  if (go('us')) return { text: `Us is where ${her}'s kisses land. When she's coloured you in, you owe her something. I helped with the maths.`, acts: a.acts };
+  return a;
+}

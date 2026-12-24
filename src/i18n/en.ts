@@ -142,6 +142,38 @@ export const en = {
     pillBreak: 'Pill-free days: a withdrawal bleed is expected. Hot water bottle, snacks, zero commentary.',
   },
 
+  // What his phone says where hers talks to her about her own cycle.
+  partnerWords: {
+    ringNone: 'Nothing from her yet',
+    irregular: 'Her cycles vary, so these are ranges. Anyone promising you the exact day is guessing.',
+    pmsLearnt: 'Learnt from her own logs.',
+    tipsTitle: 'What I’m telling her today',
+    remPeriod: 'Before her period',
+    remPms: 'Before her PMS',
+    outsideOn: 'She’s out today. This is the sky she’s dealing with:',
+    bulletin: {
+      menstrual: 'Bleeding inside, just not yours. Your job is blankets.',
+      follicular: 'Rising energy inside. She could conquer a small country today. Carry the flag.',
+      ovulation: 'Peak hormones inside. Wear the good shirt.',
+      luteal: 'Thunder inside. Visibility of patience: low. Agree first, listen second, breathe quietly.',
+      late: 'Inside: a mystery. Bring tea, not theories.',
+      unknown: 'Inside: classified. You don’t have the clearance.',
+      pillActive: 'Inside: steady, pharmaceutically speaking.',
+      pillBreak: 'Inside: scheduled red weather. Have the blanket ready.',
+    },
+    advice: {
+      rain: 'Rain {p}% likely. Take an umbrella, and hold it over her. Your half is the wet half.',
+      drizzle: 'Some drizzle around. A hood will do.',
+      wind: 'Wind {w} km/h. Whatever you’ve done to your hair, it was temporary.',
+      cold: '{t}°. Wear a proper coat. You’ll be giving her your scarf anyway.',
+      chilly: '{t}°. Bring a jacket. She’ll be wearing it by nine.',
+      hot: '{t}°. Light colours, and water. Grey T-shirts will tell everyone everything.',
+      uv: 'UV {uv}. Sunscreen. “I don’t burn” is what burnt men say.',
+      mild: '{t}° and calm. The weather is doing its part. Your turn.',
+      snow: 'Snow. Boots with grip. Fall over once and she’ll retell it for years.',
+    },
+  },
+
   pill: {
     title: 'Pill',
     setupTitle: 'On the pill?',
@@ -595,7 +627,7 @@ export const en = {
     modeCloud: 'Synced as {email}',
     reset: 'Remove everything from this phone',
     resetConfirm: 'Remove all data from this phone? Synced data stays on the other phone.',
-    privacy: 'Privacy: your cycle data is encrypted on this phone with your shared passphrase. The server stores only scrambled text. No ads, no trackers, no third parties.',
+    privacy: 'Privacy: everything you two write here is encrypted on this phone with your shared passphrase. The server stores only scrambled text. No ads, no trackers, no third parties.',
     medical: 'This app is not medical advice or contraception.',
     version: 'Version {v}',
   },

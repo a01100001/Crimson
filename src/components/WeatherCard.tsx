@@ -42,7 +42,9 @@ function SkyArt({ sky }: { sky: Sky }) {
 export type PhaseKey = keyof import('@/i18n').Strings['bulletin']['phase'];
 
 export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseKey; outside?: boolean; onToggleOutside?: () => void }) {
-  const { s, lang } = useApp();
+  const { s, lang, meta } = useApp();
+  // The usual lines are written to her; his phone has its own set.
+  const words = meta.role === 'tracker' ? { bulletin: s.bulletin.phase, advice: s.weather.advice, outsideOn: s.weather.outsideOn } : s.partnerWords;
   const [city, setCityState] = useState<City | undefined>(undefined);
   const [w, setW] = useState<Weather | undefined>();
   const [err, setErr] = useState<string | undefined>();
@@ -138,7 +140,7 @@ export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseK
         <div className="stack grow" style={{ gap: 4 }}>
           <span className="card-title">{s.bulletin.title}</span>
           <span className="card-body">
-            {s.bulletin.sky[sky]} {s.bulletin.phase[phase]}
+            {s.bulletin.sky[sky]} {words.bulletin[phase]}
           </span>
         </div>
         <SkyArt sky={sky} />
@@ -152,10 +154,10 @@ export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseK
         {fmt(s.weather.now, { temp: Math.round(w.temp), min: Math.round(w.min), max: Math.round(w.max) })} · {fmt(s.weather.rain, { p: Math.round(w.rain) })} ·{' '}
         {fmt(s.weather.wind, { w: Math.round(w.wind) })}
       </span>
-      {outside && <span className="card-body" style={{ fontWeight: 700 }}>{s.weather.outsideOn}</span>}
+      {outside && <span className="card-body" style={{ fontWeight: 700 }}>{words.outsideOn}</span>}
       <ul className="card-body" style={{ margin: '4px 0 0', paddingInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {tips.map((t) => (
-          <li key={t.key}>{fmt(s.weather.advice[t.key], t.vars)}</li>
+          <li key={t.key}>{fmt(words.advice[t.key], t.vars)}</li>
         ))}
       </ul>
       {onToggleOutside && (
