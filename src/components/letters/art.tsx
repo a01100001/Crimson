@@ -193,7 +193,7 @@ export function Ground({ phase, g, day, notes, knock = 0 }: { phase: GroundPhase
       {season === 'summer' && SPOTS.map(([x, y]) => <path key={x} d={`M${x - 4} ${y}q1-8 3-10M${x} ${y}v-11M${x + 4} ${y}q-1-7-3-9`} stroke="#5f9a55" strokeWidth="1.600" fill="none" strokeLinecap="round" />)}
       {season === 'autumn' && SPOTS.map(([x, y], i) => <path key={x} d={`M${x} ${y - 7}q6 3 0 8q-6-5 0-8`} fill={['#d9793a', '#c9542f', '#e0a63c'][i % 3]} transform={`rotate(${i * 50} ${x} ${y - 3})`} />)}
 
-      {!deep && <g className="gr-hole"><ellipse cx="170" cy="152" rx="62" ry="9" fill="var(--gr-hole)" /><path d="M108 152C98 196 104 236 172 236S246 196 232 152Z" fill="var(--gr-hole)" /></g>}
+      {!deep && <g className="gr-hole"><ellipse cx="170" cy="157" rx="62" ry="5" fill="var(--gr-hole)" /><path d="M108 153C98 196 104 236 172 236S246 196 232 154Z" fill="var(--gr-hole)" /></g>}
       {deep && <ellipse cx="170" cy="207" rx="62" ry="27" fill="var(--gr-hole)" fillOpacity="0.75" className="gr-chamber" />}
       {(phase === 'ready' || phase === 'rising') && <circle cx="170" cy="204" r="70" fill={`url(#${id}l)`} className="gr-glow" />}
       {phase === 'rising' && <path d="M146 92L92-10H256L200 92Z" fill={`url(#${id}b)`} className="gr-beam" />}
