@@ -24,7 +24,7 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
   if (tales) parseTales(tales, names); // throws on a line that the stage can't read
   if (!Object.keys(names).length && !Object.keys(lines).length && !tales) throw new Error('pack');
   const days: Days = {};
-  for (const k of ['her', 'him', 'us'] as const) {
+  for (const k of ['her', 'him', 'us', 'heart'] as const) {
     const v = (j.days as Record<string, unknown> | undefined)?.[k];
     if (typeof v === 'string' && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) days[k] = v;
   }

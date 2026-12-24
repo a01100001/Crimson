@@ -7,15 +7,18 @@ import { addDays, diffDays, todayLocal, type ISODate } from '@/lib/dates';
 // A rough day may have one early, and some are kept for a day of their own.
 
 /** the couple's own days, 'MM-DD'; they come with the family file and never with the app */
-export type Days = Partial<Record<'her' | 'him' | 'us', string>>;
+export type Days = Partial<Record<'her' | 'him' | 'us' | 'heart', string>>;
 export const PER_WEEK = 2;
 const GAP = 3;
 /** a day of theirs may be a busy one, so its tale waits for two more */
 const GRACE = 2;
+const EVENING = 17;
 
 export interface Now {
   today: ISODate;
   days?: Days;
+  /** what the clock says; the one with the roses is for the evening */
+  hour?: number;
   /** they eat at the restaurant tonight */
   dinner?: boolean;
   /** it has been a hard day */
@@ -57,7 +60,9 @@ export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefi
   const special = tales.filter((t) => !state.told[t.id] && kept(t, n.days) && hasCome(t, n));
   // one of a kind is enough for one day
   const day = special.find((t) => !today.some((x) => x.t?.on === t.on));
-  if (day && told.length) return day;
+  if (day && told.length) return day.on === 'heart' && n.days?.heart === n.today.slice(5) && (n.hour ?? EVENING) < EVENING ? undefined : day;
+  // a day of theirs has one tale, and nothing after it
+  if (today.some((x) => x.t && kept(x.t, n.days))) return undefined;
   const pool = supply(tales, state, n.days);
   // when there is nothing else left, the ones about the restaurant are for any evening
   const list = pool.length ? pool : tales.filter((t) => !state.told[t.id] && t.on === 'dinner');

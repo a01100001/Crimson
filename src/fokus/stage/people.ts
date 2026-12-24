@@ -8,7 +8,7 @@ export interface Face {
   set(m: Mood): void;
   blink(k: number): void;
 }
-export type Mood = 'calm' | 'happy' | 'laugh' | 'sad' | 'cry' | 'cross' | 'scared' | 'shout' | 'sleep' | 'smug';
+export type Mood = 'calm' | 'happy' | 'laugh' | 'sad' | 'cry' | 'cross' | 'scared' | 'shout' | 'sleep' | 'smug' | 'tender';
 export interface Arm { up: THREE.Group; lo: THREE.Group; hand: THREE.Group; S: V; a: number; b: number; side: 1 | -1 }
 export interface Figure {
   g: THREE.Group;
@@ -188,7 +188,7 @@ export function face(h: G, o: { skin: string; brow?: string; iris?: string; bear
   const MOOD: Record<Mood, { m: string; lid: number; brow: [number, number]; look?: number; tears?: boolean }> = {
     calm: { m: 'smile', lid: 0.22, brow: [0, 0] }, happy: { m: 'grin', lid: 0.3, brow: [0.02, 0.1] }, laugh: { m: 'grin', lid: 0.82, brow: [0.035, 0.15] },
     sad: { m: 'frown', lid: 0.36, brow: [0.012, 0.42] }, cry: { m: 'yell', lid: 0.86, brow: [0.02, 0.5], tears: true }, cross: { m: 'frown', lid: 0.34, brow: [-0.03, -0.42] },
-    scared: { m: 'o', lid: 0.0, brow: [0.055, 0.3] }, shout: { m: 'yell', lid: 0.16, brow: [-0.018, -0.42] }, sleep: { m: 'flat', lid: 1, brow: [0, 0.1] }, smug: { m: 'smirk', lid: 0.46, brow: [0.012, -0.14] },
+    scared: { m: 'o', lid: 0.0, brow: [0.055, 0.3] }, shout: { m: 'yell', lid: 0.16, brow: [-0.018, -0.42] }, sleep: { m: 'flat', lid: 1, brow: [0, 0.1] }, smug: { m: 'smirk', lid: 0.46, brow: [0.012, -0.14] }, tender: { m: 'smile', lid: 0.94, brow: [0.03, 0.14] },
   };
   let mood = MOOD.calm;
   const browY = brows.map((b) => b.position.y);
@@ -340,6 +340,53 @@ function bangle(p: Figure, arm: 0 | 1, chain: string, iris: string) {
   put(e, SPH(), paint(chain, 'metal', 0.25), [0, 0, 0], [0.062, 0.062, 0.03]);
   put(e, SPH(), paint(iris, 'glaze', 0.1), [0, 0, 0.018], [0.047, 0.047, 0.024]);
   put(e, SPH(), paint('#120d12', 'glaze', 0.06), [0, 0, 0.034], [0.018, 0.018, 0.012]);
+}
+/** her. In a strawberry nightdress, unless it's an evening for something else */
+export function her(o?: Partial<Look>): Made {
+  const p = person({ cloth: '#f7ecd8', trim: '#e7c9b0', legs: '#f7ecd8', boots: '#d98a92', wide: 0.9, skin: '#dfa982', belt: null, ...o });
+  p.face = face(p.head, { skin: '#dfa982', brow: '#2b1a15', iris: '#5b3420', lash: true, cheeks: '#e07a70' });
+  const m = paint('#33211b', 'fuzz', 0.6); const m2 = paint('#452d23', 'fuzz', 0.6);
+  hairCap(p.head, '#33211b', [0.425, 0.44, 0.41]);
+  put(p.head, SPH(), m, [0, 0.1, -0.26], [0.5, 0.6, 0.24]);
+  for (let i = 0; i < 230; i++) { // curls, all of them
+    const k = i / 229; const a = i * 2.39996; const y = 0.78 - k * 1.2; const r = 0.4 + 0.2 * Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.62);
+    const x = Math.cos(a) * r; const z = Math.sin(a) * r * 0.8 - 0.08;
+    if (z > 0.1 && Math.abs(x) < 0.36 && y < 0.72) continue; // not in front of her face
+    put(p.head, SPH(), i % 3 ? m : m2, [x, y + 0.03 * Math.sin(i * 3), z], 0.072 + 0.018 * Math.sin(i * 7));
+  }
+  for (const q of [1, -1]) for (let k = 0; k < 22; k++) put(p.head, SPH(), k % 2 ? m : m2, [q * (0.43 + 0.07 * Math.sin(k * 2.1)), 0.58 - k * 0.046, 0.09 + 0.06 * Math.cos(k * 2.1)], 0.062 + 0.012 * Math.sin(k));
+  put(p.head, TOR(0.17), paint('#fff6ea', 'cloth'), [0, 0.6, -0.06], [0.45, 0.42, 0.5], [Math.PI / 2 - 0.78, 0, 0]);
+  for (const q of [1, -1]) put(p.head, SPH(), paint('#fff6ea', 'cloth'), [q * 0.11, 0.95, 0.24], [0.13, 0.055, 0.05], [0, 0, q * 0.5]);
+  if (!o) {
+  // strawberries, sewn onto whatever the nightdress is doing
+  p.g.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const berries: [THREE.Vector3, number][] = [];
+  for (let i = 0; i < 34; i++) { const a = i * 2.39996 + 1.3 * Math.sin(i * 12.9); const y = 0.5 + 0.36 * (1 + Math.sin(i * 78.2)); ray.set(new THREE.Vector3(Math.sin(a) * 3, y, Math.cos(a) * 3), new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))); const hit = ray.intersectObjects(p.top.children.filter((o) => o instanceof THREE.Mesh), false)[0]; if (hit) berries.push([p.top.worldToLocal(hit.point), a]); }
+  berries.forEach(([v, a], i) => put(p.top, SPH(), paint(i % 4 ? '#d9404f' : '#c9876a', 'cloth'), [v.x, v.y, v.z], [0.034, 0.04, 0.014], [0, a, 0]));
+  }
+  bangle(p, 0, '#e3b94a', '#7fb4d6');
+  return p;
+}
+/** ... and him, with the hoodie */
+export function him(o?: Partial<Look>): Made {
+  const p = person({ cloth: '#e9a524', trim: '#d18f17', legs: '#3b4352', boots: '#e9e4dc', skin: '#ecc0a0', tall: 1.06, wide: 1.06, belt: null, ...o });
+  p.face = face(p.head, { skin: '#ecc0a0', brow: '#4a3024', iris: '#7d9fb8', moustache: '#5a3c2c', nose: 1.2, cheeks: '#e08a72' });
+  const m = paint('#4a3024', 'fuzz', 0.7); const m2 = paint('#5c3e2e', 'fuzz', 0.7);
+  // a short beard, kept off his mouth
+  put(p.head, SPH(), m, [0, 0.075, 0.06], [0.265, 0.135, 0.27]);
+  for (const q of [1, -1]) { put(p.head, SPH(), m, [q * 0.225, 0.16, 0.11], [0.1, 0.13, 0.2], [0, q * 0.25, q * 0.35]); put(p.head, SPH(), m, [q * 0.325, 0.3, 0.02], [0.045, 0.14, 0.1], [0, 0, q * 0.06]); }
+  for (let i = 0; i < 46; i++) { const a = -1.25 + 2.5 * ((i * 0.618) % 1); const y = 0.16 - 0.19 * ((i * 0.37) % 1); const x = Math.sin(a) * 0.27; if (Math.abs(x) < 0.12 && y > 0.09) continue; put(p.head, SPH(), i % 2 ? m2 : m, [x, y, 0.055 + Math.cos(a) * 0.255], [0.045, 0.05, 0.035], [0, a, 0]); }
+  hairCap(p.head, '#4a3024', [0.4, 0.4, 0.39]);
+  for (let i = 0; i < 40; i++) { const k = i / 39; const a = i * 2.39996; const r = 0.36 * Math.sqrt(k); const x = Math.cos(a) * r; const z = Math.sin(a) * r * 0.9 + 0.02; put(p.head, SPH(), i % 3 ? m : m2, [x, 0.84 - r * r * 1.25 + 0.03 * Math.sin(i * 5), z], 0.085 + 0.02 * Math.sin(i * 3)); }
+  if (!o) {
+  put(p.top, TOR(0.42), paint('#e9a524', 'cloth'), [0, 1.3, -0.03], [0.24, 0.2, 0.2], [Math.PI / 2 + 0.25, 0, 0]);
+  put(p.top, SPH(), paint('#dc9a1d', 'cloth'), [0, 1.22, -0.26], [0.27, 0.2, 0.14]);
+  for (const q of [1, -1]) cyl(p.top, '#fff6ea', [q * 0.075, 1.1, 0.24], [0.011, 0.2, 0.011], [-0.12, 0, q * 0.06]);
+  put(p.top, SPH(), paint('#d18f17', 'cloth'), [0, 0.8, 0.22], [0.19, 0.1, 0.06]);
+  }
+  bangle(p, 1, '#cfd5dd', '#7a4426');
+  return p;
 }
 export const PEOPLE: Record<string, (i: number) => Made> = {
   knight: (i) => {
@@ -494,48 +541,9 @@ export const PEOPLE: Record<string, (i: number) => Made> = {
     return p;
   },
   /** two guests who always get the good table: her, with the hair */
-  curls: () => {
-    const p = person({ cloth: '#f7ecd8', trim: '#e7c9b0', legs: '#f7ecd8', boots: '#d98a92', wide: 0.9, skin: '#dfa982', belt: null });
-    p.face = face(p.head, { skin: '#dfa982', brow: '#2b1a15', iris: '#5b3420', lash: true, cheeks: '#e07a70' });
-    const m = paint('#33211b', 'fuzz', 0.6); const m2 = paint('#452d23', 'fuzz', 0.6);
-    hairCap(p.head, '#33211b', [0.425, 0.44, 0.41]);
-    put(p.head, SPH(), m, [0, 0.1, -0.26], [0.5, 0.6, 0.24]);
-    for (let i = 0; i < 230; i++) { // curls, all of them
-      const k = i / 229; const a = i * 2.39996; const y = 0.78 - k * 1.2; const r = 0.4 + 0.2 * Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.62);
-      const x = Math.cos(a) * r; const z = Math.sin(a) * r * 0.8 - 0.08;
-      if (z > 0.1 && Math.abs(x) < 0.36 && y < 0.72) continue; // not in front of her face
-      put(p.head, SPH(), i % 3 ? m : m2, [x, y + 0.03 * Math.sin(i * 3), z], 0.072 + 0.018 * Math.sin(i * 7));
-    }
-    for (const q of [1, -1]) for (let k = 0; k < 22; k++) put(p.head, SPH(), k % 2 ? m : m2, [q * (0.43 + 0.07 * Math.sin(k * 2.1)), 0.58 - k * 0.046, 0.09 + 0.06 * Math.cos(k * 2.1)], 0.062 + 0.012 * Math.sin(k));
-    put(p.head, TOR(0.17), paint('#fff6ea', 'cloth'), [0, 0.6, -0.06], [0.45, 0.42, 0.5], [Math.PI / 2 - 0.78, 0, 0]);
-    for (const q of [1, -1]) put(p.head, SPH(), paint('#fff6ea', 'cloth'), [q * 0.11, 0.95, 0.24], [0.13, 0.055, 0.05], [0, 0, q * 0.5]);
-    // strawberries, sewn onto whatever the nightdress is doing
-    p.g.updateMatrixWorld(true);
-    const ray = new THREE.Raycaster();
-    const berries: [THREE.Vector3, number][] = [];
-    for (let i = 0; i < 34; i++) { const a = i * 2.39996 + 1.3 * Math.sin(i * 12.9); const y = 0.5 + 0.36 * (1 + Math.sin(i * 78.2)); ray.set(new THREE.Vector3(Math.sin(a) * 3, y, Math.cos(a) * 3), new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))); const hit = ray.intersectObjects(p.top.children.filter((o) => o instanceof THREE.Mesh), false)[0]; if (hit) berries.push([p.top.worldToLocal(hit.point), a]); }
-    berries.forEach(([v, a], i) => put(p.top, SPH(), paint(i % 4 ? '#d9404f' : '#c9876a', 'cloth'), [v.x, v.y, v.z], [0.034, 0.04, 0.014], [0, a, 0]));
-    bangle(p, 0, '#e3b94a', '#7fb4d6');
-    return p;
-  },
-  /** ... and him, with the hoodie */
-  hoodie: () => {
-    const p = person({ cloth: '#e9a524', trim: '#d18f17', legs: '#3b4352', boots: '#e9e4dc', skin: '#ecc0a0', tall: 1.06, wide: 1.06, belt: null });
-    p.face = face(p.head, { skin: '#ecc0a0', brow: '#4a3024', iris: '#7d9fb8', moustache: '#5a3c2c', nose: 1.2, cheeks: '#e08a72' });
-    const m = paint('#4a3024', 'fuzz', 0.7); const m2 = paint('#5c3e2e', 'fuzz', 0.7);
-    // a short beard, kept off his mouth
-    put(p.head, SPH(), m, [0, 0.075, 0.06], [0.265, 0.135, 0.27]);
-    for (const q of [1, -1]) { put(p.head, SPH(), m, [q * 0.225, 0.16, 0.11], [0.1, 0.13, 0.2], [0, q * 0.25, q * 0.35]); put(p.head, SPH(), m, [q * 0.325, 0.3, 0.02], [0.045, 0.14, 0.1], [0, 0, q * 0.06]); }
-    for (let i = 0; i < 46; i++) { const a = -1.25 + 2.5 * ((i * 0.618) % 1); const y = 0.16 - 0.19 * ((i * 0.37) % 1); const x = Math.sin(a) * 0.27; if (Math.abs(x) < 0.12 && y > 0.09) continue; put(p.head, SPH(), i % 2 ? m2 : m, [x, y, 0.055 + Math.cos(a) * 0.255], [0.045, 0.05, 0.035], [0, a, 0]); }
-    hairCap(p.head, '#4a3024', [0.4, 0.4, 0.39]);
-    for (let i = 0; i < 40; i++) { const k = i / 39; const a = i * 2.39996; const r = 0.36 * Math.sqrt(k); const x = Math.cos(a) * r; const z = Math.sin(a) * r * 0.9 + 0.02; put(p.head, SPH(), i % 3 ? m : m2, [x, 0.84 - r * r * 1.25 + 0.03 * Math.sin(i * 5), z], 0.085 + 0.02 * Math.sin(i * 3)); }
-    put(p.top, TOR(0.42), paint('#e9a524', 'cloth'), [0, 1.3, -0.03], [0.24, 0.2, 0.2], [Math.PI / 2 + 0.25, 0, 0]);
-    put(p.top, SPH(), paint('#dc9a1d', 'cloth'), [0, 1.22, -0.26], [0.27, 0.2, 0.14]);
-    for (const q of [1, -1]) cyl(p.top, '#fff6ea', [q * 0.075, 1.1, 0.24], [0.011, 0.2, 0.011], [-0.12, 0, q * 0.06]);
-    put(p.top, SPH(), paint('#d18f17', 'cloth'), [0, 0.8, 0.22], [0.19, 0.1, 0.06]);
-    bangle(p, 1, '#cfd5dd', '#7a4426');
-    return p;
-  },
+  curls: () => her(),
+  hoodie: () => him(),
+
   troll: () => {
     const p = person({ cloth: '#6d5a40', trim: '#4a3a28', legs: '#93a878', boots: '#6d7f5c', skin: '#93a878', tall: 1.2, wide: 1.45, belly: 0.25, headScale: 1.3 });
     p.face = face(p.head, { skin: '#93a878', brow: '#3d4a30', iris: '#b8862f', nose: 2.1, cheeks: '#6f8a4c', ears: false });

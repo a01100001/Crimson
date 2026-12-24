@@ -1,21 +1,10 @@
 import * as THREE from 'three';
+import { letters } from './letters';
+import { DAYS, DAYS_WIDTH } from './props-days';
 import { CAPS, CONE4, CYL, FLAME, HALF, LATHE, RBOX, SPH, TOR, TUBE, box, cyl, geo, glow, group, many, paint, put, rnd, sph, type G, type V } from './paint';
 
 // Things for the later tales, and signs that can say something.
 
-const FONT: Record<string, string> = { // five by five
-  A: '0111010001111111000110001', B: '1111010001111101000111110', C: '0111110000100001000001111', D: '1111010001100011000111110', E: '1111110000111101000011111', F: '1111110000111101000010000', G: '0111110000100111000101111', H: '1000110001111111000110001', I: '1111100100001000010011111', J: '0011100010000101001001100', K: '1000110010111001001010001', L: '1000010000100001000011111', M: '1000111011101011000110001', N: '1000111001101011001110001', O: '0111010001100011000101110', P: '1111010001111101000010000', Q: '0111010001101011001001101', R: '1111010001111101001010001', S: '0111110000011100000111110', T: '1111100100001000010000100', U: '1000110001100011000101110', V: '1000110001100010101000100', W: '1000110001101011101110001', X: '1000101010001000101010001', Y: '1000101010001000010000100', Z: '1111100010001000100011111', '0': '0111010011101011100101110', '1': '0010001100001000010001110', '2': '1111000001011101000011111', '3': '1111000001011100000111110', '4': '1001010010111110001000010', '9': '0111010001011110000101110', '-': '0000000000111110000000000', '!': '0010000100001000000000100', '?': '1111000001001100000000100',
-};
-/** small wooden letters, x to the right, centred */
-export function letters(g: G, text: string, at: V, size: number, c: string) {
-  const rows = text.toUpperCase().split('_');
-  const m = paint(c, 'plain');
-  const q = group(g, at);
-  rows.forEach((row, r) => {
-    const w = row.length * 6 - 1;
-    [...row].forEach((ch, i) => { const f = FONT[ch]; if (!f) return; for (let k = 0; k < 25; k++) if (f[k] === '1') put(q, RBOX(1, 1, 1, 0.12), m, [((i * 6 + (k % 5)) - (w - 1) / 2) * size, (((rows.length - 1) / 2 - r) * 7 + 2 - Math.floor(k / 5)) * size, 0], [size, size, 0.018]); });
-  });
-}
 const paper = (g: G, w = 0.92, h = 1.2) => {
   cyl(g, '#7a5638', [0, 0.8, -0.05], [0.055, 1.6, 0.055], undefined, 'wood');
   const q = group(g, [0, 1.18, 0.02], [-0.04, 0, 0.03]);
@@ -184,7 +173,8 @@ export const MORE: Record<string, (g: G) => void> = {
   bill: (g) => { const p = paint('#fffaf0', 'plain'); const n = 26; for (let k = 0; k < n; k++) { const t = k / (n - 1); const y = 1.75 * (1 - t) ** 1.25 + 0.03; const z = 0.12 + 0.95 * t ** 1.6; put(g, RBOX(0.62, 0.11, 0.012, 0.004), p, [0.05 * Math.sin(k * 0.5), y, z], 1, [-0.15 - 1.35 * t, 0, 0]); if (k % 2 && k > 2) { box(g, '#8a7a68', [-0.08 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.3 - 0.06 * (k % 3), 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); box(g, '#a8323c', [0.22 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.08, 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); } } sph(g, '#d9404f', [-0.05, 1.77, 0.15], 0.05, undefined, 'plain'); sph(g, '#d9404f', [0.045, 1.77, 0.15], 0.05, undefined, 'plain'); },
 };
 /** how wide the new things are, for the camera */
-export const HALF_WIDTH: Record<string, number> = { wire: 2.1, voidjar: 0.5, voidbride: 0.55, voidshow: 1.1, suitcase: 0.6, shutdoor: 1.35, peg: 0.35, staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
+Object.assign(MORE, DAYS);
+export const HALF_WIDTH: Record<string, number> = { ...DAYS_WIDTH, wire: 2.1, voidjar: 0.5, voidbride: 0.55, voidshow: 1.1, suitcase: 0.6, shutdoor: 1.35, peg: 0.35, staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
 
 /** "says=NIL_NIL" is a sign with that on it (an underscore starts a new line) */
 export function saying(g: G, text: string) {

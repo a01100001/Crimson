@@ -19,10 +19,10 @@ export interface Tale {
   moral: string;
   zoom: Zoom;
   trophy: { prop: string; name: string };
-  /** kept for a day of its own: her day, his, theirs, or an evening at the restaurant */
+  /** kept for a day of its own: her day, his, theirs, the one with the roses, or an evening at the restaurant */
   on?: Occasion;
 }
-export const OCCASIONS = ['her', 'him', 'us', 'dinner'] as const;
+export const OCCASIONS = ['her', 'him', 'us', 'heart', 'dinner'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 /** Names that stay on their phones; these are what everybody else sees. */
 export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', squire: 'Sir Spud', house: 'The Restaurant That Isn’t There' };

@@ -118,7 +118,7 @@ export function useFokus() {
   const low = her && !!logs.find((l) => l.date === today)?.moods?.some((k) => LOW.includes(k));
   const dinner = her && vault.list('fokusGift').some((g) => g.data.dinner?.date === today && (state.gifts ?? []).includes(g.id));
   /** the new one he has for her today, if there is one */
-  const offer = her ? newTale(tales, state, { today, days: pack?.days, low, dinner }) : undefined;
+  const offer = her ? newTale(tales, state, { today, days: pack?.days, low, dinner, hour: new Date().getHours() }) : undefined;
 
   // Tell Ata once when he is running out of things to say.
   const warned = useRef(false);

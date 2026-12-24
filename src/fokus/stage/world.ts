@@ -58,7 +58,7 @@ export function makeActor(kind: string, i = 0): Actor {
 
 const MOODS: Partial<Record<Act, Mood>> = {
   run: 'scared', fall: 'scared', shake: 'scared', startle: 'scared', hide: 'scared', sleep: 'sleep', cheer: 'happy', dance: 'happy', jump: 'happy', laugh: 'laugh', cry: 'cry', push: 'cross', point: 'shout', charge: 'shout', shout: 'shout',
-  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'laugh', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug',
+  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'tender', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug',
 };
 
 /** what somebody needs in their hands to read, knit or eat */

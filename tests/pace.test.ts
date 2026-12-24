@@ -29,6 +29,27 @@ function live(n: number, more: (d: string) => Partial<Now> = () => ({}), list = 
   return { state, log };
 }
 
+describe('the one with the roses', () => {
+  const list = lineUp(app, [...own, fake('p6', 'heart')]);
+  const ds = { ...days, heart: '03-20' };
+  const at = (today: string, hour: number, state: FokusState) => newTale(list, state, { today, days: ds, hour })?.id;
+
+  it('waits for the evening, and has that day to itself', () => {
+    const state = freshFokus();
+    state.told[FIRST_TALE] = { c: 0, at: '2027-03-05T12:00:00' };
+    expect(at('2027-03-20', 10, state)).toBeUndefined();
+    expect(at('2027-03-20', 19, state)).toBe('p6');
+    state.told.p6 = { c: 0, at: '2027-03-20T19:10:00' };
+    expect(at('2027-03-20', 21, state)).toBeUndefined();
+  });
+
+  it('is still there the next morning', () => {
+    const state = freshFokus();
+    state.told[FIRST_TALE] = { c: 0, at: '2027-03-05T12:00:00' };
+    expect(at('2027-03-21', 9, state)).toBe('p6');
+  });
+});
+
 describe('how often he has something new', () => {
   it('starts with where he has been, and theirs is ready the same evening', () => {
     const { log } = live(1);
