@@ -374,7 +374,7 @@ export const PEOPLE: Record<string, (i: number) => Made> = {
     for (let k = 0; k < 11; k++) sph(p.top, '#2c2430', [Math.sin(k * 0.571) * 0.43, 1.28, Math.cos(k * 0.571) * 0.41], [0.018, 0.034, 0.018]);
     return p;
   },
-  queen: () => { // dramatic, hungry, right about most things
+  queen: () => { // dramatic, right about most things
     const p = person({ cloth: '#4a2f6e', trim: '#e0b24a', gown: true, sleeve: 'wide', skin: '#dda985', belt: '#e0b24a', glove: '#2b1d40' });
     p.face = face(p.head, { skin: '#dda985', brow: '#241722', iris: '#7a3f8f', lash: true, cheeks: '#c9485e' });
     const m = paint('#241722', 'fuzz', 0.5);

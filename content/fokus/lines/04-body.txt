@@ -84,8 +84,8 @@ Resisting temptation's for people with nothing nice in the cupboard.
 Your body's asking for sugar. In writing. In capital letters.
 Eat it slowly, so it feels chosen.
 I hid some for you once. I forget where. Lift everything.
-Have the biscuit. Have its friends. Leave no witnesses.
-Salty then sweet, then salty again. That's not a snack, that's a career.
+If it's what you fancy, that's the whole form filled in. I'll stamp it.
+Salty then sweet, then salty again. That's not a snack, that's a plot.
 There's a ramen-shaped hole in you, isn't there? I know the look.
 {him} could be at a shop in ten minutes. I'm just doing logistics out loud.
 ## sym.bel
@@ -185,7 +185,7 @@ You're not crazy. You're chemically honest.
 {him} asked if you're all right. He's young. He'll learn.
 I've drafted your apologies for next week. Just fill in the names.
 Today even socks have a tone.
-The jeans are lying. The scales are lying. The chocolate has never lied.
+The mirror's lying. The calendar's lying. The blanket has never lied.
 If you must end a friendship, sleep on it. If you must end a chair, go ahead.
 Hold that text. Hold it. Give it to me. I've eaten it.
 You've got the emotional range of an orchestra falling down the stairs. Magnificent.
@@ -196,10 +196,10 @@ You feel puffy, spiky and misunderstood. You're a hedgehog. People love hedgehog
 It's a full moon somewhere in your bloodstream.
 We could rage-clean the kitchen. By 'we' I mean I'd point.
 Big feelings, small fuse, excellent aim.
-Cancel something this week. Future-you is already grateful, and a bit bloated.
-If you hate everyone, eat. If everyone hates you, sleep. If both, it's Thursday.
+Cancel something this week. Future-you is already grateful, and in slippers.
+If you hate everyone, have tea. If everyone hates you, sleep. If both, it's Thursday.
 The storm's mostly inside, and it's mostly temporary.
-Two more biscuits and we'll reassess humanity.
+Two more cups of tea and we'll reassess humanity.
 ## phase.late
 Running late? It's taking after me.
 Bodies aren't trains. Although, given the trains, maybe they are.
@@ -210,7 +210,7 @@ Let's do something nice while we wait. Waiting hates that.
 Whatever it turns out to be, you've got two of us. One's got a spare arm.
 The calendar's nervous. You needn't be.
 Your body's just reading a longer chapter this month.
-No panicking before lunch. After lunch we'll be too full.
+No panicking before lunch. After lunch we'll be too sleepy.
 ## phase.pillActive
 Pill days. Steady as she goes, captain.
 Your hormones are on a timetable. Finally, something in this house is.

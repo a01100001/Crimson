@@ -17,12 +17,12 @@ const NOTES = [
   'For the record: they were eleven minutes late to a kitchen that they live in.',
   'I counted the laughs. I ran out of fingers, and then I ran out of arm.',
   'Somebody dropped a fork. Nobody has said who. I’ve written it down in the other book.',
-  'They said that they were full. Then there was dessert. I’ve seen miracles with less evidence.',
+  'He burnt the bread and called it “rustic”. She let him have that one. I’ve seen miracles with less evidence.',
   'The table next to them was very jealous. There wasn’t anybody at it. That’s how jealous.',
   'I offered to take a picture. I’ve got one thumb and it was in all of them.',
   'They argued about the salt for four minutes. It was the most romantic part.',
-  'She stole something from his plate. He pretended not to see. He’d put it there.',
-  'I asked if everything was all right. They both said “mm” with their mouths full. Five stars.',
+  'She stole his chair while he was up. He pretended not to notice. He’d warmed it for her.',
+  'I asked if everything was all right. They both said “mm” without looking up from each other. Five stars.',
   'Somebody said “we should do this more often”. The door heard. It’s got a note of it.',
   'They did the washing-up together. By that I mean that he washed, and she told him how.',
   'It was a quiet evening. A chair fell over at nine, but it had been thinking about it for weeks.',
@@ -35,7 +35,7 @@ const NOTES = [
   'There’s a stain on the good tablecloth. I’ve framed it.',
   'They forgot to turn on the music, and danced anyway. I hummed. I’d like that remembered.',
   'He cut himself on an onion. Not on the knife. On the onion. He was very brave.',
-  'She tasted everything before it was ready. Quality control. There was nearly nothing left to control.',
+  'She gave the kitchen advice from the doorway all evening. Quality control. The kitchen’s much better now, and it’s crying.',
   'I put out a third plate, for myself. We don’t need to talk about where the third plate went.',
   'At ten past nine they both went quiet and looked at the food. I’ve only seen that in churches.',
   'Somebody proposed a toast. Somebody else ate it.',
@@ -44,7 +44,7 @@ const NOTES = [
   'They left the light on for me. I didn’t say anything. I’m saying it here.',
   'It rained on the window all evening. It wanted to come in. We were full.',
   'If anybody finds a small wooden spoon, it’s mine, and I don’t want to discuss it.',
-  'The last bite was offered backwards and forwards for six minutes. In the end I took it. Somebody had to lead.',
+  '“You choose the music.” “No, you choose.” That went on for six minutes. In the end I sang. Somebody had to lead.',
 ];
 const FOOD: [RegExp, string[]][] = [
   [/fish|salmon|tuna|prawn|shrimp|sea|sushi/i, [
@@ -107,11 +107,11 @@ export function footnotes(evenings: { id: string; at: string; words: string }[])
 // ---- the bill
 const EXTRAS: [string, string][] = [
   ['Air, for two', 'free'], ['Looking at the candle', '2 kisses'], ['Laughing at nothing', '1 kiss each'], ['One chair, warmed by me', '3 kisses'],
-  ['Stolen from the other plate', '1 kiss'], ['“Just a taste”, seven times', '7 kisses'], ['Rent of one (1) moon', '4 kisses'], ['Not looking at a phone', 'minus 2 kisses'],
+  ['Stolen: one chair, still warm', '1 kiss'], ['“Just five more minutes”, seven times', '7 kisses'], ['Rent of one (1) moon', '4 kisses'], ['Not looking at a phone', 'minus 2 kisses'],
   ['Singing', 'refunded'], ['Damage to the good tablecloth', '1 long hug'], ['Opinion on the salt', '1 kiss'], ['Second opinion on the salt', '2 kisses'],
-  ['Dancing without music', '5 kisses'], ['Waiter’s feelings', 'priceless'], ['Entering hungry', '1 kiss'], ['Leaving happy', '1 kiss'],
+  ['Dancing without music', '5 kisses'], ['Waiter’s feelings', 'priceless'], ['Arriving on time', 'not yet tested'], ['Leaving happy', '1 kiss'],
   ['One long look', '2 kisses'], ['Fork, dropped', 'forgiven'], ['Keeping Sir Dent out', '6 kisses'], ['Door, for blinking politely', '1 kiss'],
-  ['The last bite', 'settled in court'], ['Being the best table in the house', 'free'], ['Being the only table in the house', 'free'], ['Smelling it before it was ready', '1 kiss'],
+  ['Who gets the good cushion', 'settled in court'], ['Being the best table in the house', 'free'], ['Being the only table in the house', 'free'], ['Smelling it before it was ready', '1 kiss'],
 ];
 export const billLines = (n: number, dishes: string[]): [string, string][] => {
   const price = ['3 kisses', '4 kisses', '2 kisses and a hug', '5 kisses', '1 very good kiss', '6 kisses'];
@@ -135,13 +135,13 @@ const PLAIN: Knock[] = [
   { pic: 'plain', says: '“I hear that there’s a dinner. I’m not asking. I’m just standing here, near the word dinner.”', yes: 'You said yes. I said no. I’ve got the key. He’s gone to tell his horse.', no: 'I told him. He said that he hadn’t wanted to come anyway, for forty minutes.' },
   { pic: 'plain', says: '“Can I come? I’ll sit under the table. I’ll be a dog. I’ve been practising.”', yes: 'That’s very kind of you. He’s not coming in. He did do the bark, and I’ll admit that it was good.', no: 'He barked once, sadly, and went home.' },
   { pic: 'plain', says: '“I’ve brought my own spoon.”', yes: 'You’re too good for this world. We’re full. He’s left the spoon, in case.', no: 'He’s asked me to give the spoon a tour. I’m considering it.' },
-  { pic: 'plain', says: '“I don’t eat much. Last week I had a grape.”', yes: 'I checked. It was a grapefruit, and it was a wedding cake. We’re full.', no: 'I passed that on. He’s eating the grape on the step, very loudly.' },
+  { pic: 'plain', says: '“You won’t know that I’m there. I’m very quiet. Ask my armour.”', yes: 'I asked his armour. It fell down the stairs. We’re full.', no: 'I passed that on. He’s being quiet on the step. I can hear it from the kitchen.' },
   { pic: 'plain', says: '“What if I only come for the bread?”', yes: 'Nobody only comes for the bread. We’re full.', no: 'He nodded for a long time. Then he asked what sort of bread.' },
   { pic: 'plain', says: '“Would you ask your friend if there’s been a cancellation?”', yes: 'There’s been a cancellation. It was his. We’re full.', no: 'There hasn’t. There never has. He said that he’d ask again in an hour, and he has.' },
   { pic: 'plain', says: '“I’d stand. I love standing. Look at me.”', yes: 'He’s welcome to stand. He’s doing it outside. We’re full.', no: 'He’s still standing. I think that he’s making a point.' },
   { pic: 'plain', says: '“My mother says hello, and can I come?”', yes: 'I said hello to his mother. She’s lovely. HE’s not coming in.', no: 'His mother says that she understands. She sounded relieved.' },
   { pic: 'plain', says: '“I’ve written a review already. It’s five stars. I’d hate to have to change it.”', yes: 'We don’t give in to threats. We’re full. It’s a very nice review, though.', no: 'It’s four stars now. He cried while he did it.' },
-  { pic: 'plain', says: '“Which of you two is going to be hungry? I ask as a friend. I’d take the other seat.”', yes: 'Two chairs. Two people. I’ve explained it to him with chalk. We’re full.', no: 'He’s gone away to think of a third kind of chair.' },
+  { pic: 'plain', says: '“Which of you two sits down more? I ask as a friend. I’d take the other seat.”', yes: 'Two chairs. Two people. I’ve explained it to him with chalk. We’re full.', no: 'He’s gone away to think of a third kind of chair.' },
   { pic: 'plain', says: '“I dreamed about your restaurant. In the dream I was in it.”', yes: 'In the dream, yes. We’re full there as well now. I’ve sorted it out.', no: 'He says that he’ll go back to sleep and try again.' },
   { pic: 'plain', says: '“I’ve stopped my war for tonight. For no reason. My evening’s wide open.”', yes: 'He stopped the war at lunchtime, for a nap. We’re full.', no: 'He’s started the war again. It’s only small. It’s mostly sighing.' },
 ];
@@ -184,7 +184,7 @@ const STATS: Stat[] = [
   { big: '52', small: 'Sundays. We only used fifty-one. I’ve kept one for you' },
   { big: '8 out of 10', small: 'geese agree. The other two won’t give their names' },
   { big: '16', small: 'times that he said “I know the way”. One of them was true' },
-  { big: '15', small: 'times that she said “I’m not hungry”, next to an empty plate that used to be his' },
+  { big: '15', small: 'meetings that he said were “nearly finished”. They’re still going. I can hear them' },
   { big: '5', small: 'dragons that came to the house. Four were the postman' },
   { big: '740', small: 'photos of the same cat. It isn’t our cat' },
   { big: '1.2 seconds', small: 'fastest ever “I’m not cold”, followed by his jumper' },

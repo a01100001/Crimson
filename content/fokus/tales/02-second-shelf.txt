@@ -271,10 +271,10 @@ b: Make them both write it down // You made them write it down. The poor man sti
 court wide | :peek@-2.5 | scribe:dizzy@-0.8 queen:shrug@0.7 lord:shrug@2.1 | letter@-1.6,0.6%0.6 | They both wrote, "Whatever you want." The man who had to read it out has gone to live by the sea.
 =
 kitchen mid | - | queen:eat@-0.8 lord:eat@0.8 | cheese@0,0.6 | At midnight I found them in the kitchen. They were eating cheese in front of the cupboard, standing up, in the dark. They looked very happy.
-library mid | :read@-1.1 | scribe:cry@0.9 | - | So now there's a peace treaty. It's four hundred pages long. Page one says that she isn't hungry. Page two gives her half of his.
-court mid | - | queen:brag@-0.9 lord:cry@1.0 | plate@0,0.7 | Page three isn't there. She ate it. She said that she only wanted a taste.
-moral: And that is why I always order for three, even when I'm alone. | crash
-trophy: plate, Page Three
+library mid | :read@-1.1 | scribe:cry@0.9 | - | So now there's a peace treaty. It's four hundred pages long. He chooses on Mondays. She chooses on Tuesdays. Wednesday is cheese.
+court mid | - | queen:listen@-0.9 lord:listen@1.0 | letter@0,0.7%0.7 | Page three says that whoever asks the question has to answer it. Every evening at six o'clock, the whole country goes quiet.
+moral: And that is why, at six o'clock every evening, I'm behind this curtain. | crash
+trophy: letter, Page Three
 
 === every-evening | film | The End of the World, Every Evening
 ask: Can you leave a light on?

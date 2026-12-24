@@ -425,8 +425,8 @@
   {
    "id": "j071",
    "phase": "any",
-   "en": "You are a goddess. A slightly hungry goddess. Feed accordingly.",
-   "ar": "إنتي إلهة. إلهة جيعانة شوية. أكّلوها على هالأساس."
+   "en": "You are a goddess. A slightly sleepy goddess. Bring offerings and close the curtains.",
+   "ar": "إنتي إلهة. إلهة نعسانة شوية. جيبولها القرابين وسكّروا الستاير."
   },
   {
    "id": "j072",
@@ -443,8 +443,8 @@
   {
    "id": "j074",
    "phase": "follicular",
-   "en": "You feel lighter. Literally. The bloat has packed its bags.",
-   "ar": "حاسة روحك أخف. حرفياً. الانتفاخ لمّ شنطته."
+   "en": "You feel lighter. The fog has packed its bags.",
+   "ar": "حاسة روحك أخف. الضباب لمّ شنطته."
   },
   {
    "id": "j075",
@@ -629,8 +629,8 @@
   {
    "id": "j105",
    "phase": "unknown",
-   "en": "Feed me logs. I’m hungry. Not as hungry as you on day one, but close.",
-   "ar": "أكّليني تسجيلات. أنا جيعان. مش قدك في اليوم الأول، بس قريب."
+   "en": "Feed me logs. I live on them. It’s a strange diet, but I’m an app.",
+   "ar": "أكّليني تسجيلات. أنا عايش عليهم. أكل غريب، بس أنا تطبيق."
   },
   {
    "id": "j106",
@@ -719,8 +719,8 @@
   {
    "id": "j120",
    "phase": "any",
-   "en": "Stop apologising for things that aren’t your fault. Save it for when you eat his chips.",
-   "ar": "بطّلي تعتذري على حاجات مش غلطتك. خلّيها لما تاكلي شيبسه."
+   "en": "Stop apologising for things that aren’t your fault. Save it for when you steal his charger.",
+   "ar": "بطّلي تعتذري على حاجات مش غلطتك. خلّيها لما تسرقي الشاحن متاعه."
   },
   {
    "id": "j121",
@@ -905,8 +905,8 @@
   {
    "id": "j151",
    "phase": "any",
-   "en": "Life is short. Eat the cake. Then eat his cake.",
-   "ar": "الحياة قصيرة. كولي الكيكة. وبعدها كولي كيكته."
+   "en": "Life is short. Buy the good candle. Then hide his ugly one.",
+   "ar": "الحياة قصيرة. اشري الشمعة الحلوة. وبعدها دسّي شمعته الشينة."
   },
   {
    "id": "j152",
@@ -1229,8 +1229,8 @@
   {
    "id": "j205",
    "phase": "any",
-   "en": "{him} has been informed that your favourite snack is \"whatever’s in his hand\".",
-   "ar": "{him} وصله إن الحلوى المفضلة عندك هي \"اللي في يده\"."
+   "en": "{him} has been informed that your favourite jumper is \"whichever one he’s wearing\".",
+   "ar": "{him} وصله إن المريول المفضل عندك هو \"اللي لابسه هو\"."
   },
   {
    "id": "j206",
@@ -1553,8 +1553,8 @@
   {
    "id": "j259",
    "phase": "follicular",
-   "en": "This week you could run a marathon. Or at least walk to the fridge with purpose.",
-   "ar": "هالأسبوع تقدري تجري ماراثون. أو على الأقل تمشي للثلاجة بهدف."
+   "en": "This week you could run a marathon. Or at least walk to the sofa with purpose.",
+   "ar": "هالأسبوع تقدري تجري ماراثون. أو على الأقل تمشي للصالون بهدف."
   },
   {
    "id": "j260",
@@ -1979,8 +1979,8 @@
   {
    "id": "j330",
    "phase": "ovulation",
-   "en": "You’re magnetic this week. Mostly to {him}. Also to snacks.",
-   "ar": "إنتي مغناطيس هالأسبوع. أغلبه لـ{him}. وللحلويات زادة."
+   "en": "You’re magnetic this week. Mostly to {him}. Also to other people’s cats.",
+   "ar": "إنتي مغناطيس هالأسبوع. أغلبه لـ{him}. ولقطاطيس الناس زادة."
   },
   {
    "id": "j331",
@@ -2447,8 +2447,8 @@
   {
    "id": "j408",
    "phase": "any",
-   "en": "The fridge is not judging you. The fridge is your friend.",
-   "ar": "الثلاجة ما تحكمش عليك. الثلاجة صاحبتك."
+   "en": "The mirror is not judging you. The mirror is a big fan.",
+   "ar": "المراية ما تحكمش عليك. المراية معجبة بيك."
   },
   {
    "id": "j409",
@@ -2573,8 +2573,8 @@
   {
    "id": "j429",
    "phase": "follicular",
-   "en": "New week, new hormones, new you. Same snacks though.",
-   "ar": "أسبوع جديد، هرمونات جديدة، إنتي جديدة. بس نفس الحلويات."
+   "en": "New week, new hormones, new you. Same sofa though.",
+   "ar": "أسبوع جديد، هرمونات جديدة، إنتي جديدة. بس نفس الصالون."
   },
   {
    "id": "j430",
@@ -2591,8 +2591,8 @@
   {
    "id": "j432",
    "phase": "any",
-   "en": "Be the person your dog thinks you are. Or the person the snack drawer fears.",
-   "ar": "كوني الشخص اللي كلبك يحسبه فيك. أو الشخص اللي درج الحلويات يخاف منه."
+   "en": "Be the person your dog thinks you are. Or the person the group chat fears.",
+   "ar": "كوني الشخص اللي كلبك يحسبه فيك. أو الشخص اللي القروب يخاف منه."
   },
   {
    "id": "j433",
@@ -2639,8 +2639,8 @@
   {
    "id": "j440",
    "phase": "any",
-   "en": "Your love language is snacks and being left alone. Mostly snacks.",
-   "ar": "لغة الحب متاعك هي الحلويات وإنهم يخلّوك في حالك. أكثر شي الحلويات."
+   "en": "Your love language is blankets and being left alone. Mostly blankets.",
+   "ar": "لغة الحب متاعك هي البطاطين وإنهم يخلّوك في حالك. أكثر شي البطاطين."
   },
   {
    "id": "j441",
@@ -2699,8 +2699,8 @@
   {
    "id": "j450",
    "phase": "luteal",
-   "en": "Bloating: when your jeans become your enemies.",
-   "ar": "الانتفاخ: لما السروال الجينز يولّي عدوك."
+   "en": "Soft trousers: because this week your jeans are not invited.",
+   "ar": "سروال ناعم: لأن الجينز مش معزوم هالأسبوع."
   },
   {
    "id": "j451",
@@ -2777,8 +2777,8 @@
   {
    "id": "j463",
    "phase": "any",
-   "en": "Be gentle with yourself. Be ruthless with the biscuit tin.",
-   "ar": "كوني لطيفة مع روحك. وقاسية مع علبة البسكويت."
+   "en": "Be gentle with yourself. Be ruthless with the group chat.",
+   "ar": "كوني لطيفة مع روحك. وقاسية مع القروب."
   },
   {
    "id": "j464",
@@ -2831,8 +2831,8 @@
   {
    "id": "j472",
    "phase": "any",
-   "en": "A balanced diet is a biscuit in each hand.",
-   "ar": "النظام الغذائي المتوازن هو بسكوتة في كل يد."
+   "en": "A balanced life is a pillow under each arm.",
+   "ar": "الحياة المتوازنة هي مخدة تحت كل يد."
   },
   {
    "id": "j473",
@@ -2885,8 +2885,8 @@
   {
    "id": "j481",
    "phase": "pillBreak",
-   "en": "Pill-free. Guilt-free. Sugar-full.",
-   "ar": "بدون حبّة. بدون ذنب. مليانة سكر."
+   "en": "Pill-free. Guilt-free. Slippers on.",
+   "ar": "بدون حبّة. بدون ذنب. والشبشب في الرجلين."
   },
   {
    "id": "j482",
@@ -2897,8 +2897,8 @@
   {
    "id": "j483",
    "phase": "luteal",
-   "en": "PMS week. You’re not hungry, you’re \"eat a horse and the saddle\" hungry.",
-   "ar": "أسبوع ما قبل الدورة. إنتي مش جيعانة، إنتي جيعانة \"ناكل حصان بالسرج\"."
+   "en": "PMS week. You’re not angry, you’re \"write a letter to the king\" angry.",
+   "ar": "أسبوع ما قبل الدورة. إنتي مش متغششة، إنتي متغششة \"نكتب رسالة للملك\"."
   },
   {
    "id": "j484",
@@ -3053,8 +3053,8 @@
   {
    "id": "j509",
    "phase": "any",
-   "en": "{him} is not allowed to call any snack \"his\". Everything is community property now.",
-   "ar": "{him} ممنوع يقول على أي حلوى \"متاعي\". كل شي ولّى ملك مشترك."
+   "en": "{him} is not allowed to call any blanket \"his\". Everything is community property now.",
+   "ar": "{him} ممنوع يقول على أي بطانية \"متاعي\". كل شي ولّى ملك مشترك."
   },
   {
    "id": "j510",
@@ -3329,8 +3329,8 @@
   {
    "id": "j555",
    "phase": "pillBreak",
-   "en": "Break week: when the pill takes a holiday and your snack budget doesn’t.",
-   "ar": "أسبوع الراحة: لما الحبّة تاخذ عطلة وميزانية الحلويات لا."
+   "en": "Break week: when the pill takes a holiday and your patience goes with it.",
+   "ar": "أسبوع الراحة: لما الحبّة تاخذ عطلة وصبرك يمشي معاها."
   },
   {
    "id": "j556",
@@ -3383,8 +3383,8 @@
   {
    "id": "j564",
    "phase": "any",
-   "en": "You are the reason the snack drawer exists. Protect it.",
-   "ar": "إنتي السبب اللي درج الحلويات موجود. احميه."
+   "en": "You are the reason the good blanket exists. Protect it.",
+   "ar": "إنتي السبب اللي البطانية الحلوة موجودة. احميها."
   },
   {
    "id": "j565",
@@ -3599,8 +3599,8 @@
   {
    "id": "j600",
    "phase": "any",
-   "en": "You are an exceptional human being with a mild snack dependency.",
-   "ar": "إنتي إنسانة استثنائية عندها تعلّق خفيف بالحلويات."
+   "en": "You are an exceptional human being with a mild blanket dependency.",
+   "ar": "إنتي إنسانة استثنائية عندها تعلّق خفيف بالبطاطين."
   },
   {
    "id": "j601",
@@ -3869,8 +3869,8 @@
   {
    "id": "j645",
    "phase": "any",
-   "en": "You deserve the last bite. And the first bite. And the bites in between.",
-   "ar": "تستاهلي آخر لقمة. وأول لقمة. واللقمات اللي بيناتهم."
+   "en": "You deserve the good pillow. And the other good pillow. And the middle of the bed.",
+   "ar": "تستاهلي المخدة الحلوة. والمخدة الحلوة التانية. ونص السرير."
   },
   {
    "id": "j646",
