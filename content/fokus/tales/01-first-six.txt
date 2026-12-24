@@ -1,0 +1,130 @@
+# How a tale is written
+#   === id | comic, slides or film | title
+#   ask:   what Rima says that sets him off
+#   lead:  what he answers before the memory starts
+#   one line per picture (see src/fokus/stage/shots.ts): one idea each, and the
+#   picture has to show what the words say
+#   ?      a question for her, then a: and b: with "label // what he says about it weeks later"
+#   =      from here on it is the same for both answers
+#   moral: eyes, zoom, the thing he has learnt. kind: slow, crash, creep, wrong, late, tilt
+# Rules: somebody who has never met anybody in it must understand it. Say who
+# people are when they first appear. One surprise per picture. End on a fact.
+
+=== forty-five | comic | Forty-Five Strong
+ask: Foküs, have you ever been scared?
+lead: Once. That reminds me of the night my castle was surrounded.
+tower mid | :startle@0 | - | - | I live in a small castle. One evening I looked over the wall, and there was an army.
+hall mid | :talk@-1.1 | potato:think@0.6 | - | This is {squire}. He carries my things and does my counting. I asked him how many there were.
+hall foe | - | potato:shout@0 | - | "Forty," he said. Then he looked again. "No. Forty-five."
+hall mid | a:hatstuck@0 | potato:push@1.5 | - | So I put my armour on. It was made for a man four times my size. It was the only one in the shop.
+gate mid | asd:charge@0 | - | - | I opened the gate and went out alone, shouting. [GO HOME!]
+gate wide | asd:guard@-2.0 | duck:idle@0.5 duck:idle@1.5 butterfly:fly@2.9 | bucket@2.4,0.5 | It was two ducks, one bucket, and a butterfly who was angry about something.
+? The ducks are looking at you. Now what?
+a: Count them again // You made me count two ducks twice. It was a long night.
+gate mid | a:point@-1.1 | potato:think@0.4 duck*2:idle@1.8 | - | I counted two. {squire} counted two as well. "The other forty-three are hiding," he said. He was so sure that I looked under the bucket.
+b: Ask the butterfly what's wrong // You asked a butterfly how he was. He still talks about it.
+gate foe | - | butterfly:shout@0 | - | "This morning I was a caterpillar," he said. "Nobody asked me."
+=
+moat mid | :sit@-1.2 | duck:idle@0.0 duck:sleep@0.9 butterfly:idle@1.9 | - | They only wanted to use my moat. It's free on Sundays. It was a Sunday.
+kitchen mid | :offer@-1.2 | potato:brag@1.3 | cake@0,0.6 | {squire} still says that we beat forty-five. He had it put on a cake.
+moral: And that is why I say good morning to every bucket. | slow
+trophy: bucket, The Other Forty-Three
+
+=== last-dumpling | slides | The Trial of the Last Dumpling
+ask: Did you eat the last dumpling?
+lead: Interesting that you say "eat". That reminds me of my trial.
+kitchen mid | :idle@-0.9 | cook:brag@1.0 | dumplings@0,0.55 | It was dumpling night at my castle. One dumpling was left. I went to get the soy sauce.
+kitchen mid | - | cook:cry@0 | plate@-0.9,0.5 | When I came back, the plate was empty and our cook was screaming. He's a very good cook. He's a better screamer. [NOOOO!]
+court wide | :idle@-2.0 | owl:guard@0.0,-2.4,1.8 cat*3:sit@0.7 | plate@-0.9,0.4 | We take food seriously. An hour later there was a judge, a jury and a crime scene.
+court foe | - | owl:guard@0,-2.4,1.8 | - | The judge was an owl. He asked who had been alone with the dumpling.
+court mid | :startle@-1.1 | cook:point@0.9 | plate@0,0.6 | "Him," said the cook. "For nine minutes." That's true. It takes me nine minutes to find soy sauce.
+court fox | :talk | - | - | Privately: I did think about it. I didn't know you could be arrested for thinking. I looked it up. You can't.
+? The judge asks if you have anything to say.
+a: Say the ghost did it // You blamed the ghost. I had to send him flowers.
+court mid | :point@-1.1 | ghost:cry@0.9 | - | I said that the ghost did it. The ghost said he hasn't eaten since 1604. Everyone stood up and apologised to him.
+b: Cry // You told me to cry in front of cats. In front of CATS.
+court mid | :cry@-1.0 | cat:point@0.55 cat:sit@1.4 | jar@0.0,0.5,0.0%0.6 | So I cried. One of the cats looked me in the eye and slowly pushed my water off the table.
+=
+court foe | - | owl:startle@0,-2.4,1.8 | dumpling@0.32,-1.8,2.2%0.42 | Then the judge coughed, and half a dumpling flew out. [HWUP!]
+court wide | :stare@-2.0 | owl:hide@0.0,-2.4,1.8 cat*3:startle@0.7 cook:startle@3.4 | dumpling@-0.6,0.5 | Nobody spoke for a while. He'd been chewing through the whole trial.
+dungeon mid | :idle@-1.3 | owl:sit@0.9,-1.6 | - | He found himself guilty. He was very professional about it. I visit him on Tuesdays.
+moral: And that is why I never trust anybody who can turn their head all the way round. | creep
+trophy: dumpling, Exhibit A
+
+=== red-in-march | film | The Red Underpants
+ask: Foküs, what should I wear today?
+lead: Careful. That reminds me of the week I was nearly a queen.
+garden wide | :brag@-1.7 | - | washing@0.6,-0.1 | It was March. I'd done my washing: one shirt, one sock, and one pair of red underpants.
+garden tilt | :startle@-1.5 | - | washing2@0.5,-0.1 pants@2.3,-0.2,2.1 | Then it got windy, and the underpants left.
+gate wide | :peek@-2.2 | king:point@0.4 knight*2:startle@1.8 | pantsflag@-0.8,-0.6 | They landed on the flagpole of King Osbert, who lives next door. The king saw a new flag.
+library mid | - | king:read@-0.5 scribe:point@0.8 | - | He has a big book of what flags mean. He looked it up. Red, with two holes, means "Marry me."
+hall foe | - | king:cry@0 | - | Nobody had ever asked him before.
+garden wide | :hide@-1.9 | king:brag@0.1 cook:cheer@1.5 goose*2:idle@2.7 | cake@-0.9,0.4 | By Friday there was a cake, four hundred guests, and geese for some reason.
+? The priest asks if anybody objects.
+a: Object // You made me object at my own wedding.
+garden mid | :point@-1.0 | king:startle@0.5 monk:listen@1.9 | - | "I object," I said. "To myself?" "Yes," I said. "He's never on time."
+b: Eat the cake first // Cake first. Always. You were right.
+garden mid | :eat@-1.0 | king:eat@0.7 | cake@0,0.6 | We had the cake first. It was very good cake. For a moment I thought, well, people have married for less.
+=
+garden mid | :offer@-1.0 | king:offer@0.8 | pantsfold@0,0.6 | Then I asked for my underpants back. He'd ironed them.
+road wide | :wave@-1.4 | king:wave@1.2 | lantern@0,0.4 | We're still good friends. He sends a card every spring. It's always addressed to both of us.
+moral: And that is why I never wear red underpants in the third month of the year. | crash
+trophy: pants, The Flag
+
+=== war-meeting | slides | The Monthly War Meeting
+ask: How was work today?
+lead: Work. That reminds me of the Monthly War Meeting.
+hall wide | a:sit@-2.0 | dent:sit@-0.3 king:idle@1.2 scribe:read@2.6 | - | My castle has been at war with the castle next door for nine years. Once a month there's a meeting about it.
+hall foe | - | dent:brag@0 | - | This is Sir Dent, their best knight. He polishes his helmet every morning. Somebody dents it every afternoon. It's usually me.
+hall mid | a:stare@-1.2 | scribe:shout@0.6 | biscuits@-0.2,0.6 | Point one was biscuits. Somebody keeps eating the enemy's biscuits. We talked about it for four hours.
+gate foe | - | dent:shrug@0 | - | Sir Dent, privately: "I don't hate him. But I've put nine years into this."
+gate fox | a:talk | - | - | Me, privately: "It's me. I eat the biscuits."
+hall mid | a:think@-1.2 | king:shrug@0.5 dent:think@1.9 | - | Point two was Thursday's battle. Nobody could do Thursday. The king had a haircut.
+? They need a new day for the battle, and they're all looking at you.
+a: Suggest Friday // You said Friday. I've lost friends over Friday.
+hall wide | a:shrug@-2.0 | king:startle@-0.2 dent:startle@1.2 scribe:startle@2.6 | - | "Friday?" I said. The room went quiet. You don't have a battle on a Friday. People have plans.
+b: Suggest that we stop the war // You nearly ended a war. The caterers were furious.
+hall wide | a:talk@-2.0 | king:think@-0.2 dent:think@1.2 cook:cry@2.6 | - | "We could just stop," I said. They thought about it. Then somebody asked who was going to tell the caterers.
+=
+den mid | :read@0 | - | - | In the end we decided to fight by post. He sent me a letter that said "TAKE THAT." I sent one back that said "OW."
+den wide | :cheer@-1.6 | dent:offer@0.2 potato:cheer@1.6 | cake@-0.7,0.5 | So we're still at war. He comes to my birthday. He always brings his own chair.
+moral: And that is why I am never, ever free on a Thursday. | late
+trophy: letter, Ow
+
+=== shadow-dinner | film | Dinner with the Queen
+ask: Do you believe in magic?
+lead: No. That reminds me of the night a queen wanted my shadow.
+road wide | :read@-0.8 | - | lantern@0.7,0.4 | {queen} lives in the dark castle on the hill. She collects shadows. One night she invited me to dinner. The invitation said, "Bring yours."
+hall mid | :idle@-1.2 | moth:bow@0.7 | - | Her butler opened the door. He's a moth, and his name is Poopy Butt-ler. People laugh at it once.
+hall foe | - | queen:laugh@0 | scissors@0.62,0.55,1.05%0.55 | "It doesn't hurt," said the queen, and she got out the scissors. "You just won't be sure that you're here."
+hall fox | :shake | - | - | I've already lost an arm and a tail. I wanted to keep the one part of me that was still whole.
+dungeon mid | :startle@-1.2 | warlock:idle@0.9 | - | Then the lamps went out. The butler was still there, but he was a lot more than a butler. He said one word. Nobody has found out which.
+? The scissors are open, and she's walking towards you.
+a: Offer her the first slice of cake // You gave a villain the first slice. She sleeps better now.
+hall mid | :offer@-1.1 | queen:startle@0.7 | cake@-0.1,0.6 | I offered her the first slice of cake. Nobody had ever given her the first one. She had to put the scissors down to hold the plate.
+b: Stand very still // Very still, you said. It was harder on the chair.
+hall mid | :stare@-1.1 | queen:brag@0.9 | chair@0.0,-0.3 | I stood so still that she cut off the shadow of a chair. She was delighted with it. She takes it for walks.
+=
+gate mid | :wave@-1.0 | moth:bow@0.8 | - | The butler walked me to the door in clean white gloves. "Mind the step, sir," he said. There was no step.
+road wide | :idle@-0.2 | - | lantern@0.9,0.4 | On the way home I counted my shadows. There were two. One of them waved, and went back.
+moral: And that is why I leave a small light on at night, for the furniture. | tilt
+trophy: chair, No Shadow
+
+=== missing-needle | comic | Nobody Leaves This Room
+ask: Have you seen my other knitting needle?
+lead: Nobody move. That reminds me of the winter we lost one.
+den wide | :knit@-1.8 | granny:knit@-0.4 bear:sit@1.2 mouse:idle@2.5 | yarn@0.4,0.7%0.6 | It was snowing, so we were all at my place, knitting: me, Granny, a bear and a mouse.
+den foe | - | granny:shout@0 | - | Granny put her wool down. "One of my needles is gone," she said. And she locked the door.
+den mid | :point@-1.3 | bear:cry@0.8 | spoons@-0.3,0.6 | We searched everybody. The bear had eleven spoons on him. He said it was private.
+hall wide | :shout@-2.0 | granny:guard@-0.5 mouse:brag@0.7,0.4 bear:guard@2.2 | banner@-3.2,-1 flagblue@3.6,-1 | By midnight there were two sides. The mouse was the leader of both.
+den fox | :stare | - | - | By two in the morning we had flags. By three we had our own money. It was buttons.
+? It's four in the morning. Who do you accuse?
+a: The bear // You accused the bear. He's fine. The spoons aren't.
+den mid | :point@-1.2 | bear:cry@0.8 | spoons@-0.1,0.7 | I accused the bear. He told us the spoons' names. It took a while, and at the end nobody could look at him.
+b: Granny // You accused GRANNY. I've never been so proud or so frightened.
+den foe | - | granny:guard@0 | - | I accused Granny. You could hear the snow. She took off her glasses, very slowly, and folded them.
+=
+den fox | :think | - | - | At dawn I scratched my ear, and something inside it went "tink". [tink]
+den mid | :offer@-1.0 | granny:startle@0.6 | needle@-0.2,0.6 | I'm full of wool. Things go in. I pulled it out and said, "Found it." Nobody has ever asked me where.
+moral: And that is why I'm not allowed to go through airport security. | wrong
+trophy: needle, Found It

@@ -1,0 +1,391 @@
+## pill.push
+Pill time, old friend. Swallow, tap, back to being magnificent.
+It's pill o'clock. I came all this way on one good leg to say so.
+Your pill, my lady. Small, round, punctual. Unlike me.
+Pill time. I'm on time for once. Mark the occasion.
+Take your pill, then tell me to go away. In that order.
+Pill now, plots later.
+One pill, one sip, one tap. Shortest quest in the kingdom.
+Psst. Pill. That's it. That's the whole message.
+The pill awaits. It's been practising its little speech.
+Time for today's pill. I'd do it for you, but we've discussed the anatomy.
+Pill time. I've cleared my schedule. It was empty.
+Kind reminder from a fox with no manners: pill, please.
+The bell tolls. It's for your pill. Stop looking dramatic.
+Pill, water, victory. I'll handle the trumpets.
+Hello. It's me and it's pill time. We come as a set.
+Pill time. Do it before you forget why you walked into the kitchen.
+Today's pill is ready for its close-up.
+You, water, pill. I'll look away if you're shy.
+I guard three things: this house, my dignity and your pill time. Two are going well.
+Pill time, captain. The crew's lined up in foil.
+Right then. Pill. I'll count to three. I can count to four, actually.
+Pop goes the blister. Pill time.
+Your pill's calling. I took a message. It said 'now'.
+Pill first. Whatever you're holding can wait thirty seconds.
+A tiny appointment with a tiny pill. I'll walk you there.
+It's that time. The pill time, not the end times. I checked.
+Your daily pill, brought to you by an unpaid fox.
+Pill time. If you've already had it, tap it, so I can stop fretting stylishly.
+Quick pill, quick tap, and I'll owe you a story.
+Drop everything. Not that. That's breakable. Then pill.
+## pill.nudge
+Me again. Today's pill hasn't been ticked off. Taken it already? Just tap.
+Second knock. Pill still unticked. No fuss, just a fox at the door.
+Pill check. If it's done, tap it. If it isn't, now's lovely.
+I'm not nagging. I'm loitering near your pill with intent.
+Your pill for today's still on the list. Shall we cross it off?
+Gentle poke with the soft paw: today's pill.
+The pill's still in its little window, looking out. Go and get it.
+Came back about the pill. Brought no judgement, only whiskers.
+Pill reminder, take two. Same fox, better lighting.
+Today's pill isn't ticked yet. That's all. Carry on being lovely.
+Still waiting on a tap for today's pill. I've got all day. You've got water?
+If the pill's down, let me know. If it's not, I'll hold your drink.
+## pill.wait
+Today's pill's still sitting there. So am I, but I don't need water.
+Before we chat, have you had your pill?
+There's one job on the list today and it's very, very small.
+Your pill's not ticked yet. I'm mentioning it once, with style.
+Pill first, gossip second. I've got excellent gossip.
+I walked past your pack. One of them's still waiting for its big moment.
+Pill's due. Then I'll tell you what happened at the door.
+Shall we do the pill thing? I'll do the dramatic music.
+## pill.taken
+Swallowed and logged. The kingdom sleeps soundly.
+Done. That's the bravest thing anyone's done with a glass of water today.
+Pill taken. I'd salute, but I'd poke my eye out.
+Good. Now nobody has to think about it till tomorrow. Least of all you.
+Logged it. In ink. In my head. And in the app, which is safer.
+And that, ladies and gentlemen, is how it's done.
+Lovely work. The pill never stood a chance.
+Ticked off. I love a tick. The mark, not the insect.
+You remembered. Or I did. Let's say it was teamwork.
+Another tiny quest complete. Loot: my respect.
+Down it went. Not even a goodbye. Cold. I admire it.
+Excellent. I'll go back to looking at the wall with a clear conscience.
+That's that. Now, where were we? You were being wonderful, I was being short.
+Pill's in. Drawbridge up. All's well.
+Neatly done. Shall I tell you about the visitor I had?
+Perfect. The foil applauded. That's what the crinkle was.
+One less thing. I collect 'one less things'.
+Well swallowed. Not a sentence I say lightly.
+Logged. If anyone asks 'did I take it?', we've got proof and a fox witness.
+There. You, one. Forgetfulness, nil.
+## wx.rain
+Raining. The sky's crying so you don't have to.
+Wet out. I'm not waterproof. I'm not anything-proof. Bring an umbrella.
+It's coming down like it's got a grudge.
+Rain again. Excellent weather for being indoors and right.
+Take a hood. Wet hair makes villains of us all.
+Listen to that on the window. Free music. Terrible lyrics.
+If you go out, step on every puddle like it owes you money.
+I got rained on once. I weighed as much as a goat for two days.
+Umbrella by the door. No, the other one. That one's a stick with trauma.
+## wx.cold
+Freezing out there. Dress like an onion with standards.
+Cold enough to make me glad I'm entirely coat.
+Scarf. Non-negotiable. I'll wear one too, in solidarity. And vanity.
+My arm sticks to things in this weather. Don't ask about the lamp post.
+It's the sort of cold that slaps you and then asks how you are.
+Gloves. Both. I've only ever needed one, but you're fancy.
+Soup weather. Finally, the sky's got some sense.
+Winter's just nature putting you under a blanket and being rude about it.
+Steal {him}'s jumper. It's warmer when it's theft.
+## wx.hot
+Roasting out there. I'm wearing fur I can't take off. Think of me.
+Hot. Drink water. Then drink some more, to be smug.
+Sunscreen. You're not a lizard, whatever your ex-friends said.
+Too hot to argue. Everyone wins by default.
+Walk on the shady side. Assassins do. So do sensible people.
+I've stood in front of the fridge for an hour. It's a relationship now.
+Light colours, slow steps, cold fruit. That's the campaign.
+The pavement's cooking. Don't barefoot anything.
+Ice cream isn't dessert today, it's first aid.
+## wx.wind
+Windy. Hold on to your hat, your skirt and your opinions.
+Your hair's about to do something without your permission.
+Wind like this took my tail. No it didn't. But it's got that energy.
+Good day to look mysterious in a long coat. Bad day to carry a pizza.
+If you see me fly past, wave. I'm down by the lake.
+The trees are gossiping. It's about the bins.
+Weather for kites, witches and regret.
+## wx.snow
+Snow. I'm invisible now. Tremble.
+Everything's white. I've never felt so represented.
+Go and make a snow fox. Give him both arms. Let him dream.
+Boots. Proper ones. Elegance is no use lying down.
+The world's gone quiet and clean. It won't last. Look now.
+Throw a snowball at {him}. Say it was me. I'll take the blame, I've got previous.
+My paws look terrific in this. It's the contrast.
+## wx.mild
+Lovely out. Suspiciously lovely. Go before it notices.
+Nothing wrong with that sky at all. I looked for ages.
+Perfect weather for walking somewhere and forgetting why.
+Not hot, not cold. The weather's finally read the room.
+A day like this deserves a bench and a bag of something.
+Open a window. Let the outside show off a bit.
+## food.ramen
+Ramen. If I ever go to heaven and it doesn't smell like this, I'm leaving.
+You're supposed to slurp. It's manners. Finally, a culture that understands me.
+I fell in face first. On purpose. It's called commitment.
+Egg in the middle, like a small sunrise. I nearly wrote something down.
+That broth's been thinking for twelve hours. I can taste the wisdom.
+I got a noodle stuck in the elbow joint. Leave it. It's mine now.
+## food.sushi
+Sushi. Tiny pillows wearing blankets of fish. I feel seen.
+One bite each. Efficient. Elegant. Gone. Like my youth.
+I used the metal claw as chopsticks. Everyone stared. Correctly.
+Too much wasabi. I've just remembered things from before I was made.
+Raw fish. No fire, no fuss. That's how foxes have always done it. You're catching up.
+Rice, fish, seaweed, silence. A perfect meeting.
+## food.dumplings
+Dumplings. A stitched-up bag of filling. We're practically cousins.
+I bit into one and it bit back. Hot. Worth it.
+Whoever pleated these has better needlework than my surgeon.
+Eleven gone. There were ten. I don't want to talk about it.
+Every dumpling's a present with one possible answer: yes.
+Soy sauce on my chin, joy in my stuffing.
+## food.mochi
+Mochi. It's soft, it's round, it's squishy. Is this me? Am I eating me?
+It stuck to my teeth. I don't have teeth. That's how sticky.
+I've been chewing since you arrived. It's fighting well.
+The pink one tasted of spring and mild danger.
+Squishy enough to nap on. I did both.
+Rice, but it went to art school.
+## food.date
+Dates. Sticky, sweet, older than most empires. Like my grandmother.
+Three dates and I could cross a desert. Or the rug. The rug's enough.
+Nature's toffee. She was showing off that day.
+The stone goes in my pocket. I haven't got a pocket. It's in my shoulder now.
+Took one bite and heard a camel approve.
+These taste like someone's courtyard at sunset. Fancy.
+## food.chocolate
+You're sharing chocolate? With me? Are you dying? Am I?
+Dark. Bitter. Melts under pressure. I'm describing the chocolate. Mostly.
+I'll keep one square for emergencies. There. Emergency.
+Chocolate on white fur. I look like evidence.
+This is how you buy a mercenary. Take notes, neighbouring kingdoms.
+I licked the wrapper. I've no regrets and no dignity.
+## food.cheese
+Cheese. Milk that went through something and came out better. Inspiring.
+You had me at the smell.
+I've betrayed allies for less than this wedge.
+Is there more? I'm asking for a friend. The friend's my left cheek.
+That one's got holes. So have I. Kindred.
+I'd like to be buried with one of these. Not soon. But write it down.
+## food.cookie
+Biscuit. Round, brave, doomed.
+I've got crumbs in places that aren't on the map.
+Still warm? You spoil me. Continue.
+I counted the chips. Six. A generous baker or a clumsy one.
+Two bites. That was practically a siege.
+Dunk it. Live dangerously. Lose half. Learn nothing.
+## food.tea
+Tea. Hot leaf water with the power to end arguments.
+Little finger out. It's stuck like that, actually. It's the servo.
+Strong enough to stand a spoon in. That's how you wake the dead.
+Two sugars and a secret. That's how I take it.
+I burnt my tongue and learnt nothing. Pour again.
+We should do this more. You, me and something steaming.
+## food.wrap
+A wrap. Dinner in a sleeping bag. Genius.
+I've got garlic sauce in the gears. They've never moved better.
+Two paws. That's a two-paw meal. One and a half will do.
+The trick's to start at the top and pray at the bottom.
+Halfway through and it's collapsing. So's everything. Keep eating.
+Street food tastes better indoors with an audience.
+## food.berries
+Berries. I look like I've done something terrible. I'd do it again.
+One was sour. We made eye contact. I respected it.
+Foxes in the wild actually love these. I'm honouring my ancestors. And ruining my bib.
+Seven berries. One for each regret. Delicious regrets.
+You're trying to give me vitamins. I see through you. More, please.
+Red paws. If anyone asks, I was with you all evening.
+## food.cereal
+Dry cereal hoops. I wear one as a ring until the wedding's over. Then I eat the ring.
+No milk. I'm wool. We've been over this.
+Breakfast at any hour is just confidence.
+I threw one up in the air and caught it. The other eleven are under the bed.
+Crunchy little life rings. I'm saved.
+Loud food. You can't sneak up on anyone with this. Trust me.
+## hungry
+I'm not starving. I'm just looking at the bowl in a meaningful way.
+Is that your stomach or mine? Mine's decorative, and it's still louder.
+A fox could faint, you know. Attractively. On to a cushion.
+The bowl's empty. It's a metaphor. It's also just empty.
+I ate a button this morning. It was a cry for help.
+Anything in the kitchen? Asking as a hero of several wars.
+If there's soup, I'm awake. If there's no soup, I'm poetry.
+I've licked the bowl so clean it's got a reflection. Handsome. Hungry, but handsome.
+Food would be nice. No rush. I'm only fading.
+Do you know what goes with friendship? Dumplings.
+Hunger sharpens the mind. Mine's a pencil now.
+I could hunt. Or you could open a cupboard. Which one of us has thumbs that work?
+I dreamt of noodles. Woke up chewing my own ear.
+A small something? A crumb with ambition?
+## full
+I can't. I'm full. Put it by the bed, I'll be unfull later.
+Another bite and I'll need re-stitching.
+You've fed me into a sphere. Roll me to the rug.
+No more. I've got the figure of a boiled egg, and I'm at peace with it.
+Stop. No. Fine. No. I mean it. Is that cheese?
+The bib's come undone. That's nature's way of saying stop.
+My seams are making a noise like an old ship.
+I'd love to, but there's no room left in the inn.
+## life.sleep
+Zzz. Not the soup. Take the prince. Zzz.
+Mmf. Five more centuries.
+Zzz. Tell the goat I said yes.
+Hrrm. Left flank. LEFT flank. That's my other left. Zzz.
+Zzz. I'd like to return this moat.
+Mm. No, your honour, that's a decorative tail.
+Zzz. Put the ladder down, Gerald.
+Shh. The cushion's talking. Zzz.
+Zzz. She was only this big. She carried me everywhere. Zzz.
+Mmm. Dumplings. All of them. For the poor. I'm the poor. Zzz.
+Zzz. Halt. Who goes there? Oh, it's the duvet.
+Hff. I'm awake. I'm not. Zzz.
+Zzz. Objection. The biscuit was already broken.
+Zzz. Charge. Slowly. My hip.
+## life.woken
+I wasn't asleep. I was protecting the pillow.
+You woke me. This had better be food or treason.
+What year is it? Who's king? Is there cheese?
+I was winning. In the dream. I had a tail and everything.
+Right. I'm up. One eye's up. The other's in negotiations.
+You've got the gentle touch of a burglar.
+Give me a second. My arm boots up before I do.
+Bold of you to wake an armed fox. Technically half-armed.
+Good evening. Morning. Hello. Pick whichever's true.
+I'd be cross, but it's you. So I'm just slow.
+Did I snore? If yes, that was the pipes. If no, same.
+Oh, it's you. Good. I thought it was accountability.
+I'll have you know that nap was load-bearing.
+Fine. But I'm keeping the blanket on. It's a robe now.
+## life.note
+Gone hunting. If I'm not back by dinner, start without me. Save me dinner.
+Out. Following a smell. It might be destiny. It might be a kebab.
+Back soon. 'Soon' is a feeling, not a number.
+Popped out to intimidate a pigeon.
+Checking the borders. By borders I mean the bakery.
+On patrol. The bowl's yours to refill, if you're that sort of person.
+Gone to see a badger about a sword.
+Stepped out for air. And whatever's in the air. Smells like chips.
+Left early to avoid being late. We'll see.
+Looking for my tail. Not seriously. But I always look.
+## life.back
+Back. I'd have been quicker, but I got lost on the road of life. It's near the bins.
+I'm late. There was a duck. It had questions.
+Sorry. A hedgehog needed directions and then needed a friend.
+You're home. I'm home. Nobody's bleeding. Let's not get used to it.
+I'd have been here ages ago, but a crow challenged my honour.
+Traffic. One snail, both lanes.
+Don't ask where I've been. Do ask what I've brought.
+I stopped to help a beetle on its back. It took all afternoon. We're brothers now.
+I took a short cut. I'd like to apologise to the short cut.
+There was a black cat, a ladder and a mirror. I went round. Through the next village.
+Back, in one piece. Well. The usual number of pieces.
+An old tortoise was telling a story. I left at the good part. It'll be Thursday.
+Late? I'm not late. The clock's just eager.
+I met a man selling maps. That's why I got lost.
+The moon followed me home again. I've told it, it's not staying.
+Got held up at the bridge. The troll's going through a divorce.
+## life.tinker
+Just tightening the elbow. It clicks when I lie. Awkward at parties.
+A drop of oil, a turn of the spanner, a small swear. That's maintenance.
+This arm can crush a walnut. It can't hold an egg. We've all got limits.
+I'm upgrading it. It'll have a bottle opener by spring.
+If I take this screw out... ah. Right. Don't sneeze.
+The shoulder strap's yours, you know. From an old bag. Best part of the whole arm.
+It hums when it's happy. Listen. No? It's shy.
+I've two screws left over. Either I'm very good or it falls off at midnight.
+The blue light means it's working. The red light means run.
+Pass me the small one. No, smaller. The one that looks like regret.
+Metal's easy. It tells you when it's broken. People should do that.
+I used to have a normal arm. Couldn't open a tin with it. Swings and roundabouts.
+## life.window
+I'm watching the street. A man's lost an argument with an umbrella.
+Best television in the house, this window. No adverts. One pigeon.
+That cloud looks like my old commander. Same chin. Same lack of plan.
+Somebody's walking a dog that's clearly walking them.
+I like watching people come home. They all exhale at the same spot.
+There's a light on across the way. Somebody else can't sleep. I nodded.
+The moon's got a bite out of it. Wasn't me. This time.
+Counting red cars. I've been on four since noon. High drama.
+From here you can see the whole kingdom. Two bins and a tree.
+I look out so you don't have to look over your shoulder.
+## life.pet
+Oh. That's the spot. Don't tell anyone I've got a spot.
+My ears are going down. That's not surrender. It's strategy.
+Left a bit. Behind the ear. There. I've forgotten the war.
+Careful. Any more of this and I'll develop feelings in the open.
+You've got good hands. Both of them. Show-off.
+I'm a feared warrior. Keep going.
+If you stop now, I'll have to act like I didn't enjoy it.
+Ahem. That's enough. That wasn't a stop. That was an ahem.
+You used to do that with sticky fingers. This is an upgrade.
+My leg's twitching. Ignore the leg. The leg's a traitor.
+Again. For morale.
+You're rubbing the dignity right out of me.
+Fur therapy. I should charge. I should pay.
+That's worth three medals and a nap.
+Mmm. I've just remembered being new.
+Yes, yes, very soft, I know. I use nothing. It's genetic. It's factory.
+Do the other ear, or it gets jealous and flops.
+You missed a bit. The bit is all of it. Start again.
+Somewhere, an enemy knight just felt weak and doesn't know why.
+Carry on. I'm not smiling. My stitching just does that.
+## life.metal
+Mind the fingers. They've got opinions.
+Shiny, isn't it? Go on, tap it. Everyone wants to.
+That's the good arm. The other one's just handsome.
+Want to see it spin? No you don't. We lost a vase.
+It's cold at first. So am I. We both warm up.
+Forty-one moving parts and only one of them's jealous of the soft paw.
+It can lift a teapot, a sword or a bad mood.
+Careful, it's ticklish. I don't know how. It's metal. Ask the engineer.
+They offered me a hook. I said I'm a fox, not a cliché.
+This arm's shaken hands with two kings. One of them's still got his.
+The other one was wool. Warmer, but useless with jars.
+You always poke the elbow. Everyone pokes the elbow.
+## life.tail
+Looking at my tail? What tail. Exactly.
+Red thread. I asked for white. She said red's braver. She was right.
+I don't miss it. Except when I turn round quickly. And at weddings.
+It was a magnificent tail. It had its own postcode.
+Some days it still itches. The bit that isn't there. Strange, what stays.
+A tail's just a scarf that never leaves you. Mine left.
+Balance is overrated. I've been leaning for years.
+One day it'll walk through that door with a tan and no explanation.
+## life.flower
+Stop. Smell this. No, properly. Put your whole face in.
+A flower. It's got no weapon, no plan and no fear. I admire it.
+I picked this for you, and then I ate it. It's the thought.
+Smells like the garden behind that old house. You remember. Course you do.
+I'm a hardened soldier. Shh. Bee.
+Even warriors stop for these. Especially warriors.
+## life.knit
+I'm trying to knit. I've made either a scarf or a very long mistake.
+Metal claw, two needles, one ball of wool. It's basically family reunion.
+Dropped a stitch. We don't leave stitches behind. Going back in.
+This is a hat. It's got four corners. It's a military hat.
+Knit one, purl one, swear one.
+I'm making you something. Don't look. It's shapeless, but it's sincere.
+## life.idle
+I'm sitting. It's going very well.
+Shh. I'm having a thought. No, it was a draught.
+I rearranged the cushions. By rank.
+Welcome in. Wipe your feet. Or don't, the rug's seen battle.
+Everything here's exactly where I dropped it.
+I was just saying your name. To the lamp. It's a good listener.
+Pull up a bit of floor.
+I've polished the door handle. It's the only thing visitors remember.
+The jar on the shelf that says 'tail' is empty. That's the joke. That's also the tragedy.
+I'd offer you a chair, but I've only got a rug and charm.
+Nice of you to drop in. I'd have hoovered if I believed in it.
+Today I did a push-up. Half. On the good side.
+My house, my rules. Rule one: you can break the rules.
+If you hear a clank, it's me being elegant.
+I've been practising my loyal look. How's this? It's the same as the other one.
+There's a draught from the east. That's either weather or knights.
