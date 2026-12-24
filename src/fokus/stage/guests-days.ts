@@ -1,7 +1,7 @@
 import { ANIMALS, type Beast } from './animals';
 import { CAPS, DRAPE, HALF, LATHE, SPH, TOR, TUBE, box, cyl, geo, glow, group, paint, put, sph, type G, type V } from './paint';
 import { her, him, face, hairCap, person, plates, type Face, type Figure } from './people';
-import { roses } from './props-days';
+import { roses, vacuumDisc } from './props-days';
 import * as THREE from 'three';
 
 // The same people in better clothes, and some others who came along.
@@ -62,6 +62,57 @@ const cookie = (general: boolean, lids: Lids) => {
   }
   return p;
 };
+/** the vacuum cleaner, the way he feels on the inside */
+const robot = () => {
+  const W = '#eceae5'; const D = '#3a3d47'; const C = '#b9773a';
+  const p = person({ cloth: D, trim: C, legs: D, boots: '#2b2d36', tall: 1.5, wide: 1.42, sleeve: 'steel', glove: W, belt: C, headScale: 1.0 });
+  const w = p.wide; const t = p.tall;
+  // no tunic: shorts, like a wrestler
+  p.top.children.slice(1, 3).forEach((c) => { c.visible = false; });
+  put(p.top, SPH(), paint(D, 'metal'), [0, 0.63 * t, 0], [0.36 * w, 0.17 * t, 0.29 * w]); put(p.top, TOR(0.14), paint(C, 'metal'), [0, 0.76 * t, 0], [0.33 * w, 0.29 * w, 0.4], [Math.PI / 2, 0, 0]);
+  // a chest that has its own weather
+  for (const s of [1, -1]) {
+    put(p.top, SPH(), paint(W, 'glaze', 0.2), [s * 0.235 * w, 1.13 * t, 0.17 * w], [0.27 * w, 0.17 * t, 0.2 * w], [0.12, s * 0.2, s * 0.1]);
+    put(p.top, SPH(), paint(W, 'glaze', 0.2), [s * 0.3 * w, 1.2 * t, -0.1], [0.24 * w, 0.17 * t, 0.24 * w]);
+    for (let k = 0; k < 3; k++) box(p.top, k % 2 ? '#d9d6cf' : W, [s * 0.112 * w, (0.94 - k * 0.095) * t, 0.33 * w], [0.2 * w, 0.082 * t, 0.12], undefined, 'glaze', 0.05);
+    put(p.top, SPH(), paint(W, 'glaze', 0.2), [s * 0.13 * w, 1.34 * t, -0.06], [0.16 * w, 0.1 * t, 0.15 * w], [0, 0, -s * 0.5]);
+  }
+  sph(p.top, '#ffb04a', [0, 1.12 * t, 0.35 * w], [0.05, 0.05, 0.03], undefined, 'glaze'); put(p.top, SPH(), glow('#ffb04a', 0.18), [0, 1.12 * t, 0.35 * w], 0.14);
+  p.arms.forEach((a) => {
+    put(a.up, SPH(), paint(W, 'glaze', 0.2), [a.side * 0.03, 0.0, 0], [0.27, 0.24, 0.27]);
+    put(a.up, SPH(), paint(W, 'glaze', 0.2), [0, -0.27, 0.05], [0.2, 0.22, 0.21]);
+    put(a.up, SPH(), paint('#d9d6cf', 'glaze', 0.2), [0, -0.28, -0.09], [0.16, 0.2, 0.14]);
+    put(a.lo, SPH(), paint(D, 'metal'), [0, 0, 0], 0.12);
+    put(a.lo, SPH(), paint(W, 'glaze', 0.2), [0, -0.2, 0], [0.18, 0.22, 0.18]);
+    a.hand.scale.setScalar(1.75);
+  });
+  p.legs.forEach((l, i) => {
+    put(l, SPH(), paint(W, 'glaze', 0.2), [0, -0.1 * t, 0.04], [0.225, 0.28, 0.225]);
+    put(l, SPH(), paint(D, 'metal'), [0, -0.27 * t, 0.05], 0.12);
+    put(l, SPH(), paint(W, 'glaze', 0.2), [0, -0.41 * t, 0.0], [0.16, 0.2, 0.17]);
+    // wheels, as nature intended
+    for (const s of [1, -1]) put(l, geo('robwheel', () => { const q = new THREE.CylinderGeometry(0.13, 0.13, 0.09, 24); q.rotateZ(Math.PI / 2); return q; }), paint('#1f1d24', 'fuzz'), [s * 0.12, -(0.62 - 0.085) * t, 0.05]);
+    void i;
+  });
+  // his head is the part that people know
+  const h = p.head;
+  h.children.slice().forEach((c) => { c.visible = false; });
+  cyl(h, D, [0, 0.03, 0], [0.13, 0.2, 0.13], undefined, 'metal');
+  const d = group(h, [0, 0.22, 0], [0, 0, 0], 1.02);
+  put(d, LATHE('robjaw', [[0, 0], [0.34, 0.0], [0.46, 0.06], [0.5, 0.16], [0.5, 0.2]], 44), paint(D, 'plain', 0.4), [0, -0.04, 0]);
+  vacuumDisc(group(d, [0, 0.22, 0]), true);
+  const eyes = [1, -1].map((s) => { const e = group(d, [s * 0.17, 0.11, 0.47], [0.1, s * 0.36, 0]); put(e, SPH(), paint('#14151b', 'glaze', 0.1), [0, 0, -0.01], [0.13, 0.075, 0.03]); const g = put(e, SPH(), glow('#ffc060'), [0, 0, 0.012], [0.085, 0.045, 0.02]); return g; });
+  const brows = [1, -1].map((s) => box(d, W, [s * 0.17, 0.205, 0.49], [0.24, 0.045, 0.06], [0, s * 0.36, s * 0.16], 'glaze', 0.02));
+  let base = 1;
+  const f: Face = {
+    set: (m) => { base = m === 'sleep' ? 0.1 : m === 'scared' ? 1.6 : m === 'laugh' || m === 'happy' ? 0.55 : 1; const up = m === 'scared' || m === 'sad' || m === 'cry'; brows.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (up ? -0.3 : 0.16); b.position.y = up ? 0.26 : 0.205; }); f.blink(0); },
+    blink: (k) => eyes.forEach((e) => (e.scale.y = 0.045 * Math.max(0.08, base * (1 - k)))),
+  };
+  f.set('calm');
+  p.face = f;
+  p.h = 1.4 * t + 0.62;
+  return p;
+};
 export const dayGuests = (lids: Lids): Record<string, (i: number) => Figure> => ({
   /** her, on an evening out */
   curlsfine: () => { const p = her({ cloth: '#8a2338', trim: '#d9b04a', gown: true, boots: '#d9b04a' }); for (let k = 0; k < 9; k++) sph(p.top, '#f6efe2', [Math.sin((k - 4) * 0.26) * 0.235, 1.3 - 0.035 * (4 - Math.abs(k - 4)) + 0.02, Math.cos((k - 4) * 0.26) * 0.25], 0.026, undefined, 'glaze'); return p; },
@@ -82,6 +133,7 @@ export const dayGuests = (lids: Lids): Record<string, (i: number) => Figure> => 
   paltwo: () => pal('#5a3a26', '#e8bb98', { cloth: '#5a4038', tall: 1.0, wide: 1.1 }),
   sun: () => sun(false),
   sunday: () => sun(true),
+  robot,
   cookie: () => cookie(false, lids),
   general: () => cookie(true, lids),
 });
@@ -95,6 +147,22 @@ export const DAY_STRAYS: Record<string, (i: number) => Beast> = {
     put(h, TOR(0.2), c, [0, -0.1, 0.0], [0.155, 0.155, 0.2], [Math.PI / 2 - 0.2, 0, 0]);
     for (const s of [1, -1]) { put(h, SPH(), c, [s * 0.05, -0.16, 0.16], [0.075, 0.03, 0.03], [0, 0, s * 0.6]); put(h, SPH(), paint('#15131a', 'glaze', 0.06), [s * 0.092, 0.055, 0.135], [0.082, 0.066, 0.035], [0, s * 0.55, 0]); put(h, TOR(0.16), paint('#e3b94a', 'metal'), [s * 0.092, 0.055, 0.135], [0.082, 0.066, 0.06], [0, s * 0.55, 0]); }
     cyl(h, '#e3b94a', [0, 0.065, 0.165], [0.008, 0.06, 0.008], [0, 0, Math.PI / 2], 'metal');
+    return a;
+  },
+  /** it was under the bed the whole time */
+  dust: (i) => {
+    const a = ANIMALS.hedgehog(0);
+    a.body.children.slice().forEach((c) => { c.visible = false; });
+    if (a.head) a.head.visible = false;
+    a.legs.forEach((l) => (l.visible = false));
+    const q = group(a.body, [0, 0.36, 0]);
+    const cs = ['#8f8a94', '#a39ea6', '#7d7884'];
+    for (let k = 0; k < 120; k++) { const u = 1 - (2 * (k + 0.5)) / 120; const th = k * 2.39996 + i; const r = Math.sqrt(1 - u * u); const n = 0.3 + 0.05 * Math.sin(k * 7 + i); put(q, SPH(), paint(cs[k % 3], 'fuzz'), [Math.cos(th) * r * n, u * n * 0.92, Math.sin(th) * r * n], [0.1, 0.075, 0.1], [k, th, 0]); }
+    for (let k = 0; k < 16; k++) put(q, TUBE(`fluff${k % 4}`, [[0, 0, 0], [0.05, 0.08, 0.02 * (k % 4)], [0.0 + 0.04 * (k % 3), 0.16, 0]], 0.008), paint('#b8b3ba', 'fuzz'), [Math.cos(k * 2.4) * 0.3, 0.12 * Math.sin(k * 3.1) + 0.08, Math.sin(k * 2.4) * 0.3], 1, [0, k, Math.cos(k) * 1.1]);
+    for (const s of [1, -1]) { put(q, SPH(), paint('#fdfbf6', 'glaze', 0.12), [s * 0.12, 0.07, 0.32], [0.085, 0.095, 0.06]); put(q, SPH(), paint('#16121a', 'glaze', 0.05), [s * 0.105, 0.06, 0.37], [0.038, 0.045, 0.03]); box(q, '#4f4a56', [s * 0.12, 0.19, 0.34], [0.17, 0.035, 0.05], [0, 0, s * (i % 2 ? 0.3 : 0.45)], 'fuzz', 0.015); }
+    put(q, SPH(), paint('#2b2630', 'plain'), [0, -0.09, 0.37], [0.07, 0.03, 0.03]);
+    // a crisp packet and a hairpin: they've made themselves at home
+    if (i % 3 === 0) box(q, '#d9b04a', [0.2, 0.26, 0.1], [0.12, 0.08, 0.012], [0.4, 0.3, 0.5], 'metal', 0.005);
     return a;
   },
 };
