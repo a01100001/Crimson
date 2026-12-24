@@ -1,0 +1,164 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CARD, FAVOURS, ROWS, type Row } from '../cards';
+import { think } from '../bot';
+import { apply, deal, legal, MAX_PLAYS, needs, other, sum, swaps, type Ev, type Move, type Side, type Table } from '../engine';
+import { Director, rowAt } from '../director';
+import { sfx, setSound, setTune } from '../stage/sound';
+import { Stage } from '../stage/stage';
+import { WORLDS } from '../stage/worlds';
+import { FOX, say } from '../words';
+import { BigCard, RowMark, SmallCard, uiWords, type Look } from './CardFace';
+import { Deck } from './Deck';
+import { Portrait } from './Portrait';
+
+export interface Match { id: string; seed: number; first: Side; world: number; at: string; bot?: boolean; final?: boolean; moves: Move[] }
+export interface BoardProps {
+  match: Match; me: Side; names: [string, string]; look: Look;
+  /** how many moves this phone has already shown */
+  seen: number; onSeen?: (n: number) => void; onMove: (m: Move, n: number) => void; onBack: () => void; onAgain?: () => void;
+  favours: string[]; sound: boolean; onSound: (v: boolean) => void;
+}
+const pickOne = (l: string[]) => l[Math.floor(Math.random() * l.length)];
+const Candle = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 28" className={`kg-candle${on ? ' kg-lit' : ''}`} aria-hidden="true">{on && <path className="kg-flame" d="M8 1Q13 7 8 11Q3 7 8 1Z" />}<path className="kg-wax" d="M4 13h8v13H4Z" /></svg>;
+
+export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, favours, sound, onSound }: BoardProps) {
+  const s = uiWords(look.lang), them = other(me), foe = names[them];
+  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first)), running = useRef(false), live = useRef(true);
+  const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row } | null>(null), [asking, setAsking] = useState(false);
+  const [banner, setBanner] = useState<{ a: string; b?: string; k?: number } | null>(null), [bubble, setBubble] = useState(''), [info, setInfo] = useState<string | null>(null), [ended, setEnded] = useState(false), [swap, setSwap] = useState<string[]>([]), [fav, setFav] = useState<string | undefined>(), [recap, setRecap] = useState(false);
+  const [seenRows, setSeenRows] = useState<[number, number]>([2, 5]), [whole, setWhole] = useState(false), drag = useRef<{ y: number; x: number; far: boolean } | null>(null);
+  const world = WORLDS[match.world % WORLDS.length], moves = match.moves;
+
+  const chat = useCallback((k: keyof typeof FOX) => { if (!match.bot) return; const l = pickOne(FOX[k]); setBubble(l); setTimeout(() => live.current && setBubble((b) => (b === l ? '' : b)), 3600); }, [match.bot]);
+  const onEvent = useRef<(e: Ev) => void>(() => undefined);
+  onEvent.current = (e) => {
+    if (e.e === 'turn' && e.side === me && !e.after.left[them]) { setBanner({ a: s.yourTurn }); setTimeout(() => live.current && setBanner((b) => (b?.a === s.yourTurn ? null : b)), 1100); }
+    if (e.e === 'round') { const mine = e.won === me; setBanner({ a: say(e.won === 'draw' ? s.roundDraw : mine ? s.roundWon : s.roundLost, { n: e.after.rounds.length }), b: `${e.sums[me]} : ${e.sums[them]}` }); setTimeout(() => live.current && setBanner(null), 2500); if (e.after.over === undefined) chat('round'); }
+    if (e.e === 'play' && e.side === them && Math.random() < 0.28) chat('play'); if (e.e === 'leave' && e.side === them) chat('leave');
+    if (e.e === 'over') { setEnded(true); if (e.won !== 'draw') chat(e.won === me ? 'lost' : 'won'); sfx(e.won === me ? 'yay' : 'trombone'); }
+  };
+
+  // the stage
+  useEffect(() => {
+    live.current = true; const el = cv.current; if (!el?.getContext?.('2d') || typeof Path2D === 'undefined') { return () => { live.current = false; }; }
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, st = new Stage(el, { calm }); st.world = world; st.names = s.layers; stage.current = st; dir.current = new Director(st, (t) => live.current && setView(t), (e) => live.current && onEvent.current(e)); dir.current.me = me;
+    const ro = new ResizeObserver(() => st.resize()); ro.observe(el); st.resize(); st.start(); void document.fonts?.ready.then(() => live.current && st.resize()); setTune(world);
+    const eye = setInterval(() => setSeenRows((o) => { const n = st.seen; return o[0] === n[0] && o[1] === n[1] ? o : n; }), 180);
+    return () => { live.current = false; clearInterval(eye); ro.disconnect(); st.stop(); stage.current = null; dir.current = null; };
+    // a match never changes its world or its sides
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match.id]);
+  useEffect(() => { setSound(sound); return () => setSound(false); }, [sound]);
+
+  // moves come in from here, from the other phone and from the fox, all the same way
+  const latest = useRef(moves); latest.current = moves;
+  const pump = useCallback(async () => {
+    if (running.current) return; running.current = true; setBusy(true);
+    try {
+      while (live.current && done.current < latest.current.length) {
+        const old = done.current < seen, m = latest.current[done.current++], r = apply(table.current, m); table.current = r.table;
+        if (old || !dir.current) { if (done.current >= Math.min(seen, latest.current.length)) { dir.current?.reset(r.table); setView(r.table); if (r.table.over !== undefined) setEnded(true); } }
+        else { if (latest.current.length - seen > 1 && r.table.turn === me && !match.bot) setRecap(true); await dir.current.run(r.events); setView(r.table); }
+        onSeen?.(done.current);
+      }
+      if (!latest.current.length) { dir.current?.reset(table.current); if (match.bot) chat('start'); }
+    } finally { running.current = false; }
+    setRecap(false); if (!live.current) return; setBusy(false);
+    const t = table.current; if (match.bot && t.over === undefined && t.turn === them) { const m = think(t, { care: 0.8, rand: Math.random }); setTimeout(() => live.current && onMove(m, done.current), t.ready[them] ? 650 : 200); }
+  }, [chat, match.bot, me, onMove, onSeen, seen, them]);
+  useEffect(() => { void pump(); }, [moves.length, pump]);
+
+  const t = view, mine = t.turn === me && !busy && t.over === undefined, free = t.left[them], canPlay = mine && t.ready[me] && (t.plays < MAX_PLAYS || free), need = useMemo(() => (aim ? needs(t, me, aim.card) : undefined), [aim, t, me]);
+  const move = (m: Move) => { if (!legal(table.current, m, me)) return; setSel(null); setAim(null); setInfo(null); setAsking(false); setBusy(true); onMove(m, done.current); };
+  const put = (card: string, row: Row) => { if (needs(t, me, card)) { setAim({ card, row }); setSel(null); } else move({ t: 'play', card, row }); };
+
+  // what can be picked, and which rows are lit
+  useEffect(() => {
+    const st = stage.current; if (!st) return; st.picking = !!need?.units; for (const a of st.actors) a.pick = !!need?.units?.includes(Number(a.uid));
+    const c = sel ? CARD[sel] : null; st.hot = need?.rows ? need.rows.map((r) => rowAt(r, false)) : c ? (c.row === 'any' ? ROWS : [c.row]).map((r) => rowAt(r, c.skill !== 'guest')) : [];
+    st.fit = whole || !!need;
+    if (c && !need) st.home();
+  }, [sel, need, t, whole]);
+  const tap = (ev: React.PointerEvent) => {
+    const st = stage.current, r = cv.current!.getBoundingClientRect(); if (!st) return; if (busy) { st.rate = 3; return; }
+    const [x, y] = st.toMap(ev.clientX - r.left, ev.clientY - r.top), a = st.at(x, y), row = st.land.rows.findIndex((q) => y >= q.y0 && y < q.y1);
+    if (aim && need) { if (need.units && a?.pick) move({ t: 'play', ...aim, unit: Number(a.uid) }); else if (need.rows) { const k = need.rows.find((q) => rowAt(q, false) === row); if (k) move({ t: 'play', ...aim, on: k }); } return; }
+    if (sel && canPlay) { const c = CARD[sel], k = (c.row === 'any' ? ROWS : [c.row]).find((q) => rowAt(q, c.skill !== 'guest') === row); if (k) return put(sel, k); }
+    if (a) { const u = t.field.find((q) => String(q.uid) === a.uid); if (u) setInfo(u.card); } else if (whole && row >= 0) { setWhole(false); st.focus(row); } else setSel(null);
+  };
+  // a finger that moves is looking round the map; one that doesn't is choosing something
+  const down = (ev: React.PointerEvent) => { drag.current = { x: ev.clientX, y: ev.clientY, far: false }; ev.currentTarget.setPointerCapture?.(ev.pointerId); };
+  const slide = (ev: React.PointerEvent) => { const d = drag.current; if (!d) return; if (!d.far && Math.abs(ev.clientY - d.y) < 7) return; d.far = true; stage.current?.pan(ev.clientY - d.y); d.y = ev.clientY; };
+  const up = (ev: React.PointerEvent) => { const d = drag.current; drag.current = null; if (d && !d.far) tap(ev); };
+  const LAYERS: [Row, Side][] = [['court', them], ['tower', them], ['mud', them], ['mud', me], ['tower', me], ['court', me]];
+
+  const bar = (side: Side) => (
+    <div className={`kg-bar${side === me ? ' kg-mine' : ''}${t.turn === side && t.over === undefined ? ' kg-now' : ''}`}>
+      <span className="kg-who" dir="auto">{side === me ? names[me] : foe}</span>
+      <span className="kg-candles" aria-label={say(s.candles, { n: t.candles[side] })}><Candle on={t.candles[side] > 0} /><Candle on={t.candles[side] > 1} /></span>
+      {side !== me && <span className="kg-count" aria-label={say(s.hand, { n: t.hands[side].length })}><i />{t.hands[side].length}</span>}
+      {t.left[side] && <span className="kg-left">{s.left}</span>}
+      <span className="kg-sum" key={sum(t, side)} aria-label={`${sum(t, side)} ${s.points}`}>{sum(t, side)}</span>
+    </div>
+  );
+  const hand = t.hands[me], toSwap = swaps(t, me), openFav = FAVOURS.filter((c) => favours.includes(c.id));
+  const status = t.over !== undefined ? '' : busy ? (recap ? s.away : ' ') : t.turn !== me ? (match.bot ? say(s.theirTurn, { name: foe }) : say(s.waiting, { name: foe })) : aim ? (need?.rows ? s.aimRow : CARD[aim.card].skill === 'otherhand' ? s.aimAny : ['spoonful', 'clears'].includes(CARD[aim.card].skill!) ? s.aimMine : s.aimTheirs) : free ? say(s.hintFree, { name: foe }) : s.hint;
+
+  return (
+    <div className="kg kg-play" style={{ '--kg-bg': world.ui.bg, '--kg-panel': world.ui.panel, '--kg-text': world.ui.text, '--kg-accent': world.ui.accent } as React.CSSProperties}>
+      <header className="kg-top">
+        <button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button>
+        {bar(them)}
+        <button type="button" className="kg-round" aria-label={s.sound} aria-pressed={sound} onClick={() => onSound(!sound)}><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z" />{sound ? <path d="M16 9q3 3 0 6M18.500 6q6 6 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}</svg></button>
+      </header>
+      <div className="kg-field">
+        <nav className="kg-rail" aria-label={s.map}>
+          {LAYERS.map(([r, sd], i) => <button key={i} type="button" className={`kg-layer kg-l-${r}${i > 2 ? ' kg-my' : ''}${i >= seenRows[0] && i <= seenRows[1] ? ' kg-seen' : ''}`} aria-label={`${s.rows[r]}, ${sd === me ? names[me] : foe}: ${sum(t, sd, r)}`} onClick={() => { setWhole(false); stage.current?.focus(i); }}><RowMark row={r} /><b key={sum(t, sd, r)}>{sum(t, sd, r)}</b></button>)}
+          <button type="button" className="kg-layer kg-eye" aria-pressed={whole} aria-label={s.map} onClick={() => setWhole(!whole)}><svg viewBox="0 0 24 24">{whole ? <path d="M9 3v6H3M15 21v-6h6M9 9L3 3M15 15l6 6" /> : <path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" />}</svg></button>
+        </nav>
+        <div className="kg-view">
+        <canvas ref={cv} onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="img" aria-label={`${names[me]} ${sum(t, me)}, ${foe} ${sum(t, them)}`} />
+        {bubble && <div className="kg-bubble" role="status"><Portrait id="fokus" tint="tower" live className="kg-face" zoom={1.5} /><span>{bubble}</span></div>}
+        {match.final && <span className="kg-final">{s.finalNow}</span>}
+        {banner && <div className="kg-banner" role="status" key={banner.a}><b>{banner.a}</b>{banner.b && <span dir="ltr">{banner.b}</span>}</div>}
+        </div>
+      </div>
+      <footer className="kg-bottom">
+        {bar(me)}
+        <div className="kg-line"><span aria-live="polite">{status}</span>
+          {busy && t.over === undefined && t.field.length > 0 && <button type="button" className="kg-btn kg-thin" onClick={() => { if (stage.current) stage.current.rate = 3; }}>{s.skip}</button>}
+          {aim && <button type="button" className="kg-btn kg-thin" onClick={() => setAim(null)}>{s.cancel}</button>}
+          {mine && t.ready[me] && !aim && (<>{t.plays > 0 && !free && <button type="button" className="kg-btn" onClick={() => move({ t: 'end' })}>{s.end}</button>}<button type="button" className="kg-btn kg-thin" onClick={() => setAsking(true)}>{s.leave}</button></>)}
+        </div>
+        <div className={`kg-hand${canPlay ? '' : ' kg-off'}`} style={{ '--n': hand.length } as React.CSSProperties}>{t.ready[me] && hand.map((c, i) => <SmallCard key={c} id={c} look={look} i={i} state={sel === c ? 'up' : undefined} onPick={() => { sfx('tap'); setAim(null); setSel(sel === c ? null : c); }} onHold={() => setInfo(c)} />)}</div>
+      </footer>
+
+      {sel && (
+        <div className="kg-tray"><button type="button" className="kg-x" aria-label={s.close} onClick={() => setSel(null)}>×</button>
+          <BigCard id={sel} look={look} onOpen={() => { setInfo(sel); setSel(null); }} note={CARD[sel].skill === 'guest' ? s.guestNote : undefined}>
+            {canPlay && <div className="kg-btns">{(CARD[sel].row === 'any' ? ROWS : [CARD[sel].row as Row]).map((r) => <button key={r} type="button" className="kg-btn" onClick={() => put(sel, r)}>{say(s.put, { row: s.rows[r] })}</button>)}</div>}
+          </BigCard>
+        </div>
+      )}
+      {info && <Deck ids={hand.includes(info) ? hand : t.field.some((u) => u.card === info) ? [...new Set(t.field.map((u) => u.card))] : [info]} at={info} look={look} onClose={() => setInfo(null)}>{(id) => canPlay && hand.includes(id) && <div className="kg-btns"><button type="button" className="kg-btn" onClick={() => { setInfo(null); setSel(id); }}>{s.play}</button></div>}</Deck>}
+      {asking && <div className="kg-cover" onClick={() => setAsking(false)}><div className="kg-sheet kg-ask" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}><p>{s.leaveSure}</p><div className="kg-btns"><button type="button" className="kg-btn" onClick={() => move({ t: 'leave' })}>{s.leaveYes}</button><button type="button" className="kg-btn kg-thin" onClick={() => setAsking(false)}>{s.stay}</button></div></div></div>}
+      {mine && !t.ready[me] && (
+        <div className="kg-cover"><div className="kg-sheet kg-swap" role="dialog" aria-modal="true" aria-label={s.swapTitle}>
+          <h2>{s.swapTitle}</h2><p>{say(s.swapBody, { n: toSwap })}</p>
+          <div className="kg-grid">{hand.map((c, i) => <SmallCard key={c} id={c} look={look} i={i} state={swap.includes(c) ? 'out' : undefined} onHold={() => setInfo(c)} onPick={() => { sfx('tap'); setSwap(swap.includes(c) ? swap.filter((x) => x !== c) : swap.length < toSwap ? [...swap, c] : swap); }} />)}</div>
+          {openFav.length > 0 && <><h3>{s.favourTitle}</h3><p>{s.favourBody}</p><div className="kg-grid">{openFav.map((c, i) => <SmallCard key={c.id} id={c.id} look={look} i={i} state={fav === c.id ? 'up' : fav ? 'dim' : undefined} onHold={() => setInfo(c.id)} onPick={() => { sfx('tap'); setFav(fav === c.id ? undefined : c.id); }} />)}</div></>}
+          <button type="button" className="kg-btn kg-wide" onClick={() => move({ t: 'ready', swap, favour: fav })}>{s.start}</button>
+        </div></div>
+      )}
+      {ended && t.over !== undefined && (
+        <div className="kg-cover"><div className="kg-sheet kg-over" role="dialog" aria-modal="true">
+          <Portrait id={t.over === me ? 'squire' : t.over === 'draw' ? 'duke' : 'dog'} tint={t.over === me ? 'favour' : 'court'} live act={t.over === me ? 'cheer' : 'idle'} className="kg-hero" />
+          <h2>{t.over === 'draw' ? s.drawn : t.over === me ? s.won : s.lost}</h2>
+          <p className="kg-score" dir="ltr">{t.rounds.map((r, i) => <span key={i} className={r.won === me ? 'kg-w' : r.won === 'draw' ? '' : 'kg-l'}>{r.sums[me]} : {r.sums[them]}</span>)}</p>
+          <div className="kg-btns">{onAgain && <button type="button" className="kg-btn" onClick={onAgain}>{s.again}</button>}<button type="button" className="kg-btn kg-thin" onClick={onBack}>{s.back}</button></div>
+        </div></div>
+      )}
+    </div>
+  );
+}

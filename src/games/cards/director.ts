@@ -1,0 +1,102 @@
+// Turns what happened into something to look at. The rules don't know that
+// this file exists.
+import type { Ev, Side, Table, Unit } from './engine';
+import { power } from './engine';
+import type { Row } from './cards';
+import type { SkillId } from './skills';
+import { CAST } from './stage/cast';
+import { sfx, type Fx } from './stage/sound';
+import type { Actor, Stage, Thing } from './stage/stage';
+
+/** where a row is on the screen: you're always at the bottom */
+export const rowAt = (row: Row, mine: boolean) => (mine ? { mud: 3, tower: 4, court: 5 } : { mud: 2, tower: 1, court: 0 })[row];
+const look = (u: Unit) => u.shape ?? u.card;
+
+interface Show { word?: string; col?: string; snd?: Fx[]; dur?: number; at?: number; shot?: Thing; react?: 'hit' | 'sick' | 'glad' | 'wet'; close?: number; shake?: number }
+const SHOWS: Record<SkillId, Show> = {
+  stubborn: { word: 'NO.', col: '#fff', snd: ['clang'], dur: 2.2, at: 1.3, shake: 10 },
+  cheeks: { word: 'BOING!', col: '#ff9fb8', snd: ['boing', 'boing', 'boing'], shot: 'heart', react: 'hit', dur: 2.3, at: 1.1, shake: 6 }, drop: { word: 'DROP', col: '#8dff9f', snd: ['beat'], shot: 'note', react: 'glad', dur: 2.4, at: 1.1, shake: 9 },
+  doner: { word: 'EAT, SON!', col: '#ffb45c', snd: ['chime'], shot: 'doner', react: 'glad', dur: 2.2, at: 1 }, osban: { word: 'OSBAN!', col: '#ffcf8a', snd: ['boilup', 'plop'], dur: 2.3, at: 1.1, shot: 'star', react: 'glad' }, brother: { word: 'HELLO?', col: '#8fd0f0', snd: ['chime'], dur: 1.9 }, listen: { word: 'LISTEN HERE!', col: '#ff8a45', snd: ['squawk'], dur: 2.4, at: 1, react: 'hit', shake: 8 },
+  cardigan: { word: 'IT’S COLD!', col: '#ff9ad5', snd: ['chime'], shot: 'heart', react: 'glad', dur: 2.2, at: 1 }, knows: { word: 'I KNOW A MAN', col: '#5fd8ff', snd: ['tink', 'card'], dur: 2.3, at: 1.1 },
+  bracelets: { word: 'US!', col: '#ffd24a', snd: ['yay'], shot: 'heart', react: 'glad' }, guest: { word: 'BOOKED', col: '#8fd0f0', snd: ['chair', 'tink'], dur: 1.9 },
+  habits: { word: 'SORRY!', col: '#ef6a7c', snd: ['swing'], shot: 'wool', react: 'hit', at: 0.8, shake: 5 }, tomorrow: { snd: ['tap'], dur: 0.8, at: 0.4, close: 1.35 },
+  allofus: { word: 'HUP!', col: '#f56b8a', snd: ['hop'] }, eats: { word: 'BURP', col: '#cfee8e', snd: ['burp'], at: 1.2, dur: 2 }, hug: { word: 'HUG', col: '#ff8fb0', snd: ['boing'], shot: 'heart', react: 'hit', at: 1 },
+  spoonful: { word: 'SOUP!', col: '#ffb45c', snd: ['spoons'], shot: 'star', react: 'glad' }, dayoff: { snd: [] }, charge: { word: 'NEIGH', col: '#ffd24a', snd: ['hop', 'hop'], shake: 3 },
+  lostproperty: { word: 'YOURS?', col: '#9dc07a', snd: ['chime'], shot: 'star', react: 'glad' }, constantly: { word: 'PFFFFT', col: '#cfee8e', snd: ['fart'], dur: 2.5, at: 1.15, shake: 8, react: 'sick', close: 1.7 },
+  crumbs: { word: 'VRRRM', col: '#8fd0f0', snd: ['vacuum'], shot: 'crumb', react: 'hit', dur: 2.1, at: 1.1, shake: 5 }, rain: { word: 'WAAAH', col: '#a9e2ff', snd: ['cry', 'rain'], dur: 2.4, at: 0.9, react: 'wet' },
+  rentday: { snd: ['coin'], dur: 0.8, at: 0.4, close: 1.35 }, atchoo: { word: 'ATCHOO!', col: '#ffb02e', snd: ['sneeze'], dur: 2.3, at: 1.1, shot: 'flame', react: 'hit', shake: 12 },
+  oneword: { word: 'CHAIR.', col: '#8dff9f', snd: ['spell'], dur: 2.2, at: 1.1, shot: 'bolt', react: 'hit', shake: 6 }, cup: { word: 'TEA!', col: '#8fd0c4', snd: ['boilup'], shot: 'heart', react: 'glad', at: 1 },
+  otherhand: { word: 'BUT…', col: '#dde3f7', snd: ['owl'], shot: 'leaf', react: 'hit' }, countten: { word: 'SEVEN!', col: '#ff8a45', snd: ['boom'], shot: 'flame', react: 'hit', dur: 2.2, at: 1.15, shake: 11 },
+  echo: { word: 'ECHO… ECHO…', col: '#dfe6ff', snd: ['echo'], dur: 2 }, anyminute: { snd: [] }, stillon: { word: 'STILL ON', col: '#ffe58a', snd: ['chime'], shot: 'star' },
+  newhead: { word: 'MINE', col: '#8fd0a8', snd: ['boing'], react: 'hit', at: 1.1, shake: 4 }, overtime: { word: 'ONE MORE!', col: '#ffd24a', snd: ['yay'], shot: 'star', react: 'glad' }, dead: { word: 'STILL HERE', col: '#f1f4ff', snd: ['owl'] },
+  clears: { word: 'SIR.', col: '#f0dfca', snd: ['tink'], react: 'hit', at: 1 }, decree: { word: 'KICK', col: '#f7c74f', snd: ['clang'], shot: 'star', react: 'glad' }, damp: { word: 'SQUELCH', col: '#bfe0e2', snd: ['plop', 'rain'], react: 'wet', dur: 2, at: 0.9 },
+  exchange: { word: 'SWAP', col: '#8fd0c4', snd: ['card', 'card'], dur: 1.8 }, gas: { word: 'THAT DOG!', col: '#cfee8e', snd: ['fart'], dur: 2.4, at: 0.9, react: 'sick', shake: 7 }, himagain: { word: 'WOOF', col: '#fff', snd: ['boing'] },
+  scissors: { word: 'SNIP', col: '#cdb4f0', snd: ['snip'], shot: 'shadow', react: 'hit' }, sulking: { word: 'I’M FINE', col: '#ef6a7c', snd: ['thunder'], shake: 7 }, myturn: { word: 'ME! ME!', col: '#dcb27a', snd: ['yay'] }, signed: { word: 'SIGN IT!', col: '#fff5dc', snd: ['card'] },
+  taxes: { word: 'TAX', col: '#f5bf4f', snd: ['coin', 'coin'], shot: 'coin', react: 'hit', at: 0.9 }, onestar: { word: 'ONE STAR', col: '#ffd24a', snd: ['trombone'], dur: 2.4, at: 1.3, react: 'hit' }, nobodyleaves: { word: 'CLICK', col: '#f5bf4f', snd: ['lock'], dur: 1.9 },
+  warmhands: { word: 'MMMH', col: '#ff9fb8', snd: ['chime'], shot: 'heart', react: 'glad' }, nogrownups: { word: 'PASSWORD?', col: '#8fb8f0', snd: ['boing'], dur: 1.8 }, rightthere: { word: 'CRACK', col: '#ffcfae', snd: ['crack'], shot: 'heart', react: 'glad' },
+  readagain: { word: '♥', col: '#ff6f91', snd: ['chime'], shot: 'letter' }, twoseats: { word: 'ALL ABOARD', col: '#ffd163', snd: ['whistle2'], shot: 'star', react: 'glad' }, dontshake: { word: 'OOOH', col: '#b69cf0', snd: ['yay'], dur: 2 },
+  fanfare: { word: 'TOOT TOOT', col: '#ef5d7b', snd: ['kazoo'], shot: 'note', dur: 2.2, at: 1 }, donotdisturb: { word: '♥♥♥', col: '#ff6f91', snd: ['door'], shot: 'heart', dur: 2.2, at: 1.1 },
+};
+
+export class Director {
+  me: Side = 0;
+  /** which way "from their hand" is, and a place to tell the page that cards moved */
+  constructor(public st: Stage, private onTable: (t: Table) => void, private say: (e: Ev) => void) {}
+  private actor(uid: number): Actor | undefined { return this.st.actors.find((a) => a.uid === String(uid) && a.gone === undefined); }
+
+  /** puts the table up as it is, with no fuss */
+  reset(t: Table) { this.st.home(); this.st.clear(); this.st.actors = []; for (const u of t.field) this.add(u, t); this.st.weather = []; this.st.setWeather(t.weather); this.st.place(true); this.onTable(t); }
+  private add(u: Unit, t: Table) { const a = this.st.add(look(u), rowAt(u.row, u.side === this.me), power(t, u), String(u.uid)); this.dress(a, u); return a; }
+  private dress(a: Actor, u: Unit) { a.base = u.base; a.mute = u.mute && !u.shape; a.dance = u.dance; }
+  /** numbers, places, chairs: whatever the table says now */
+  private sync(t: Table, quiet = false) {
+    const st = this.st;
+    for (const u of t.field) {
+      let a = this.actor(u.uid); if (!a) { a = this.st.enter(look(u), rowAt(u.row, u.side === this.me), power(t, u), String(u.uid), u.side !== this.me); this.dress(a, u); continue; }
+      const id = look(u); if (a.id !== id) { a.id = id; st.stars(a.x, a.y - 40 * st.scale, 9); st.place(); } const r = rowAt(u.row, u.side === this.me); if (a.row !== r) { st.hopTo(a, r, 0.6, 80); sfx('hop'); }
+      a.base = u.base; const v = power(t, u); if (quiet) a.power = v; else st.setPower(a, v); this.dress(a, u);
+    }
+    st.setWeather(t.weather); this.onTable(t);
+  }
+
+  async run(events: Ev[]) { for (const e of events) await this.one(e); this.st.rate = 1; const t = events.at(-1)?.after; if (t && t.turn === this.me) this.st.home(); }
+
+  private async one(e: Ev): Promise<void> {
+    const st = this.st, s = st.scale; this.say(e);
+    switch (e.e) {
+      case 'deal': case 'swap': this.onTable(e.after); return;
+      case 'turn': this.onTable(e.after); return st.wait(0.25);
+      case 'draw': sfx('card'); this.onTable(e.after); return st.wait(0.35);
+      case 'play': {
+        const u = e.after.field.find((x) => x.uid === e.uid)!, mine = e.side === this.me; sfx('card'); st.focus(rowAt(u.row, u.side === this.me));
+        const a = st.enter(look(u), rowAt(u.row, u.side === this.me), power(e.after, u), String(u.uid), !mine); this.dress(a, u); st.plan(0.62, () => { st.shake = 3; st.act(a, 'cheer', 0.7); }); this.onTable(e.after);
+        await st.wait(mine ? 0.85 : 1.25); this.sync(e.after); return;
+      }
+      case 'muted': { const a = this.actor(e.uid); if (a) { a.mute = true; sfx('lock'); st.word(a.x, a.y - 90 * s, 'SHH', '#ffd24a', 30); } return st.wait(0.8); }
+      case 'skill': return this.skill(e);
+      case 'back': { const a = this.actor(e.uid); if (a) { st.jumpInPlace(a, 60); st.word(a.x, a.y - 100 * s, 'STILL HERE', '#f1f4ff', 26); sfx('owl'); st.act(a, 'cheer', 0.9); } await st.wait(0.6); this.sync(e.after); return st.wait(0.4); }
+      case 'home': { if (e.uids.length > 4) st.stepBack(1.6); const l = e.uids.map((x) => this.actor(x)).filter(Boolean) as Actor[]; l.forEach((a, i) => st.plan(Math.min(i, 8) * 0.05, () => { st.goHome(a); if (i < 3) sfx('hop'); })); this.onTable(e.after); await st.wait(l.length ? 0.9 : 0); this.sync(e.after); return; }
+      case 'hatch': { const a = this.actor(e.uid); if (a) { st.focus(a.row); st.act(a, 'skill', 1.6); st.close(a, 1.9, 1.8); sfx('crack'); await st.wait(1.1); sfx('yay'); st.stars(a.x, a.y - 50 * s, 14); st.word(a.x, a.y - 120 * s, 'PEEP', '#ffd95a', 34); } this.sync(e.after); return st.wait(0.9); }
+      case 'leave': this.onTable(e.after); sfx('door'); return st.wait(0.6);
+      case 'round': { st.stepBack(3); this.onTable(e.after); const win = e.won === 'draw' ? undefined : e.won === this.me; for (const a of st.actors) if (a.gone === undefined) st.act(a, win === undefined || (a.row > 2) === win ? 'cheer' : 'wet', 2.2); if (win) st.fireworks(); sfx(win === false ? 'trombone' : 'yay'); return st.wait(2.6); }
+      case 'over': this.onTable(e.after); if (e.won === this.me) st.fireworks(24); return st.wait(0.3);
+    }
+  }
+
+  private async skill(e: Extract<Ev, { e: 'skill' }>) {
+    const st = this.st, a = this.actor(e.uid), v = SHOWS[e.skill], s = a ? st.sc(a) : st.scale, u = e.after.field.find((x) => x.uid === e.uid); if (!a || !u) { this.sync(e.after); return; }
+    st.focus(a.row); const dur = v.dur ?? 1.7, at = v.at ?? 0.75; if (!st.calm || dur > 1) st.act(a, 'skill', dur + 0.2); if (!st.calm) st.close(a, Math.min(dur, at + 0.55), v.close ?? 1.6);
+    const col = v.col && v.col !== '#fff' ? v.col : '#8fe8ff', all = e.hits.map((x) => this.actor(x)).filter((x) => x && x !== a) as Actor[]; st.spot(a, all, col, dur - 0.15);
+    if (e.skill === 'constantly') sfx('inflate'); if (e.skill === 'rain') st.tears(a, dur);
+    st.plan(at, () => {
+      v.snd?.forEach((x, i) => st.plan(i * 0.22, () => sfx(x))); if (v.shake) st.shake = v.shake; const word = e.note ?? v.word; if (word) st.word(a.x, a.y - CAST[a.id].h * s - 22, word, v.col ?? '#fff', word.length > 8 ? 26 : 34, (a.x > st.land.W / 2 ? 1 : -1) * 0.07);
+      const hits = e.hits.map((x) => this.actor(x)).filter((x) => x && x !== a) as Actor[]; if (hits.some((h) => Math.abs(h.row - a.row) > 1)) st.stepBack(dur - at + 0.7);
+      for (const h of hits.slice(0, 7)) {
+        const y = h.y - CAST[h.id].h * s * 0.5, bad = h.row > 2 !== a.row > 2 || v.react === 'hit'; st.beam(a.x, a.y - CAST[a.id].h * s * 0.55, h.x, y, col, bad ? 'bolt' : 'ribbon'); st.plan(0.2, () => st.burst(h.x, y, col, 10, 48 * s + 12)); if (e.skill === 'constantly' || (e.skill === 'gas' && h === hits[0])) st.puffs(a.x - 20 * s, a.y - 34 * s, h.x, y, 9); else if (v.shot) st.shoot(a.x, a.y - CAST[a.id].h * s * 0.6, h.x, y, v.shot, hits.length > 3 ? 3 : 6);
+        const good = h.row > 2 === a.row > 2 && v.react === 'hit' && e.skill !== 'crumbs' && e.skill !== 'atchoo' ? 'glad' : v.react; if (good) st.plan(0.55, () => st.act(h, good, good === 'hit' ? 0.7 : 1.5));
+      }
+      if (['stubborn', 'countten', 'atchoo', 'fanfare'].includes(e.skill)) st.ring(a.x, a.y);
+    });
+    await st.wait(at + (e.hits.some((x) => x !== e.uid) ? 0.6 : 0.3)); this.sync(e.after); await st.wait(Math.max(0.35, dur - at - 0.45));
+  }
+}
