@@ -5,7 +5,7 @@
 ask: Where did you go, when I lost you?
 lead: I wasn't lost. I was on a mission. That reminds me of the mission.
 den mid | :hug@-0.55 | smallgirl:laugh@0.75 | - | Once, there was a small girl who had a toy fox. That was me. We did everything together. She did the crying, and I did the listening.
-road wide | :sit@-0.4 | - | chest@1.3,-0.3 | One day we went on a long journey. When it was over, one of us wasn't there.
+road wide | :sit@-0.4 | - | chest@1.3,-0.3 | Then, one day, one of us wasn't there. Nobody knows where it happened. Nobody knows when. I was there, and I don't know either.
 road fox | :talk | - | - | People say that she lost me. I'd like to be very clear about this. I lost HER.
 market mid | :talk@-1.2 | farmer:think@0.9 | - | So I started to look. I asked everybody. "She's this tall," I said. "She's got a lot of hair, and she's missing a fox."
 ? Where do I look first?

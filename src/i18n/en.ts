@@ -636,6 +636,7 @@ export const en = {
     giftFrom: 'From {him}',
     offerPill: 'I’ve remembered something. Come and hear it?',
     later: 'Later',
+    openDoor: 'Open the door',
     visit: 'Visit him',
     askHim: 'Ask {him} for something sweet',
     askSent: 'Asked. He only sees a neutral line until he opens the app.',

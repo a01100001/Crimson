@@ -12,7 +12,7 @@ export type Clip =
   | 'idle' | 'sit' | 'walk' | 'run' | 'wave' | 'eat' | 'sleep' | 'think' | 'laugh' | 'sad' | 'cry' | 'hug' | 'tinker'
   | 'sniff' | 'flower' | 'pounce' | 'startle' | 'dance' | 'cheer' | 'point' | 'stretch' | 'shrug' | 'peek' | 'pet' | 'brag'
   | 'guard' | 'charge' | 'swing' | 'plant' | 'raise' | 'drag' | 'tumble' | 'fall' | 'kneel' | 'bow' | 'salute' | 'offer' | 'read' | 'climb' | 'sneak' | 'hide'
-  | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare';
+  | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare' | 'holdup';
 
 type V3 = [number, number, number];
 export interface Reach { p: V3; w?: number; /** 0..1: measured from his mouth instead of from the floor */ mouth?: number; pole?: V3 }
@@ -61,7 +61,7 @@ export const CLIP_LENGTH: Record<Clip, number> = {
   idle: 0, sit: 0, walk: 0, run: 0, wave: 2.6, eat: 9.4, sleep: 0, think: 0, laugh: 2.4, sad: 0, cry: 0, hug: 3.2, tinker: 0,
   sniff: 2.6, flower: 4.2, pounce: 1.9, startle: 1.8, dance: 0, cheer: 0, point: 2.8, stretch: 3, shrug: 1.9, peek: 0, pet: 2.4, brag: 3.4,
   guard: 0, charge: 0, swing: 0, plant: 0, raise: 0, drag: 0, tumble: 0, fall: 0, kneel: 0, bow: 0, salute: 0, offer: 0, read: 0, climb: 0, sneak: 0, hide: 0,
-  shake: 0, fly: 0, knit: 0, hatstuck: 0, tell: 0, talk: 0, shout: 0, listen: 0, stare: 0,
+  shake: 0, fly: 0, knit: 0, hatstuck: 0, tell: 0, talk: 0, shout: 0, listen: 0, stare: 0, holdup: 0,
 };
 export const CLIP_NAMES = Object.keys(CLIP_LENGTH) as Clip[];
 
@@ -426,6 +426,11 @@ export const CLIPS: Record<Clip, Move> = {
   listen: (t) => ({
     ...SIT, ...CALM, lid: 0.3, look: [0, 0.1], chest: [0.05, 0, 0.02], head: [0.02, 0, 0.2 + 0.03 * sin(t * 0.8)], earL: [-0.18, 0, 0.06], earR: [-0.18, 0, -0.06],
     soft: { p: [-0.27, 0.5, 0.48] }, bio: { p: [0.3, 0.5, 0.48] }, grip: 0.45,
+  }),
+  /** one arm up, for as long as it takes */
+  holdup: (t) => ({
+    ...HANG, lid: 0.5 + 0.35 * pulse(t % 5, 2.6, 3.4, 0.4), under: 0.05, look: [0.1 * sin(t * 0.4), 0.3], chest: [0, 0, 0.05], head: [0.02, 0.05 * sin(t * 0.6), 0.07 + 0.02 * sin(t)],
+    soft: { p: [-0.62, 1.44 + 0.012 * sin(t * 9), 0.2], pole: [-0.9, -0.7, 0] }, grip: 0.4,
   }),
   stare: (t) => ({
     // the last line of a story is delivered without moving a whisker

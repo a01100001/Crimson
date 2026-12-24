@@ -18,19 +18,24 @@ describe('Foküs at home (words only, as on a phone without 3D)', () => {
     await screen.findByText('Day 13', {}, { timeout: 10000 });
 
     await click(screen.getByRole('button', { name: 'Foküs' }));
-    // today's question is hers to ask
-    const ask = await screen.findByRole('button', { name: 'Foküs, have you ever been scared?' }, { timeout: 10000 });
+    // the first time, he is still outside
+    await click(await screen.findByRole('button', { name: 'Open the door' }, { timeout: 10000 }));
+    await click(screen.getByRole('button', { name: 'Foküs?!' }));
+    await click(screen.getByRole('button', { name: 'Where have you BEEN?' }));
+    await click(screen.getByRole('button', { name: 'Come in. Get warm first.' }));
+    // today's question is hers to ask, and the first one is where he has been
+    const ask = await screen.findByRole('button', { name: 'Where did you go, when I lost you?' }, { timeout: 10000 });
     await click(ask);
-    await screen.findByText(/there was an army/);
-    await click(screen.getByRole('button', { name: 'Count them again' }));
-    expect(screen.getByText(/good morning to every bucket/)).toBeTruthy();
+    await screen.findByText(/I lost HER/);
+    await click(screen.getByRole('button', { name: 'Look by the sea' }));
+    expect(screen.getByText(/you should stand still/)).toBeTruthy();
     await click(screen.getByRole('button', { name: 'Close' }));
     // one new tale a day
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Foküs, have you ever been scared?' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Where did you go, when I lost you?' })).toBeNull());
     await click(screen.getByRole('button', { name: 'Memories' }));
-    expect(await screen.findByText('Forty-Five Strong')).toBeTruthy();
-    await click(screen.getByRole('button', { name: /Keep as favourite: Forty-Five Strong/ }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Keep as favourite: Forty-Five Strong/ }).getAttribute('aria-pressed')).toBe('true'));
+    expect(await screen.findByText('On a Mission')).toBeTruthy();
+    await click(screen.getByRole('button', { name: /Keep as favourite: On a Mission/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Keep as favourite: On a Mission/ }).getAttribute('aria-pressed')).toBe('true'));
     await click(screen.getByRole('button', { name: 'Close' }));
 
     await click(screen.getByRole('button', { name: 'Feed him' }));

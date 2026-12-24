@@ -1333,6 +1333,8 @@ code.code {
 .fk-peek-say p { margin: 0; font-size: 15px; line-height: 1.38; }
 .fk-peek-say .wrap { margin-top: 9px; margin-inline-end: -26px; }
 .fk-peek-b { min-height: 40px; padding: 6px 14px; border: 0; border-radius: 20px; background: var(--card-text); color: var(--card); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.fk-knock-door { flex: none; width: 84px; height: 112px; margin: 0 2px 22px 10px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #e3c9a6; box-shadow: 0 8px 26px rgb(0 0 0 / 0.24); }
+.fk-knock-door img { display: block; width: 84px; height: 112px; object-fit: cover; }
 .fk-peek-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .fk-peek-fox { animation: fk-lean 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }

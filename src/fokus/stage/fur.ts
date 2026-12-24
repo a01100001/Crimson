@@ -17,6 +17,8 @@ export interface FurUniforms {
   uLen: { value: number };
   uSway: { value: THREE.Vector3 };
   uCheek: { value: THREE.Vector2 };
+  /** 0 clean .. 1 just back from a very long walk */
+  uDust: { value: number };
 }
 
 export function furUniforms(): FurUniforms {
@@ -33,6 +35,7 @@ export function furUniforms(): FurUniforms {
     uLen: { value: 1 },
     uSway: { value: new THREE.Vector3() },
     uCheek: { value: new THREE.Vector2() },
+    uDust: { value: 0 },
   };
 }
 
@@ -75,7 +78,7 @@ void main() {
 const frag = /* glsl */ `
 precision highp float;
 uniform vec3 uKey, uKeyCol, uSky, uGround, uRim, uWhite, uBlack, uInner;
-uniform float uDensity;
+uniform float uDensity, uDust;
 varying vec3 vRest;
 varying vec3 vN;
 varying vec3 vV;
@@ -106,6 +109,8 @@ void main() {
   float black = clamp(vTone.x + (r.w - 0.5) * 0.35 * step(0.02, vTone.x) * step(vTone.x, 0.98), 0.0, 1.0);
   vec3 base = mix(uWhite, uInner, vTone.w * 0.8);
   base = mix(base, uBlack, smoothstep(0.35, 0.65, black));
+  float smudge = 0.5 + 0.5 * sin(vRest.x * 9.0 + sin(vRest.y * 7.0) * 2.0) * sin(vRest.y * 11.0 + sin(vRest.z * 8.0 + vRest.x * 5.0) * 1.8);
+  base = mix(base, vec3(0.42, 0.31, 0.21), uDust * (1.0 - 0.6 * black) * clamp(0.12 + 0.85 * smoothstep(0.5, 0.95, smudge) + 0.3 * (0.7 - vRest.y), 0.06, 0.78));
   base *= 0.94 + 0.1 * r.w;
   float ao = mix(0.3, 1.0, vTone.y);
   float depth = mix(0.66, 1.05, smoothstep(0.0, 0.75, vH));

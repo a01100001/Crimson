@@ -645,6 +645,7 @@ export const ar: Strings = {
     giftFrom: 'من {him}',
     offerPill: 'تفكّرت حاجة. تبّي تسمعيها؟',
     later: 'بعدين',
+    openDoor: 'افتحي الباب',
     visit: 'زوريه',
     askHim: 'اطلبي من {him} حاجة حلوة',
     askSent: 'طلبتها. ما يشوف إلا سطر عادي لين يفتح التطبيق.',

@@ -3,7 +3,7 @@
 // start before the first tap (browsers require a user gesture anyway).
 // With "reduce motion" on, sounds default to off too; her switch wins.
 
-export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir';
+export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock';
 
 const KEY = 'dg-sound';
 
@@ -118,6 +118,9 @@ export function play(s: Sfx) {
       case 'thump': // one heartbeat: lub-dub
         tone(a, { f: 70, to: 45, t: 0.12, dur: 0.16, vol: 0.35 });
         tone(a, { f: 65, to: 42, t: 0.1, dur: 0.14, vol: 0.25, at: 0.2 });
+        break;
+      case 'knock': // knuckles on a door, three times
+        [0, 0.2, 0.4].forEach((at) => { tone(a, { f: 190, to: 90, t: 0.05, dur: 0.09, type: 'triangle', vol: 0.26, at }); noise(a, { dur: 0.03, freq: 700, q: 1.2, vol: 0.2, at }); });
         break;
       case 'noir': // missed-pill screen: one low, slow swell. No sting, no jump.
         tone(a, { f: 55, dur: 3.2, vol: 0.09, type: 'sine', atk: 1.4 });

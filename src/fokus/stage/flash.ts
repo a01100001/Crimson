@@ -71,7 +71,7 @@ export class FlashEngine {
       scene.add(group);
       this.sky(info.sky, info.low);
       (scene.fog as THREE.Fog).color.set(info.low);
-      const look: Look = info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
+      const look: Look = info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' || s.set === 'doorstep' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
       this.stage.setLook(look);
     }
     this.extras.clear();
@@ -82,6 +82,7 @@ export class FlashEngine {
     let fx = 0;
     if (s.fox) {
       const f = s.fox;
+      this.stage.rig.fur.uDust.value = f.dusty ? 1 : 0;
       fx = f.x ?? (crowd ? -1.35 : s.props.some((p) => p.x === undefined) ? -0.7 : 0);
       fox.position.set(fx, f.y ?? 0, f.z ?? 0.25);
       fox.scale.setScalar(FOX * (f.s ?? 1));

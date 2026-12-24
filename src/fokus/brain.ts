@@ -13,6 +13,8 @@ export interface FokusState {
   after: string[];
   /** the tale on offer today */
   offer?: { date: string; id: string };
+  /** when she opened the door to him for the first time */
+  arrived?: string;
   met?: string;
   visit?: string;
   fed?: { at: string; food: string };

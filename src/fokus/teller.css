@@ -45,6 +45,21 @@
 .fk-moral{position:absolute;inset:auto 0 0;margin:0;padding:54px 22px 24px;text-align:center;font-size:21px;line-height:1.28;font-weight:500;color:#fff;background:linear-gradient(transparent,rgb(10 6 16/.82) 46%);text-wrap:balance;opacity:0;transition:opacity .5s}
 .fk-moral.fk-in{opacity:1}
 .fk-kept{margin:14px 0 0;opacity:.85}
+/* the evening he comes back */
+.fk-doorstep{position:fixed;inset:0;z-index:60;background:#241c33;color:#fff6e2;outline:0}
+.fk-door-root,.fk-door{height:100%}
+.fk-door{--ink:#2a1a2a;display:flex;flex-direction:column;max-width:560px;margin-inline:auto}
+.fk-door *{box-sizing:border-box}
+.fk-door-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#e3c9a6}
+.fk-door-view canvas,.fk-door-view img{display:block;width:100%;height:100%;object-fit:cover}
+.fk-door-foot{flex:none;padding:18px 20px calc(env(safe-area-inset-bottom) + 22px);min-height:196px;display:flex;flex-direction:column;justify-content:space-between;background:#241c33}
+.fk-door-says{margin:0;font-size:23px;line-height:1.26;font-weight:500;text-wrap:balance}
+.fk-door-x{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;background:rgb(36 28 51/.62);color:#fff6e2}
+.fk-rap canvas,.fk-rap img{animation:fk-rap .56s linear}
+.fk-opened::after{content:'';position:absolute;inset:0;background:#fff3d6;animation:fk-light .7s ease-out both;pointer-events:none}
+@keyframes fk-rap{0%,28%,34%,62%,68%,100%{transform:none}8%,42%,76%{transform:translate(2px,-2px) scale(1.012)}16%,50%,84%{transform:translate(-2px,1px)}}
+@keyframes fk-light{from{opacity:1;transform:none}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fk-door *,.fk-door *::after{animation:none!important}.fk-opened::after{display:none}}
 @keyframes fk-up{from{opacity:0;transform:translateY(10px)}}
 @keyframes fk-pop{from{transform:scale(.94)}}
 @keyframes fk-r{from{transform:translateX(100%)}}

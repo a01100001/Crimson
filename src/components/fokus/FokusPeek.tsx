@@ -30,7 +30,9 @@ interface Visit { text: string; face: string; side: 'l' | 'r'; story?: boolean; 
 
 export function FokusPeek() {
   const f = useFokus();
-  const { tab, today, fokus, data, her, go, s, names, vault, toast } = f;
+  const { tab, today, fokus, data, her, go, s, names, vault, toast, state } = f;
+  // nobody leans into the room before he has been let into the house
+  const away = her && !state.arrived && !state.met;
   const [visit, setVisit] = useState<Visit | null>(null);
   const latest = useRef(f);
   latest.current = f;
@@ -56,7 +58,7 @@ export function FokusPeek() {
 
   // on his own
   useEffect(() => {
-    if (!data || fokus.peek === 'off' || !WHERE.includes(tab)) return;
+    if (!data || away || fokus.peek === 'off' || !WHERE.includes(tab)) return;
     const p = PACE[fokus.peek];
     const l = readLog(today);
     if (l.n >= p.day || Date.now() - l.last < p.gap) return;
@@ -69,11 +71,11 @@ export function FokusPeek() {
       come({ text: x.text, face: x.key.startsWith('mood.') && low ? 'sad' : x.key === 'any' ? 'peek' : x.key.startsWith('interest') ? 'brag' : 'think', side: Math.random() < 0.5 ? 'l' : 'r', story: low && latest.current.untold.length > 0 });
     }, 7000 + Math.random() * 9000);
     return () => clearTimeout(id);
-  }, [data, fokus.peek, tab, today]);
+  }, [data, away, fokus.peek, tab, today]);
 
   // when something happened
   useEffect(() => {
-    if (!data || !her) return;
+    if (!data || !her || away) return;
     const on = (e: Event) => {
       const c = latest.current;
       if (c.fokus.peek === 'off') return;
@@ -98,7 +100,7 @@ export function FokusPeek() {
     };
     window.addEventListener('fokus:cue', on);
     return () => window.removeEventListener('fokus:cue', on);
-  }, [data, her]);
+  }, [data, her, away]);
 
   if (!visit) return null;
   return (

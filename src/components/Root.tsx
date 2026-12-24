@@ -10,7 +10,7 @@ import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import { planHellos, storyUntil } from '@/lib/fokusSync';
 import { FOKUS_PREFS, type ThemeId } from '@/lib/types';
-import { loadFokus } from './fokus/useFokus';
+import { loadFokus, readState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
 import { Nav } from './Chrome';
@@ -24,14 +24,19 @@ import { UsScreen } from './screens/UsScreen';
 import { PillHistory } from './screens/PillHistory';
 import { ReportScreen } from './screens/ReportScreen';
 import { FokusPeek } from './fokus/FokusPeek';
-import { FokusScreen } from './fokus/FokusScreen';
+import { FokusTab, Knock } from './fokus/Arrival';
 import { applyTheme, readTheme } from './theme';
 
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
 function Screens() {
   const { tab, lang, theme, vault, meta, pred, s, prefs } = useApp();
-  const { hello, pillVoice } = { ...FOKUS_PREFS, ...prefs.fokus };
+  const fokus = { ...FOKUS_PREFS, ...prefs.fokus };
+  // a stranger doesn't write to her: his voice starts once she has let him in
+  const him = meta.role === 'tracker' ? readState(vault) : undefined;
+  const known = !him || !!(him.arrived ?? him.met);
+  const hello = known && fokus.hello;
+  const pillVoice = known && fokus.pillVoice;
   // Pill reminders: refresh the server's pill-free days once a day.
   useEffect(() => {
     if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
@@ -86,12 +91,13 @@ function Screens() {
         {tab === 'calendar' && <CalendarScreen />}
         {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
         {tab === 'us' && <UsScreen />}
-        {tab === 'fokus' && <FokusScreen />}
+        {tab === 'fokus' && <FokusTab />}
         {tab === 'settings' && <SettingsScreen />}
         {tab === 'pill' && <PillHistory />}
         {tab === 'report' && <ReportScreen />}
       </div>
       <FokusPeek />
+      <Knock />
       <Nav />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>

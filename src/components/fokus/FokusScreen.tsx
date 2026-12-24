@@ -35,7 +35,7 @@ interface Msg { me?: boolean; ai?: boolean; text: string; acts?: { label: string
 /** A still picture for phones that can't do 3D. */
 const face = (d: Doing) => (d.asleep ? 'sleep' : d.clip === 'eat' ? 'listen' : d.spot === 'window' ? 'think' : 'peek');
 
-export function FokusScreen() {
+export function FokusScreen({ first }: { first?: string }) {
   const f = useFokus();
   const { s, theme, today, vault, go, toast, data, her, names, state, tales, untold, say, update, moment, meta } = f;
   const [bubble, setBubble] = useState('');
@@ -173,6 +173,15 @@ export function FokusScreen() {
     if (!tale || !her) return;
     void update((x) => ({ ...x, told: { ...x.told, [tale.id]: { ...x.told[tale.id], c: choice, at: x.told[tale.id]?.at ?? new Date().toISOString() } }, after: x.told[tale.id] && x.told[tale.id].c !== choice ? x.after.filter((i) => i !== tale.id) : x.after }));
   };
+
+  // straight from the doorstep into the story she asked for
+  const begun = useRef(false);
+  useEffect(() => {
+    const t = first && !begun.current && data && ready ? tales.find((x) => x.id === first) : undefined;
+    if (!t) return;
+    begun.current = true;
+    if (!state.told[t.id]) setTale(t);
+  }, [first, data, ready, tales, state.told]);
 
   // ---- hands on
   const react = (clip: Clip, key: string) => {

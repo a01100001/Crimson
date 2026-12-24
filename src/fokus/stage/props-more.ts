@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAPS, CONE4, CYL, FLAME, HALF, LATHE, RBOX, SPH, TOR, TUBE, box, cyl, geo, group, many, paint, put, rnd, sph, type G, type V } from './paint';
+import { CAPS, CONE4, CYL, FLAME, HALF, LATHE, RBOX, SPH, TOR, TUBE, box, cyl, geo, glow, group, many, paint, put, rnd, sph, type G, type V } from './paint';
 
 // Things for the later tales, and signs that can say something.
 
@@ -35,7 +35,70 @@ const dentHead = (g: G, at: V, s = 1) => { // the only helmet with that dent
 };
 const boots = (g: G, xs: number, z: number) => { for (const s of [1, -1]) { sph(g, '#8b93a2', [s * xs, 0.08, z], [0.12, 0.09, 0.2], undefined, 'metal'); cyl(g, '#8b93a2', [s * xs, 0.2, z - 0.06], [0.1, 0.22, 0.1], undefined, 'metal'); } };
 
+function jarOfNight(g: G) {
+  put(g, SPH(), glow('#a9b8ff', 0.12), [0, 0.62, -0.1], [0.72, 0.82, 0.3]);
+  put(g, LATHE('nightjar', [[0, 0], [0.26, 0.01], [0.34, 0.1], [0.38, 0.32], [0.35, 0.6], [0.24, 0.8], [0.21, 0.88], [0.25, 0.92], [0, 0.93]], 40), paint('#1c1f4d', 'glaze', 0.08));
+  // a pale band across it, and all the stars that somebody whisked in
+  const skin = (y: number) => (y < 0.1 ? 0.27 + y * 0.75 : y < 0.32 ? 0.345 + (y - 0.1) * 0.16 : y < 0.6 ? 0.38 - (y - 0.32) * 0.107 : 0.35 - (y - 0.6) * 0.55);
+  const star = (a: number, y: number, r: number, c: string, o = 1) => put(g, SPH(), glow(c, o), [Math.cos(a) * skin(y), y, Math.sin(a) * skin(y)], r);
+  for (let k = 0; k < 90; k++) star(rnd(k, 1) * 6.283, 0.08 + 0.66 * rnd(k, 2), 0.005 + 0.009 * rnd(k, 3) ** 3, k % 5 ? '#ffffff' : '#ffe08a');
+  for (let k = 0; k < 70; k++) { const a = rnd(k, 4) * 6.283; star(a, 0.4 + 0.16 * Math.sin(a + 0.6) + 0.07 * (rnd(k, 5) - 0.5), 0.02 + 0.035 * rnd(k, 6), ['#8f7be0', '#5f86e0', '#d98ac0'][k % 3], 0.16); }
+  cyl(g, '#d9b04a', [0, 0.98, 0], [0.27, 0.12, 0.27], undefined, 'metal'); sph(g, '#d9b04a', [0, 1.09, 0], 0.075, undefined, 'metal');
+  put(g, TOR(0.08), paint('#f3b9c4', 'cloth'), [0, 0.84, 0], [0.24, 0.24, 0.3], [Math.PI / 2, 0, 0]);
+  for (const s of [1, -1]) sph(g, '#f3b9c4', [s * 0.1, 0.84, 0.25], [0.11, 0.06, 0.04], [0, 0, s * 0.4], 'cloth');
+}
 export const MORE: Record<string, (g: G) => void> = {
+  /** two poles and what hangs between them; the middle is as low as his paw can reach */
+  wire: (g) => {
+    for (const s of [1, -1]) { cyl(g, '#6b4c38', [s * 2.9, 1.35, -0.25], [0.07, 2.7, 0.07], [0, 0, s * -0.03], 'wood'); cyl(g, '#6b4c38', [s * 2.88, 2.42, -0.25], [0.04, 0.9, 0.04], [Math.PI / 2 - 0.4, 0, Math.PI / 2], 'wood'); for (const q of [1, -1]) sph(g, '#cfe6ea', [s * 2.88 + q * 0.3, 2.5, -0.25], [0.05, 0.08, 0.05], undefined, 'glaze'); }
+    const way: V[] = [[-2.9, 2.5, -0.25], [-2.2, 1.45, -0.05], [-1.3, 0.78, 0.2], [-0.42, 1.0, 0.36], [0.5, 0.74, 0.25], [1.9, 1.3, 0], [2.9, 2.5, -0.25]];
+    put(g, TUBE('callwire', way, 0.018), paint('#17131a', 'plain'));
+    // what they are saying to each other, on its way
+    const c = new THREE.CatmullRomCurve3(way.map((v) => new THREE.Vector3(...v)));
+    for (let k = 0; k < 9; k++) { const p = c.getPoint(0.08 + k * 0.105); const m = put(g, SPH(), glow(k % 2 ? '#ffd27a' : '#ff9db0'), [p.x, p.y + 0.05, p.z], 0.032); m.name = 'mote'; put(g, SPH(), glow(k % 2 ? '#ffd27a' : '#ff9db0', 0.22), [p.x, p.y + 0.05, p.z], 0.09).name = 'mote'; }
+  },
+  /** the thing that was really holding it */
+  peg: (g) => {
+    for (const s of [1, -1]) { const q = group(g, [0, 0, s * 0.07], [s * 0.1, 0, 0]); box(q, '#d9b98a', [0, 0.62, 0], [0.24, 1.2, 0.09], undefined, 'wood', 0.03); }
+    put(g, TOR(0.16), paint('#b4bbc7', 'metal', 0.25), [0, 0.72, 0], [0.13, 0.13, 0.5], [0, Math.PI / 2, 0]);
+  },
+  /** nothing, whisked: a jar with the night in it */
+  voidjar: (g) => { jarOfNight(g); },
+  voidbride: (g) => {
+    jarOfNight(g);
+    const veil = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, depthWrite: false });
+    put(g, geo('veil', () => new THREE.LatheGeometry([[0, 1.42], [0.2, 1.4], [0.36, 1.2], [0.5, 0.7], [0.66, 0.2], [0.82, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 30)), veil);
+    for (let k = 0; k < 11; k++) { const a = k * 0.571; sph(g, k % 2 ? '#f3b9c4' : '#fffaf1', [Math.cos(a) * 0.24, 1.38, Math.sin(a) * 0.24], [0.065, 0.055, 0.065], undefined, 'cloth'); }
+  },
+  /** ... with its own room and its own rope */
+  voidshow: (g) => {
+    box(g, '#efe6d8', [0, 0.4, 0], [0.8, 0.8, 0.7], undefined, 'stone', 0.03); box(g, '#d9b04a', [0, 0.84, 0], [0.92, 0.09, 0.82], undefined, 'metal', 0.02);
+    jarOfNight(group(g, [0, 0.88, 0], [0, 0, 0], 0.9));
+    for (const s of [1, -1]) { cyl(g, '#d9b04a', [s * 0.95, 0.42, 0.75], [0.035, 0.84, 0.035], undefined, 'metal'); sph(g, '#d9b04a', [s * 0.95, 0.88, 0.75], 0.075, undefined, 'metal'); cyl(g, '#d9b04a', [s * 0.95, 0.03, 0.75], [0.16, 0.05, 0.16], undefined, 'metal'); }
+    put(g, TUBE('velvet', [[-0.95, 0.78, 0.75], [-0.4, 0.55, 0.8], [0, 0.49, 0.82], [0.4, 0.55, 0.8], [0.95, 0.78, 0.75]], 0.04), paint('#a8323c', 'cloth'));
+  },
+  /** everything he owns */
+  suitcase: (g) => {
+    const b = '#8a5a3a';
+    box(g, b, [0, 0.36, 0], [0.98, 0.64, 0.32], undefined, 'cloth', 0.07);
+    for (const s of [1, -1]) { box(g, '#5d3b28', [s * 0.3, 0.36, 0], [0.09, 0.66, 0.34], undefined, 'cloth', 0.02); box(g, '#d9b04a', [s * 0.3, 0.52, 0.175], [0.13, 0.1, 0.02], undefined, 'metal', 0.01); for (const y of [0.09, 0.63]) sph(g, '#5d3b28', [s * 0.45, y, 0.1], [0.08, 0.08, 0.1], undefined, 'cloth'); }
+    put(g, TOR(0.12, Math.PI), paint('#5d3b28', 'cloth'), [0, 0.67, 0], [0.16, 0.13, 0.3]);
+    // been everywhere; none of it helped
+    const q = group(g, [0, 0.36, 0.165]);
+    flat(q, '#d8604f', -0.03, 0.13, 0.12, 0.09, 0.2, 0.004); flat(q, '#fff3dc', -0.03, 0.13, 0.08, 0.05, 0.2, 0.012);
+    box(q, '#4d8f8a', [0.07, -0.13, 0.006], [0.22, 0.13, 0.012], [0, 0, -0.16], 'plain', 0.005); box(q, '#f6ecd6', [0.07, -0.13, 0.012], [0.16, 0.03, 0.012], [0, 0, -0.16], 'plain', 0.004);
+    box(q, '#e3b94a', [-0.12, -0.12, 0.006], [0.12, 0.12, 0.012], [0, 0, 0.3], 'plain', 0.005);
+    cyl(g, '#a8323c', [0.42, 0.06, 0.13], [0.07, 0.3, 0.03], [0, 0, 0.9], 'cloth'); // a sock that nearly made it in
+  },
+  /** her front door, shut */
+  shutdoor: (g) => {
+    box(g, '#3f7a74', [0, 1.165, 0], [1.72, 2.33, 0.1], undefined, 'wood', 0.02);
+    for (const [y, h] of [[0.6, 0.72], [1.62, 0.92]]) for (const s of [1, -1]) { box(g, '#34665f', [s * 0.4, y, 0.045], [0.6, h, 0.03], undefined, 'wood', 0.02); box(g, '#4b8b84', [s * 0.4, y, 0.06], [0.48, h - 0.14, 0.03], undefined, 'wood', 0.02); }
+    sph(g, '#d9b04a', [0.72, 1.02, 0.12], 0.07, undefined, 'metal');
+    box(g, '#d9b04a', [0, 1.07, 0.07], [0.36, 0.09, 0.03], undefined, 'metal', 0.01);
+    put(g, TOR(0.12), paint('#d9b04a', 'metal', 0.25), [0, 1.64, 0.13], [0.11, 0.13, 0.12]); sph(g, '#d9b04a', [0, 1.77, 0.11], 0.05, undefined, 'metal');
+    put(g, RBOX(1.66, 0.025, 0.02, 0.005), glow('#cfe0ff', 0.9), [0, 0.012, 0.06]);
+  },
   /** "Have you seen this girl?" It's mostly hair. */
   poster: (g) => {
     const q = paper(g);
@@ -121,7 +184,7 @@ export const MORE: Record<string, (g: G) => void> = {
   bill: (g) => { const p = paint('#fffaf0', 'plain'); const n = 26; for (let k = 0; k < n; k++) { const t = k / (n - 1); const y = 1.75 * (1 - t) ** 1.25 + 0.03; const z = 0.12 + 0.95 * t ** 1.6; put(g, RBOX(0.62, 0.11, 0.012, 0.004), p, [0.05 * Math.sin(k * 0.5), y, z], 1, [-0.15 - 1.35 * t, 0, 0]); if (k % 2 && k > 2) { box(g, '#8a7a68', [-0.08 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.3 - 0.06 * (k % 3), 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); box(g, '#a8323c', [0.22 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.08, 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); } } sph(g, '#d9404f', [-0.05, 1.77, 0.15], 0.05, undefined, 'plain'); sph(g, '#d9404f', [0.045, 1.77, 0.15], 0.05, undefined, 'plain'); },
 };
 /** how wide the new things are, for the camera */
-export const HALF_WIDTH: Record<string, number> = { staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
+export const HALF_WIDTH: Record<string, number> = { wire: 2.1, voidjar: 0.5, voidbride: 0.55, voidshow: 1.1, suitcase: 0.6, shutdoor: 1.35, peg: 0.35, staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
 
 /** "says=NIL_NIL" is a sign with that on it (an underscore starts a new line) */
 export function saying(g: G, text: string) {
