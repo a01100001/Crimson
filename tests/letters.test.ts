@@ -117,6 +117,20 @@ describe('sync, again', () => {
   });
 });
 
+describe('sync, when the phone hiccups', () => {
+  it('one failed write to storage doesn’t stop the ones after it', async () => {
+    const { him, server } = await pair(), kv = (him as unknown as { kv: MemoryKV }).kv, get = kv.get.bind(kv);
+    let broken = true;
+    kv.get = (async (k: string) => { if (broken && k === 'outbox') throw new Error('storage'); return get(k); }) as typeof kv.get;
+    const a = randomId(), b = randomId();
+    await expect(sealLetter(him, a, draft('one'))).rejects.toThrow('storage');
+    broken = false;
+    await sealLetter(him, b, draft('two'));
+    await him.sync();
+    expect([...server.rows.keys()].sort()).toEqual([a, b].sort());
+  });
+});
+
 describe('the capsule', () => {
   it('knows its days', () => {
     expect(yearAfter('2031-05-09')).toBe('2032-05-09');

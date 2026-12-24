@@ -186,8 +186,22 @@ export class Vault {
   }
 
   private async queue(id: string) {
-    await this.outbox((box) => (box.includes(id) ? box : [...box, id]));
+    this.fresh.add(id);
+    // a flurry of entries shares one write
+    this.joining ??= this.outbox((box) => {
+      this.joining = undefined;
+      const all = [...new Set([...box, ...this.fresh])];
+      this.fresh.clear();
+      return all;
+    }).catch((e) => {
+      this.joining = undefined; // the next entry tries again, and takes these along
+      throw e;
+    });
+    await this.joining;
   }
+
+  private fresh = new Set<string>();
+  private joining?: Promise<void>;
 
   private boxTurn: Promise<unknown> = Promise.resolve();
   /** One change to the list at a time: an entry saved while a round of sending
