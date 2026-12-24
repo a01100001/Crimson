@@ -15,6 +15,7 @@ import { loadFokus, readState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
 import { Nav } from './Chrome';
+import { FilmStage } from './film/Film';
 import { LockScreen } from './LockScreen';
 import { Onboarding, type Initial } from './Onboarding';
 import { CalendarScreen } from './screens/CalendarScreen';
@@ -108,6 +109,7 @@ function Screens() {
       <FokusPeek />
       <Knock />
       <Nav />
+      <FilmStage />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>
   );

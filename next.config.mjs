@@ -7,6 +7,7 @@ const csp = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  "media-src 'self' blob:", // the films and the song are decrypted on the phone
   "font-src 'self'",
   `connect-src 'self' ${supa} ${supaWs} https://api.open-meteo.com https://geocoding-api.open-meteo.com`.trim(),
   "worker-src 'self'",

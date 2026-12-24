@@ -5,12 +5,15 @@ import { burst, haptic, reducedMotion } from '@/lib/fx';
 import { play } from '@/lib/sound';
 import { fmt, timeAgo } from '@/i18n';
 import { DEFAULT_BUTTONS, ICONS, NAV_ICONS, PARTNER_MOODS, pickForDay } from '@/lib/content';
-import { meter } from '@/lib/meter';
+import { meter, pointsOf, roundsCrossed } from '@/lib/meter';
 import type { IconName, LoveNote, PartnerButton, Signal } from '@/lib/types';
 import { readIous, settle } from '@/lib/book';
 import { useApp } from '../AppContext';
 import { waiting } from '@/lib/cardsTurn';
 import { TopBar } from '../Chrome';
+import { FilmFrame } from '../film/Film';
+import { filmOn, startFilm, warmFilm } from '../film/play';
+import { findFilm } from '@/lib/films';
 import { cue } from '../fokus/useFokus';
 import { Icon } from '../Icon';
 import { LettersCard } from '../letters/LettersCard';
@@ -28,8 +31,9 @@ function usePhotoFor(round: number): string | undefined {
 
 function useSend() {
   const { vault, meta, toast, s } = useApp();
-  return async (data: Omit<Signal, 'at' | 'from'>, kind: 'signal' | 'gift' | 'sos' | 'claim' = 'signal') => {
+  return async (data: Omit<Signal, 'at' | 'from'>, kind: 'signal' | 'gift' | 'sos' | 'claim' = 'signal', saved?: () => Promise<void>) => {
     const id = await vault.put('signal', { ...data, at: new Date().toISOString(), from: meta.role });
+    await saved?.();
     if (!vault.online) {
       toast(s.us.localOnly);
       return id;
@@ -195,17 +199,22 @@ function PaintAta() {
   const add = async (data: Omit<Signal, 'at' | 'from'>, from?: Element | null) => {
     burst(from, data.code === 'note' ? 'hearts' : 'kisses');
     haptic('tap');
-    const id = await send(data);
-    // Recount from the vault itself (not the last render), so fast taps can't skip a fill.
-    const now = meter(
-      vault.list('signal').map((x) => x.data),
-      prefs.meterTarget,
-    );
-    const filled = await ensureRewards(vault, now.round);
+    // Counted from the vault itself (not the last render), so fast taps can't skip a fill.
+    const count = () => meter(vault.list('signal').map((x) => x.data), prefs.meterTarget);
+    const last = roundsCrossed(count(), pointsOf({ ...data, from: 'tracker', at: '' })).length > 0;
+    if (data.code === 'kiss' && !(last && findFilm(vault, 'full'))) void startFilm(vault, 'kiss', 'frame');
+    let now = count(), filled = false, film: Promise<boolean> | undefined;
+    const id = await send(data, 'signal', async () => {
+      now = count();
+      filled = await ensureRewards(vault, now.round);
+      // what he owes her is already written down when this starts
+      if (filled) film = startFilm(vault, 'full', 'stage');
+    });
     if (filled) {
+      if (vault.online) void vault.notifyPartner(id, 'gift').catch(() => undefined);
+      await film;
       burst(silRef.current, 'confetti', 34);
       haptic('success');
-      if (vault.online) await vault.notifyPartner(id, 'gift').catch(() => undefined);
       toast(s.us.fullPick);
       return;
     }
@@ -215,12 +224,46 @@ function PaintAta() {
     if (Math.random() < 0.25) cue('kiss');
   };
 
+  // Poke him often enough and somebody else answers.
+  const canPoke = !!findFilm(vault, 'him');
+  const pokes = useRef({ n: 0, at: 0 });
+  const [says, setSays] = useState('');
+  useEffect(() => { warmFilm(vault, 'kiss'); }, [vault]);
+  useEffect(() => {
+    if (!says) return;
+    const t = setTimeout(() => setSays(''), 1600);
+    return () => clearTimeout(t);
+  }, [says]);
+  const poke = () => {
+    if (filmOn()) return;
+    const p = pokes.current, t = Date.now(), el = silRef.current?.querySelector('.film-poke');
+    p.n = t - p.at < 2500 ? p.n + 1 : 1;
+    p.at = t;
+    haptic(p.n > 3 ? 'pop' : 'tap');
+    play('pop');
+    warmFilm(vault, 'him');
+    if (p.n > 4) {
+      p.n = 0;
+      setSays('');
+      void startFilm(vault, 'him', 'stage', el?.getBoundingClientRect());
+      return;
+    }
+    if (p.n > 1) setSays(s.us.pokes[p.n - 2]);
+    const k = p.n * 1.6, side = p.n % 2 ? 1 : -1;
+    if (!reducedMotion()) el?.animate?.([{ transform: 'none' }, { transform: `translateX(${side * k * 2}px) rotate(${side * k}deg) scale(0.95)` }, { transform: `translateX(${-side * k}px) rotate(${-side * k * 0.6}deg) scale(1.03)` }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+  };
+  const sil = <Silhouette theme={theme} pct={m.pct} round={m.round} photo={photo} label={fmt(s.us.progress, { points: m.progress, target: m.target })} />;
+
   return (
     <section className="card" aria-label={s.us.kissTitle}>
       <span className="card-title">{s.us.kissTitle}</span>
       <span className="card-body">{s.us.kissSub}</span>
       <div ref={silRef} className="sil-wrap">
-        <Silhouette theme={theme} pct={m.pct} round={m.round} photo={photo} label={fmt(s.us.progress, { points: m.progress, target: m.target })} />
+        <div className="film-spot">
+          {canPoke ? <button type="button" className="film-poke" aria-label={fmt(s.us.poke, { him: prefs.hisName || 'Ata' })} onClick={poke}>{sil}</button> : sil}
+          <FilmFrame label={s.us.kinds.kiss} />
+          {says && <span key={says} className="film-says" role="status">{says}</span>}
+        </div>
       </div>
       <span className="small" style={{ textAlign: 'center', color: 'inherit' }}>
         {fmt(s.us.progress, { points: m.progress, target: m.target })}
@@ -467,6 +510,11 @@ function HisUs() {
   const [hitap, setHitap] = useState(prefs.hitap);
   const [buttons, setButtons] = useState<PartnerButton[]>(prefs.partnerButtons);
   const [target, setTarget] = useState(prefs.meterTarget);
+  // a signal with something in it is opened first and answered after that
+  const [opened, setOpened] = useState<string[]>([]);
+  const sealed = (x: (typeof signals)[number]) => x.data.code === 'hot' && !opened.includes(x.id) && !!findFilm(vault, 'her');
+  const waiting = fromHer.some((x) => !x.data.seenAt && sealed(x));
+  useEffect(() => { if (waiting) warmFilm(vault, 'her'); }, [vault, waiting]);
 
   return (
     <>
@@ -485,7 +533,12 @@ function HisUs() {
               </span>
               <span className="small">{timeAgo(s, x.data.at)}</span>
             </span>
-            {!x.data.seenAt && !['kiss', 'note', 'letter', 'capsule'].includes(x.data.code) && (
+            {!x.data.seenAt && sealed(x) && (
+              <button type="button" className="btn btn-small" onClick={() => { setOpened((o) => [...o, x.id]); void startFilm(vault, 'her', 'stage'); }}>
+                {s.us.pOpen}
+              </button>
+            )}
+            {!x.data.seenAt && !sealed(x) && !['kiss', 'note', 'letter', 'capsule'].includes(x.data.code) && (
               <button type="button" className="btn btn-small" onClick={() => vault.put('signal', { ...x.data, seenAt: new Date().toISOString() }, { id: x.id })}>
                 {s.us.pMarkSeen}
               </button>

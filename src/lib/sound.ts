@@ -159,3 +159,39 @@ export function play(s: Sfx) {
     /* audio is decoration */
   }
 }
+
+/** A piece of music that goes with a picture. Decoded ahead of time, so that both start together. */
+export async function decode(bytes: ArrayBuffer): Promise<AudioBuffer | undefined> {
+  try {
+    return await audio()?.decodeAudioData(bytes);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Plays it from a given second, if sounds are on. Returns the way to stop it. */
+export function playMusic(buf: AudioBuffer, from = 0): () => void {
+  if (!soundOn()) return () => undefined;
+  try {
+    const a = audio();
+    if (!a) return () => undefined;
+    const src = a.createBufferSource();
+    const g = a.createGain();
+    src.buffer = buf;
+    g.gain.setValueAtTime(from ? 0.0001 : 1, a.currentTime);
+    if (from) g.gain.exponentialRampToValueAtTime(1, a.currentTime + 0.15);
+    src.connect(g).connect(a.destination);
+    src.start(0, from);
+    return () => {
+      try {
+        g.gain.cancelScheduledValues(a.currentTime);
+        g.gain.setTargetAtTime(0, a.currentTime, 0.07);
+        src.stop(a.currentTime + 0.4);
+      } catch {
+        /* it had already ended */
+      }
+    };
+  } catch {
+    return () => undefined;
+  }
+}

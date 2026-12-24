@@ -335,7 +335,7 @@ export class Vault {
       const id = k.slice(REC.length);
       if (!k.startsWith(REC) || !isPhoto(id)) continue;
       const data = await this.read('fokusImage', id);
-      if (data) (out.guestBookPhotos ??= []).push({ id, ...data });
+      if (data && !data.part) (out.guestBookPhotos ??= []).push({ id, ...data });
     }
     return out;
   }

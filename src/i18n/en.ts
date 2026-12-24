@@ -36,6 +36,8 @@ export const en = {
     seker: { name: 'Candy', desc: 'Sweet and playful but simple. Coral, mint and butter.' },
   },
 
+  film: { label: 'A short film', skip: 'Tap to skip' },
+
   phases: {
     menstrual: 'Period',
     follicular: 'Follicular phase',
@@ -391,6 +393,8 @@ export const en = {
     kissTitle: 'Paint Ata',
     kissSub: 'Every kiss and note colours a bit more of him. Fill him in and he owes you.',
     kiss: 'Send a kiss',
+    poke: 'Poke {him}',
+    pokes: ['Oi.', 'Stop it.', 'Last warning.'],
     kissSent: 'Kiss delivered. He’s {pct}% coloured in.',
     noteToHim: 'Send him a note',
     noteToHimPlaceholder: 'Something nice. Or filthy. He’s your husband.',
@@ -416,6 +420,7 @@ export const en = {
     pSub: 'Her taps and notes land here. Push shows only a neutral line.',
     pNone: 'Nothing yet. Enjoy the silence while it lasts.',
     pMarkSeen: 'On it',
+    pOpen: 'Open',
     pMeter: 'Your silhouette',
     pMeterSub: 'She fills you in with kisses and notes. When you’re full, you owe her.',
     pDebts: 'Your debts',
@@ -784,6 +789,8 @@ export const en = {
     packSub: 'Names, family stories and private lines. It stays encrypted between your two phones and never goes near the public code.',
     packLoad: 'Load a family file',
     packOk: 'Loaded: {lines} lines and {tales} stories.',
+    packFilms: 'Films: {n}.',
+    packSending: 'Sending: {n} to go. Keep the app open.',
     packBad: 'I couldn’t read that file.',
     song: 'Your own recording',
     songSub: 'A sound file from your phone, up to 6 MB. It’s encrypted like everything else.',

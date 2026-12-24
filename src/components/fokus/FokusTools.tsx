@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fmt } from '@/i18n';
 import type { Days } from '@/fokus/pace';
 import type { CardWords } from '@/games/cards/cards';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
+import { parseFilms, saveFilms, type FilmFile } from '@/lib/films';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
 import { removeDinner } from '@/lib/menu';
@@ -14,7 +15,7 @@ import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
-export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords } {
+export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords; films?: FilmFile[] } {
   const j = JSON.parse(text) as Record<string, unknown>;
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
   const names: Record<string, string> = {};
@@ -31,8 +32,9 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
   // what the family's cards are called; the pictures are in the app, the names never are
   const cards: CardWords = {};
   for (const [k, v] of Object.entries((j.cards as object) ?? {})) if (/^[a-z]{2,20}$/.test(k) && v && typeof v === 'object') { const c: CardWords[string] = {}; for (const [f, n] of [['name', 60], ['quote', 200], ['story', 700]] as const) { const t = (v as Record<string, unknown>)[f]; if (typeof t === 'string' && t.trim()) c[f] = t.trim().slice(0, n); } if (Object.keys(c).length) cards[k] = c; }
-  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales) throw new Error('pack');
-  return { names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}) };
+  const films = parseFilms(j.films);
+  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales && !films.length) throw new Error('pack');
+  return { names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}), ...(films.length ? { films } : {}) };
 }
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
@@ -42,6 +44,13 @@ export function FokusTools() {
   const [key, setKey] = useState<keyof typeof s.fokus.whens>('any');
   const [note, setNote] = useState('');
   const [packMsg, setPackMsg] = useState('');
+  // films are big: say so until the last piece has left this phone
+  const [toGo, setToGo] = useState(0);
+  useEffect(() => {
+    if (!toGo) return;
+    const t = setTimeout(() => void vault.sync().then(() => vault.pending()).then(setToGo), 1500);
+    return () => clearTimeout(t);
+  }, [toGo, vault]);
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
   const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const song = readSong(vault);
@@ -158,16 +167,21 @@ export function FokusTools() {
             const f = e.target.files?.[0];
             e.target.value = '';
             if (!f) return;
+            setPackMsg(s.common.loading);
             try {
-              const p = parsePack(await f.text());
-              await vault.put('fokusPack', { ...p, at: new Date().toISOString() }, { naturalKey: 'pack' });
-              setPackMsg(fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }));
+              const { films = [], ...p } = parsePack(await f.text());
+              const words = !!(p.tales || p.cards || Object.keys(p.names ?? {}).length || Object.keys(p.lines ?? {}).length);
+              if (words) await vault.put('fokusPack', { ...p, at: new Date().toISOString() }, { naturalKey: 'pack' });
+              if (films.length) await saveFilms(vault, films, 'partner');
+              setPackMsg([words && fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }), films.length && fmt(s.fokus.packFilms, { n: films.length })].filter(Boolean).join(' '));
+              if (vault.online && films.length) setToGo(await vault.pending());
             } catch {
               setPackMsg(s.fokus.packBad);
             }
           }} />
         </label>
         {packMsg && <span className="small" role="status">{packMsg}</span>}
+        {toGo > 0 && <span className="small">{fmt(s.fokus.packSending, { n: toGo })}</span>}
       </div>
     </section>
   );

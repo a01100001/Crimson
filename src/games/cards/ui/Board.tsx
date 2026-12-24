@@ -17,12 +17,14 @@ export interface BoardProps {
   match: Match; me: Side; names: [string, string]; look: Look;
   /** how many moves this phone has already shown */
   seen: number; onSeen?: (n: number) => void; onMove: (m: Move, n: number) => void; onBack: () => void; onAgain?: () => void;
+  /** a match that ended while this phone was looking */
+  onOver?: (won: Side) => void;
   favours: string[]; sound: boolean; onSound: (v: boolean) => void;
 }
 const pickOne = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 const Candle = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 28" className={`kg-candle${on ? ' kg-lit' : ''}`} aria-hidden="true">{on && <path className="kg-flame" d="M8 1Q13 7 8 11Q3 7 8 1Z" />}<path className="kg-wax" d="M4 13h8v13H4Z" /></svg>;
 
-export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, favours, sound, onSound }: BoardProps) {
+export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, onOver, favours, sound, onSound }: BoardProps) {
   const s = uiWords(look.lang), them = other(me), foe = names[them];
   const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first, match.ed ?? 1)), running = useRef(false), live = useRef(true);
   const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row } | null>(null), [asking, setAsking] = useState(false);
@@ -36,7 +38,7 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
     if (e.e === 'turn' && e.side === me && !e.after.left[them]) { setBanner({ a: s.yourTurn }); setTimeout(() => live.current && setBanner((b) => (b?.a === s.yourTurn ? null : b)), 1100); }
     if (e.e === 'round') { const mine = e.won === me; setBanner({ a: say(e.won === 'draw' ? s.roundDraw : mine ? s.roundWon : s.roundLost, { n: e.after.rounds.length }), b: `${e.sums[me]} : ${e.sums[them]}` }); setTimeout(() => live.current && setBanner(null), 2500); if (e.after.over === undefined) chat('round'); }
     if (e.e === 'play' && e.side === them && Math.random() < 0.28) chat('play'); if (e.e === 'leave' && e.side === them) chat('leave');
-    if (e.e === 'over') { setEnded(true); if (e.won !== 'draw') chat(e.won === me ? 'lost' : 'won'); sfx(e.won === me ? 'yay' : 'trombone'); }
+    if (e.e === 'over') { setEnded(true); if (e.won !== 'draw') { chat(e.won === me ? 'lost' : 'won'); onOver?.(e.won); } sfx(e.won === me ? 'yay' : 'trombone'); }
   };
 
   // the stage

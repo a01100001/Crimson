@@ -5,6 +5,7 @@ import { fill } from '@/fokus/brain';
 import { photoToDataUrl } from '@/lib/image';
 import { burst, haptic } from '@/lib/fx';
 import { useApp } from '../AppContext';
+import { startFilm, warmFilm } from '../film/play';
 import { Sheet } from './Sheet';
 import { loadFokus } from './useFokus';
 
@@ -54,6 +55,8 @@ export function HotSheet({ onClose }: { onClose: () => void }) {
       on = false;
     };
   }, []);
+  const hers = meta.role === 'tracker';
+  useEffect(() => { if (hers) warmFilm(vault, told ? 'him' : 'her'); }, [vault, hers, told]);
   const shown = pics.find((x) => x.id === open);
   return (
     <Sheet title={s.fokus.hotTitle} onClose={onClose}>
@@ -73,8 +76,10 @@ export function HotSheet({ onClose }: { onClose: () => void }) {
           onClick={async () => {
             const id = await vault.put('signal', { code: 'hot', at: new Date().toISOString(), from: 'tracker' });
             setTold(true);
+            const film = startFilm(vault, 'her', 'stage');
+            if (vault.online) await vault.notifyPartner(id, 'signal').catch(() => undefined);
+            await film;
             if (!vault.online) return toast(s.us.localOnly);
-            await vault.notifyPartner(id, 'signal').catch(() => undefined);
             toast(s.fokus.hotTold);
           }}
         >

@@ -1,7 +1,7 @@
 'use client';
 // The card game inside the app: whose turn it is, what has opened, and whose
 // name is on the cup. It covers the screen while it's open.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '@/games/cards/cards.css';
 import { EDITION } from '@/games/cards/cards';
@@ -14,7 +14,9 @@ import { Lobby } from '@/games/cards/ui/Lobby';
 import { dropPair, movePair, openFavours, readBot, readCup, readPair, saveBot, seenMoves, setSeenMoves, SIDE, startPair, waiting, type BotMatch } from '@/lib/cards';
 import { setSound, soundOn } from '@/lib/sound';
 import { warmVoice } from '@/lib/voice';
+import { findFilm } from '@/lib/films';
 import { useApp } from '../AppContext';
+import { startFilm, warmFilm } from '../film/play';
 import { PillLine } from './PillLine';
 
 type Page = 'lobby' | 'bot' | 'pair' | 'album';
@@ -55,10 +57,20 @@ export function CardGame({ onExit }: { onExit: () => void }) {
   const match = useMemo<Match | undefined>(() => (pair ? { id: pair.id, seed: pair.seed, first: pair.first, world: pair.world, at: '', final: pair.final !== undefined, ed: pair.ed, moves: pair.moves } : undefined), [pair]);
   const onSound = (v: boolean) => { setSound(v); setOn(v); };
 
+  // Whoever has won comes on and gloats, once the score is up. The fox has no film.
+  const [film, setFilm] = useState(false), gloat = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(gloat.current), [page, bot?.id, pairId]);
+  const onOver = (won: 0 | 1) => {
+    const name = won === 0 ? 'her' : 'him';
+    if ((page === 'bot' && won !== me) || !findFilm(vault, name)) return;
+    warmFilm(vault, name); clearTimeout(gloat.current);
+    gloat.current = setTimeout(() => { setFilm(true); void startFilm(vault, name, 'stage').then(() => setFilm(false)); }, 1800);
+  };
+
   const state = waiting(vault, meta.role), live = pair && pair.table.over === undefined;
   const body = page === 'album' ? <Album look={look} favours={favours} onBack={() => setPage('lobby')} />
-    : page === 'bot' && bot ? <Board key={bot.id} match={bot} me={me} names={me === 0 ? [names[0], 'Foküs'] : ['Foküs', names[1]]} look={look} seen={botSeen} onMove={moveBot} onBack={() => setPage('lobby')} onAgain={newBot} favours={favours} sound={sound} onSound={onSound} />
-    : page === 'pair' && match ? <Board key={match.id} match={match} me={me} names={names} look={look} seen={seen} onSeen={watched} onMove={move} onBack={() => setPage('lobby')} onAgain={() => void openPair()} favours={favours} sound={sound} onSound={onSound} />
+    : page === 'bot' && bot ? <Board key={bot.id} match={bot} me={me} names={me === 0 ? [names[0], 'Foküs'] : ['Foküs', names[1]]} look={look} seen={botSeen} onMove={moveBot} onBack={() => setPage('lobby')} onAgain={newBot} favours={favours} onOver={onOver} sound={sound && !film} onSound={onSound} />
+    : page === 'pair' && match ? <Board key={match.id} match={match} me={me} names={names} look={look} seen={seen} onSeen={watched} onMove={move} onBack={() => setPage('lobby')} onAgain={() => void openPair()} favours={favours} onOver={onOver} sound={sound && !film} onSound={onSound} />
     : (
       <Lobby look={look} them={them} face={me === 0 ? 'knight' : 'mage'} onBack={onExit} bot={!!bot && !over(bot)} pair={state} onAlbum={() => setPage('album')} onPair={() => void openPair()} onBot={() => { if (bot && !over(bot)) { setBotSeen(bot.moves.length); setPage('bot'); } else newBot(); }}>
         <Cup lang={lang} names={names} days={cup.days} played={cup.played} score={[cup.score.tracker, cup.score.partner]} won={cup.names.map((n) => ({ year: n.year, name: n.won === 'draw' ? null : names[SIDE[n.won]] }))} />

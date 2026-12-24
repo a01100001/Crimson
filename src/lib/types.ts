@@ -169,7 +169,7 @@ export interface RecordMap {
   /** names, family stories and lines that must never be in the public code */
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; cards?: import('@/games/cards/cards').CardWords; at: string };
   /** their own pictures for the hot button */
-  fokusImage: { dataUrl: string; at: string; from: Role };
+  fokusImage: { dataUrl: string; at: string; from: Role; film?: import('./films').FilmInfo; part?: string };
   /** their own song, in pieces small enough for one record each */
   fokusSong: { song: string; name: string; type: string; part: number; of: number; data: string };
 }
