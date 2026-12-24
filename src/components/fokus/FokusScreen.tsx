@@ -18,6 +18,7 @@ import { soundOn } from '@/lib/sound';
 import { getCity, getWeather, skyOf } from '@/lib/weather';
 import { NAV_ICONS } from '@/lib/content';
 import { TopBar } from '../Chrome';
+import { CapsuleDay } from '../letters/LettersCard';
 import { FokusTools } from './FokusTools';
 import { BookPrompt, BookSheet } from './Book';
 import { DentAtTheDoor } from './Dent';
@@ -326,6 +327,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <InviteCard key={dinner.id} inv={{ id: dinner.id, text: dinner.data.text, dinner: dinner.data.dinner }} opened={(state.gifts ?? []).includes(dinner.id)} onAccept={() => void update((x) => ({ ...x, gifts: [...(x.gifts ?? []), dinner.id] }))} onSheet={(on) => setSheet(on ? 'invite' : null)} />
       )}
       {coming?.data.dinner && <DentAtTheDoor key={`${coming.id}${today}`} id={coming.id} dinner={coming.data.dinner} before={allGifts.filter((g) => g.data.dinner && g.data.at < coming.data.at).length} />}
+      <CapsuleDay />
       <BookPrompt onOpen={(id) => { setPage(id); setSheet('book'); }} />
 
       {gift && (

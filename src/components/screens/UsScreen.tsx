@@ -13,6 +13,7 @@ import { waiting } from '@/lib/cardsTurn';
 import { TopBar } from '../Chrome';
 import { cue } from '../fokus/useFokus';
 import { Icon } from '../Icon';
+import { LettersCard } from '../letters/LettersCard';
 import { Silhouette } from '../Silhouette';
 import { photoToDataUrl } from '@/lib/image';
 
@@ -104,6 +105,7 @@ function signalText(app: ReturnType<typeof useApp>, x: Signal) {
   if (x.code === 'jokesLow') return s.us.kinds.jokesLow;
   if (x.code === 'fokusLow') return s.us.kinds.fokusLow;
   if (x.code === 'hot') return s.us.kinds.hot;
+  if (x.code === 'letter' || x.code === 'capsule') return s.us.kinds[x.code];
   if (x.code === 'claim') return fmt(s.us.kinds.claim, { reward: rewardText(lang, x.rewardId ?? '') || x.text || '' });
   const b = prefs.partnerButtons.find((p) => p.code === x.code);
   return x.label || (b ? buttonLabel(s, b) : x.code);
@@ -417,6 +419,7 @@ function HerUs() {
       </div>
 
       <SosButton />
+      <LettersCard />
       <PaintAta />
       <Ledger />
       <BillDebts />
@@ -471,6 +474,7 @@ function HisUs() {
         <h2>{s.us.pTitle}</h2>
         <p className="sub">{s.us.pSub}</p>
       </div>
+      <LettersCard />
       {fromHer.length === 0 && <p className="sub">{s.us.pNone}</p>}
       <div className="stack">
         {fromHer.map((x) => (
@@ -481,7 +485,7 @@ function HisUs() {
               </span>
               <span className="small">{timeAgo(s, x.data.at)}</span>
             </span>
-            {!x.data.seenAt && !['kiss', 'note'].includes(x.data.code) && (
+            {!x.data.seenAt && !['kiss', 'note', 'letter', 'capsule'].includes(x.data.code) && (
               <button type="button" className="btn btn-small" onClick={() => vault.put('signal', { ...x.data, seenAt: new Date().toISOString() }, { id: x.id })}>
                 {s.us.pMarkSeen}
               </button>

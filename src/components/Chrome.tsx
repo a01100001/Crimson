@@ -2,6 +2,7 @@
 import { NAV_ICONS } from '@/lib/content';
 import { dateLong } from '@/i18n';
 import { waiting } from '@/lib/cardsTurn';
+import { hasNews } from '@/lib/letters';
 import { useApp, type Tab } from './AppContext';
 import { Icon } from './Icon';
 import { ThemeButton } from './ThemeSwitcher';
@@ -24,7 +25,7 @@ export function TopBar({ title }: { title?: string }) {
 }
 
 export function Nav() {
-  const { tab, go, theme, meta, s, vault } = useApp();
+  const { tab, go, theme, meta, s, vault, today } = useApp(), news = tab !== 'letters' && hasNews(vault, meta.role, today);
   const turn = waiting(vault, meta.role), dot = turn === 'mine' || turn === 'moved';
   const items: { t: Tab; label: string; d: string }[] = [
     { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
@@ -37,10 +38,11 @@ export function Nav() {
   return (
     <nav className="nav" aria-label={s.nav.today}>
       {items.map((i) => (
-        <button key={i.t} type="button" aria-current={tab === i.t ? 'page' : undefined} onClick={() => go(i.t)}>
+        <button key={i.t} type="button" aria-current={tab === i.t || (tab === 'letters' && i.t === 'us') ? 'page' : undefined} onClick={() => go(i.t)}>
           <Icon d={i.d} width={theme.iconW} />
           {i.label}
           {i.t === 'games' && dot && <span className="nav-dot"><span className="sr-only">{s.nav.gamesTurn}</span></span>}
+          {i.t === 'us' && news && <span className="nav-dot"><span className="sr-only">{s.nav.usNews}</span></span>}
         </button>
       ))}
     </nav>

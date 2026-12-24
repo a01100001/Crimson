@@ -10,7 +10,7 @@ import type { Item, Vault } from '@/lib/vault';
 import { applyTheme, readTheme } from './theme';
 import { applyLang, LANGS, readLang, type Lang, type Strings } from '@/i18n';
 
-export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report' | 'fokus' | 'games';
+export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report' | 'fokus' | 'games' | 'letters';
 
 interface Ctx {
   vault: Vault;

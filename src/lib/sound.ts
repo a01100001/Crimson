@@ -81,6 +81,17 @@ function noise(a: AudioContext, o: { dur: number; freq: number; q?: number; vol?
   src.start(t0);
 }
 
+/** For screens with sounds of their own: same switch, same volume, never throws. */
+export function withAudio(fn: (a: AudioContext, t: typeof tone, n: typeof noise) => void) {
+  if (!soundOn()) return;
+  try {
+    const a = audio();
+    if (a) fn(a, tone, noise);
+  } catch {
+    /* audio is decoration */
+  }
+}
+
 /** Play one effect, if sounds are on. Never throws. */
 export function play(s: Sfx) {
   if (!soundOn()) return;
