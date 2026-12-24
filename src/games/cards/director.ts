@@ -18,7 +18,7 @@ const SHOWS: Record<SkillId, Show> = {
   stubborn: { word: 'NO.', col: '#fff', snd: ['clang'], dur: 2.2, at: 1.3, shake: 10 },
   cheeks: { word: 'BOING!', col: '#ff9fb8', snd: ['boing', 'boing', 'boing'], shot: 'heart', react: 'hit', dur: 2.3, at: 1.1, shake: 6 }, drop: { word: 'DROP', col: '#8dff9f', snd: ['beat'], shot: 'note', react: 'glad', dur: 2.4, at: 1.1, shake: 9 },
   doner: { word: 'EAT, SON!', col: '#ffb45c', snd: ['chime'], shot: 'doner', react: 'glad', dur: 2.2, at: 1 }, osban: { word: 'OSBAN!', col: '#ffcf8a', snd: ['boilup', 'plop'], dur: 2.3, at: 1.1, shot: 'star', react: 'glad' }, brother: { word: 'HELLO?', col: '#8fd0f0', snd: ['chime'], dur: 1.9 }, listen: { word: 'LISTEN HERE!', col: '#ff8a45', snd: ['squawk'], dur: 2.4, at: 1, react: 'hit', shake: 8 },
-  offyougo: { word: 'FUCK OFF.', col: '#ffc63d', snd: ['mutter'], dur: 3.6, at: 1.8, react: 'hit', shake: 9, close: 1.5 },
+  offyougo: { word: 'FUCK OFF.', col: '#ffc63d', snd: ['off'], dur: 5, at: 2.35, react: 'hit', shake: 9, close: 1.5 },
   cardigan: { word: 'IT’S COLD!', col: '#ff9ad5', snd: ['chime'], shot: 'heart', react: 'glad', dur: 2.2, at: 1 }, knows: { word: 'I KNOW A MAN', col: '#5fd8ff', snd: ['tink', 'card'], dur: 2.3, at: 1.1 },
   bracelets: { word: 'US!', col: '#ffd24a', snd: ['yay'], shot: 'heart', react: 'glad' }, guest: { word: 'BOOKED', col: '#8fd0f0', snd: ['chair', 'tink'], dur: 1.9 },
   habits: { word: 'SORRY!', col: '#ef6a7c', snd: ['swing'], shot: 'wool', react: 'hit', at: 0.8, shake: 5 }, tomorrow: { snd: ['tap'], dur: 0.8, at: 0.4, close: 1.35 },
@@ -90,7 +90,7 @@ export class Director {
     st.focus(a.row); const dur = v.dur ?? 1.7, at = v.at ?? 0.75; if (!st.calm || dur > 1) st.act(a, 'skill', dur + 0.2); if (!st.calm) st.close(a, Math.min(dur, at + 0.55), v.close ?? 1.6);
     const col = v.col && v.col !== '#fff' ? v.col : '#8fe8ff', all = e.hits.map((x) => this.actor(x)).filter((x) => x && x !== a) as Actor[]; st.spot(a, all, col, dur - 0.15);
     if (e.skill === 'constantly') sfx('inflate'); if (e.skill === 'rain') st.tears(a, dur);
-    if (e.skill === 'offyougo') { sfx('breath'); st.plan((dur + 0.2) * OLD.slam, () => { sfx('slam'); st.shake = 6; }); }
+    if (e.skill === 'offyougo') { sfx('oh'); st.plan((dur + 0.2) * OLD.slam, () => { sfx('slam'); st.shake = 6; }); }
     st.plan(at, () => {
       v.snd?.forEach((x, i) => st.plan(i * 0.22, () => sfx(x))); if (v.shake) st.shake = v.shake; const word = e.note ?? v.word; if (word) st.word(a.x, a.y - CAST[a.id].h * s - 22, word, v.col ?? '#fff', word.length > 8 ? 26 : 34, (a.x > st.land.W / 2 ? 1 : -1) * 0.07);
       const hits = e.hits.map((x) => this.actor(x)).filter((x) => x && x !== a) as Actor[]; if (hits.some((h) => Math.abs(h.row - a.row) > 1)) st.stepBack(dur - at + 0.7);

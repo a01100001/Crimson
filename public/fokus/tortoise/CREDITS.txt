@@ -1,0 +1,8 @@
+The tortoise's voice (oh-1.mp3, off-1.mp3) isn't a recording of anybody. It was
+made with Piper's English "vctk" voice model, and then lowered, slowed down and
+roughened.
+
+The model was trained on the CSTR VCTK Corpus (version 0.92) by Junichi
+Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, The
+Centre for Speech Technology Research, https://datashare.ed.ac.uk/handle/10283/3443
+Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/

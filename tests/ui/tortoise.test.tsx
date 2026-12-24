@@ -24,7 +24,7 @@ it('comes only when she has cramps and calls him, and never says it to her', asy
   await click(call);
   await act(async () => { await vi.advanceTimersByTimeAsync(50); });
   expect(screen.getByRole('dialog', { name: 'The Tortoise Who Owns Everything' })).toBeTruthy();
-  expect(screen.getByText('Aaaaah…')).toBeTruthy();
+  expect(screen.getByText('Ooooooh…')).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(6500); });
   expect(screen.getByText(HELLO[0].body)).toBeTruthy(); expect(screen.getByText('Fuck off.')).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(5000); });

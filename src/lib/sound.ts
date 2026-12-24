@@ -3,7 +3,9 @@
 // start before the first tap (browsers require a user gesture anyway).
 // With "reduce motion" on, sounds default to off too; her switch wins.
 
-export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock' | 'breath' | 'mutter' | 'slam';
+import { hush, speak } from './voice';
+
+export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock' | 'oh' | 'off' | 'slam';
 
 const KEY = 'dg-sound';
 
@@ -30,6 +32,11 @@ export function soundOn(): boolean {
   if (v !== 'auto') return v === 'on';
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Call it from the tap itself: some phones only let sound begin there. */
+export function wakeSound(): void {
+  if (soundOn()) audio();
 }
 
 let ctx: AudioContext | null = null;
@@ -133,20 +140,15 @@ export function play(s: Sfx) {
       case 'knock': // knuckles on a door, three times
         [0, 0.2, 0.4].forEach((at) => { tone(a, { f: 190, to: 90, t: 0.05, dur: 0.09, type: 'triangle', vol: 0.26, at }); noise(a, { dur: 0.03, freq: 700, q: 1.2, vol: 0.2, at }); });
         break;
-      case 'breath': // somebody very old breathes in, and decides to say something
-        noise(a, { dur: 1.5, freq: 520, q: 0.7, vol: 0.13 });
-        tone(a, { f: 88, to: 104, dur: 1.4, type: 'triangle', vol: 0.06, atk: 0.5 });
+      case 'oh': // somebody very old is about to say something
+      case 'off':
+        void speak(a, s);
         break;
-      case 'mutter': // two words. You can hear which two.
-        tone(a, { f: 118, to: 84, dur: 0.2, type: 'sawtooth', vol: 0.1 });
-        noise(a, { dur: 0.07, freq: 2600, vol: 0.12 });
-        tone(a, { f: 98, to: 58, dur: 0.42, type: 'sawtooth', vol: 0.11, at: 0.27 });
-        noise(a, { dur: 0.2, freq: 1900, vol: 0.09, at: 0.6 });
-        break;
-      case 'slam': // a small door, made of gold
-        noise(a, { dur: 0.1, freq: 420, vol: 0.5 });
-        tone(a, { f: 92, to: 46, dur: 0.26, vol: 0.32 });
-        tone(a, { f: 1480, dur: 0.7, vol: 0.04, at: 0.03 });
+      case 'slam': // a small door, made of gold. It shuts whether he's finished or not.
+        hush();
+        noise(a, { dur: 0.14, freq: 900, q: 0.7, vol: 1.1 });
+        tone(a, { f: 420, to: 130, t: 0.08, dur: 0.2, type: 'triangle', vol: 0.4 });
+        tone(a, { f: 1480, dur: 0.8, vol: 0.09, at: 0.03 });
         break;
       case 'noir': // missed-pill screen: one low, slow swell. No sting, no jump.
         tone(a, { f: 55, dur: 3.2, vol: 0.09, type: 'sine', atk: 1.4 });

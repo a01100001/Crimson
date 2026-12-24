@@ -6,16 +6,17 @@ import { fmt } from '@/i18n';
 import { OLD, tortoise } from '@/games/cards/stage/cast-old';
 import { Pen } from '@/games/cards/stage/pen';
 import { haptic, reducedMotion } from '@/lib/fx';
-import { play } from '@/lib/sound';
+import { play, wakeSound } from '@/lib/sound';
 import { nextFor, readHeard, saveHeard, softFor, type Said } from '@/lib/tortoise';
+import { warmVoice } from '@/lib/voice';
 import { useApp } from './AppContext';
 import { Sheet } from './fokus/Sheet';
 
 type Step = 'wait' | 'breath' | 'body' | 'end' | 'shut' | 'soft';
 /** how long each part takes, in seconds. He won't be rushed, but nobody waits twice for the same breath. */
 const plan = (said: Said, first: boolean) => {
-  const breath = first ? 3 : 1.5, body = Math.max(1.1, 0.7 + said.body.length * 0.048);
-  return { breath, body: breath + body, end: breath + body + 1.5 };
+  const breath = first ? 2.9 : 2.3, body = Math.max(1.1, 0.7 + said.body.length * 0.048);
+  return { breath, body: breath + body, end: breath + body + 1.45 };
 };
 
 export function TortoiseSheet({ level, onClose }: { level: number; onClose: () => void }) {
@@ -33,14 +34,15 @@ export function TortoiseSheet({ level, onClose }: { level: number; onClose: () =
     saveHeard(after);
     const line = { ...next, body: fmt(next.body, { him }) }, calm = reducedMotion(), p = plan(line, count.current++ === 0), on = (sec: number, fn: () => void) => void timers.current.push(setTimeout(fn, sec * 1000));
     setSaid(line); setSoft(''); woke.current = 0; show.current = { at: performance.now(), p };
-    if (calm) { setStep('end'); if (sweet) setSoft(sweet.text); return; }
-    setStep('breath'); play('breath');
+    if (calm) { setStep('end'); if (sweet) setSoft(sweet.text); play('oh'); on(2.3, () => play('off')); return; }
+    setStep('breath'); on(p.breath - 2.3, () => play('oh'));
     on(p.breath, () => setStep('body'));
-    on(p.body, () => { setStep('end'); play('mutter'); haptic('pop'); });
+    on(p.body, () => { setStep('end'); play('off'); haptic('pop'); });
     on(p.end, () => { setStep('shut'); play('slam'); });
     if (sweet) on(p.end + 2, () => { setSoft(sweet.text); setStep('soft'); woke.current = performance.now(); show.current = null; });
   }, [him, level, today]);
 
+  useEffect(() => warmVoice(), []);
   useEffect(() => { speak('cramps'); const t = timers; return () => t.current.forEach(clearTimeout); }, [speak]);
 
   useEffect(() => {
@@ -73,7 +75,7 @@ export function TortoiseSheet({ level, onClose }: { level: number; onClose: () =
     <Sheet title={title} onClose={onClose}>
       <div className="old-stage"><canvas ref={cv} aria-hidden="true" /></div>
       <div className="old-says" lang="en" dir="ltr" aria-live="polite">
-        {step === 'breath' && <p className="old-breath">Aaaaah…</p>}
+        {step === 'breath' && <p className="old-breath">Ooooooh…</p>}
         {said && !talking && step !== 'soft' && step !== 'wait' && <><p>{said.body}</p><p className="old-end">{said.end}</p></>}
         {said && step === 'body' && <p>{said.body}</p>}
         {soft && <p className="old-soft">{soft}</p>}
@@ -89,13 +91,14 @@ export function TortoiseSheet({ level, onClose }: { level: number; onClose: () =
 /** the button under the cramps. He's asleep on it. */
 export function TortoiseButton({ onClick }: { onClick: () => void }) {
   const { s } = useApp(), cv = useRef<HTMLCanvasElement>(null);
+  useEffect(() => warmVoice(), []);
   useEffect(() => {
     const c = typeof Path2D === 'undefined' ? null : cv.current?.getContext?.('2d'); if (!c) return;
     const pen = new Pen(c); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 60, 60); c.lineCap = 'round'; c.lineJoin = 'round';
     pen.at(30, 88, 0, 0.62, 0.62, () => { pen.w = 3; tortoise.draw(pen, { t: 1.1, act: 'idle', k: 0, seed: 1, calm: true }); });
   }, []);
   return (
-    <button type="button" className="old-cta" onClick={onClick}>
+    <button type="button" className="old-cta" onClick={() => { wakeSound(); onClick(); }}>
       <canvas ref={cv} width={120} height={120} aria-hidden="true" />
       <span>{s.log.tortoiseCta}</span>
     </button>

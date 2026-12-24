@@ -13,6 +13,7 @@ import { Cup } from '@/games/cards/ui/Cup';
 import { Lobby } from '@/games/cards/ui/Lobby';
 import { dropPair, movePair, openFavours, readBot, readCup, readPair, saveBot, seenMoves, setSeenMoves, SIDE, startPair, waiting, type BotMatch } from '@/lib/cards';
 import { setSound, soundOn } from '@/lib/sound';
+import { warmVoice } from '@/lib/voice';
 import { useApp } from '../AppContext';
 import { PillLine } from './PillLine';
 
@@ -31,6 +32,8 @@ export function CardGame({ onExit }: { onExit: () => void }) {
   const [page, setPage] = useState<Page>('lobby'), [bot, setBot] = useState<BotMatch | undefined>(readBot), [botSeen, setBotSeen] = useState(0), [seen, setSeen] = useState(0), [sound, setOn] = useState(soundOn), [clear, setClear] = useState(false);
 
   useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, []);
+
+  useEffect(() => warmVoice(), []);
 
   // against the fox: only on this phone
   const newBot = () => { const m: BotMatch = { id: `fox${Date.now()}`, seed: crypto.getRandomValues(new Int32Array(1))[0], first: bot?.first === me ? (me === 0 ? 1 : 0) : me, world: ((bot?.world ?? -1) + 1) % 3, at: '', bot: true, ed: EDITION, moves: [] }; setBotSeen(0); setBot(m); saveBot(m); setPage('bot'); };

@@ -1,4 +1,5 @@
-// All of it is made on the spot: no recordings, nothing to download.
+// All of it is made on the spot, with nothing to download, except for one old voice.
+import { hush, speak } from '@/lib/voice';
 import type { World } from './worlds';
 let ctx: AudioContext | null = null, out: GainNode | null = null, on = false, timer: ReturnType<typeof setInterval> | undefined, next = 0, step = 0, world: World | null = null;
 export const soundIsOn = () => on;
@@ -25,14 +26,13 @@ function fart(size: number, at = 0) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.1 + size * 0.22, t0 + 0.02); g.gain.setValueAtTime(0.1 + size * 0.2, t0 + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.08);
   s.connect(f).connect(v).connect(g).connect(out!); s.start(t0); am.start(t0); s.stop(t0 + dur + 0.1); am.stop(t0 + dur + 0.1);
 }
-export type Fx = 'breath' | 'mutter' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
+export type Fx = 'oh' | 'off' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
 export function sfx(k: Fx) {
   if (!on || !ctx) return;
   try {
     if (k === 'fart') fart(1); else if (k === 'toot') fart(0.12);
-    else if (k === 'breath') { N(1.5, 300, { to: 900, q: 0.7, vol: 0.16 }); T(88, 1.4, { to: 104, type: 'triangle', vol: 0.05, atk: 0.5, vib: 5 }); }
-    else if (k === 'mutter') { T(118, 0.2, { to: 84, type: 'sawtooth', vol: 0.1 }); N(0.07, 2600, { vol: 0.12 }); T(98, 0.42, { to: 58, type: 'sawtooth', vol: 0.11, at: 0.27 }); N(0.2, 1900, { vol: 0.1, at: 0.6 }); }
-    else if (k === 'slam') { N(0.1, 420, { vol: 0.8 }); T(92, 0.26, { to: 46, vol: 0.32 }); T(1480, 0.7, { vol: 0.04, at: 0.03 }); }
+    else if (k === 'oh' || k === 'off') void speak(ctx, k, out!);
+    else if (k === 'slam') { hush(); N(0.14, 900, { q: 0.7, vol: 1.1 }); T(420, 0.2, { to: 130, type: 'triangle', vol: 0.4 }); T(1480, 0.8, { vol: 0.09, at: 0.03 }); }
     else if (k === 'inflate') { T(180, 0.9, { to: 520, type: 'triangle', vol: 0.07, atk: 0.2, vib: 9 }); N(0.9, 700, { to: 1800, vol: 0.05 }); }
     else if (k === 'whistle') [880, 988, 1175, 988].forEach((f, i) => T(f, 0.22, { at: i * 0.18, vol: 0.05, vib: 6 }));
     else if (k === 'swing') N(0.5, 400, { to: 2400, q: 0.8, vol: 0.3 });
