@@ -89,7 +89,10 @@ export const fill = (t: string, her: string, him: string) => t.replaceAll('{her}
 /** Lines he can say at any moment; when these run low, Ata hears about it. */
 export const EVERYDAY = ['any', 'ata', 'time.morning', 'time.afternoon', 'time.evening', 'time.night'];
 export const LINES_LOW = 40;
-export const TALES_LOW = 2;
+/** about a month's worth: time enough to write new ones */
+export const TALES_LOW = 8;
+/** moods that make it a hard day */
+export const LOW = ['aglamakli', 'hassas', 'kaygi', 'lonely', 'overwhelmed'];
 export function unheard(lines: Lines, seen: ReadonlySet<string>, keys = EVERYDAY): number {
   return keys.reduce((n, k) => n + (lines[k] ?? []).filter((t) => !seen.has(lineId(t))).length, 0);
 }

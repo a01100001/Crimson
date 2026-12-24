@@ -60,6 +60,7 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 - **Aile hikayeleri ve lakaplar**: bu repoda yok, çünkü repo herkese açık. Sana ayrıca verilen `family-pack.json` dosyasını kendi telefonundan yükle: Foküs sekmesi → en altta "Family file". Şifrelenip Rima'nın telefonuna geçer.
 - **Yemek daveti**: Foküs sekmesi → "Invite her to dinner". Günü, saati ve menüyü yaz, zarfın ne zaman geleceğini seç. Rima mühürlü zarfı Foküs'un evinde bulur.
 - **İlk açılış**: Rima uygulamayı ilk kez kurup hap ayarını kaydedince Foküs kapıyı çalar (bir kez). Kapıyı açınca "kayıp yıllar" ilk hikaye olur. "Later" derse Foküs sekmesinde bekler. O akşama kadar Foküs hiç bildirim yazmaz.
+- **Hikaye hızı**: haftada iki yeni hikaye, zor bir günde bir tane erken gelebilir. Aradaki günlerde Foküs bildiklerinden birini yeniden anlatır. Restoran gecelerine ve üç özel gününüze ayrılan hikayeler o günü bekler; tarihler sadece aile dosyasında durur. Sırada 8 hikaye kalınca sana haber gider.
 - **Menü**: Rima zarfı açtıktan sonra ikiniz de kendi telefonunuzdan yemek ekler, değiştirir, çıkarırsınız. Kimse diğerinin yazdığını sessizce silemez.
 - **Sir Dent**: davet günlerinde Foküs sekmesinde ikinizi de rahatsız eder. Bildirim göndermez, içeri de giremez.
 - **Hatıra defteri**: Foküs sekmesi → "Guest book". Her yemek için ikinizden birer cümle ve kişi başı 6 fotoğraf. Fotoğraf telefonda küçültülür (yaklaşık 200 KB), şifrelenir ve sadece sayfası açılınca çözülür. Ücretsiz Supabase (500 MB) yaklaşık 1.300 fotoğraf alır; 1.000'e gelince sana uyarı çıkar. Haftalık yedek fotoğrafları da kapsar.

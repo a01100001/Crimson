@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '@/i18n';
-import { subjects } from '@/fokus/brain';
+import { LOW, subjects } from '@/fokus/brain';
 import { haptic } from '@/lib/fx';
 import { NAV_ICONS } from '@/lib/content';
 import type { Tab } from '../AppContext';
@@ -14,7 +14,6 @@ import { useFokus, type Cue } from './useFokus';
 const WHERE: Tab[] = ['today', 'calendar', 'log', 'us'];
 const KEY = 'dongu.peek';
 const PACE = { calm: { gap: 150 * 60e3, day: 3 }, chatty: { gap: 40 * 60e3, day: 8 } };
-const LOW = ['aglamakli', 'hassas', 'kaygi', 'lonely', 'overwhelmed'];
 
 interface Log { day: string; n: number; last: number }
 function readLog(day: string): Log {
@@ -68,7 +67,7 @@ export function FokusPeek() {
       const x = latest.current.say(subjects(m));
       if (!x) return;
       const low = m.moods.some((k) => LOW.includes(k));
-      come({ text: x.text, face: x.key.startsWith('mood.') && low ? 'sad' : x.key === 'any' ? 'peek' : x.key.startsWith('interest') ? 'brag' : 'think', side: Math.random() < 0.5 ? 'l' : 'r', story: low && latest.current.untold.length > 0 });
+      come({ text: x.text, face: x.key.startsWith('mood.') && low ? 'sad' : x.key === 'any' ? 'peek' : x.key.startsWith('interest') ? 'brag' : 'think', side: Math.random() < 0.5 ? 'l' : 'r', story: low && !!latest.current.offer });
     }, 7000 + Math.random() * 9000);
     return () => clearTimeout(id);
   }, [data, away, fokus.peek, tab, today]);
@@ -90,12 +89,12 @@ export function FokusPeek() {
           if (!x) return;
           const low = now.moods.some((k) => LOW.includes(k));
           const sweet = now.symptoms.includes('istah') || now.moods.some((k) => ['sinirli', 'hangry', 'aglamakli', 'overit'].includes(k));
-          come({ text: x.text, face: low ? 'hug' : now.moods.includes('hot') ? 'stare' : 'peek', side: 'r', story: low && cur.untold.length > 0, sweet }, 16_000);
+          come({ text: x.text, face: low ? 'hug' : now.moods.includes('hot') ? 'stare' : 'peek', side: 'r', story: low && !!cur.offer, sweet }, 16_000);
           return;
         }
         const key = what === 'pill' ? 'pill.taken' : what;
         const x = cur.say([[key, 1]]);
-        if (x) come({ text: x.text, face: what === 'pill' ? 'wave' : 'laugh', side: 'r', story: what === 'pill' && cur.untold.length > 0 }, 13_000);
+        if (x) come({ text: x.text, face: what === 'pill' ? 'wave' : 'laugh', side: 'r', story: what === 'pill' && !!cur.offer }, 13_000);
       }, wait);
     };
     window.addEventListener('fokus:cue', on);

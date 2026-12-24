@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { choose, fill, freshFokus, lineId, LINES_LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
+import { choose, fill, freshFokus, lineId, LINES_LOW, LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
 import { minutesOf } from '@/fokus/life';
+import { lineUp, newTale, supply } from '@/fokus/pace';
 import { parseTales, PUBLIC_NAMES, type Tale } from '@/fokus/stories';
 import { packDay } from '@/lib/pill';
 import { FOKUS_PREFS } from '@/lib/types';
@@ -51,7 +52,7 @@ export function useFokus() {
     return withExtra(data.lines, extra);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, pack, vault, version]);
-  const tales = useMemo<Tale[]>(() => (data ? parseTales(`${data.tales}\n${pack?.tales ?? ''}`, pack?.names) : []), [data, pack]);
+  const tales = useMemo<Tale[]>(() => (data ? lineUp(parseTales(data.tales, pack?.names), parseTales(pack?.tales ?? '', pack?.names)) : []), [data, pack]);
 
   // What she hears is remembered in one record, written in batches.
   const pending = useRef(new Set<string>());
@@ -113,15 +114,20 @@ export function useFokus() {
   );
 
   const untold = tales.filter((t) => !state.told[t.id]);
+  const left = supply(tales, state, pack?.days).length;
+  const low = her && !!logs.find((l) => l.date === today)?.moods?.some((k) => LOW.includes(k));
+  const dinner = her && vault.list('fokusGift').some((g) => g.data.dinner?.date === today && (state.gifts ?? []).includes(g.id));
+  /** the new one he has for her today, if there is one */
+  const offer = her ? newTale(tales, state, { today, days: pack?.days, low, dinner }) : undefined;
 
   // Tell Ata once when he is running out of things to say.
   const warned = useRef(false);
   useEffect(() => {
     if (!her || !data || warned.current) return;
-    const left = unheard(lines, new Set(state.seen));
+    const fresh = unheard(lines, new Set(state.seen));
     const total = Object.values(lines).flat().length;
-    const needLines = left <= LINES_LOW && state.warned?.lines !== total;
-    const needTales = Object.keys(state.told).length > 0 && untold.length <= TALES_LOW && state.warned?.tales !== tales.length;
+    const needLines = fresh <= LINES_LOW && state.warned?.lines !== total;
+    const needTales = Object.keys(state.told).length > 0 && left <= TALES_LOW && state.warned?.tales !== tales.length;
     if (!needLines && !needTales) return;
     warned.current = true;
     void (async () => {
@@ -129,9 +135,9 @@ export function useFokus() {
       const id = await vault.put('signal', { code: 'fokusLow', at: new Date().toISOString(), from: 'tracker' });
       if (vault.online) await vault.notifyPartner(id, 'jokes').catch(() => undefined);
     })();
-  }, [her, data, lines, state, tales.length, untold.length, update, vault]);
+  }, [her, data, lines, state, tales.length, left, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, left, offer, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

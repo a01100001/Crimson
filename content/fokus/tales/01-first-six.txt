@@ -4,6 +4,7 @@
 #   lead:  what he answers before the memory starts
 #   one line per picture (see src/fokus/stage/shots.ts): one idea each, and the
 #   picture has to show what the words say
+#   on:    kept for a day: her, him, us (dates come with the family file) or dinner
 #   ?      a question for her, then a: and b: with "label // what he says about it weeks later"
 #   =      from here on it is the same for both answers
 #   moral: eyes, zoom, the thing he has learnt. kind: slow, crash, creep, wrong, late, tilt

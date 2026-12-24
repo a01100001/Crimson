@@ -163,7 +163,7 @@ export interface RecordMap {
   /** a note from Ata that Foküs finds and hands over */
   fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string } };
   /** names, family stories and lines that must never be in the public code */
-  fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; at: string };
+  fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; at: string };
   /** their own pictures for the hot button */
   fokusImage: { dataUrl: string; at: string; from: Role };
   /** their own song, in pieces small enough for one record each */

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { fmt } from '@/i18n';
+import type { Days } from '@/fokus/pace';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { NAV_ICONS } from '@/lib/content';
@@ -12,7 +13,7 @@ import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
-export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string } {
+export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days } {
   const j = JSON.parse(text) as Record<string, unknown>;
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
   const names: Record<string, string> = {};
@@ -22,12 +23,17 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
   const tales = typeof j.tales === 'string' ? j.tales.slice(0, 200_000) : undefined;
   if (tales) parseTales(tales, names); // throws on a line that the stage can't read
   if (!Object.keys(names).length && !Object.keys(lines).length && !tales) throw new Error('pack');
-  return { names, lines, tales };
+  const days: Days = {};
+  for (const k of ['her', 'him', 'us'] as const) {
+    const v = (j.days as Record<string, unknown> | undefined)?.[k];
+    if (typeof v === 'string' && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) days[k] = v;
+  }
+  return { names, lines, tales, days };
 }
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
 export function FokusTools() {
-  const { s, vault, data, lines, tales, state, untold, names, theme, toast, today } = useFokus();
+  const { s, vault, data, lines, tales, state, untold, left: talesLeft, names, theme, toast, today } = useFokus();
   const [line, setLine] = useState('');
   const [key, setKey] = useState<keyof typeof s.fokus.whens>('any');
   const [note, setNote] = useState('');
@@ -40,7 +46,7 @@ export function FokusTools() {
   const left = unheard(lines, seen);
   const started = state.seen.length > 0;
   const fewLines = !!data && started && left <= LINES_LOW;
-  const fewTales = !!data && Object.keys(state.told).length > 0 && untold.length <= TALES_LOW;
+  const fewTales = !!data && Object.keys(state.told).length > 0 && talesLeft <= TALES_LOW;
 
   return (
     <section className="stack" aria-label={s.fokus.hisTitle} style={{ gap: 14 }}>
@@ -52,7 +58,7 @@ export function FokusTools() {
         <div className="card">
           <span className="card-title">{s.fokus.lowTitle}</span>
           {fewLines && <span className="card-body">{fmt(s.fokus.linesLow, { n: left })}</span>}
-          {fewTales && <span className="card-body">{fmt(s.fokus.talesLow, { n: untold.length })}</span>}
+          {fewTales && <span className="card-body">{fmt(s.fokus.talesLow, { n: talesLeft })}</span>}
         </div>
       )}
       {!!data && <span className="small">{fmt(s.fokus.stats, { seen: all.filter((t) => seen.has(lineId(t))).length, all: all.length, told: tales.length - untold.length, tales: tales.length })}</span>}

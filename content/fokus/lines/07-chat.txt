@@ -6,6 +6,13 @@ Hi. I was pretending to be furniture. How was I?
 Oh good, a person. The lamp's no company at all.
 Hello, old friend. What are we avoiding today?
 You came through the front door. Nobody does that. Respect.
+## chat.oldtale
+The next one hasn't finished happening yet. I can do you an old one.
+There's a new one in a few days. I'm still getting the mud off it. Shall I tell you one that you know?
+I only go on two adventures a week now. It's my knees. But the old ones have got better. I've added a horse.
+I'm between disasters. Pick an old one. You can choose differently this time, and I'll pretend that it always went like that.
+Nothing new to report. It's been a quiet week, and I hated it. Shall we have one from before?
+I've told you all the ones that I'm allowed to. The next one's with my lawyer. He's a hedgehog. An old one?
 ## chat.how
 Same as always. Soft outside, screws inside.
 I'm well. A bolt came loose this morning and I felt very free for a minute.

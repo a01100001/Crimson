@@ -4,6 +4,7 @@ import '@/fokus/teller.css';
 import { fmt } from '@/i18n';
 import { factFor, lineId, subjects } from '@/fokus/brain';
 import { answer, type Act } from '@/fokus/chat';
+import { oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
 import type { Clip } from '@/fokus/stage/anim';
@@ -37,7 +38,7 @@ const face = (d: Doing) => (d.asleep ? 'sleep' : d.clip === 'eat' ? 'listen' : d
 
 export function FokusScreen({ first }: { first?: string }) {
   const f = useFokus();
-  const { s, theme, today, vault, go, toast, data, her, names, state, tales, untold, say, update, moment, meta } = f;
+  const { s, theme, today, vault, go, toast, data, her, names, state, tales, offer, say, update, moment, meta } = f;
   const [bubble, setBubble] = useState('');
   const [now, setNow] = useState(() => doing(todayLocal(), minutesOf(new Date())));
   const [awake, setAwake] = useState(false); // she woke him, or called him in
@@ -158,14 +159,12 @@ export function FokusScreen({ first }: { first?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, ready]);
 
-  // ---- what is on offer today: one new tale a day, and it waits for her
-  const offered = state.offer?.date === today ? tales.find((t) => t.id === state.offer?.id) : undefined;
-  const toldToday = Object.values(state.told).some((t) => todayLocal(new Date(t.at)) === today);
-  const offer = her ? (offered && !state.told[offered.id] ? offered : !toldToday ? untold[0] : undefined) : undefined;
-
+  // ---- a new tale when it is time for one; any other day he tells one she knows
+  const lastTold = useRef<string | undefined>(undefined);
   const tell = (t?: Tale) => {
-    const next = t ?? offer ?? untold[0] ?? tales[Math.floor(Math.random() * tales.length)];
+    const next = t ?? offer ?? (her ? oldTale(tales, state, lastTold.current) : undefined) ?? tales[her ? 0 : Math.floor(Math.random() * tales.length)];
     if (!next) return;
+    lastTold.current = next.id;
     setSheet(null);
     setTale(next);
   };
@@ -283,8 +282,10 @@ export function FokusScreen({ first }: { first?: string }) {
       setTimeout(() => list.current?.scrollTo?.({ top: list.current.scrollHeight }), 30);
       return;
     }
-    const line = a.text ?? say([[a.key ?? 'chat.unknown', 1]])?.text ?? '';
-    setMsgs((m) => [...m.slice(-30), { me: true, text: t }, { text: line, acts: a.acts }]);
+    // nothing new today: he says so, and offers one she knows
+    const known = a.key === 'push.story' && her && !offer;
+    const line = a.text ?? say([[known ? 'chat.oldtale' : a.key ?? 'chat.unknown', 1]])?.text ?? '';
+    setMsgs((m) => [...m.slice(-30), { me: true, text: t }, { text: line, acts: known ? [{ label: 'Tell me an old one', act: { tale: true } }] : a.acts }]);
     busy(90_000);
     if (cur.asleep || cur.spot === 'out') setAwake(true);
     room.current?.play(a.serious ? 'listen' : a.key === 'chat.sad' ? 'hug' : a.key === 'chat.joke' || a.key === 'chat.happy' ? 'laugh' : 'tell');

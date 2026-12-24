@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import '@/fokus/teller.css';
 import type { Arrival } from '@/fokus/arrival';
 import { KNOCK } from '@/fokus/arrival';
+import { FIRST_TALE } from '@/fokus/pace';
 import type { FlashEngine } from '@/fokus/stage/flash';
 import { haptic, reducedMotion } from '@/lib/fx';
 import { NAV_ICONS } from '@/lib/content';
@@ -12,9 +13,6 @@ import { Icon } from '../Icon';
 import { FokusScreen } from './FokusScreen';
 import { loadModel, webgl } from './room';
 import { useFokus } from './useFokus';
-
-/** The first thing he tells her, whatever else he has got. */
-export const FIRST_TALE = 'on-a-mission';
 
 /** She has never seen him: he is still outside. */
 export const outside = (f: Pick<ReturnType<typeof useFokus>, 'her' | 'state'>) => f.her && !f.state.arrived && !f.state.met;

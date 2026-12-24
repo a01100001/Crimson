@@ -23,6 +23,7 @@ for (const t of tales) {
   ids.add(t.id);
   for (const k of ['title', 'ask', 'lead', 'moral']) if (!t[k]) bad(`no ${k}`);
   if (!/^(And )?(so )?that('s| is) why|^And /i.test(t.moral)) bad('the ending should be something he has learnt');
+  if (t.on && !M.OCCASIONS.includes(t.on)) bad(`kept for "${t.on}"`);
   if (!M.ZOOMS.includes(t.zoom)) bad(`zoom ${t.zoom}`);
   if (!['comic', 'slides', 'film'].includes(t.format)) bad(`format ${t.format}`);
   if (t.choices.length !== 2 || t.choices.some((c) => !c.shots.length || !c.later)) bad('needs two answers, each with a picture and a line for later');
