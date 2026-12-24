@@ -16,7 +16,8 @@ Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gide
    Sonra `supabase/migrations/20261224000000_fokus.sql` dosyasını da aynı şekilde yapıştır → Run. İlkini daha önce çalıştırdıysan sadece bunu çalıştırman yeter; var olan verilere dokunmaz.
    (CLI kullanırsan: `npx supabase link --project-ref <ref>` sonra `npx supabase db push`.)
 3. **Authentication → Providers → Email**: Email açık kalsın, "Confirm email" açık.
-4. **Authentication → Email Templates → Magic Link**: içeriğe `{{ .Token }}` ekle (uygulama 6 haneli kod kullanıyor, link değil). Örnek: `Your code: {{ .Token }}`
+4. **Kendi SMTP'n (şart)**: Supabase'in hazır mail'i yalnızca proje ekibine gider ve şablonları kilitlidir. **Authentication → Emails → SMTP Settings** → Custom SMTP aç. Gmail ile: host `smtp.gmail.com`, port `465`, kullanıcı ve gönderen Gmail adresin, şifre olarak Google hesabından aldığın "App password" (normal şifren değil).
+   Sonra **Email Templates** içinde hem **Magic Link** hem **Confirm signup** şablonuna `{{ .Token }}` ekle (uygulama link değil kod kullanıyor; ilk girişte Confirm signup, sonrakilerde Magic Link gider). Örnek: `Your code: {{ .Token }}`
 5. **Authentication → URL Configuration**: Site URL = Vercel adresin (adım 3'ten sonra geri gelip güncelle).
 6. İkiniz de hesap açıp eşleştikten sonra: **Authentication → Settings → "Allow new users to sign up"** kapat. Böylece üçüncü kişi hesap bile açamaz.
 
