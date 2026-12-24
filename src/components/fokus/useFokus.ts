@@ -1,0 +1,137 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { choose, fill, freshFokus, lineId, LINES_LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
+import { minutesOf } from '@/fokus/life';
+import { parseTales, type Tale } from '@/fokus/stories';
+import { packDay } from '@/lib/pill';
+import { FOKUS_PREFS } from '@/lib/types';
+import type { Vault } from '@/lib/vault';
+import { useApp } from '../AppContext';
+
+export interface FokusData { lines: Lines; tales: string; facts: Fact[]; hot: string[] }
+let loading: Promise<FokusData> | undefined;
+/** His words are big, so they load when somebody first needs them. */
+export const loadFokus = () =>
+  (loading ??= Promise.all([import('@/fokus/data/lines.json'), import('@/fokus/data/tales.json'), import('@/fokus/data/facts.json'), import('@/fokus/data/hot.json')]).then(([l, t, f, h]) => ({
+    lines: l.default as unknown as Lines,
+    tales: (t.default as { src: string }).src,
+    facts: f.default as Fact[],
+    hot: h.default as string[],
+  })));
+
+export function readState(vault: Vault): FokusState {
+  return { ...freshFokus(), ...(vault.list('fokusState')[0]?.data ?? {}) };
+}
+
+/** Everything about him that both his home and his visits need. */
+export function useFokus() {
+  const app = useApp();
+  const { vault, meta, prefs, logs, today, version } = app;
+  const [data, setData] = useState<FokusData | null>(null);
+  useEffect(() => {
+    let on = true;
+    void loadFokus().then((d) => on && setData(d));
+    return () => {
+      on = false;
+    };
+  }, []);
+
+  const her = meta.role === 'tracker';
+  const names = { her: prefs.herName || 'old friend', him: prefs.hisName || 'Ata' };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const state = useMemo(() => readState(vault), [vault, version]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pack = useMemo(() => vault.list('fokusPack')[0]?.data, [vault, version]);
+  const lines = useMemo<Lines>(() => {
+    if (!data) return {};
+    const extra = vault.list('fokusLine').map((x) => x.data);
+    for (const [key, v] of Object.entries(pack?.lines ?? {})) for (const text of v) extra.push({ key, text, at: '' });
+    return withExtra(data.lines, extra);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, pack, vault, version]);
+  const tales = useMemo<Tale[]>(() => (data ? parseTales(`${data.tales}\n${pack?.tales ?? ''}`, pack?.names) : []), [data, pack]);
+
+  // What she hears is remembered in one record, written in batches.
+  const pending = useRef(new Set<string>());
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const update = useCallback(
+    async (fn: (s: FokusState) => FokusState) => {
+      if (!her) return;
+      const id = await vault.idFor('fokusState', 'state');
+      const heard = [...pending.current];
+      pending.current.clear();
+      const cur = { ...freshFokus(), ...(vault.get('fokusState', id) ?? {}) };
+      const seen = new Set(cur.seen);
+      heard.forEach((x) => seen.add(x));
+      await vault.put('fokusState', fn({ ...cur, seen: [...seen] }), { id });
+    },
+    [vault, her],
+  );
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    if (pending.current.size) void update((s) => s);
+  }, [update]);
+  useEffect(() => {
+    const hide = () => document.visibilityState === 'hidden' && flush();
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      flush();
+    };
+  }, [flush]);
+
+  const moment = useCallback((): Moment => {
+    const now = new Date();
+    const log = her ? logs.find((l) => l.date === today) : undefined;
+    const pill = prefs.pill?.enabled ? packDay(prefs.pill, today) : undefined;
+    return {
+      minutes: minutesOf(now),
+      weekday: (now.getDay() + 6) % 7,
+      moods: log?.moods ?? [],
+      symptoms: log?.symptoms ?? [],
+      phase: pill ? (pill.kind === 'active' ? 'pillActive' : 'pillBreak') : app.pred.hasData ? app.pred.phase : undefined,
+      partner: !her,
+    };
+  }, [her, logs, today, prefs.pill, app.pred]);
+
+  /** Picks something to say and remembers that she has heard it. */
+  const say = useCallback(
+    (keys: [string, number][]): (Said & { text: string }) | null => {
+      const seen = new Set([...state.seen, ...pending.current]);
+      const x = choose(lines, keys, seen);
+      if (!x) return null;
+      if (her) {
+        pending.current.add(x.id);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(flush, 4000);
+      }
+      return { ...x, text: fill(x.raw, names.her, names.him) };
+    },
+    [lines, state.seen, her, flush, names.her, names.him],
+  );
+
+  const untold = tales.filter((t) => !state.told[t.id]);
+
+  // Tell Ata once when he is running out of things to say.
+  const warned = useRef(false);
+  useEffect(() => {
+    if (!her || !data || warned.current) return;
+    const left = unheard(lines, new Set(state.seen));
+    const total = Object.values(lines).flat().length;
+    const needLines = left <= LINES_LOW && state.warned?.lines !== total;
+    const needTales = Object.keys(state.told).length > 0 && untold.length <= TALES_LOW && state.warned?.tales !== tales.length;
+    if (!needLines && !needTales) return;
+    warned.current = true;
+    void (async () => {
+      await update((s) => ({ ...s, warned: { lines: needLines ? total : s.warned?.lines, tales: needTales ? tales.length : s.warned?.tales } }));
+      const id = await vault.put('signal', { code: 'fokusLow', at: new Date().toISOString(), from: 'tracker' });
+      if (vault.online) await vault.notifyPartner(id, 'jokes').catch(() => undefined);
+    })();
+  }, [her, data, lines, state, tales.length, untold.length, update, vault]);
+
+  return { ...app, data, her, names, state, lines, tales, untold, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+}
+
+/** Lets any screen give him a reason to look up. */
+export type Cue = 'log' | 'pill' | 'kiss' | 'reward';
+export const cue = (what: Cue) => window.dispatchEvent(new CustomEvent('fokus:cue', { detail: what }));

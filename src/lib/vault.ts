@@ -4,7 +4,7 @@
 // last-write-wins on the server's updated_at.
 
 import { open, randomId, seal, stableId, type Keys } from './crypto';
-import type { RecordKind, RecordMap } from './types';
+import { LATER_KINDS, type RecordKind, type RecordMap } from './types';
 
 export interface Row {
   id: string;
@@ -182,7 +182,17 @@ export class Vault {
           const r = await this.kv.get<Row>(REC + id);
           if (r) rows.push(r);
         }
-        const stored = await remote.push(rows);
+        const stored = await remote.push(rows.filter((r) => !LATER_KINDS.has(r.kind)));
+        const later = rows.filter((r) => LATER_KINDS.has(r.kind));
+        // One at a time at most a few hundred KB each; if the server doesn't know
+        // them yet they simply wait on this phone.
+        for (let i = 0; i < later.length; i += 4) {
+          try {
+            stored.push(...(await remote.push(later.slice(i, i + 4))));
+          } catch {
+            break;
+          }
+        }
         const done = new Set<string>();
         for (const r of stored) {
           const cur = await this.kv.get<Row>(REC + r.id);

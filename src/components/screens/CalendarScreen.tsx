@@ -134,7 +134,7 @@ export function CalendarScreen() {
               {[
                 selLog.flow ? s.log.flows[selLog.flow] : '',
                 ...(selLog.symptoms ?? []).map((k) => (s.log.symptoms as Record<string, string>)[k] ?? k),
-                ...(selLog.moods ?? []).map((k) => (s.log.moods as Record<string, string>)[k] ?? k),
+                ...(selLog.moods ?? []).filter((k) => k !== 'hot' || meta.role === 'tracker' || prefs.fokus?.shareHot).map((k) => (s.log.moods as Record<string, string>)[k] ?? k),
               ]
                 .filter(Boolean)
                 .join(' · ') || s.calendar.logged}

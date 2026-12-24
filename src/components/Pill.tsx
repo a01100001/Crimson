@@ -10,6 +10,7 @@ import { play } from '@/lib/sound';
 import type { Dose, DoseEvent } from '@/lib/types';
 import { useApp } from './AppContext';
 import { Icon } from './Icon';
+import { cue } from './fokus/useFokus';
 
 function hhmm(iso?: string) {
   if (!iso) return '';
@@ -173,7 +174,10 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
     const at = new Date().toISOString();
     await logDose(vault, { date: today, status: 'taken', takenAt: at, source: 'tap', note: taken ? 'marked again' : undefined });
     // Celebrate the first check-in only; a second one is a warning case.
-    if (first) burst(document.querySelector('.slot-today .slot-pill') ?? document.querySelector('[data-fx="pill-btn"]'), 'confetti');
+    if (first) {
+      burst(document.querySelector('.slot-today .slot-pill') ?? document.querySelector('[data-fx="pill-btn"]'), 'confetti');
+      cue('pill');
+    }
     toast(fmt(s.pill.takenAt, { time: hhmm(at) }));
   };
 

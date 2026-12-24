@@ -8,7 +8,7 @@ export const FLOWS: { key: Flow; size: number }[] = [
   { key: 'yog', size: 24 },
 ];
 export const SYMPTOMS = ['kramp', 'sis', 'bas', 'gogus', 'akne', 'uyku', 'yorgun', 'istah', 'bel', 'mide'] as const;
-export const MOODS = ['sakin', 'hassas', 'sinirli', 'kaygi', 'odak', 'aglamakli', 'enerjik', 'mutlu'] as const;
+export const MOODS = ['sakin', 'hassas', 'sinirli', 'kaygi', 'odak', 'aglamakli', 'enerjik', 'mutlu', 'cuddly', 'romantic', 'hot', 'silly', 'proud', 'nostalgic', 'bored', 'lonely', 'jealous', 'overwhelmed', 'hangry', 'overit'] as const;
 export const MUCUS: Mucus[] = ['kuru', 'yapiskan', 'kremsi', 'sulu', 'yumurta'];
 export const PARTNER_MOODS = ['sinir', 'aglama', 'yorgun', 'agri', 'iyi'] as const;
 
@@ -33,6 +33,7 @@ export const NAV_ICONS = {
   calendar: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M4 10h16 M8 3v4 M16 3v4',
   log: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M12 9v6 M9 12h6',
   us: ICONS.heart,
+  fokus: 'M4.5 3.5l3.2 5.2a9 9 0 0 1 8.6 0l3.2-5.2.8 8.8c0 4.6-4.2 8.2-8.3 8.2s-8.3-3.6-8.3-8.2z M9 13h.01 M15 13h.01 M11 16.5h2',
   settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6A7 7 0 0 0 19 12z',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',

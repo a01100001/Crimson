@@ -1,0 +1,151 @@
+'use client';
+import { useState } from 'react';
+import { fmt } from '@/i18n';
+import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
+import { parseTales } from '@/fokus/stories';
+import { NAV_ICONS } from '@/lib/content';
+import { Icon } from '../Icon';
+import { readSong, saveSong, SONG_MAX } from './song';
+import { useFokus } from './useFokus';
+
+/** Reads a family file; anything that isn't one is refused as a whole. */
+export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string } {
+  const j = JSON.parse(text) as Record<string, unknown>;
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
+  const names: Record<string, string> = {};
+  for (const [k, v] of Object.entries((j.names as object) ?? {})) if (typeof v === 'string') names[k] = v.slice(0, 60);
+  const lines: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries((j.lines as object) ?? {})) if (/^[\w.]{1,30}$/.test(k) && Array.isArray(v)) lines[k] = v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim().slice(0, 400));
+  const tales = typeof j.tales === 'string' ? j.tales.slice(0, 200_000) : undefined;
+  if (tales) parseTales(tales, names); // throws on a line that the stage can't read
+  if (!Object.keys(names).length && !Object.keys(lines).length && !tales) throw new Error('pack');
+  return { names, lines, tales };
+}
+
+/** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
+export function FokusTools() {
+  const { s, vault, data, lines, tales, state, untold, names, theme, toast } = useFokus();
+  const [line, setLine] = useState('');
+  const [key, setKey] = useState<keyof typeof s.fokus.whens>('any');
+  const [note, setNote] = useState('');
+  const [packMsg, setPackMsg] = useState('');
+  const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const gifts = vault.list('fokusGift').sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const song = readSong(vault);
+  const seen = new Set(state.seen);
+  const all = Object.values(lines).flat();
+  const left = unheard(lines, seen);
+  const started = state.seen.length > 0;
+  const fewLines = !!data && started && left <= LINES_LOW;
+  const fewTales = !!data && Object.keys(state.told).length > 0 && untold.length <= TALES_LOW;
+
+  return (
+    <section className="stack" aria-label={s.fokus.hisTitle} style={{ gap: 14 }}>
+      <div className="stack" style={{ gap: 4 }}>
+        <h2>{s.fokus.hisTitle}</h2>
+        <p className="sub">{fmt(s.fokus.hisSub, names)}</p>
+      </div>
+      {(fewLines || fewTales) && (
+        <div className="card">
+          <span className="card-title">{s.fokus.lowTitle}</span>
+          {fewLines && <span className="card-body">{fmt(s.fokus.linesLow, { n: left })}</span>}
+          {fewTales && <span className="card-body">{fmt(s.fokus.talesLow, { n: untold.length })}</span>}
+        </div>
+      )}
+      {!!data && <span className="small">{fmt(s.fokus.stats, { seen: all.filter((t) => seen.has(lineId(t))).length, all: all.length, told: tales.length - untold.length, tales: tales.length })}</span>}
+
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!line.trim()) return;
+          await vault.put('fokusLine', { key, text: line.trim().slice(0, 300), at: new Date().toISOString() });
+          setLine('');
+          toast(s.common.saved);
+        }}
+      >
+        <label className="field">
+          <span className="label">{s.fokus.addLine}</span>
+          <textarea className="input" dir="auto" maxLength={300} placeholder={s.fokus.addLinePh} value={line} onChange={(e) => setLine(e.target.value)} />
+        </label>
+        <label className="field">
+          <span className="small">{s.fokus.lineWhen}</span>
+          <select className="input" value={key} onChange={(e) => setKey(e.target.value as typeof key)}>
+            {(Object.keys(s.fokus.whens) as (typeof key)[]).map((k) => <option key={k} value={k}>{s.fokus.whens[k]}</option>)}
+          </select>
+        </label>
+        <button type="submit" className="btn btn-ghost" disabled={!line.trim()}>{s.common.add}</button>
+      </form>
+      {mine.map((x) => (
+        <div key={x.id} className="list-item">
+          <span className="grow card-body" dir="auto">{x.data.text} <span className="small">· {(s.fokus.whens as Record<string, string>)[x.data.key] ?? x.data.key}{seen.has(lineId(x.data.text)) ? ' ✓' : ''}</span></span>
+          <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => vault.remove('fokusLine', x.id)}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
+        </div>
+      ))}
+
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!note.trim()) return;
+          await vault.put('fokusGift', { text: note.trim().slice(0, 500), at: new Date().toISOString() });
+          setNote('');
+          toast(s.common.saved);
+        }}
+      >
+        <label className="field">
+          <span className="label">{s.fokus.addGift}</span>
+          <textarea className="input" dir="auto" maxLength={500} placeholder={s.fokus.addGiftPh} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+        <button type="submit" className="btn btn-ghost" disabled={!note.trim()}>{s.common.add}</button>
+      </form>
+      {gifts.map((g) => (
+        <div key={g.id} className="list-item">
+          <span className="grow card-body" dir="auto">{g.data.text} <span className="small">· {(state.gifts ?? []).includes(g.id) ? s.fokus.giftFound : s.fokus.giftWaiting}</span></span>
+          <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => vault.remove('fokusGift', g.id)}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
+        </div>
+      ))}
+
+      <div className="stack">
+        <span className="label">{s.fokus.song}</span>
+        <span className="small">{song ? song.name : s.fokus.songSub}</span>
+        <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
+          {s.fokus.songAdd}
+          <input type="file" accept="audio/*" className="sr-only" onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            if (f.size > SONG_MAX) return toast(s.fokus.songBig);
+            try {
+              await saveSong(vault, f);
+              toast(s.common.saved);
+            } catch {
+              toast(s.errors['err.generic']);
+            }
+          }} />
+        </label>
+      </div>
+
+      <div className="stack">
+        <span className="label">{s.fokus.pack}</span>
+        <span className="small">{s.fokus.packSub}</span>
+        <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
+          {s.fokus.packLoad}
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            try {
+              const p = parsePack(await f.text());
+              await vault.put('fokusPack', { ...p, at: new Date().toISOString() }, { naturalKey: 'pack' });
+              setPackMsg(fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }));
+            } catch {
+              setPackMsg(s.fokus.packBad);
+            }
+          }} />
+        </label>
+        {packMsg && <span className="small" role="status">{packMsg}</span>}
+      </div>
+    </section>
+  );
+}

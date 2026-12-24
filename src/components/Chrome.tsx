@@ -28,6 +28,7 @@ export function Nav() {
     { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
     { t: 'calendar', label: s.nav.calendar, d: NAV_ICONS.calendar },
     ...(meta.role === 'tracker' ? [{ t: 'log' as Tab, label: s.nav.log, d: NAV_ICONS.log }] : []),
+    { t: 'fokus', label: s.fokus.tab, d: NAV_ICONS.fokus },
     { t: 'us', label: s.nav.us, d: NAV_ICONS.us },
   ];
   return (

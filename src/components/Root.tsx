@@ -21,6 +21,8 @@ import { Today } from './screens/Today';
 import { UsScreen } from './screens/UsScreen';
 import { PillHistory } from './screens/PillHistory';
 import { ReportScreen } from './screens/ReportScreen';
+import { FokusPeek } from './fokus/FokusPeek';
+import { FokusScreen } from './fokus/FokusScreen';
 import { applyTheme, readTheme } from './theme';
 
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
@@ -65,10 +67,12 @@ function Screens() {
         {tab === 'calendar' && <CalendarScreen />}
         {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
         {tab === 'us' && <UsScreen />}
+        {tab === 'fokus' && <FokusScreen />}
         {tab === 'settings' && <SettingsScreen />}
         {tab === 'pill' && <PillHistory />}
         {tab === 'report' && <ReportScreen />}
       </div>
+      <FokusPeek />
       <Nav />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>

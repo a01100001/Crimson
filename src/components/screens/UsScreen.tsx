@@ -9,6 +9,7 @@ import { meter } from '@/lib/meter';
 import type { IconName, LoveNote, PartnerButton, Signal } from '@/lib/types';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
+import { cue } from '../fokus/useFokus';
 import { Icon } from '../Icon';
 import { Silhouette } from '../Silhouette';
 import { photoToDataUrl } from '@/lib/image';
@@ -99,6 +100,8 @@ function signalText(app: ReturnType<typeof useApp>, x: Signal) {
   if (x.code === 'sos') return s.us.kinds.sos;
   if (x.code === 'jokes') return s.us.kinds.jokes;
   if (x.code === 'jokesLow') return s.us.kinds.jokesLow;
+  if (x.code === 'fokusLow') return s.us.kinds.fokusLow;
+  if (x.code === 'hot') return s.us.kinds.hot;
   if (x.code === 'claim') return fmt(s.us.kinds.claim, { reward: rewardText(lang, x.rewardId ?? '') });
   const b = prefs.partnerButtons.find((p) => p.code === x.code);
   return x.label || (b ? buttonLabel(s, b) : x.code);
@@ -205,6 +208,7 @@ function PaintAta() {
     if (now.pct > 0) burst(silRef.current, 'sparkle', 8);
     if (!vault.online) return;
     toast(data.code === 'note' ? s.us.noteSent : fmt(s.us.kissSent, { pct: now.pct }));
+    if (Math.random() < 0.25) cue('kiss');
   };
 
   return (
@@ -292,6 +296,7 @@ function Ledger({ asPartner }: { asPartner?: boolean }) {
                       burst(el, 'confetti');
                       haptic('success');
                       toast(s.us.kept);
+                      cue('reward');
                     });
                   }}>
                   {s.us.keep}

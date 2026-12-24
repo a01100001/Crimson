@@ -36,7 +36,20 @@ export interface SharedPrefs {
   partnerButtons: PartnerButton[];
   meterTarget: number;
   pill?: import('./pill').PillConfig;
+  fokus?: FokusPrefs;
 }
+
+/** How much of Foküs she wants, and what he may show. Hers to change. */
+export interface FokusPrefs {
+  peek: 'off' | 'calm' | 'chatty';
+  /** an occasional hello on the lock screen; the words never mention health */
+  hello: boolean;
+  /** he says that it is pill time; off = the neutral reminder text */
+  pillVoice: boolean;
+  /** Ata may see it when she logs "hot" */
+  shareHot: boolean;
+}
+export const FOKUS_PREFS: FokusPrefs = { peek: 'calm', hello: true, pillVoice: true, shareHot: false };
 
 export interface PartnerButton {
   code: string;
@@ -110,7 +123,7 @@ export interface DoseEvent {
   note?: string;
 }
 
-export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent' | 'jokeState' | 'jokeAck';
+export type RecordKind = 'period' | 'log' | 'prefs' | 'note' | 'moodmsg' | 'signal' | 'reward' | 'art' | 'doseEvent' | 'jokeState' | 'jokeAck' | 'fokusState' | 'fokusLine' | 'fokusGift' | 'fokusPack' | 'fokusImage' | 'fokusSong';
 
 export interface RecordMap {
   period: PeriodRecord;
@@ -125,4 +138,20 @@ export interface RecordMap {
   jokeState: import('./jokes').JokeState;
   /** written only by him: which round's heads-up he has seen */
   jokeAck: { round: number; lowRound?: number };
+  /** what she has heard, been told and fed him */
+  fokusState: import('@/fokus/brain').FokusState;
+  /** a line Ata wrote for him */
+  fokusLine: { key: string; text: string; at: string };
+  /** a note from Ata that Foküs finds and hands over */
+  fokusGift: { text: string; at: string };
+  /** names, family stories and lines that must never be in the public code */
+  fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; at: string };
+  /** their own pictures for the hot button */
+  fokusImage: { dataUrl: string; at: string; from: Role };
+  /** their own song, in pieces small enough for one record each */
+  fokusSong: { song: string; name: string; type: string; part: number; of: number; data: string };
 }
+
+/** Kinds that came after the first database setup. A server that has not been
+ * updated yet refuses them, and that must never hold back a pill entry. */
+export const LATER_KINDS: ReadonlySet<RecordKind> = new Set<RecordKind>(['fokusState', 'fokusLine', 'fokusGift', 'fokusPack', 'fokusImage', 'fokusSong']);

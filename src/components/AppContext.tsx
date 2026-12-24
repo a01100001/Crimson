@@ -10,7 +10,7 @@ import type { Item, Vault } from '@/lib/vault';
 import { applyTheme, readTheme } from './theme';
 import { applyLang, LANGS, readLang, type Lang, type Strings } from '@/i18n';
 
-export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report';
+export type Tab = 'today' | 'calendar' | 'log' | 'us' | 'settings' | 'pill' | 'report' | 'fokus';
 
 interface Ctx {
   vault: Vault;
@@ -53,7 +53,8 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
   const [lang, setLangState] = useState<Lang>(() => readLang());
   const [today, setToday] = useState(() => todayLocal());
   const [tab, setTab] = useState<Tab>(() => {
-    if (typeof window !== 'undefined' && new URLSearchParams(location.search).get('tab') === 'us') return 'us';
+    const t = typeof window !== 'undefined' ? new URLSearchParams(location.search).get('tab') : null;
+    if (t === 'us' || t === 'fokus') return t;
     return 'today';
   });
   const [logDate, setLogDate] = useState<ISODate>(() => todayLocal());
@@ -72,7 +73,9 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     };
     document.addEventListener('visibilitychange', vis);
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === 'open' && String(e.data.url).includes('tab=us')) setTab('us');
+      if (e.data?.type !== 'open') return;
+      if (String(e.data.url).includes('tab=us')) setTab('us');
+      if (String(e.data.url).includes('tab=fokus')) setTab('fokus');
     };
     navigator.serviceWorker?.addEventListener('message', onMsg);
     return () => {

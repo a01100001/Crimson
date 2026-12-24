@@ -7,6 +7,8 @@ import { FLOWS, MOODS, MUCUS, SYMPTOMS } from '@/lib/content';
 import type { DailyLog } from '@/lib/types';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
+import { HotSheet } from '../fokus/HotSheet';
+import { cue } from '../fokus/useFokus';
 
 function Slider({ id, label, value, words, onChange }: { id: string; label: string; value: number; words: string[]; onChange: (n: number) => void }) {
   return (
@@ -25,6 +27,7 @@ export function LogScreen() {
   const existing = logs.find((l) => l.date === logDate);
   const [log, setLog] = useState<DailyLog>(() => existing ?? { date: logDate, cramp: 0, energy: 2, sleep: 2 });
   const [saved, setSaved] = useState(false);
+  const [hot, setHot] = useState(false);
 
   useEffect(() => {
     setLog(logs.find((l) => l.date === logDate) ?? { date: logDate, cramp: 0, energy: 2, sleep: 2 });
@@ -55,6 +58,7 @@ export function LogScreen() {
     burst(saveBtn.current, 'confetti', 18);
     haptic('success');
     toast(s.log.saved);
+    if (logDate === today) cue('log');
   };
 
   return (
@@ -95,11 +99,13 @@ export function LogScreen() {
       <span className="label">{s.log.mood}</span>
       <div className="wrap" role="group" aria-label={s.log.mood}>
         {MOODS.map((k) => (
-          <button key={k} type="button" className="chip" aria-pressed={!!log.moods?.includes(k)} onClick={() => toggle('moods', k)}>
+          <button key={k} type="button" className="chip" aria-pressed={!!log.moods?.includes(k)} onClick={() => { if (k === 'hot' && !log.moods?.includes(k)) setHot(true); toggle('moods', k); }}>
             {s.log.moods[k]}
           </button>
         ))}
       </div>
+
+      {hot && <HotSheet onClose={() => setHot(false)} />}
 
       <Slider id="energy" label={s.log.energy} value={log.energy ?? 2} words={s.log.energyLevels} onChange={(n) => set({ energy: n })} />
       <Slider id="sleep" label={s.log.sleep} value={log.sleep ?? 2} words={s.log.sleepLevels} onChange={(n) => set({ sleep: n })} />

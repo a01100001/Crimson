@@ -56,6 +56,7 @@ export class Stage {
   private shadow: THREE.Mesh;
   private dead = false;
   private visible = true;
+  private held = false;
   private io?: IntersectionObserver;
 
   constructor(private o: StageOptions) {
@@ -166,18 +167,24 @@ export class Stage {
   }
 
   start() {
+    this.held = false;
     this.kick();
   }
 
+  /** Sit still while something covers him. */
+  stop() {
+    this.held = true;
+  }
+
   private kick = () => {
-    if (this.dead || this.raf || document.hidden || !this.visible) return;
+    if (this.dead || this.held || this.raf || document.hidden || !this.visible) return;
     this.last = 0;
     this.raf = requestAnimationFrame(this.frame);
   };
 
   private frame = (now: number) => {
     this.raf = 0;
-    if (this.dead || document.hidden || !this.visible) return;
+    if (this.dead || this.held || document.hidden || !this.visible) return;
     const raw = this.last ? now - this.last : 16;
     this.last = now;
     const dt = Math.min(0.05, raw / 1000);

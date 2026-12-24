@@ -13,6 +13,7 @@ import { defaultPill, isValidTime, SCHEDULES, type PillConfig, type PillType } f
 import { syncPillReminders } from '@/lib/pillSync';
 import { isValidDate } from '@/lib/dates';
 import { TopBar } from '../Chrome';
+import { FokusSettings } from '../fokus/FokusSettings';
 import { ThemeCards } from '../ThemeSwitcher';
 
 const VERSION = '1.0.0';
@@ -463,6 +464,12 @@ export function SettingsScreen() {
       {meta.role === 'tracker' && (
         <Section title={s.pill.title}>
           <PillSettings />
+        </Section>
+      )}
+
+      {meta.role === 'tracker' && (
+        <Section title={s.fokus.setTitle}>
+          <FokusSettings />
         </Section>
       )}
 

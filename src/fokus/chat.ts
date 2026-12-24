@@ -1,0 +1,110 @@
+// The scripted half of a conversation with him: works offline, costs nothing,
+// and never sends a word anywhere. It listens for a subject, answers from his
+// lines, and knows its way around the app. Two subjects are not his to joke
+// about: her pill and her safety.
+import type { Tab } from '@/components/AppContext';
+
+export type Act = { go?: Tab; feed?: boolean; tale?: boolean; hum?: boolean; sos?: boolean; hot?: boolean };
+export interface Answer {
+  /** a subject in his lines */
+  key?: string;
+  /** or exact words, when the wording matters */
+  text?: string;
+  /** buttons under the answer */
+  acts?: { label: string; act: Act }[];
+  /** no jokes, no follow-up */
+  serious?: boolean;
+}
+
+const has = (t: string, ...r: RegExp[]) => r.some((x) => x.test(t));
+
+export function answer(raw: string, him: string): Answer {
+  const t = ` ${raw.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'?! ]/g, ' ').replace(/\s+/g, ' ').trim()} `;
+
+  // ---- her safety comes first
+  if (has(t, /\b(kill|hurt|harm|cut) (myself|my self)\b/, /\b(suicid|self[- ]?harm)/, /\bend (it all|my life)\b/, /\b(want|wanna|wish|rather|going) (to )?(die|be dead|disappear forever)\b/, /\bi were dead\b/, /\bno reason to live\b/, /\bdon'?t want to (live|be here|wake up)\b/, /\bbetter off without me\b/))
+    return {
+      serious: true,
+      text: `I'm not going to joke about this. I'm glad you said it. Are you thinking about ending your life right now? If you might act on it, call 112 now, or the emergency number where you are. Please don't be alone with this: go to ${him}, or press the button and he'll come. I'm a toy, and you deserve a real person tonight.`,
+      acts: [{ label: `Call ${him} home`, act: { sos: true } }],
+    };
+  if (has(t, /\b(hits|hit|hitting|beats|threatens|threatened|raped|abus\w*) me\b/, /\bi'?m not safe\b/, /\bafraid (he|she|they)'?(ll|s)? (will |going to )?hurt me\b/))
+    return { serious: true, text: "This isn't one for a toy, and it isn't your fault. If you're in danger now, call 112 or your local emergency number. If you can, get to somebody you trust and tell them exactly what you told me." };
+
+  // ---- her pill: the app's own page, never his opinion
+  if (has(t, /\bpill\b/, /\bcontracepti/, /\bblister\b/)) {
+    if (has(t, /\b(miss|missed|forgot|forget|late|two|double|threw up|vomit|sick|antibiotic|skip|stop|pregnan|safe|protected|switch|bleed)/))
+      return { serious: true, text: "That one's not for me to answer, and I won't guess. Open the missed-pill page: it shows what your own leaflet says. If you're not sure, a pharmacist will tell you in a minute.", acts: [{ label: 'Open Today', act: { go: 'today' } }, { label: 'Pill history', act: { go: 'pill' } }] };
+    if (has(t, /\b(history|report|doctor|export|pdf|month)/)) return { text: "It's all in the pill history: every day, every tap, and a report that you can print for your doctor.", acts: [{ label: 'Pill history', act: { go: 'pill' } }, { label: 'Doctor report', act: { go: 'report' } }] };
+    return { text: 'Your pack is on Today. Tap the pill for today once you’ve swallowed it. The real one, not the picture.', acts: [{ label: 'Open Today', act: { go: 'today' } }] };
+  }
+  if (has(t, /\bpregnan/, /\bmiscarr/, /\bchest pain\b/, /\bfaint/, /\bcan'?t breathe\b/, /\bfever\b/, /\blump\b/, /\bovulat\w* pain\b/, /\bheavy bleeding\b/, /\b(what|which) (medicine|painkiller|dose)\b/, /\bibuprofen|paracetamol|antidepress/))
+    return { serious: true, text: "That's a question for a doctor or a pharmacist, not for a fox. If it's strong, sudden or frightening, ring one now. What I can do is keep a note of it for you in today's log.", acts: [{ label: "Write it in today's log", act: { go: 'log' } }] };
+
+  // ---- the app
+  if (has(t, /\bhow (do|can) i\b/, /\bwhere('s| is| are| can| do)\b/, /\bhelp\b/, /\bshow me\b/, /\bopen\b/, /\bsettings?\b/, /\bwhat can you do\b/, /\bnotification/, /\breminder/)) {
+    if (has(t, /\b(theme|colou?r|dark|light)\b/)) return { text: "Top of every screen, there's a button with a dot and the theme's name. Moonlight, Sage or Candy. I look good in all three." };
+    if (has(t, /\b(period|bleed\w*) (start|end|began|over)|\b(start|end) (my |of my )?period\b/)) return { text: 'Tap the day in Calendar and mark the start or the end. Got it wrong? Same place, same tap.', acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+    if (has(t, /\b(log|write|note|symptom|mood)\b/)) return { text: 'Log is the page with the drops and the moods. Tick what fits, leave what does not, save.', acts: [{ label: 'Open Log', act: { go: 'log' } }] };
+    if (has(t, /\b(calendar|next period|when)\b/)) return { text: "Calendar shows what's coming as a guess and what's been as a fact. Don't mix them up. I did, once, with a wedding.", acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+    if (has(t, /\b(kiss|reward|owe|voucher|photo|picture)\b/)) return { text: `Us is where you send kisses until ${him}'s all coloured in. Then he owes you something. It's a good system. I'd have invented it.`, acts: [{ label: 'Open Us', act: { go: 'us' } }] };
+    if (has(t, /\b(notification|reminder|quiet|mute|sound|peek|stop (coming|popping))\b/)) return { text: 'Settings. You can choose how often I stick my head in, what I may say on your lock screen, and the sounds. I won’t sulk. Much.', acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
+    if (has(t, /\b(lock|pin|face|password|privacy|private|who can see)\b/)) return { text: "Settings has the lock. And everything you write is scrambled on your phone before it goes anywhere. Only your two phones can read it. I can read it too, but I'm in on it.", acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
+    if (has(t, /\bwhat can you do\b|\bhelp\b/)) return { text: "I can find things in the app, tell you what happened to me, eat what you give me and sit with you when it's a bad day. I'm also a decent paperweight.", acts: [{ label: 'Tell me a story', act: { tale: true } }, { label: 'Feed him', act: { feed: true } }] };
+  }
+
+  // ---- things he can do
+  if (has(t, /\b(story|stories|memory|memories|remember when|tell me (something|about))\b/, /\bwhat happened to you\b/)) return { key: 'push.story', acts: [{ label: 'Tell me', act: { tale: true } }] };
+  if (has(t, /\b(sing|song|hum|music)\b/)) return { text: "I don't sing. I hum. It's like singing with the door closed.", acts: [{ label: 'Hum, then', act: { hum: true } }] };
+  if (has(t, /\b(eat|hungry|snack|feed)\b/) && has(t, /\byou\b/)) return { key: 'hungry', acts: [{ label: 'Feed him', act: { feed: true } }] };
+
+  // ---- feelings
+  const F: [RegExp, string][] = [
+    [/\b(sad|cry|crying|cried|upset|down today|heartbroken|depress\w*|miserable|hopeless|awful day|bad day|rough day)\b/, 'chat.sad'],
+    [/\b(angry|furious|mad|annoy\w*|pissed|rage|hate (him|her|them|it|this|everyone))\b/, 'chat.angry'],
+    [/\b(anxious|anxiety|panic\w*|worr\w*|stress\w*|nervous|scared|afraid|overwhelm\w*)\b/, 'chat.anxious'],
+    [/\b(lonely|alone|nobody|no one)\b/, 'chat.lonely'],
+    [/\b(cramp\w*|hurts?|pain\w*|ache|aching|headache|migraine|nausea|sick|bloat\w*)\b/, 'chat.pain'],
+    [/\b(tired|exhausted|sleepy|drained|worn out|no energy)\b/, 'chat.tired'],
+    [/\b(good ?night|going to bed|can'?t sleep|insomnia)\b/, 'chat.sleep'],
+    [/\b(horny|hot|turned on|sexy|naughty)\b/, 'mood.hot'],
+    [/\b(happy|great|amazing|good news|excited|wonderful|best day)\b/, 'chat.happy'],
+    [/\b(bored|boring|nothing to do)\b/, 'chat.bored'],
+    [/\b(love you|luv u|adore you)\b/, 'chat.love'],
+    [/\b(missed? you)\b/, 'chat.miss'],
+    [/\b(thanks?|thank you|thx|cheers|shukran)\b/, 'chat.thanks'],
+    [/\b(sorry|apolog\w*|forgive)\b/, 'chat.sorry'],
+    [/\b(joke|funny|make me laugh)\b/, 'chat.joke'],
+    [/\b(are you (an? )?(ai|robot|bot|computer)|chat ?gpt|artificial|script\w*|who (wrote|made) you)\b/, 'chat.ai'],
+    [/\b(are you (real|alive)|do you (feel|breathe|have feelings))\b/, 'chat.alive'],
+    [/\b(who are you|what are you|your name)\b/, 'chat.who'],
+    [/\b(your|the|metal|bionic) (arm|paw|hand)\b/, 'chat.arm'],
+    [/\btail\b/, 'chat.tail'],
+    [/\bwhiskers?\b/, 'chat.whiskers'],
+    [/\b(scorpion|jar)\b/, 'chat.scorpion'],
+    [/\b(fight|beat (him|her|them) up|defend|protect)\b/, 'chat.fight'],
+    [/\b(war|battle|knights?|castle|armou?r|sword)\b/, 'chat.war'],
+    [/\b(secret|don'?t tell)\b/, 'chat.secret'],
+    [/\b(how old|birthday|your age)\b/, 'chat.birthday'],
+    [/\b(work|boss|job|meeting|office|colleague\w*|email)\b/, 'chat.work'],
+    [/\b(should i|what do i do|advice|what would you do|decide)\b/, 'chat.advice'],
+    [/\b(food|dinner|lunch|breakfast|ramen|sushi|dumpling\w*|noodles|cook\w*|hungry|eat)\b/, 'chat.food'],
+    [/\b(weather|rain\w*|snow\w*|cold out|sunny|umbrella)\b/, 'chat.weather'],
+    [/\b(knit\w*|yarn|wool|scarf|crochet)\b/, 'interest.knit'],
+    [/\b(mage|magic|wizard|witch|spell)\b/, 'interest.mage'],
+    [/\b(king|queen|court|politic\w*|medieval)\b/, 'interest.court'],
+    [/\b(ugly|stupid|idiot|shut up|useless|hate you)\b/, 'chat.insult'],
+    [/\b(cute|handsome|pretty|sweet|adorable|best fox|good boy|clever)\b/, 'chat.compliment'],
+    [/\b(how are you|how'?s it going|how do you feel|you ok|you okay|what'?s up)\b/, 'chat.how'],
+    [/\b(bye|see you|gotta go|have to go|later)\b/, 'chat.bye'],
+    [/^ (hi|hey|hello|hiya|yo|salam|marhaba|good (morning|evening|afternoon))\b/, 'chat.hello'],
+    [/^ (yes|yeah|yep|ok|okay|sure|fine)[ !]*$/, 'chat.yes'],
+    [/^ (no|nope|nah|never)[ !]*$/, 'chat.no'],
+  ];
+  if (him && t.includes(` ${him.toLowerCase()} `) || has(t, /\b(my )?husband\b/)) {
+    const f = F.find(([r, k]) => ['chat.sad', 'chat.angry'].includes(k) && r.test(t));
+    return { key: f ? f[1] : 'chat.ata' };
+  }
+  for (const [r, k] of F) if (r.test(t)) return k === 'mood.hot' ? { key: k, acts: [{ label: 'I need a minute', act: { hot: true } }] } : { key: k };
+  return { key: 'chat.unknown', acts: [{ label: 'Tell me a story', act: { tale: true } }] };
+}

@@ -1,0 +1,376 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import '@/fokus/teller.css';
+import { fmt } from '@/i18n';
+import { factFor, lineId, subjects } from '@/fokus/brain';
+import { answer, type Act } from '@/fokus/chat';
+import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
+import { hum } from '@/fokus/hum';
+import type { Clip } from '@/fokus/stage/anim';
+import type { FoodId } from '@/fokus/stage/den';
+import type { Tale } from '@/fokus/stories';
+import { burst, haptic, reducedMotion } from '@/lib/fx';
+import { diffDays, todayLocal } from '@/lib/dates';
+import { soundOn } from '@/lib/sound';
+import { getCity, getWeather, skyOf } from '@/lib/weather';
+import { NAV_ICONS } from '@/lib/content';
+import { TopBar } from '../Chrome';
+import { FokusTools } from './FokusTools';
+import { HotSheet } from './HotSheet';
+import { openRoom, webgl, type Room } from './room';
+import { Sheet } from './Sheet';
+import { readSong } from './song';
+import { TaleSheet } from './TaleSheet';
+import { useFokus } from './useFokus';
+
+export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
+const FOODS: FoodId[] = ['ramen', 'sushi', 'dumplings', 'mochi', 'date', 'chocolate', 'cheese', 'cookie', 'tea', 'wrap', 'berries', 'cereal'];
+interface Msg { me?: boolean; text: string; acts?: { label: string; act: Act }[] }
+
+/** A still picture for phones that can't do 3D. */
+const face = (d: Doing) => (d.asleep ? 'sleep' : d.clip === 'eat' ? 'listen' : d.spot === 'window' ? 'think' : 'peek');
+
+export function FokusScreen() {
+  const f = useFokus();
+  const { s, theme, today, vault, go, toast, data, her, names, state, tales, untold, say, update, moment, meta } = f;
+  const [bubble, setBubble] = useState('');
+  const [now, setNow] = useState(() => doing(todayLocal(), minutesOf(new Date())));
+  const [awake, setAwake] = useState(false); // she woke him, or called him in
+  const [flat, setFlat] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot'>(null);
+  const [tale, setTale] = useState<Tale | null>(null);
+  const [talking, setTalking] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [draft, setDraft] = useState('');
+  const [sound, setSound] = useState<null | 'hum' | 'song'>(null);
+  const stopSound = useRef<() => void>(() => undefined);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const room = useRef<Room | null>(null);
+  const busyUntil = useRef(0);
+  const mounted = useRef(true);
+  const rain = useRef(false);
+
+  const cur: Doing = awake && (now.asleep || now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
+  const busy = (ms: number) => (busyUntil.current = Date.now() + ms);
+
+  // ---- the room
+  const trophies = tales.filter((t) => state.told[t.id]).sort((a, b) => state.told[a.id].at.localeCompare(state.told[b.id].at)).map((t) => t.trophy.prop);
+  const trophyKey = trophies.join();
+  useEffect(() => {
+    mounted.current = true;
+    if (!canvas.current || !webgl()) {
+      setFlat(true);
+      setReady(true);
+      return;
+    }
+    let gone = false;
+    void openRoom(canvas.current, theme.id, theme.screen, reducedMotion())
+      .then((r) => {
+        if (gone) return r.dispose();
+        room.current = r;
+        setReady(true);
+      })
+      .catch(() => {
+        if (gone) return;
+        setFlat(true);
+        setReady(true);
+      });
+    return () => {
+      gone = true;
+      mounted.current = false;
+      stopSound.current();
+      room.current?.dispose();
+      room.current = null;
+    };
+    // the room is built once; looks and movements are orders to it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const dress = useCallback(() => room.current?.look(theme.id, theme.screen, new Date().getHours() + new Date().getMinutes() / 60, rain.current, trophyKey ? trophyKey.split(',') : []), [theme.id, theme.screen, trophyKey]);
+  useEffect(() => {
+    if (ready) dress();
+  }, [ready, dress]);
+  useEffect(() => {
+    if (ready) room.current?.go(cur.spot, cur.clip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, cur.spot, cur.clip]);
+  useEffect(() => {
+    const c = getCity();
+    if (!c) return;
+    void getWeather(c).then((w) => {
+      rain.current = ['rain', 'storm'].includes(skyOf(w));
+      if (mounted.current) dress();
+    }).catch(() => undefined);
+  }, [dress]);
+  // his day goes on while she watches
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (Date.now() < busyUntil.current) return;
+      setNow(doing(todayLocal(), minutesOf(new Date())));
+      dress();
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [dress]);
+  useEffect(() => room.current?.pause(!!tale || !!sheet), [tale, sheet]);
+
+  // ---- hello
+  const greeted = useRef(false);
+  const gifts = vault.list('fokusGift').filter((g) => !(state.gifts ?? []).includes(g.id));
+  useEffect(() => {
+    if (!data || !ready || greeted.current) return;
+    greeted.current = true;
+    const m = moment();
+    if (!her) {
+      setBubble(say([['partner.any', 1]])?.text ?? '');
+      return;
+    }
+    const away = state.visit ? diffDays(state.visit, today) : 0;
+    const follow = tales.find((t) => state.told[t.id] && !state.after.includes(t.id) && Date.now() - Date.parse(state.told[t.id].at) > 3 * 864e5);
+    const fact = factFor(data.facts, state, today);
+    let text: string | undefined;
+    let extra: Partial<typeof state> = {};
+    if (cur.asleep || cur.spot === 'out') text = say([[cur.key, 1]])?.text;
+    else if (!state.met) text = say([['hello.new', 1]])?.text;
+    else if (away >= 7) text = say([['hello.long', 1]])?.text;
+    else if (follow && Math.random() < 0.5) {
+      text = follow.choices[state.told[follow.id].c]?.later;
+      extra = { after: [...state.after, follow.id] };
+    } else if (fact && Math.random() < 0.55) {
+      text = fact.text;
+      extra = { fact: today, factsSeen: [...(state.factsSeen ?? []), lineId(fact.text)] };
+    } else {
+      const hungry = !state.fed || Date.now() - Date.parse(state.fed.at) > 20 * 3600e3;
+      text = say([...subjects(m), [cur.key, 2.5], ...(hungry ? ([['hungry', 1.5]] as [string, number][]) : [])])?.text;
+    }
+    setBubble(text ?? '');
+    void update((x) => ({ ...x, met: x.met ?? new Date().toISOString(), visit: today, ...extra }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, ready]);
+
+  // ---- what is on offer today: one new tale a day, and it waits for her
+  const offered = state.offer?.date === today ? tales.find((t) => t.id === state.offer?.id) : undefined;
+  const toldToday = Object.values(state.told).some((t) => todayLocal(new Date(t.at)) === today);
+  const offer = her ? (offered && !state.told[offered.id] ? offered : !toldToday ? untold[0] : undefined) : undefined;
+
+  const tell = (t?: Tale) => {
+    const next = t ?? offer ?? untold[0] ?? tales[Math.floor(Math.random() * tales.length)];
+    if (!next) return;
+    setSheet(null);
+    setTale(next);
+  };
+  const finished = (choice: number) => {
+    if (!tale || !her) return;
+    void update((x) => ({ ...x, told: { ...x.told, [tale.id]: { ...x.told[tale.id], c: choice, at: x.told[tale.id]?.at ?? new Date().toISOString() } }, after: x.told[tale.id] && x.told[tale.id].c !== choice ? x.after.filter((i) => i !== tale.id) : x.after }));
+  };
+
+  // ---- hands on
+  const react = (clip: Clip, key: string) => {
+    busy(20_000);
+    room.current?.play(clip);
+    const x = say([[key, 1]]);
+    if (x) setBubble(x.text);
+    haptic('soft');
+  };
+  const touch = (x: number, y: number) => {
+    if (cur.spot === 'out') return;
+    if (cur.asleep) {
+      setAwake(true);
+      busy(180_000);
+      const l = say([['life.woken', 1]]);
+      if (l) setBubble(l.text);
+      return;
+    }
+    const part = room.current ? room.current.hit(x, y) : 'head';
+    if (!part) return;
+    if (part === 'metal') react('shake', 'life.metal');
+    else react(Math.random() < 0.2 ? 'laugh' : 'pet', Math.random() < 0.12 ? 'life.tail' : 'life.pet');
+  };
+  const callBack = () => {
+    setAwake(true);
+    busy(240_000);
+    const l = say([['life.back', 1]]);
+    if (l) setBubble(l.text);
+  };
+  const feed = (food: FoodId) => {
+    setSheet(null);
+    setAwake(true);
+    busy(60_000);
+    const meals = state.fed && todayLocal(new Date(state.fed.at)) === today ? (state.meals ?? 0) + 1 : 1;
+    room.current?.feed(food);
+    const l = say(meals > 4 ? [['full', 1]] : [[`food.${food}`, 1]]);
+    if (l) setBubble(l.text);
+    haptic('pop');
+    void update((x) => ({ ...x, fed: { at: new Date().toISOString(), food }, meals }));
+  };
+
+  // ---- sounds
+  const play = (what: 'hum' | 'song') => {
+    stopSound.current();
+    if (sound === what) return setSound(null);
+    if (!soundOn()) return toast(s.fokus.humOff);
+    if (what === 'hum') {
+      stopSound.current = hum(() => mounted.current && setSound(null));
+      room.current?.play('dance');
+      busy(25_000);
+    } else {
+      const song = readSong(vault);
+      if (!song) return;
+      const url = URL.createObjectURL(song.blob());
+      const a = new Audio(url);
+      const end = () => {
+        a.pause();
+        URL.revokeObjectURL(url);
+        stopSound.current = () => undefined;
+        if (mounted.current) setSound(null);
+      };
+      a.onended = end;
+      stopSound.current = end;
+      void a.play().catch(end);
+      room.current?.play('dance');
+      busy(240_000);
+    }
+    setSound(what);
+  };
+
+  // ---- talking
+  const act = async (a: Act) => {
+    if (a.go) return go(a.go);
+    if (a.feed) return setSheet('food');
+    if (a.tale) return tell();
+    if (a.hum) return play('hum');
+    if (a.hot) return setSheet('hot');
+    if (a.sos) {
+      const id = await vault.put('signal', { code: 'sos', at: new Date().toISOString(), from: meta.role });
+      if (!vault.online) return toast(s.us.localOnly);
+      await vault.notifyPartner(id, 'sos').catch(() => undefined);
+      toast(s.us.sosSent);
+    }
+  };
+  const list = useRef<HTMLDivElement>(null);
+  const send = () => {
+    const t = draft.trim();
+    if (!t) return;
+    setDraft('');
+    const a = answer(t, names.him);
+    const line = a.text ?? say([[a.key ?? 'chat.unknown', 1]])?.text ?? '';
+    setMsgs((m) => [...m.slice(-30), { me: true, text: t }, { text: line, acts: a.acts }]);
+    busy(90_000);
+    if (cur.asleep || cur.spot === 'out') setAwake(true);
+    room.current?.play(a.serious ? 'listen' : a.key === 'chat.sad' ? 'hug' : a.key === 'chat.joke' || a.key === 'chat.happy' ? 'laugh' : 'tell');
+    setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 30);
+  };
+
+  const song = readSong(vault);
+  const told = tales.filter((t) => state.told[t.id]);
+  const gift = her ? gifts[0] : undefined;
+
+  return (
+    <main className="screen fk-screen-page">
+      <TopBar title={s.fokus.title} />
+      <section className="fk-room" aria-label={s.fokus.room}>
+        {flat ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <button type="button" className="fk-flat" aria-label={s.fokus.title} onClick={() => touch(0, 0)}>{cur.spot !== 'out' && <img src={`/fokus/faces/${face(cur)}.webp`} alt="" />}</button>
+        ) : (
+          <canvas ref={canvas} role="img" aria-label={s.fokus.room} onClick={(e) => touch(e.clientX, e.clientY)} />
+        )}
+        {!ready && <span className="fk-wait small">{s.fokus.loading}</span>}
+        {bubble && !talking && (
+          <button type="button" className="fk-bubble" lang="en" dir="ltr" onClick={() => setBubble('')}>
+            <span aria-live="polite">{bubble}</span>
+          </button>
+        )}
+      </section>
+
+      {cur.spot === 'out' && (
+        <div className="row between">
+          <span className="sub">{fmt(s.fokus.out, { time: clock(now.back ?? 0) })}</span>
+          <button type="button" className="btn btn-small btn-ghost" onClick={callBack}>{s.fokus.call}</button>
+        </div>
+      )}
+      {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
+
+      {gift && (
+        <section className="note-card" aria-label={s.fokus.gift}>
+          <span className="note-from">{s.fokus.gift}</span>
+          <span className="note-text">{gift.data.text}</span>
+          <div className="row between">
+            <span className="small">{fmt(s.fokus.giftFrom, names)}</span>
+            <button type="button" className="btn btn-small" onClick={(e) => { burst(e.currentTarget, 'hearts', 12); void update((x) => ({ ...x, gifts: [...(x.gifts ?? []), gift.id] })); }}>{s.common.done}</button>
+          </div>
+        </section>
+      )}
+
+      {offer && !talking && (
+        <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => { void update((x) => ({ ...x, offer: { date: today, id: offer.id } })); tell(offer); }}>
+          {offer.ask}
+        </button>
+      )}
+
+      {talking && (
+        <section className="stack" aria-label={s.fokus.talk}>
+          <div ref={list} className="fk-chat" lang="en" dir="ltr" role="log">
+            {msgs.map((m, i) => (
+              <div key={i} className={m.me ? 'fk-line fk-me' : 'fk-line'}>
+                <p>{m.text}</p>
+                {!!m.acts?.length && (
+                  <div className="wrap">
+                    {m.acts.map((a) => <button key={a.label} type="button" className="btn btn-small" onClick={() => void act(a.act)}>{a.label}</button>)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); send(); }}>
+            <input className="input" dir="auto" aria-label={s.fokus.talkPlaceholder} placeholder={s.fokus.talkPlaceholder} value={draft} maxLength={400} onChange={(e) => setDraft(e.target.value)} />
+            <button type="submit" className="btn btn-small" disabled={!draft.trim()}>{s.fokus.send}</button>
+          </form>
+        </section>
+      )}
+
+      <div className="fk-actions">
+        <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
+        <button type="button" className="chip" aria-pressed={talking} onClick={() => { setTalking(!talking); if (!msgs.length && bubble) setMsgs([{ text: bubble }]); }}>{s.fokus.talk}</button>
+        <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
+        <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
+        {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
+      </div>
+
+      {!her && <FokusTools />}
+
+      {sheet === 'food' && (
+        <Sheet title={s.fokus.feedTitle} onClose={() => setSheet(null)}>
+          <div className="wrap">{FOODS.map((x) => <button key={x} type="button" className="chip" onClick={() => feed(x)}>{s.fokus.foods[x]}</button>)}</div>
+        </Sheet>
+      )}
+      {sheet === 'memories' && (
+        <Sheet title={s.fokus.memories} onClose={() => setSheet(null)}>
+          <p className="sub">{told.length ? s.fokus.memoriesSub : s.fokus.memoriesEmpty}</p>
+          <div className="stack" lang="en" dir="ltr">
+            {told.sort((a, b) => Number(!!state.told[b.id].fav) - Number(!!state.told[a.id].fav)).map((t) => (
+              <div key={t.id} className="list-item">
+                <button type="button" className="fk-memory grow" onClick={() => tell(t)}>
+                  <b>{t.title}</b>
+                  <span className="small">{t.trophy.name}</span>
+                </button>
+                <button type="button" className="icon-btn" aria-label={`${s.fokus.favourite}: ${t.title}`} aria-pressed={!!state.told[t.id].fav} onClick={() => void update((x) => ({ ...x, told: { ...x.told, [t.id]: { ...x.told[t.id], fav: !x.told[t.id].fav } } }))}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill={state.told[t.id].fav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={theme.iconW} strokeLinejoin="round" aria-hidden="true"><path d={NAV_ICONS.us} /></svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {sheet === 'more' && (
+        <Sheet title={s.fokus.more} onClose={() => setSheet(null)}>
+          <button type="button" className="btn" onClick={() => play('hum')}>{sound === 'hum' ? s.fokus.stop : s.fokus.hum}</button>
+          {song && <button type="button" className="btn btn-ghost" onClick={() => play('song')}>{sound === 'song' ? s.fokus.stop : `${s.fokus.ourSong}: ${song.name.replace(/\.\w+$/, '')}`}</button>}
+          <a className="btn btn-ghost" href={OFFICIAL_SONG} target="_blank" rel="noopener noreferrer">{s.fokus.songLink}</a>
+        </Sheet>
+      )}
+      {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
+      {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => setTale(null)} onDone={finished} />}
+    </main>
+  );
+}

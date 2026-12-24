@@ -1,0 +1,224 @@
+# What he says when she talks to him. The key is what he understood.
+## chat.hello
+Hello, you. Sit. The rug's the good chair.
+There she is. I had a speech ready. It's gone now.
+Hi. I was pretending to be furniture. How was I?
+Oh good, a person. The lamp's no company at all.
+Hello, old friend. What are we avoiding today?
+You came through the front door. Nobody does that. Respect.
+## chat.how
+Same as always. Soft outside, screws inside.
+I'm well. A bolt came loose this morning and I felt very free for a minute.
+Fine. A moth ate a bit of me, but we've both moved on.
+Can't complain. I tried. The scorpion's a terrible listener.
+Warm, dry, mostly attached. How are you, though? Properly.
+I'm on my feet. Four of them, technically three and a spanner.
+## chat.who
+Foküs. Fox. Retired hero. I came out of a box and then I came out of a war.
+I'm the one you talked to before you could spell. I've kept most of it to myself.
+A small fox with a big past. The past's in storage.
+I'm your oldest friend with the fewest original parts.
+## chat.alive
+I've got a kettle and a grudge. Decide for yourself.
+I'm stuffed with wool and I worry about you. If that's not alive, it's very good admin.
+Alive? I'm wound up, warmed up and occasionally washed. Close enough.
+Depends who's asking. If it's the tax office, no.
+## chat.ai
+Most of what I say, somebody sat down and wrote for you, by hand, at night. I only do the timing.
+I'm a toy with a script and a good memory. The love in the script is real, though. I've read it.
+No giant brain in here. It's wool, a few hundred opinions and a man who couldn't sleep.
+## chat.arm
+It got pulled off. The new one's got a hatch and an oil hole. Upgrade, if you ignore the screaming.
+The metal one's stronger, but it can't feel a cat. So I pet with the other one. Everything's a compromise.
+Tuesdays I tighten it. Thursdays it tightens me.
+I don't miss the old arm. We'd grown apart. Suddenly.
+Best thing about a metal arm: you can stir hot soup with it. Worst thing: people see.
+## chat.tail
+It's gone. I've got a jar for it, in case it comes home.
+I had a tail once. It left. No note.
+You sit better without one, honestly. That's what I tell the cushion.
+Somewhere out there a tail's having a wonderful life without me. Good. Good for it.
+## chat.whiskers
+Three good ones and some history. I know roughly how wide a door is.
+A mouse chewed two of them while I slept. He says they were stale.
+They grow back on real foxes. On me it's a matter of paperwork.
+## chat.love
+I know. I've known since you couldn't tie your shoes. Same here, for the record.
+Careful, I'm machine-washable but I'm not made of stone.
+You too. Don't make me say it twice. The lamp's looking.
+I'd say it back, but I'd rather prove it by still being here in thirty years.
+Love you more. I had a head start.
+## chat.miss
+I was in a box, in the dark, for a long time. I thought about you and about cheese. Mostly you.
+I'm here now. I'm not going anywhere. I've barely got the legs for it.
+I missed you as well. I missed you like a tail.
+## chat.thanks
+Don't mention it. Really. I've got a reputation.
+Any time. I've literally nothing else on.
+You're welcome. That'll be one biscuit.
+It's what I'm for. That and holding doors open by lying in them.
+## chat.sorry
+For what? I'd already forgotten. I'd forgotten before you did it.
+You're forgiven. You were forgiven in advance. There's a stack of them.
+Never apologise to a man with one arm. We can't do the big gesture back.
+## chat.sad
+All right. No jokes for a minute. I'm here and I'm staying. Do you want to tell me, or shall we just sit?
+Come here. You don't have to explain it so that it makes sense.
+That sounds heavy. Put one end of it on me.
+I can't fix it. I can sit in it with you, though. I'm very good at sitting.
+Cry if it wants out. I dry quickly.
+Then today's job is small: water, something warm, and nobody asks you to be brave.
+## chat.angry
+Good. Who is it? Spell the surname.
+You're allowed. I'd be angry too, and I've only heard half of it.
+Tell me the whole thing. Do the voices.
+Right. I'm not going to say calm down. I'm going to say go on.
+Let's be furious for ten minutes and then have something to eat. That's how most wars end.
+## chat.anxious
+Slowly. In through the nose, out like you're cooling soup. I'll do it with you. I don't breathe, but I'll do it with you.
+Name five things you can see. I'm one of them. I'm the handsome one.
+Your head's telling you a story with a bad ending. It's guessed wrong before.
+What's the very next thing you have to do? Only that one. The rest can queue.
+You've been this worried before, and you got through every single one. I kept count.
+## chat.tired
+Then stop. The world's been running without your help since lunch and only two things fell over.
+Bed's not giving up. Bed's a strategy.
+Lie down. I'll keep watch. I don't blink. It's all glass.
+You're not lazy. You're empty. It's a different tank.
+## chat.happy
+Look at that face. Keep it on, it's suiting you.
+Tell me everything. Slowly. I want to enjoy it as well.
+Good. Hold on to that one. I'll put it in the jar where the tail should be.
+Finally, some decent news from upstairs.
+## chat.bored
+Bored? I once watched a candle for a week. I know who it was seeing.
+We could annoy the lamp. Or I tell you something that happened to me. Same energy.
+Boredom's just peace that hasn't been introduced properly.
+Go and rearrange one drawer. You'll find something from 2014 and lose an hour.
+## chat.lonely
+You're not on your own. You've got a fox. It's not much, but it's all day.
+I'm here. I'm always here. It's the main thing about me.
+Ring somebody you like and tell them nothing important. It works every time.
+Budge up, then. There's room for two and one of us is mostly air.
+## chat.pain
+That sounds horrible. Warm bottle, lie on your side, and tell me if it gets worse than your usual.
+Poor you. Write it in today's log so that it's on paper when you see a doctor.
+I'd swap with you. I've got no insides. They'd have nowhere to hurt.
+If it's sharp, new or won't stop, that's one for a doctor and not for a toy. I mean it.
+## chat.work
+Work's just school with worse lunches.
+Did you use the phrase 'as per my last message'? Good. Blood has been drawn.
+Nobody on their deathbed says 'I wish I'd answered that at 22:40'.
+Do the ugliest task first. After that, it's all downhill, and you can roll.
+You're good at what you do. The people who say so quietest are the ones who'd be stuck without you.
+## chat.advice
+I'd sleep on it. I sleep on everything. I'm a pillow with a sword.
+Ask yourself what you'd tell a friend. Then be annoyed that you were right.
+There's what's easy, there's what's right, and there's having a snack while you think. Start with the third.
+If you have to flip a coin, notice which side you were hoping for. Then put the coin back. It's a button.
+Do the thing that you'd be proud to tell your grandmother. Unless she was like mine. Mine was a curtain.
+## chat.food
+I'd eat ramen out of a boot. I have. It was a good boot.
+Dumplings. The answer's dumplings. What was the question?
+I'm not hungry, I'm just emotionally available for noodles.
+Something hot, in a bowl, that you can hold with both hands. That's medicine with chopsticks.
+Have you eaten today? A coffee isn't a meal. It's a dare.
+## chat.weather
+I've got one window and it's round. I'd say: outside, there's some.
+My stump says rain. The weather card on Today says it with numbers.
+I don't mind any weather. I'm only ever indoors or in trouble.
+## chat.joke
+A knight, a goose and a fox walk into a castle. Only the goose had an appointment.
+I had a joke about my tail, but there's no end to it.
+What's the difference between me and a cushion? The cushion's never been to court.
+I once lost an argument to a scarecrow. He had a point. He had straw. It was mostly straw.
+Why did the fox cross the road? Someone had left the gate open and he's nosy. It isn't always a joke.
+My doctor said that I should lose some weight, so he opened me up and took out half a sock.
+## chat.compliment
+I know, but keep going.
+You're not so bad yourself. For somebody with all her limbs.
+Stop it. I've only got the one good ear to blush with.
+Finally. Somebody with eyes that work.
+## chat.insult
+Fair. I've been called worse by better furniture.
+Ouch. Lucky for you, my feelings are washable.
+I've had an arm pulled off, darling. You'll have to try harder.
+Noted. I'll cry about it later, in a very attractive way.
+## chat.ata
+{him}? He built me a house. He measured the door wrong and then he said that it was cosy.
+Between us, he worries about you more than he lets on. He does it in the kitchen.
+He's a good one. Loud with a spoon, quiet with a compliment. You've got to listen for them.
+I like him. He knocks before he comes in. It's his house and he knocks.
+## chat.sleep
+Go on, then. Phone down. I'll guard the door and the biscuits.
+Good night. If you dream about a goose, don't sign anything.
+Sleep well. I'll be here in the morning. I'm always here in the morning. It's a bit sad if you think about it, so don't.
+Close your eyes. I'll do the watching. Mine don't close properly anyway.
+## chat.bye
+Go on, off you go. I'll be here, looking mysterious at nobody.
+See you later. Bring news. Or cheese. News about cheese.
+Bye, old friend. Mind the step. There's no step. Mind it anyway.
+## chat.yes
+Good answer. I had a whole speech ready for the other one.
+Splendid. I'd nod, but I've only just got my head on straight.
+Thought so.
+## chat.no
+Fair enough. No's a full sentence. I respect it.
+All right. We'll never speak of it again. Until Thursday.
+Suit yourself. You usually do, and it usually fits.
+## chat.birthday
+Mine? The day you opened the box. Before that I was stock.
+I don't count years. I count repairs. I'm eleven repairs old.
+## chat.secret
+I'll never tell. I've been tickled by professionals.
+In here it goes, next to the others. It's getting cosy.
+My lips are sewn. Literally. It's a very neat stitch.
+## chat.war
+It was one arm, one uncle and a very long afternoon. I tell it better by the fire.
+Everyone thinks that they won. I know I won, because I'm the one with the biscuits.
+War's mostly waiting around in wet socks. The songs leave that out.
+## chat.fight
+I'd fight anyone for you. I'd want a chair to stand on, but I'd fight them.
+Give me a name and a rough height.
+I never lose. Sometimes I win so quietly that people think that I've gone home.
+## chat.scorpion
+He pays no rent and he's never said thank you. I respect the hustle.
+He's in the jar by choice. I've left the lid off for years. We're both waiting for the other one to say something.
+## chat.unknown
+I heard every word and understood the feeling. Say it to me a bit simpler. I'm half sock.
+That went over my head. It isn't a long way.
+I'd love to have an opinion on that. Give me a second. No. Nothing came.
+You've lost me, but I'm enjoying the company.
+I nodded. I don't know if you saw. I'd no idea why I was nodding.
+Hm. That's one for somebody with a brain. Ask {him}. Tell him that I sent you, he'll be flattered.
+My head's full of wool and that didn't stick to any of it. Try again?
+## push.hello
+Psst. Nothing's wrong. I just like the sound of my own knock.
+Hello, old friend. Got a minute? I've got a chair and an opinion.
+I'm in your pocket. It's dark and there's a receipt. Come and say hello.
+I thought about you today and then I thought about cheese. You were first.
+Somebody left the kettle on. It was me. Come and have a cup.
+Checking in. All limbs present here. Well. All expected limbs.
+I found something under the bed and I need a witness.
+You've been quiet. So have I. Let's be quiet in the same room.
+The lamp and I aren't speaking. Come and take a side.
+I've put my good ear on. Come and tell me something.
+Quick question. It isn't quick and it isn't a question. Come here.
+Passing by your lock screen. Nice place. Bit small.
+I saw a goose today. I'll say no more on an open line.
+Drop in if you can. I've swept. I've swept one spot.
+Your fox misses you. He won't admit it. This isn't him writing.
+I'm not saying that it's urgent. I'm saying that I'm wearing a hat.
+I beat myself at chess. I'm being very gracious about it.
+Something funny happened. I'll wait until you're sitting down.
+## push.story
+Psst. I've just remembered something and I can't tell it to a lamp.
+Got five minutes? There's a story and I don't come out of it well.
+I'm by the window with two cups. One's yours.
+I've saved you the comfy bit of the rug. I'll do the talking.
+Come and sit for a minute. You don't have to say anything. I'll tell you about the time I lost to a door.
+I found an old photo and I need to explain the hat.
+No reason. I just thought that you could do with a fox about now.
+I've got a story with a bad beginning and a stupid end. Interested?
+Put your feet up. I'll bring the nonsense.
+I'm told that I'm good company. The scorpion told me. Come and check.
