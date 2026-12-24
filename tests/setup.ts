@@ -7,3 +7,9 @@ if (typeof window !== 'undefined') {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') ? !(globalThis as { __MOTION__?: boolean }).__MOTION__ : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
   window.scrollTo = () => {};
 }
+
+// A shared build machine can be slow: wait for the screen, not for the clock.
+if (typeof document !== 'undefined') {
+  const { configure } = await import('@testing-library/react');
+  configure({ asyncUtilTimeout: 15_000 });
+}

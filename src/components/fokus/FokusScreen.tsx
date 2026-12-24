@@ -280,7 +280,7 @@ export function FokusScreen({ first }: { first?: string }) {
       const got = await askAi(turns);
       if (!mounted.current) return;
       setMsgs((m) => [...m, got ? { text: got, ai: true } : { text: say([['chat.unknown', 1]])?.text ?? '' }]);
-      setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 30);
+      setTimeout(() => list.current?.scrollTo?.({ top: list.current.scrollHeight }), 30);
       return;
     }
     const line = a.text ?? say([[a.key ?? 'chat.unknown', 1]])?.text ?? '';
@@ -288,7 +288,7 @@ export function FokusScreen({ first }: { first?: string }) {
     busy(90_000);
     if (cur.asleep || cur.spot === 'out') setAwake(true);
     room.current?.play(a.serious ? 'listen' : a.key === 'chat.sad' ? 'hug' : a.key === 'chat.joke' || a.key === 'chat.happy' ? 'laugh' : 'tell');
-    setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 30);
+    setTimeout(() => list.current?.scrollTo?.({ top: list.current.scrollHeight }), 30);
   };
 
   const song = readSong(vault);
