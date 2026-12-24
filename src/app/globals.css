@@ -1358,6 +1358,19 @@ code.code {
 .fk-house { font-family: var(--head); font-size: 26px; line-height: 1.15; }
 .fk-when { font-weight: 700; }
 .fk-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; }
+/* the menu both of them write on */
+.fk-dishes { display: grid; gap: 12px; width: 100%; text-align: start; }
+.fk-dishes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 17px; }
+.fk-dishes li { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.fk-dishes li form, .fk-dishes > form { flex: 1; width: 100%; gap: 8px; }
+.fk-dish { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; }
+button.fk-dish { cursor: pointer; }
+button.fk-dish > span:first-child { border-bottom: 1px dashed currentColor; }
+.fk-off s { opacity: 0.75; }
+.fk-menu .icon-btn { background: #fff6e2; color: #7a3b34; border-color: #c9ae78; }
+.fk-menu .fk-dishes .input { background: #fff; color: #3c2620; border-color: #c9ae78; }
+.fk-menu .fk-dishes .input::placeholder { color: #7a5a4c; opacity: 1; }
+.fk-menu .chip, .fk-menu .btn-ghost { background: #fff6e2; color: #5a3325; border-color: #c9ae78; }
 .fk-waiter { font-style: italic; font-size: 14px; }
 .fk-table { text-align: start; width: 100%; border: 0; font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {

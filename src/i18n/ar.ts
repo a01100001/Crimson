@@ -669,6 +669,22 @@ export const ar: Strings = {
     dinnerNote: 'كلمة منك',
     dinnerWaiting: 'الظرف مازال مختوم',
     dinnerAccepted: 'جاية',
+    menuIdeasTitle: 'أفكار للمنيو',
+    menuIdeas: { fish: 'حوت', meat: 'لحم', chicken: 'دجاج', salad: 'سلاطة', dessert: 'حاجة تتاكل بالكاشيك' }, // ?
+    menuDish: 'الماكلة',
+    menuEdit: 'بدّلي {dish}',
+    menuOff: 'نحّي {dish} من المنيو',
+    menuBack: 'رجّعيها',
+    menuBackDish: 'رجّعي {dish}',
+    menuBy: 'من {name}',
+    menuGone: 'تنحّت من المنيو',
+    menuGoneBy: 'نحّاها {name}', // ?
+    menuAddPh: 'ماكلة تانية',
+    menuFull: 'المنيو معبّي. والجرسون حتى هو.',
+    menuShared: 'المنيو هذا يشوفه {name} حتى هو، ويقدر يبدّل فيه.', // ?
+    menuSecret: 'ما تشوف شي من هذا إلا لما تفتح الختم.',
+    menuNews: '{name} بدّل في المنيو.', // ?
+    menuOpen: 'دوسي باش تشوفي المنيو ولا تبدّلي فيه.',
     hotTitle: 'باهي توّا',
     hotAnother: 'وحدة ثانية',
     hotPictures: 'صورنا',

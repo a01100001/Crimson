@@ -120,7 +120,7 @@ export function FokusScreen() {
   const greeted = useRef(false);
   const allGifts = vault.list('fokusGift');
   const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && g.data.dinner.date >= today).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
-  const gifts = allGifts.filter((g) => !g.data.dinner && !(state.gifts ?? []).includes(g.id));
+  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !(state.gifts ?? []).includes(g.id));
   useEffect(() => {
     if (!data || !ready || greeted.current) return;
     greeted.current = true;

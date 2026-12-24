@@ -5,7 +5,9 @@ import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
+import { removeDinner } from '@/lib/menu';
 import { InviteForm } from './Invite';
+import { MenuEditor } from './Menu';
 import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
@@ -25,13 +27,13 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
 export function FokusTools() {
-  const { s, vault, data, lines, tales, state, untold, names, theme, toast } = useFokus();
+  const { s, vault, data, lines, tales, state, untold, names, theme, toast, today } = useFokus();
   const [line, setLine] = useState('');
   const [key, setKey] = useState<keyof typeof s.fokus.whens>('any');
   const [note, setNote] = useState('');
   const [packMsg, setPackMsg] = useState('');
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
-  const gifts = vault.list('fokusGift').sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const song = readSong(vault);
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();
@@ -102,9 +104,18 @@ export function FokusTools() {
       </form>
       <InviteForm />
       {gifts.map((g) => (
-        <div key={g.id} className="list-item">
+        <div key={g.id} className="stack" style={{ gap: 8 }}>
+        <div className="list-item">
           <span className="grow card-body" dir="auto">{g.data.dinner ? `${g.data.dinner.date} · ${g.data.dinner.time}` : g.data.text} <span className="small">· {(state.gifts ?? []).includes(g.id) ? (g.data.dinner ? s.fokus.dinnerAccepted : s.fokus.giftFound) : g.data.dinner ? s.fokus.dinnerWaiting : s.fokus.giftWaiting}</span></span>
-          <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => vault.remove('fokusGift', g.id)}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
+          <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => (g.data.dinner ? removeDinner(vault, g.id) : vault.remove('fokusGift', g.id))}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
+        </div>
+        {g.data.dinner && g.data.dinner.date >= today && (
+          <div className="card">
+            <span className="card-title">{s.fokus.dinnerMenu}</span>
+            <span className="small">{(state.gifts ?? []).includes(g.id) ? fmt(s.fokus.menuShared, { name: names.her }) : s.fokus.menuSecret}</span>
+            <MenuEditor id={g.id} />
+          </div>
+        )}
         </div>
       ))}
 

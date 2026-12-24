@@ -8,6 +8,8 @@ import { FOKUS_PREFS } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
 import { useApp } from '../AppContext';
 
+/** dishes in the family file: suggestions for the menu, not something he says */
+const IDEAS = 'menu.ideas';
 export interface FokusData { lines: Lines; tales: string; facts: Fact[]; hot: string[] }
 let loading: Promise<FokusData> | undefined;
 /** His words are big, so they load when somebody first needs them. */
@@ -45,7 +47,7 @@ export function useFokus() {
   const lines = useMemo<Lines>(() => {
     if (!data) return {};
     const extra = vault.list('fokusLine').map((x) => x.data);
-    for (const [key, v] of Object.entries(pack?.lines ?? {})) for (const text of v) extra.push({ key, text, at: '' });
+    for (const [key, v] of Object.entries(pack?.lines ?? {})) if (key !== IDEAS) for (const text of v) extra.push({ key, text, at: '' });
     return withExtra(data.lines, extra);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, pack, vault, version]);
@@ -129,7 +131,7 @@ export function useFokus() {
     })();
   }, [her, data, lines, state, tales.length, untold.length, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

@@ -4,6 +4,8 @@ import { fmt } from '@/i18n';
 import { addDays, toUTC, type ISODate } from '@/lib/dates';
 import { burst, haptic } from '@/lib/fx';
 import type { Dinner } from '@/lib/types';
+import { MENU_MAX, readMenu } from '@/lib/menu';
+import { MenuEditor, MenuIdeas, useMenuNews } from './Menu';
 import { Sheet } from './Sheet';
 import { useFokus } from './useFokus';
 
@@ -13,16 +15,19 @@ export interface Invited { id: string; text: string; dinner: Dinner }
 
 /** What she sees at his place: a sealed envelope, or the evening that's coming. */
 export function InviteCard({ inv, opened, onAccept }: { inv: Invited; opened: boolean; onAccept: () => void }) {
-  const { s, lang, house, names } = useFokus();
+  const { s, lang, house, names, vault } = useFokus();
+  const news = useMenuNews(inv.id);
   const [open, setOpen] = useState(false);
   const [seal, setSeal] = useState(opened);
   const d = inv.dinner;
+  const dishes = readMenu(vault, inv.id).on;
   return (
     <>
       {opened ? (
         <button type="button" className="card fk-table" onClick={() => setOpen(true)}>
           <span className="card-title">{fmt(s.fokus.dinnerSoon, { date: long(d.date, lang), time: d.time })}</span>
           <span className="small" dir="auto">{house}</span>
+          <span className="small">{news ? fmt(s.fokus.menuNews, { name: names.him }) : s.fokus.menuOpen}</span>
         </button>
       ) : (
         <button type="button" className="fk-envelope" onClick={() => setOpen(true)}>
@@ -44,16 +49,22 @@ export function InviteCard({ inv, opened, onAccept }: { inv: Invited; opened: bo
               <span className="fk-house">{house}</span>
               <p>{fmt(s.fokus.dinnerLine, { house })}</p>
               <p className="fk-when">{long(d.date, lang)} · {d.time}</p>
-              {d.menu.length > 0 && (
+              {opened ? (
                 <>
                   <span className="small">{s.fokus.dinnerMenu}</span>
-                  <ul>{d.menu.map((m, i) => <li key={i} dir="auto">{m}</li>)}</ul>
+                  <MenuEditor id={inv.id} />
+                  <p className="small">{fmt(s.fokus.menuShared, { name: names.him })}</p>
+                </>
+              ) : dishes.length > 0 && (
+                <>
+                  <span className="small">{s.fokus.dinnerMenu}</span>
+                  <ul>{dishes.map((m) => <li key={m.id} dir="auto">{m.text}</li>)}</ul>
                 </>
               )}
               {inv.text && <p dir="auto">“{inv.text}” <span className="small">{fmt(s.fokus.giftFrom, names)}</span></p>}
               <p className="small">{s.fokus.dinnerRule}</p>
               <p className="fk-waiter">{s.fokus.dinnerWaiter} <span aria-hidden="true">(Foküs, head waiter)</span></p>
-              {!opened && <button type="button" className="btn" onClick={() => { onAccept(); setOpen(false); }}>{s.fokus.dinnerYes}</button>}
+              {!opened && <button type="button" className="btn" onClick={(e) => { burst(e.currentTarget, 'hearts', 12); onAccept(); }}>{s.fokus.dinnerYes}</button>}
             </div>
           )}
         </Sheet>
@@ -78,7 +89,7 @@ export function InviteForm() {
         e.preventDefault();
         if (!ok) return;
         const arrives = when === 'now' ? today : when === 'same' ? date : addDays(date, -1) < today ? today : addDays(date, -1);
-        const dishes = menu.split('\n').map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 8);
+        const dishes = menu.split('\n').map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, MENU_MAX);
         await vault.put('fokusGift', { text: text.trim().slice(0, 300), at: new Date().toISOString(), dinner: { date, time, menu: dishes, arrives } });
         setDate('');
         setMenu('');
@@ -99,6 +110,7 @@ export function InviteForm() {
         </select>
       </label>
       <label className="field"><span className="small">{s.fokus.dinnerMenu}</span><textarea className="input" dir="auto" placeholder={s.fokus.dinnerMenuPh} value={menu} onChange={(e) => setMenu(e.target.value)} /></label>
+      <MenuIdeas taken={menu.split('\n').map((x) => x.trim())} onPick={(t) => setMenu((m) => (m.trim() ? `${m.replace(/\s+$/, '')}\n${t}` : t))} />
       <label className="field"><span className="small">{s.fokus.dinnerNote}</span><input className="input" dir="auto" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} /></label>
       <button type="submit" className="btn btn-ghost" disabled={!ok}>{s.common.add}</button>
     </form>
