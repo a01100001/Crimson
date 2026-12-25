@@ -8,10 +8,13 @@ import { SeesAsk } from '@/components/SeesPicker';
 import { PlainDay } from '@/components/screens/PlainDay';
 import { SettingsScreen } from '@/components/screens/SettingsScreen';
 import { Today } from '@/components/screens/Today';
+import { freshFokus } from '@/fokus/brain';
 import { answerHim } from '@/fokus/chat';
 import { ar } from '@/i18n/ar';
 import { en } from '@/i18n/en';
+import { b64 } from '@/lib/crypto';
 import { addDays, todayLocal } from '@/lib/dates';
+import { savePictures } from '@/lib/stitch';
 import type { Meta } from '@/lib/session';
 import { choiceOf, ownOf, writeColours, writeOwn, type Sees } from '@/lib/sharing';
 import { settleSees } from '@/lib/sharingSync';
@@ -121,6 +124,22 @@ describe('his app, by her answer', () => {
     await click(within(box).getByRole('button', { name: 'The day before' }));
     expect(within(box).getByText('Sea')).toBeTruthy();
     expect(box.textContent).not.toMatch(/mood|Lonely/i);
+  });
+
+  it('if she keeps it to herself he has the picture on the back, in cream, and not a word about her', async () => {
+    const { her, him } = await pair('none');
+    await her.put('fokusState', { ...freshFokus(), arrived: `${addDays(today, -4)}T12:00:00`, met: `${addDays(today, -4)}T12:00:00` }, { id: await her.idFor('fokusState', 'state') });
+    await her.put('log', { date: addDays(today, -1), moods: ['lonely'] }, { naturalKey: addDays(today, -1) });
+    await savePictures(him, [{ w: 40, h: 40, dots: b64(new Uint8Array(800).fill(0x7a)) }], 'partner');
+    await her.sync(); await him.sync();
+    expect(him.list('log')).toHaveLength(0);
+    await show(him, 'partner', <FokusScreen />);
+    await click(await screen.findByRole('button', { name: /^The blanket/ }));
+    const box = await screen.findByRole('dialog', { name: 'The blanket' });
+    expect(within(box).getByRole('img', { name: /^The back of the blanket\. 17 stitches out of 1,600/ })).toBeTruthy();
+    for (const name of ['Close up', 'All of it', 'The pattern']) expect(within(box).queryByRole('button', { name })).toBeNull();
+    await click(within(box).getByRole('button', { name: 'The day before' }));
+    expect(box.textContent).not.toMatch(/mood|colour|cream|sea|lonely/i);
   });
 
   it('Foküs doesn’t send him to a page he hasn’t got', () => {

@@ -119,7 +119,7 @@ export function FilmPlayer({ data, cast, onClose }: { data: YearData; cast: Cast
       <div className="yf-frame">
         <canvas ref={cv} aria-hidden="true" />
         <p className="sr-only" aria-live="polite" lang="en" dir="ltr">{scenes[i].cap}</p>
-        <button type="button" className="yf-side back" aria-label={W.back} onClick={() => jump(i - 1)} />
+        <button type="button" className="yf-side back" aria-label={W.prev} onClick={() => jump(i - 1)} />
         <button type="button" className="yf-side next" aria-label={W.next} onClick={() => jump(i + 1)} />
         <div ref={bars} className="yf-bars" aria-hidden="true">{scenes.map((x) => <i key={x.id} />)}</div>
         <div className="yf-top">

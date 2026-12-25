@@ -13,10 +13,12 @@ import { play } from '@/lib/sound';
 import { loadModel, webgl } from '../fokus/room';
 import { Sheet } from '../fokus/Sheet';
 import { useFokus } from '../fokus/useFokus';
+import { pictureFor } from '@/lib/stitch';
+import { Back, stitches } from './Back';
 import { Cloth, drawNeedle, drawWhole, sway } from './draw';
 import { PatternView } from './Pattern';
 import { markSeen, useBlankets } from './useBlankets';
-import { DONE, FOR_HIM, MILESTONES, ON_ROW, WAITING, WORDS } from './words';
+import { BACK_DONE, BACK_DONE_BARE, BACK_DONE_HIM, DONE, FOR_HIM, MILESTONES, ON_BACK, ON_BACK_HIM, ON_ROW, WAITING, WORDS } from './words';
 
 const WIDE = 32; // stitches across, close up
 const CHUNK = 30; // rows on one canvas
@@ -31,6 +33,14 @@ export function remark(b: Blanket, her: boolean, today: string): string {
   if (MILESTONES[n]) return MILESTONES[n];
   const y = b.rows[n - 1].yarn;
   return nth(ON_ROW[y], b.rows.filter((r) => r.yarn === y).length - 1, y);
+}
+
+/** And about the back of it. He holds out for as long as he can. */
+export function onBack(b: Blanket, her: boolean, today: string, bare = false): string {
+  if (b.done) return her ? BACK_DONE : bare ? BACK_DONE_BARE : BACK_DONE_HIM;
+  const far = b.rows.length / b.days, part = (her ? ON_BACK : ON_BACK_HIM).find(([to]) => far <= to)!;
+  // no word about colours to somebody who hasn't got them
+  return nth(bare ? part[1].filter((t) => !/colour/i.test(t)) : part[1], diffDays(b.from, today), `back${part[0]}`);
 }
 
 /** He sits there and does it. On a phone without 3D it's a picture of him. */
@@ -189,14 +199,20 @@ function Whole({ b, width, label }: { b: Blanket; width: number; label: string }
   return <canvas ref={cv} className="bl-whole" style={{ width: w, height: h }} role="img" aria-label={label} />;
 }
 
-type View = 'close' | 'whole' | 'pattern';
-export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void; first?: View }) {
-  const { s, lang, her, names, today, go, sees } = useFokus();
+type View = 'close' | 'back' | 'whole' | 'pattern';
+export function BlanketSheet({ onClose, first }: { onClose: () => void; first?: View }) {
+  const { s, lang, her, names, today, go, vault, version, sees } = useFokus();
   const W = WORDS[lang];
-  const all = useBlankets();
+  // he may have nothing but the back of it, and then it's all cream: see useBlankets
+  const bare = sees === 'none';
+  const all = useBlankets(true);
   const [no, setNo] = useState<number | null>(null);
   const b = all.find((x) => x.no === no) ?? all[all.length - 1];
-  const [view, setView] = useState<View>(first);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const picture = useMemo(() => (b ? pictureFor(vault, b.no) : undefined), [vault, version, b?.no]);
+  // on the evening that it's finished, it's lying there with the back up
+  const [chosen, setView] = useState<View>(first ?? ((bare || b?.done) && picture ? 'back' : 'close'));
+  const view = bare ? 'back' : chosen === 'back' && !picture ? 'close' : chosen;
   const [pick, setPick] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(340);
@@ -215,7 +231,7 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
     return () => clearTimeout(id);
   }, [b?.done]);
 
-  if (!b)
+  if (!b || (bare && !picture))
     return (
       <Sheet title={W.title} onClose={onClose}>
         <div ref={box} className="stack">
@@ -233,6 +249,7 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
   const at = pick === null ? null : b.rows[pick];
   const moods = s.log.moods as Record<string, string>;
   const date = (d: string) => new Intl.DateTimeFormat(s.meta.locale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(toUTC(d));
+  const num = (x: number) => new Intl.NumberFormat(s.meta.locale).format(x);
   const count = b.done ? fmt(W.finished, { all: b.days }) : fmt(W.count, { n, all: b.days });
   const tap = (e: React.MouseEvent) => {
     const c = (e.target as HTMLElement).closest('canvas');
@@ -244,19 +261,38 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
     setPick(Number(first) + Math.max(0, Number(c.dataset.n) - 1 - i));
   };
 
+  // which day it is; the same bar under the front and the back
+  const dayBar = n > 0 && (
+    <div className="bl-day">
+      <button type="button" className="icon-btn" aria-label={W.before} disabled={pick === 0} onClick={() => setPick(Math.max(0, (pick ?? n) - 1))}><span aria-hidden="true">‹</span></button>
+      <div aria-live="polite">
+        {at ? (
+          <>
+            <b>{!bare && <i className="bl-dot" style={{ background: YARNS[at.yarn] }} />}{date(at.date)}</b>
+            {!bare && <span className="small">{W.yarns[at.yarn]}{sees === 'colours' ? '' : ` · ${at.moods.length ? at.moods.map((m) => moods[m] ?? m).join(', ') : W.plain}`}</span>}
+            {her && !at.moods.length && <button type="button" className="link-btn small" onClick={() => go('log', { date: at.date })}>{W.fill}</button>}
+          </>
+        ) : <b>{count}</b>}
+      </div>
+      <button type="button" className="icon-btn" aria-label={W.after} disabled={pick === null || pick >= n - 1} onClick={() => setPick(Math.min(n - 1, (pick ?? n) + 1))}><span aria-hidden="true">›</span></button>
+    </div>
+  );
+
   return (
     <Sheet title={all.length > 1 ? fmt(W.no, { n: b.no }) : W.title} onClose={onClose} tall>
       <div ref={box} className="stack bl-box">
         {view !== 'pattern' && <Knitting now={YARNS[b.rows[n - 1]?.yarn ?? 'cream']} before={YARNS[b.rows[n - 2]?.yarn ?? 'cream']} />}
-        {view !== 'pattern' && <p className="bl-says" lang="en" dir="ltr">{fill(remark(b, her, today), names.her, names.him)}</p>}
+        {view !== 'pattern' && <p className="bl-says" lang="en" dir="ltr">{fill(view === 'back' ? onBack(b, her, today, bare) : remark(b, her, today), names.her, names.him)}</p>}
         {all.length > 1 && (
           <div className="wrap" role="group" aria-label={W.title}>
             {all.map((x) => <button key={x.no} type="button" className="chip" aria-pressed={x === b} onClick={() => { setNo(x.no); setPick(null); }}>{x.from.slice(0, 4)}</button>)}
           </div>
         )}
-        <div className="bl-tabs" role="group" aria-label={W.title}>
-          {(['close', 'whole', 'pattern'] as const).map((v) => <button key={v} type="button" className="chip" aria-pressed={view === v} onClick={() => setView(v)}>{W[v]}</button>)}
-        </div>
+        {!bare && (
+          <div className={`bl-tabs${picture ? ' four' : ''}`} role="group" aria-label={W.title}>
+            {(['close', 'back', 'whole', 'pattern'] as const).filter((v) => v !== 'back' || picture).map((v) => <button key={v} type="button" className="chip" aria-pressed={view === v} onClick={() => setView(v)}>{W[v]}</button>)}
+          </div>
+        )}
 
         {view === 'close' && (
           <>
@@ -272,21 +308,22 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
               <Edge key={`${b.no}`} b={b} u={u} width={width} cloth={cloth} />
               {pieces.map((p) => <Piece key={p.first + p.rows.length} {...p} u={u} width={width} cloth={cloth} picked={pick !== null && pick >= p.first && pick < p.first + p.rows.length ? pick : undefined} />)}
             </div>
-            {n > 0 && (
-              <div className="bl-day">
-                <button type="button" className="icon-btn" aria-label={W.before} disabled={pick === 0} onClick={() => setPick(Math.max(0, (pick ?? n) - 1))}><span aria-hidden="true">‹</span></button>
-                <div aria-live="polite">
-                  {at ? (
-                    <>
-                      <b><i className="bl-dot" style={{ background: YARNS[at.yarn] }} />{date(at.date)}</b>
-                      <span className="small">{W.yarns[at.yarn]}{sees === 'colours' ? '' : ` · ${at.moods.length ? at.moods.map((m) => moods[m] ?? m).join(', ') : W.plain}`}</span>
-                      {her && !at.moods.length && <button type="button" className="link-btn small" onClick={() => go('log', { date: at.date })}>{W.fill}</button>}
-                    </>
-                  ) : <b>{count}</b>}
-                </div>
-                <button type="button" className="icon-btn" aria-label={W.after} disabled={pick === null || pick >= n - 1} onClick={() => setPick(Math.min(n - 1, (pick ?? n) + 1))}><span aria-hidden="true">›</span></button>
+            {dayBar}
+          </>
+        )}
+
+        {view === 'back' && picture && (
+          <>
+            {n / b.days <= 0.55 && <p className="sub">{fmt(her ? W.backLead : bare ? W.backLeadBare : W.backLeadHim, { her: names.her })}</p>}
+            {b.waiting && her && (
+              <div className="row between">
+                <span className="sub">{W.waiting}</span>
+                <button type="button" className="btn btn-small" onClick={() => go('log', { date: today })}>{W.today}</button>
               </div>
             )}
+            <Back key={b.no} b={b} picture={picture} width={Math.min(width, 420)} picked={pick} onPick={(i) => { haptic('soft'); setPick(i); }} label={fmt(b.done ? W.backDone : W.backLabel, { n: num(stitches(picture, b)), all: num(picture.w * picture.h) })} />
+            <p className="small bl-count">{fmt(W.stitches, { n: num(stitches(picture, b)), all: num(picture.w * picture.h) })}</p>
+            {dayBar}
           </>
         )}
 
@@ -303,7 +340,7 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
           </>
         )}
 
-        {view === 'pattern' && <PatternView b={b} width={width} />}
+        {view === 'pattern' && <><PatternView b={b} width={width} />{picture && <p className="sub">{W.noBack}</p>}</>}
       </div>
     </Sheet>
   );

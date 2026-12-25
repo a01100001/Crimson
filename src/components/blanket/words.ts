@@ -15,6 +15,14 @@ const en = {
   close: 'Close up',
   whole: 'All of it',
   pattern: 'The pattern',
+  back: 'The back',
+  backLead: 'Every row has a back. He puts forty stitches a day there, in the same colour, and he won’t say what it’s going to be.',
+  backLeadHim: 'Every row has a back. He puts forty stitches a day there, in the same colour. {her} doesn’t know what it’s going to be.',
+  backLeadBare: 'He puts forty stitches a day on this one. {her} doesn’t know what it’s going to be.',
+  stitches: '{n} of {all} stitches',
+  backLabel: 'The back of the blanket. {n} stitches out of {all}.',
+  backDone: 'The back of the blanket: a picture of the two of you, in {all} stitches.',
+  noBack: 'The back isn’t in here. It takes 144 shades of wool, and a fox.',
   no: 'Blanket {n}',
   count: 'Row {n} of {all}',
   finished: 'Finished. {all} rows.',
@@ -41,7 +49,7 @@ const en = {
   go: 'Carry on',
   again: 'From the top',
   next: 'Next',
-  back: 'Back',
+  prev: 'Back',
 };
 export type Words = typeof en;
 const ar: Words = {
@@ -56,6 +64,14 @@ const ar: Words = {
   close: 'من قريب',
   whole: 'كلها',
   pattern: 'الباترون',
+  back: 'من ورا',
+  backLead: 'كل سطر عنده وجه ثاني. كل يوم يدير فيه أربعين غرزة بنفس اللون، وما يبّيش يقول شنو حتطلع.',
+  backLeadHim: 'كل سطر عنده وجه ثاني. كل يوم يدير فيه أربعين غرزة بنفس اللون. {her} ما تعرفش شنو حتطلع.',
+  backLeadBare: 'كل يوم يدير فيه أربعين غرزة. {her} ما تعرفش شنو حتطلع.',
+  stitches: '{n} غرزة من {all}',
+  backLabel: 'البطّانية من ورا. {n} غرزة من {all}.',
+  backDone: 'البطّانية من ورا: صورتكم انتوا الزوز في {all} غرزة.',
+  noBack: 'اللي من ورا مش موجود هني. يبّي 144 لون صوف، وثعلب.',
   no: 'البطّانية {n}',
   count: 'السطر {n} من {all}',
   finished: 'كملت. {all} سطر.',
@@ -81,7 +97,7 @@ const ar: Words = {
   go: 'كمّل',
   again: 'من الأول',
   next: 'اللي بعده',
-  back: 'اللي قبله',
+  prev: 'اللي قبله',
 };
 export const WORDS: Record<Lang, Words> = { en, ar };
 
@@ -109,3 +125,17 @@ export const MILESTONES: Record<number, string> = {
 };
 export const DONE = 'That’s it. Bound off. A whole year, and you’re in every row of it. I’ve sewn the end in with my teeth.';
 export const FOR_HIM = ['It’s hers. You can look. Don’t lean on it.', 'She does the colours, and I do what I’m told. You know how that is.', 'You’re in here somewhere. I’d start with the pink ones.', 'If you’re wondering what to say about it: “It’s beautiful.” Then stop talking.'];
+
+/** What he says about the back: how far he is, and who's asking. [up to this part of the year, his lines] */
+export const ON_BACK: [number, string[]][] = [
+  [0.3, ['I can’t tell you what it is. I can tell you what it isn’t. It isn’t a potato.', 'It’s going to be something. That’s all you’re getting, and it’s already too much.', 'Take a step back. And another. That’s the kitchen. Too far.', 'I’m doing this one from memory. Not from a photograph. Forget that I said photograph.']],
+  [0.55, ['You think you know what it is. Interesting. I’m not going to blink.', 'A mouse asked me what it was. I told him to fuck off. Now he knows that it’s something.', 'It’s further along than it looks. So am I.', 'I turn it over when we’ve got guests. They think I’m shy.']],
+  [1, ['There are faces in it now. I was going to deny it, but they’re looking at me.', 'I did a nose today. Most of one. Noses are a fucking nightmare.', 'They look happy. I’d like it known that I didn’t make that up. It was in the photograph.', 'Yes. It’s you two. I kept that in for months. I told one snail.']],
+];
+export const ON_BACK_HIM: [number, string[]][] = [
+  [0.55, ['You know what it is, and {her} doesn’t. Do something about your face.', 'If she asks, it’s a map of Belgium.', 'She does the colours. You did the photograph. I did all the bloody work.', 'Don’t point at it. That’s how people find out.']],
+  [1, ['Your beard’s taken me a fortnight. I hope you’re very happy together.', 'That’s you, that is. I’ve been kind.', 'She’s started to suspect. I blame your half. It’s got your expression on it.', 'If you want to look thoughtful in front of it, now’s the time. The light’s good.']],
+];
+export const BACK_DONE = 'It’s you two. Forty stitches for every day, and the awful ones are in there as well. Stand back, and you can’t tell which ones they were.';
+export const BACK_DONE_HIM = 'That’s the pair of you. She did the colours, and you stood still for a photograph. You did it very well.';
+export const BACK_DONE_BARE = 'That’s the pair of you. You stood still for a photograph, and you did it very well.';

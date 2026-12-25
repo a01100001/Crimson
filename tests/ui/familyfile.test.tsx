@@ -32,4 +32,10 @@ describe('loading the family file', () => {
     vi.spyOn(him, 'put').mockRejectedValue(new DOMException('no', 'QuotaExceededError')); await pick(file(good));
     expect(await screen.findByText(/wouldn’t let me keep it \(QuotaExceededError\)/)).toBeTruthy();
   });
+  it('takes a file with only pictures for the blanket, and leaves the rest alone', async () => {
+    const { him, pick } = await show(); await pick(file(good));
+    await pick(file(JSON.stringify({ pictures: [{ w: 40, h: 40, dots: btoa('\x12'.repeat(800)) }] })));
+    expect(await screen.findByText('Pictures for the blanket: 1.')).toBeTruthy();
+    expect(him.list('fokusPack')[0].data.lines).toEqual({ any: ['hello'] }); expect(him.list('fokusImage')).toHaveLength(1);
+  });
 });

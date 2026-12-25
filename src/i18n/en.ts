@@ -821,6 +821,7 @@ export const en = {
     packLoad: 'Load a family file',
     packOk: 'Loaded: {lines} lines and {tales} stories.',
     packFilms: 'Films: {n}.',
+    packPictures: 'Pictures for the blanket: {n}.',
     packShut: 'Your phone wouldn’t open that file for me ({why}).',
     packGot: 'What I got is {name}, {kb} KB, from {start} to {end}',
     packNoRoom: 'I read it, but this phone wouldn’t let me keep it ({why}).',

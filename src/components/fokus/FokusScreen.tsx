@@ -20,6 +20,7 @@ import { NAV_ICONS } from '@/lib/content';
 import { TopBar } from '../Chrome';
 import { CapsuleDay } from '../letters/LettersCard';
 import { YARNS } from '@/lib/blanket';
+import { pictureFor } from '@/lib/stitch';
 import { FilmCard, FilmShelf } from '../blanket/FilmCard';
 import { isNews, useBlankets } from '../blanket/useBlankets';
 import { WORDS as WOOL } from '../blanket/words';
@@ -403,7 +404,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="chip" aria-pressed={talking} onClick={() => setTalking(!talking)}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
-        {f.sees !== 'none' && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
+        {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>

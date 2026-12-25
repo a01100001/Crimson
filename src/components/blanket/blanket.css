@@ -6,6 +6,9 @@
 .bl-says { margin: 0; font-size: 17px; line-height: 1.4; text-wrap: pretty; min-height: 2.8em; }
 .bl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .bl-tabs .chip { min-height: 44px; justify-content: center; padding-inline: 6px; }
+.bl-tabs.four { grid-template-columns: repeat(4, auto); gap: 6px; }
+.bl-back { display: block; margin-inline: auto; scroll-margin-bottom: 130px; border-radius: 6px; cursor: pointer; }
+.bl-count { margin: 0; text-align: center; }
 .bl-fabric { display: grid; justify-items: center; direction: ltr; cursor: pointer; padding-bottom: 14px; }
 .bl-piece { display: block; width: 100%; }
 .bl-piece + .bl-piece { position: relative; z-index: 0; }

@@ -6,6 +6,7 @@ import type { CardWords } from '@/games/cards/cards';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { parseFilms, saveFilms, type FilmFile } from '@/lib/films';
+import { parsePictures, savePictures, type PictureFile } from '@/lib/stitch';
 import { readText, reason } from '@/lib/readFile';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
@@ -16,7 +17,7 @@ import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
-export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords; films?: FilmFile[] } {
+export function parsePack(text: string): { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords; films?: FilmFile[]; pictures?: PictureFile[] } {
   const j = JSON.parse(text) as Record<string, unknown>;
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
   const names: Record<string, string> = {};
@@ -33,9 +34,9 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
   // what the family's cards are called; the pictures are in the app, the names never are
   const cards: CardWords = {};
   for (const [k, v] of Object.entries((j.cards as object) ?? {})) if (/^[a-z]{2,20}$/.test(k) && v && typeof v === 'object') { const c: CardWords[string] = {}; for (const [f, n] of [['name', 60], ['quote', 200], ['story', 700]] as const) { const t = (v as Record<string, unknown>)[f]; if (typeof t === 'string' && t.trim()) c[f] = t.trim().slice(0, n); } if (Object.keys(c).length) cards[k] = c; }
-  const films = parseFilms(j.films);
-  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales && !films.length) throw new Error('pack');
-  return { names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}), ...(films.length ? { films } : {}) };
+  const films = parseFilms(j.films), pictures = parsePictures(j.pictures);
+  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales && !films.length && !pictures.length) throw new Error('pack');
+  return { names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}), ...(films.length ? { films } : {}), ...(pictures.length ? { pictures } : {}) };
 }
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
@@ -182,12 +183,13 @@ export function FokusTools() {
               return setPackMsg(`${s.fokus.packBad} ${fmt(s.fokus.packGot, { name: f.name, kb: Math.round(text.length / 1024), start: text.trim().slice(0, 7) || '-', end: text.trim().slice(-3) || '-' })}`);
             }
             try {
-              const { films = [], ...p } = pack;
+              const { films = [], pictures = [], ...p } = pack;
               const words = !!(p.tales || p.cards || Object.keys(p.names ?? {}).length || Object.keys(p.lines ?? {}).length);
               if (words) await vault.put('fokusPack', { ...p, at: new Date().toISOString() }, { naturalKey: 'pack' });
               if (films.length) await saveFilms(vault, films, 'partner');
-              setPackMsg([words && fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }), films.length && fmt(s.fokus.packFilms, { n: films.length })].filter(Boolean).join(' '));
-              if (vault.online && films.length) setToGo(await vault.pending());
+              if (pictures.length) await savePictures(vault, pictures, 'partner');
+              setPackMsg([words && fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }), films.length && fmt(s.fokus.packFilms, { n: films.length }), pictures.length && fmt(s.fokus.packPictures, { n: pictures.length })].filter(Boolean).join(' '));
+              if (vault.online && (films.length || pictures.length)) setToGo(await vault.pending());
             } catch (err) {
               setPackMsg(fmt(s.fokus.packNoRoom, { why: reason(err) }));
             }

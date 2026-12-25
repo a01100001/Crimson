@@ -826,6 +826,7 @@ export const ar: Strings = {
     packLoad: 'حمّل ملف العيلة',
     packOk: 'تحمّل: {lines} جملة و {tales} حكاية.',
     packFilms: 'أفلام: {n}.',
+    packPictures: 'صور للبطّانية: {n}.',
     packShut: 'تليفونك ما خلّانيش نفتح الملف ({why}).',
     packGot: 'اللي وصلني {name}، {kb} KB، من {start} لـ {end}',
     packNoRoom: 'قريته، بس التليفون ما خلّانيش نحتفظ بيه ({why}).',

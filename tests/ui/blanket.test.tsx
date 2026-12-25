@@ -4,7 +4,10 @@ import { AppProvider, useApp } from '@/components/AppContext';
 import { FokusScreen } from '@/components/fokus/FokusScreen';
 import { LogScreen } from '@/components/screens/LogScreen';
 import { freshFokus } from '@/fokus/brain';
-import { addDays, todayLocal } from '@/lib/dates';
+import { yearsLater } from '@/lib/blanket';
+import { b64 } from '@/lib/crypto';
+import { addDays, diffDays, todayLocal } from '@/lib/dates';
+import { savePictures } from '@/lib/stitch';
 import type { Meta } from '@/lib/session';
 import type { Role } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
@@ -116,5 +119,43 @@ describe('the film on the screen', () => {
     await click(within(film).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('the back of it', () => {
+  const plain = { w: 40, h: 40, dots: b64(new Uint8Array(800).fill(0x7a)) };
+  it('isn’t there without a picture', async () => {
+    const { her } = await pair();
+    await moved(her, 3);
+    await show(her, 'tracker');
+    await click(await screen.findByRole('button', { name: /^The blanket/ }));
+    const box = await screen.findByRole('dialog', { name: 'The blanket' });
+    expect(within(box).queryByRole('button', { name: 'The back' })).toBeNull();
+  });
+  it('grows with the days, says nothing about what it is, and reads a day out', async () => {
+    const { her, him } = await pair();
+    await savePictures(him, [plain], 'partner');
+    await him.sync(); await her.sync();
+    await moved(her, 3);
+    await mood(her, addDays(today, -1), 'lonely');
+    await show(her, 'tracker');
+    await click(await screen.findByRole('button', { name: /^The blanket/ }));
+    const box = await screen.findByRole('dialog', { name: 'The blanket' });
+    await click(within(box).getByRole('button', { name: 'The back' }));
+    expect(within(box).getByRole('img', { name: /^The back of the blanket\. 13 stitches out of 1,600/ })).toBeTruthy();
+    expect(within(box).queryByText(/two of you/)).toBeNull();
+    await click(within(box).getByRole('button', { name: 'The day before' }));
+    expect(within(box).getByText('Sea · Lonely')).toBeTruthy();
+  });
+  it('lies there finished on the last evening', async () => {
+    const { her } = await pair();
+    await savePictures(her, [plain], 'partner');
+    await moved(her, diffDays(yearsLater(today, -1), today) - 1);
+    await mood(her, today, 'mutlu');
+    await show(her, 'tracker');
+    await click(await screen.findByRole('button', { name: /^The blanket/ }));
+    const box = await screen.findByRole('dialog', { name: 'The blanket' });
+    expect(within(box).getByRole('img', { name: /a picture of the two of you, in 1,600 stitches/ })).toBeTruthy();
+    expect(within(box).getByText(/^It’s you two\./)).toBeTruthy();
   });
 });
