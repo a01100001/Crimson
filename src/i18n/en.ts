@@ -575,7 +575,7 @@ export const en = {
     allSub: 'The calendar, the pill, your moods and whatever you write in the log. He gets a forecast, and he runs out of excuses.',
     allDone: 'Done. He can see it now. God help him.',
     colours: 'Just the blanket',
-    coloursSub: 'Foküs knits one row a day in the colour of your mood. He sees the colour and that’s it. No dates of anything, no words. Let him wonder about the grey ones.',
+    coloursSub: 'Foküs knits one row a day in the colour of your mood. He sees the colour and that’s it. No words, no reasons. Let him wonder about the grey ones.',
     coloursDone: 'Done. He gets the wool and nothing else.',
     none: 'Keep it to yourself',
     noneSub: 'None of it goes to his phone. He gets the weather, your kisses and his debts, which is plenty to be getting on with.',

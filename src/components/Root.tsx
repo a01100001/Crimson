@@ -37,7 +37,7 @@ import { applyTheme, readTheme } from './theme';
 
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
-function Screens() {
+export function Screens() {
   const { tab, lang, theme, vault, meta, pred, s, prefs, today, sees, choice, logs, version } = useApp();
   const capsule = nextOpening(vault, meta.role, today);
   const fokus = { ...FOKUS_PREFS, ...prefs.fokus };

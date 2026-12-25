@@ -14,6 +14,7 @@ Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gide
 1. supabase.com → **Sign in with GitHub** → New project (region: Frankfurt `eu-central-1`, Türkiye'ye en yakını).
 2. **SQL Editor** → `supabase/migrations/20261223000000_init.sql` dosyasının tamamını yapıştır → Run.
    Sonra `supabase/migrations/20261224000000_fokus.sql` dosyasını da aynı şekilde yapıştır → Run. İlkini daha önce çalıştırdıysan sadece bunu çalıştırman yeter; var olan verilere dokunmaz.
+   En son `supabase/migrations/20261225000000_sharing.sql` → Run.
    (CLI kullanırsan: `npx supabase link --project-ref <ref>` sonra `npx supabase db push`.)
 3. **Authentication → Providers → Email**: Email açık kalsın, "Confirm email" açık.
 4. **Kendi SMTP'n (şart)**: Supabase'in hazır mail'i yalnızca proje ekibine gider ve şablonları kilitlidir. **Authentication → Emails → SMTP Settings** → Custom SMTP aç. Gmail ile: host `smtp.gmail.com`, port `465`, kullanıcı ve gönderen Gmail adresin, şifre olarak Google hesabından aldığın "App password" (normal şifren değil).
@@ -69,6 +70,13 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 - **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
   `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`
   Vercel'e `NEXT_PUBLIC_FOKUS_AI` = `on` ekle ve yeniden deploy et. Rima da Settings → Foküs'tan açmadıkça hiçbir şey gitmez. Açıkken sadece sohbette yazdığı son birkaç mesaj gider; kayıtlar, ruh hali ve hap bilgisi gitmez.
+
+## Rima'nın seçimi (sonradan eklenen)
+Senin telefonun onun döngüsünden ne göreceğini o seçer: her şey, sadece battaniyenin rengi ya da hiçbiri. Cevap verene kadar hiçbiri.
+1. SQL Editor → `supabase/migrations/20261225000000_sharing.sql` → Run. Var olan verilere dokunmaz, iki kez çalıştırılabilir.
+
+Bu adımı yapmadan da telefonun o kayıtları istemez ve saklamaz. Bu adımdan sonra veritabanı da senin hesabına vermez.
+Sınırı: ortak parolayı bilen ve veritabanını yöneten biri isterse yine kazıp açabilir. Uygulama bunu hiçbir zaman yapmaz.
 
 ## 5. Telefonlar
 1. **Önce gizli görünüm kararı**: Ana ekranda "Döngü" mü, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
