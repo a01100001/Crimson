@@ -12,7 +12,8 @@ export type Clip =
   | 'idle' | 'sit' | 'walk' | 'run' | 'wave' | 'eat' | 'sleep' | 'think' | 'laugh' | 'sad' | 'cry' | 'hug' | 'tinker'
   | 'sniff' | 'flower' | 'pounce' | 'startle' | 'dance' | 'cheer' | 'point' | 'stretch' | 'shrug' | 'peek' | 'pet' | 'brag'
   | 'guard' | 'charge' | 'swing' | 'plant' | 'raise' | 'drag' | 'tumble' | 'fall' | 'kneel' | 'bow' | 'salute' | 'offer' | 'read' | 'climb' | 'sneak' | 'hide'
-  | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare' | 'holdup';
+  | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare' | 'holdup'
+  | 'arm' | 'aim' | 'jammed' | 'smother' | 'swoon';
 
 type V3 = [number, number, number];
 export interface Reach { p: V3; w?: number; /** 0..1: measured from his mouth instead of from the floor */ mouth?: number; pole?: V3 }
@@ -62,6 +63,7 @@ export const CLIP_LENGTH: Record<Clip, number> = {
   sniff: 2.6, flower: 4.2, pounce: 1.9, startle: 1.8, dance: 0, cheer: 0, point: 2.8, stretch: 3, shrug: 1.9, peek: 0, pet: 2.4, brag: 3.4,
   guard: 0, charge: 0, swing: 0, plant: 0, raise: 0, drag: 0, tumble: 0, fall: 0, kneel: 0, bow: 0, salute: 0, offer: 0, read: 0, climb: 0, sneak: 0, hide: 0,
   shake: 0, fly: 0, knit: 0, hatstuck: 0, tell: 0, talk: 0, shout: 0, listen: 0, stare: 0, holdup: 0,
+  arm: 0, aim: 0, jammed: 0, smother: 0, swoon: 0,
 };
 export const CLIP_NAMES = Object.keys(CLIP_LENGTH) as Clip[];
 
@@ -555,6 +557,38 @@ export const CLIPS: Record<Clip, Move> = {
     soft: { p: [-0.72, 1.34, 0.36], pole: [-1, -0.4, 0] }, bio: { p: [0.72, 1.34, 0.36], pole: [1, -0.4, 0] },
     legL: [0.15 * sin(t * 6), 0, 0], legR: [-0.15 * sin(t * 6), 0, 0],
   }),
+
+  // ---- when somebody has touched the lamp once too often
+  /** holds the metal arm out and lets it get on with it */
+  arm: (t) => ({
+    ...HANG, lid: 0.24, mood: 0.95, look: [0.5, -0.1], x: 0.006 * sin(t * 47), chest: [0.02, 0.1, 0.05], head: [0.04, 0.3, 0.06 + 0.008 * sin(t * 53)], mouth: 0.12,
+    bio: { p: [0.86, 1.1, 0.34 + 0.006 * sin(t * 61)], pole: [0.4, -1, 0.3] }, soft: { p: [0.2, 0.74, 0.56], pole: [-0.8, -0.8, 0.1] }, grip: 1, earL: [-0.25, 0, -0.1], earR: [-0.25, 0, 0.1],
+    legL: [-0.2, 0, 0.14], legR: [0.2, 0, -0.14],
+  }),
+  /** and points it straight out of the picture */
+  aim: (t) => ({
+    ...HANG, lid: 0.2, mood: 1, look: [0, 0.05], x: 0.004 * sin(t * 40), chest: [0.04, -0.16, 0], head: [0.02, 0.06, 0.12], mouth: 0.1,
+    bio: { p: [0.3, 0.96, 0.74], pole: [1, -0.5, -0.4] }, soft: { p: [0.05, 0.78, 0.62], pole: [-0.9, -0.7, 0] }, grip: 1, earL: [-0.4, 0, 0], earR: [-0.4, 0, 0],
+    legL: [-0.26, 0, 0.14], legR: [0.3, 0, -0.14],
+  }),
+  /** looks down his own barrel, which is how accidents happen */
+  jammed: (t) => ({
+    ...HANG, lid: 0.12, mood: 0.1, look: [0.8, -0.3], chest: [0.05, 0.1, 0], head: [0.12, 0.42 + 0.03 * sin(t * 3), 0.16],
+    bio: { p: [0.56, 1.02 + 0.03 * sin(t * 9), 0.6], pole: [1, -0.8, 0] }, soft: { p: [-0.4, 0.5, 0.32] }, grip: 1, earL: [0.1, 0, 0], earR: [-0.1, 0, 0.2],
+  }),
+  /** everything he wants to say, said to a pillow */
+  smother: (t) => ({
+    ...HANG, lid: 1, mood: 1, chest: [0.12 + 0.02 * sin(t * 29), 0, 0], head: [0.2 + 0.03 * sin(t * 37), 0.03 * sin(t * 23), 0.02 * sin(t * 31)], squash: 0.02 * sin(t * 27),
+    soft: { p: [-0.46, 1.14, 0.8], pole: [-1, -0.5, 0] }, bio: { p: [0.46, 1.14, 0.8], pole: [1, -0.5, 0] }, earL: [0.1, 0, -0.5 + 0.1 * sin(t * 33)], earR: [0.1, 0, 0.5 - 0.1 * sin(t * 35)], grip: 0.7,
+  }),
+  /** paw to the forehead, and then the slow part */
+  swoon: (t) => {
+    const s = sin(t * 2.4);
+    return {
+      ...HANG, lid: 0.86, mood: -1, mouth: 0.35, turn: [-0.05, 0, 0.09 * s], chest: [-0.12, 0, 0.06 * s], head: [-0.24, 0.1, 0.22 + 0.06 * s],
+      soft: { p: [-0.14, 1.66, 0.52], pole: [-1, -0.2, 0.1] }, bio: { p: [0.74, 0.74 + 0.06 * s, 0.3], pole: [1, -0.4, 0] }, grip: 0, earL: [0.2, 0, -0.5], earR: [0.2, 0, 0.5],
+    };
+  },
 };
 
 // ---------------------------------------------------------------- the player

@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import '@/fokus/teller.css';
 import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
-import { factFor, lineId, subjects } from '@/fokus/brain';
+import { factFor, lineId, LOW, subjects } from '@/fokus/brain';
 import type { Act } from '@/fokus/chat';
 import { oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
@@ -29,12 +29,14 @@ import { Chat } from './Chat';
 import { DentAtTheDoor } from './Dent';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
+import { useRage } from './Rage';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
 import { readSong } from './song';
 import { TaleSheet } from './TaleSheet';
 import { useFokus } from './useFokus';
 
+const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
 const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({ default: m.BlanketSheet })));
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
@@ -49,6 +51,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const [bubble, setBubble] = useState('');
   const [now, setNow] = useState(() => doing(todayLocal(), minutesOf(new Date())));
   const [awake, setAwake] = useState(false); // she woke him, or called him in
+  const [sent, setSent] = useState(0); // she showed him the door, at this moment
+  const [yard, setYard] = useState(false); // and went after him
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
   const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket'>(null);
@@ -68,7 +72,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const mounted = useRef(true);
   const rain = useRef(false);
 
-  const cur: Doing = awake && (now.asleep || now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
+  const cur: Doing = !awake && sent ? { spot: 'out', clip: 'idle', key: 'life.note' }
+    : awake && (now.asleep || now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
   const busy = (ms: number) => (busyUntil.current = Date.now() + ms);
 
   // ---- the room
@@ -135,7 +140,7 @@ export function FokusScreen({ first }: { first?: string }) {
     }, 30_000);
     return () => clearInterval(id);
   }, [dress]);
-  useEffect(() => room.current?.pause(!!tale || !!sheet), [tale, sheet]);
+  useEffect(() => room.current?.pause(!!tale || !!sheet || yard), [tale, sheet, yard]);
 
   // ---- hello
   const greeted = useRef(false);
@@ -217,8 +222,22 @@ export function FokusScreen({ first }: { first?: string }) {
     if (x) setBubble(x.text);
     haptic('soft');
   };
+  const rage = useRage({
+    room, say, busy, s,
+    tell: setBubble,
+    back: () => room.current?.go(cur.spot, cur.clip),
+    // not on a day when she is low: then she may touch whatever she likes
+    gentle: () => her && moment().moods.some((k) => LOW.includes(k)),
+  });
   const touch = (x: number, y: number) => {
-    if (cur.spot === 'out') return;
+    if (rage.raging.current) return;
+    if (cur.spot === 'out') {
+      const thing = room.current?.poke(x, y);
+      if (thing === 'door' || !room.current) return setYard(true);
+      const l = thing && say([['poke.away', 1]]);
+      if (l) { setBubble(l.text); haptic('soft'); }
+      return;
+    }
     if (cur.asleep) {
       setAwake(true);
       busy(180_000);
@@ -227,7 +246,16 @@ export function FokusScreen({ first }: { first?: string }) {
       return;
     }
     const part = room.current ? room.current.hit(x, y) : 'head';
-    if (!part) return;
+    if (!part) {
+      const thing = talking ? null : room.current?.poke(x, y);
+      if (thing !== 'door') return thing ? rage.touch(thing) : undefined;
+      // out, then
+      const l = say([['poke.door', 1]]);
+      if (l) setBubble(l.text);
+      haptic('soft');
+      setAwake(false);
+      return setSent(Date.now());
+    }
     if (part === 'metal') react('shake', 'life.metal');
     else react(Math.random() < 0.2 ? 'laugh' : 'pet', Math.random() < 0.12 ? 'life.tail' : 'life.pet');
   };
@@ -239,6 +267,7 @@ export function FokusScreen({ first }: { first?: string }) {
   };
   const feed = (food: FoodId) => {
     setSheet(null);
+    if (rage.raging.current) room.current?.calm();
     setAwake(true);
     busy(60_000);
     const meals = state.fed && todayLocal(new Date(state.fed.at)) === today ? (state.meals ?? 0) + 1 : 1;
@@ -306,6 +335,7 @@ export function FokusScreen({ first }: { first?: string }) {
         ) : (
           <canvas ref={canvas} role="img" aria-label={s.fokus.room} onClick={(e) => touch(e.clientX, e.clientY)} />
         )}
+        {rage.glass}
         {!ready && <span className="fk-wait small">{s.fokus.loading}</span>}
         {bubble && !talking && (
           <button type="button" className="fk-bubble" lang="en" dir="ltr" onClick={() => setBubble('')}>
@@ -316,10 +346,14 @@ export function FokusScreen({ first }: { first?: string }) {
 
       {cur.spot === 'out' && (
         <div className="row between">
-          <span className="sub">{fmt(s.fokus.out, { time: clock(now.back ?? 0) })}</span>
-          <button type="button" className="btn btn-small btn-ghost" onClick={callBack}>{s.fokus.call}</button>
+          <span className="sub">{now.back ? fmt(s.fokus.out, { time: clock(now.back) }) : s.fokus.outNow}</span>
+          <span className="row">
+            <button type="button" className="btn btn-small" onClick={() => setYard(true)}>{s.fokus.follow}</button>
+            <button type="button" className="btn btn-small btn-ghost" onClick={callBack}>{s.fokus.call}</button>
+          </span>
         </div>
       )}
+      {yard && <Suspense fallback={null}><Yard fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => setYard(false)} onCall={() => { setYard(false); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (

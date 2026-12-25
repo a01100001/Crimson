@@ -71,11 +71,15 @@ const hot = list('hot.txt');
 // facts: topic | tags | text | where it was checked
 const facts = list('facts.txt').map((l) => { const [topic, flags, text, source] = l.split(' | ').map((x) => x.trim()); if (!source?.startsWith('https://')) errs.push(`no source: ${l.slice(0, 60)}`); return { topic, ...(flags.includes('spoiler') ? { spoiler: true } : {}), text }; });
 
+// the garden: his words are checked with the rest, the beats by tests/yard.test.ts
+const yard = files('yard').join('\n').split('\n').filter((l) => !/^#/.test(l));
+const garden = yard.filter((l) => /^[>!] /.test(l)).map((l) => l.slice(2));
+
 // near-duplicates: two lines that share most of their words
 const STOP = new Set('a an the i you it is are was to of and in on for me my your that this at with be have has do not no so but if or as its'.split(' '));
 const words = (s) => new Set(s.toLowerCase().replace(/\{\w+\}/g, '').replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w)));
 const spoken = [...Object.entries(talk.lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...Object.values(talk.tree).flatMap((n) => Object.values(n).map((t) => ['after', t])), ...talk.yarns.flatMap((y) => [y.in, ...y.parts.flat(), y.why, y.after].map((t) => [`yarn ${y.id}`, t]))].filter(([, t]) => !t.startsWith('!'));
-const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...spoken, ...hot.map((t) => ['hot', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
+const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...spoken, ...hot.map((t) => ['hot', t]), ...garden.map((t) => ['yard', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
 for (let i = 0; i < all.length; i++)
   for (let j = i + 1; j < all.length; j++) {
     const [a, b] = [all[i], all[j]];
@@ -96,4 +100,5 @@ writeFileSync(`${out}talk.json`, JSON.stringify(talk));
 writeFileSync(`${out}hot.json`, JSON.stringify(hot));
 writeFileSync(`${out}facts.json`, JSON.stringify(facts));
 writeFileSync(`${out}tales.json`, JSON.stringify({ src: files('tales').join('\n').split('\n').filter((l) => !/^#/.test(l)).join('\n') }));
-console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts, ${spoken.length} for the chat in ${talk.topics.length} subjects and ${talk.yarns.length} short stories`);
+writeFileSync(`${out}yard.json`, JSON.stringify({ src: yard.join('\n') }));
+console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts, ${spoken.length} for the chat in ${talk.topics.length} subjects and ${talk.yarns.length} short stories, ${yard.filter((l) => l.startsWith('== ')).length} things to do in the garden`);

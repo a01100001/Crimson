@@ -1,0 +1,320 @@
+# What Foküs does in his back garden when he thinks nobody is looking.
+# How to write one: see the top of src/fokus/yard/script.ts
+
+== the-hunt | The Great Hunt | hunt
+cam 280,222
+start 226,240 r
+1.6 | rabbit=rabbit 316,240 | hold leaves@head:0:-3 | fox sneak
+> Nobody breathe. I'm invisible.
+2.6 | fox sneak 268,242 | sfx rustle
+1.0 | rabbit stare l | emote ... | fox freeze
+1.0 | rabbit idle r | fox wiggle
+1.1 | fox wiggle | sfx tense
+0.62 | fox leap 314,242 ^30 | sfx whoosh | rabbit hop 282,262 ^14 l
+0.3 | fox plant | fx dirt 318,238 | shake 3 | sfx thud
+1.9 | fox plant | rabbit stare r | fx dirt 318,238
+1.7 | fox chewed | hold leaves@head:0:-3 carrot@mouth:0:2 | emote ... | rabbit stare
+> ...Got it.
+1.0 | fox look
+1.3 | rabbit hop 300,250 ^10 r
+0.8 | rabbit carrot r | hold leaves@head:0:-3 | sfx pop
+1.7 | rabbit carrot 358,268 ^8 r | fox look
+3.2 | rabbit - | fox stare | zoom 2 | cam 314,222
+> I let it go. Professional courtesy.
+0.6 | zoom 1
+~
+2.6 | fox proud
+2.4 | fox stand
+2.2 | fox shrug
+! You didn't see the bit with the carrot.
+! Hunting's mostly lying down with your face in the soil. Ask anyone.
+! Shh. You'll scare the... no, it's gone. It's been gone for ages.
+
+== the-hammock | Automatic Watering | lazy
+cam 284,140
+start 284,118 r
+1.6 | can=can 254,104 | plant=potplant 246,152 0 | hold - | fox lie | emote zz
+2.2 | fox lie
+> I've invented automatic watering. String. Toe. Can.
+0.6 | fox tug | sfx creak
+1.5 | can tip | fox lie | sfx pour
+0.9 | can idle | plant 1 | fx leaves 246,130 | sfx pop
+2.2 | fox lie | emote zz
+> See? Farming. And I'm not even awake.
+0.6 | fox tug
+1.5 | can tip | fox lie | sfx pour
+0.9 | can idle | plant 2 | fx leaves 246,116 | sfx pop
+2.4 | fox lie | emote zz
+0.5 | fox tug | sfx creak
+0.4 | fox tug | can over 304,82 ^16
+0.5 | fx splash 306,102 | sfx splash | fox soaked | shake 2
+1.8 | fox soaked | emote ...
+1.4 | can idle 254,104 ^10 | fox lie
+3.0 | fox lie | zoom 2 | cam 290,112
+> It's raining. Good. That's one less thing to do.
+0.6 | zoom 1
+~
+3.0 | fox lie | emote zz
+2.4 | fox lie
+0.6 | fox tug | sfx creak
+1.4 | can tip | fox lie | sfx pour
+0.6 | can idle
+! I'm working. This is what work looks like from the outside.
+! If you need me, I'm horizontal.
+! Swing me. Go on. Once. Nobody has to know.
+
+== the-tail | Trying On Tails | shame
+cam 196,150
+start 196,158 l
+1.4 | mirror=mirror 196,142 | fox behind
+2.0 | fox behind
+> Right. Nobody's here. Let's see what we've got.
+1.2 | hold leek@back:0:-1 | sfx pop | fox behind
+2.0 | fox swish | hold leek@back:0:-1
+> Too fresh.
+0.9 | hold - | fox behind
+1.0 | hold socktail@back:0:-1 | sfx pop
+2.0 | fox swish | hold socktail@back:0:-1
+> Too Christmas.
+0.9 | hold - | fox behind
+1.0 | hold mop@back:0:-1 | sfx pop | fox behind
+2.6 | fox swish | hold mop@back:0:-1 | fx notes 196,108
+> Oh. Oh, HELLO.
+2.2 | fox twirl | hold mop@back:0:-1 | fx hearts 196,108 | sfx tada
+1.0 | hen=hen 262,164 walk l | fox twirl
+2.2 | hen 232,164 walk l | fox strut 176,162 l
+1.0 | hen stare l | fox strut 160,162 l
+1.4 | fox caught r | hold - | mop=mop 172,164 | sfx thud | hen stare
+2.8 | fox shy r
+> That's a mop. I was mopping.
+1.8 | hen stare | emote ...
+3.2 | fox stare | zoom 2 | cam 166,142
+> The lawn.
+0.6 | zoom 1
+~
+2.4 | fox shy
+2.6 | fox look
+2.0 | hen peck
+! Forget the last two minutes. That's an order.
+! My real one had volume. You wouldn't understand.
+! It's not a costume. It's a fitting.
+
+== the-office | The Office | shame
+cam 80,322
+start 74,331 r
+1.6 | hold paper@b:-13:3 | fox paper | fly=flies 98,300
+2.4 | fox paper | fly 60,300
+2.0 | fox strain | hold paper@b:-13:3 | fly 92,296
+2.0 | fox paper | hen=hen 140,356 walk l | fly 62,304
+> Says here the king's been overthrown. Good. Nobody liked his hat.
+2.0 | hen 112,352 walk l | fox paper
+1.4 | hen stare l | fox paper | emote ...
+1.2 | hold - | fox peer
+2.6 | fox peer | hen stare
+> OCCUPIED.
+2.0 | hen stare | emote ...
+1.2 | hold paper@b:-13:3 | fox paper
+2.0 | fox strain | shake 1
+1.6 | hold chain@b:0:-10 | fox pull | sfx creak
+2.0 | fox pull | hold chain@b:0:-10 | sfx flush | fx swirl 74,322 | shake 2 | hen 134,356 walk r
+2.8 | hold - | fox proud | zoom 2 | cam 78,312
+> It isn't plumbed in. I just like the noise.
+0.6 | zoom 1
+~
+3.0 | hold paper@b:-13:3 | fox paper
+2.4 | fox paper | hen peck
+2.0 | fox strain
+! Do you MIND.
+! There's a queue. It's you. You're the queue. Go away.
+! Pass me that leaf. No. The big one. Don't ask.
+
+== the-duel | Him Again | hunt
+cam 142,232
+start 172,232 l
+1.2 | hold pot@head:0:2 sword@b | fox enguard l | sfx tense
+2.2 | fox enguard
+> You looked at my cabbages. I saw you.
+1.2 | fox salute | hold pot@head:0:2 sword@b
+0.9 | fox charge 142,232 | hold pot@head:0:2 sword@b | sfx whoosh
+1.7 | fox slash | fx straw 120,206 | sfx clash | SCARE hit
+0.8 | fox slash | fx straw 118,200 | sfx clash
+0.5 | SCARE spin | sfx whoosh | fox enguard
+0.9 | SCARE spin | fox spin 214,258 ^46 r | hold - | sfx bonk | shake 4 | fx stars 146,200
+0.4 | SCARE lean | fx dirt 214,256 | sfx thud | fox flat | shake 3
+2.0 | fox flat | fx stars 236,244 | emote ...
+0.7 | hat=hat 150,196 ^20 | SCARE bald
+0.7 | hat 236,246 ^12 | sfx pop
+1.4 | fox flat
+> ...Lucky.
+1.4 | hat - | hold hat@head:0:1 | fox stand
+3.2 | fox stare | zoom 2 | cam 214,238
+> He's stuffed with straw and he STILL fights dirty.
+0.6 | zoom 1
+1.4 | fox enguard l | hold hat@head:0:1
+2.4 | fox shout l
+> Same time tomorrow, you coward!
+~
+2.6 | fox enguard l
+2.6 | fox cross l
+2.4 | fox stand l
+! Stay back. He's got a longer reach than me and no feelings.
+! I'm not losing. I'm learning how he thinks.
+! Don't cheer for him. I heard that.
+
+== the-ball | The Ball | shame
+cam 128,302
+start 122,312 r
+1.6 | hold broom@b:2:2:0.35 | fox waltz | sfx waltz | fx notes 122,268
+2.8 | fox waltz 146,300 | fx notes 140,262
+> You dance beautifully. Do you come here often?
+2.8 | fox waltz 116,296 | fx notes 118,256 | sfx waltz
+2.4 | fox waltz 128,314 | fx hearts 128,268
+> No, no. YOU'RE thin.
+2.2 | fox waltz | sfx waltz | fx notes 128,270 | hen=hen 196,316 walk l
+1.6 | hold broom@s:4:-2:1.25 | fox dip | hen 172,316 walk l | fx hearts 142,280
+1.8 | fox dip | hen stare l
+> Marry me.
+1.0 | fox dipwide | emote ! | sfx tense
+1.6 | fox dipwide | hen stare
+0.7 | hold - | broom=broom 146,316 | sfx clatter | fox caught
+2.6 | fox shy
+> We're just sweeping.
+3.0 | fox stare | zoom 2 | cam 128,294
+> It's complicated. She's from a long line of brooms.
+0.6 | zoom 1
+~
+2.6 | fox blush
+2.8 | fox look
+2.4 | hen peck
+! How long have you been standing there. Be honest. No, don't.
+! She's a better dancer than most men. Stiffer, but honest.
+! One word of this and I tell him what you hum in the shower.
+
+== the-catch | The Catch of the Day | hunt
+cam 244,318
+start 218,340 r
+1.6 | hold rod@b:2:0 | fox fish | bob=bob 262,330
+2.6 | fox fish
+> Patience. That's what fishing is. That, and lying.
+1.2 | bob - | fx drops 262,330 | sfx plop | emote !
+0.8 | fox yank | sfx whoosh | boot=boot 262,330
+0.7 | boot 228,318 ^44 | fox yank | fx splash 262,328 | sfx splash
+1.8 | boot - | hold boot@b | fox hold
+> A boot.
+1.6 | hold rod@b:2:0 | fox fish
+1.0 | fox fish | fx drops 262,330 | sfx plop | emote !
+0.8 | fox yank | sfx whoosh | boot=boot 262,330
+0.7 | boot 228,318 ^44 | fx splash 262,328 | sfx splash
+1.0 | boot - | hold boot@b | fox hold
+2.4 | hold boot@feet | fox boots | sfx tada
+> Two! That's not bad luck. That's an OUTFIT.
+1.8 | fox boots | fx drops 256,330 | sfx plop
+1.4 | man=legfish 254,338 idle l | sfx rise | fx splash 254,332 | fox boots
+1.8 | man look l | fox look | emote ...
+1.8 | man ask l | fox look
+1.6 | hold - | fox give
+1.4 | man boots l | fox sulk | sfx pop
+1.6 | man boots 300,330 r | fox sulk
+3.0 | man - | fx splash 300,328 | sfx splash | fox stare | zoom 2 | cam 220,318
+> Turns out they were somebody's.
+0.6 | zoom 1
+~
+2.8 | hold rod@b:2:0 | fox fish | bob=bob 262,330
+2.6 | fox fish
+1.4 | fox look
+! Shh. They can hear you. They've got tiny lawyers.
+! I caught something THIS big once. It let me go.
+! It's not sulking if you're holding a rod.
+
+== the-bees | A Loan of Honey | crime
+cam 306,206
+start 296,204 r
+1.6 | bees=bees 334,168 one | fox tiptoe 308,204
+> In. Out. They won't even notice.
+1.6 | fox reach | sfx tense
+1.4 | hold honey@b:2:0 | fox lick | sfx pop | bees few
+2.0 | fox lick | fx hearts 308,162
+> Oh, that's criminal.
+1.2 | bees swarm 330,164 | sfx buzz | fox look | emote !
+0.9 | hold - | fox caught | bees 326,170 swarm
+1.3 | fox panic 240,214 l | bees 262,186 swarm | sfx buzz | cam 262,240
+1.1 | fox panic 296,250 r | bees 280,216 swarm | sfx buzz | cam 262,268
+1.0 | fox panic 246,284 l | bees 262,250 swarm | cam 262,296
+0.6 | fox dive 262,322 ^26 r | sfx whoosh | bees 256,268 swarm
+1.0 | sink 40 | fx splash 262,322 | sfx splash | shake 3 | bees 262,284 swarm | hold lily@head:0:-1 | fox float 262,328
+2.2 | sink 19 | fox float | bees 262,280 few
+> There's nobody here. Only pond.
+2.4 | fox float | bees 262,276 few
+1.6 | bees 262,270 one | fox float | emote ...
+3.2 | fox float | zoom 2 | cam 262,306 | bees 262,276 one
+> They'll get bored. I've got nowhere to be. I live here now.
+0.6 | zoom 1
+~
+3.0 | fox float | bees 272,276 one | sink 19
+2.8 | fox float | bees 252,278 one
+2.0 | fox float | fx drops 262,322
+! Keep walking. You're giving away my position.
+! It was a loan. I left a note. It said "ha ha".
+! The water's lovely. That's a lie. Something's touching my foot.
+
+== the-bedtime | Gerald | soft
+cam 164,176
+start 146,182 r
+1.4 | g=gerald 176,184 sleep | hold book@b:3:-2 | fox read
+2.6 | fox read
+> ...and the brave little pumpkin was never, ever made into soup.
+1.6 | fox read | g awake
+2.2 | fox read | g awake
+> No. No more stories. Eyes shut, Gerald.
+2.6 | hold - | fox rock | g rock | sfx lullaby
+2.4 | fox rock | g rock
+1.4 | g sleep | fox stand
+2.8 | fox tiptoe 112,182 l
+0.5 | fox freeze | sfx snap | emote !
+1.5 | fox freeze
+1.4 | g awake | emote ... | sfx squeak
+1.6 | fox go 146,182 r
+3.4 | fox stare | g stare | zoom 2 | cam 160,166
+> He doesn't sleep if I leave. He gets it from his mother.
+0.6 | zoom 1
+~
+2.8 | hold book@b:3:-2 | fox read | g sleep
+2.6 | fox read
+2.4 | hold - | fox rock | g rock | sfx lullaby
+! Lower your voice. It took me an HOUR to get him down.
+! He's not a vegetable. He's a late bloomer.
+! Nobody's eating Gerald. I've told the soup and now I'm telling you.
+
+== the-funeral | A Private Funeral | crime
+cam 92,298
+start 52,306 r
+1.4 | sack=sack 28,308 | fox dig | fx dirt 72,304 | sfx dig
+1.2 | fox dig | hole=hole 72,308 | fx dirt 76,304 | sfx dig
+> Nothing to see here. Gardening.
+1.2 | fox dig | fx dirt 76,304 | sfx dig
+1.8 | hold sockear@b | fox hold | sack -
+> The left ones talk. That's why they have to go.
+1.8 | hold - | fox stuff | sfx pop
+1.6 | hole - | m=mound 74,308 | fox pat | sfx pat
+1.0 | m flower | fox stand | sfx pop
+1.4 | fox proud
+0.5 | a=sock 98,322 red-up | sfx pop | fox look
+0.5 | fox leap 98,324 ^22 | sfx whoosh
+0.4 | a red-in | fox stomp | sfx thud | shake 2
+0.5 | b=sock 50,322 teal-up | sfx pop | emote !
+0.5 | fox leap 50,324 ^26 l | sfx whoosh
+0.4 | b teal-in | fox stomp | sfx thud | shake 2
+0.5 | a red-up | c=sock 122,330 lila-up | sfx pop | fox caught
+0.6 | b teal-up | d=sock 146,316 gold-up | sfx pop
+1.4 | fox cross
+2.0 | c - | fox bounced 122,332 ^24 | sfx thud | hold sockear@head:7:4
+3.2 | fox stare | zoom 2 | cam 116,312
+> Missing socks? No. What's a sock?
+0.6 | zoom 1
+~
+2.4 | fox bounced | a red-in | b teal-up
+1.6 | a red-up | b teal-in | d gold-in | fox look
+2.2 | d gold-up | fox bounced
+! You're standing on evidence. Move left. More. Perfect.
+! I didn't steal them. I gave them a better life. Then this.
+! There's one on my head, isn't there. Don't tell me. I'll know.

@@ -1,0 +1,216 @@
+# When she touches his things. Grumpy, never nasty: he is cross about the lamp, not about her.
+## poke.any
+What are you touching?
+Ugh. What are you even looking for in there?
+Oi. Paws. Off.
+That was exactly where I wanted it. WAS.
+Do I come round to yours and lick the remote?
+I can hear you touching things. I've got ears like satellite dishes.
+Everything in here has a place. That place is "don't".
+Are you shopping, or just fingering the stock?
+Put it back. No, left. No, MY left.
+I leave you alone for one second.
+You've got the hands of a burglar and the subtlety of a goose.
+That's dusty for a reason. The dust's holding it together.
+Looking for something? Is it manners?
+Careful. That's older than your phone and it still works.
+Every time you poke something, a small part of my evening dies.
+Yes, it moves. Well done. Leave it.
+You break it, you marry it.
+I've just tidied. That WAS tidied. Stop laughing.
+If you need a hobby, I've got wool.
+Go on, touch the other one as well. Make it a set.
+No refunds, no exchanges, no bloody touching.
+I had that perfectly crooked.
+## poke.lamp
+That's a lamp. It's on. It was managing without you.
+Off, on, off, on. What are you, a moth?
+It flickers when it's nervous. You're making it nervous.
+One more tap and we're all sitting in the dark, thinking about what you did.
+That lamp and I have an understanding. You're not in it.
+## poke.bed
+Shoes. I can't see your feet but I KNOW.
+That's my bed. There's a dent in it shaped like me. You're ruining the dent.
+Don't fluff it. I like it depressed. It matches.
+Under the blanket there's another blanket. Don't dig. People have got lost.
+If you're looking for crumbs, they're load-bearing.
+## poke.yarn
+You've lost my place. I was on row nine hundred.
+It's a tangle NOW. Before you it was a plan.
+Drop one stitch and this whole house unravels. I'm not joking. I knitted the wall.
+That ball's called Susan. Apologise to Susan.
+Hands off the wool. It's not a toy, it's a cry for help.
+## poke.shield
+That's real steel. The other one's wood. Guess which one I bought myself.
+It's hung there to look brave so that I don't have to.
+Swords aren't for touching. They're for owning and mentioning.
+There's a dent in it from a goose. We don't talk about the goose.
+If that falls on my head, you're explaining it to the hospital.
+## poke.jars
+Spices. Alphabetical. By how much they hurt.
+One of those jars says TAIL. It's empty. Thanks for bringing it up.
+Don't shake them. The red one remembers.
+I'm saving that jar. For what? None of your business. A tail.
+Lids ON. We've all read what happened to Pandora.
+## poke.pot
+Hot. HOT. I mean the soup, but thank you.
+Get your finger out of there. That's stock. It's got more history than France.
+It's been simmering since spring. If you stir it, it wakes up.
+It isn't burnt. It's got confidence.
+Nobody asks what's in the pot. That's the deal with the pot.
+## poke.stand
+Don't wobble him. It took me an hour to stack him.
+That armour's three sizes too big and it's STILL better company at six in the morning.
+Those plates are in the right order. I think. Actually, don't look at the order.
+Something lives in the left leg. Knock first.
+You've left a fingerprint. On STEEL. Do you know how long I breathe on that?
+## poke.scorpion
+Don't tap the glass. He owes me rent and he's looking for a reason.
+That's the lodger. He's venomous and he's a very light sleeper. We've that in common.
+Congratulations, you've met my worst decision. After the arm.
+He's not a pet. He's a flatmate with a needle on his arse.
+Now he's awake. Now he wants to talk about his mother.
+## poke.bench
+Those are precision instruments. And a spoon.
+That screw was holding my elbow together. Where did it go. WHERE DID IT GO.
+Every tool on this bench has a purpose. Yours is over there. By the exit.
+Wrench. Not a back scratcher. Put it down. ...Bit lower. No. PUT IT DOWN.
+You wouldn't rummage in a surgeon's drawer. I'm the surgeon. And the patient. And the drawer.
+## poke.bowl
+It's empty. So thank you for making us BOTH look at it.
+That's a bowl. It goes with food. You've brought a finger.
+Don't move it. I know exactly how many steps it is in the dark.
+If you're not filling it, you're fondling it.
+## poke.sill
+Those are trophies. People nearly died for those. Mainly from boredom, but still.
+In order of glory, left to right. You've just promoted a dumpling.
+Put the souvenirs down. Every one of those has a story and none of them has a receipt.
+I dust those myself. Once. I dusted those once.
+## poke.poster
+Yes, it's still missing. No, touching the poster doesn't help.
+If you've seen it, say so. If you haven't, stop stroking its picture.
+There's a reward. The reward is I stop talking about it.
+Don't straighten it. My life's at that angle.
+## poke.rug
+That's a rug. You've discovered floor.
+Don't lift the corner. DON'T. There's admin under there.
+I vacuumed that. With my mouth. By accident.
+It really ties the room together, so naturally you're pulling at it.
+## poke.door
+Out? Now? Fine. FINE. I was going anyway.
+Oh, I'm being shown the door. In my own house. Lovely.
+You want me out? I'll go out. I'll go out so hard.
+All right, I'm going. Don't follow me. I mean it. ...You're going to follow me.
+Fresh air. Wonderful. My oldest enemy.
+## poke.cross
+I'm going to count to three. One. Two. You're still touching it.
+Right. You're doing this on purpose.
+Do you want me to come out there? Because I'll come out there. Slowly, with a limp.
+My ear's twitching. You know what happens after the ear.
+That's the third thing. I've been counting. I've got nothing else on.
+Put. It. Down. For fuck's sake, it's a spoon, what did it do to you?
+I'm not angry. I'm just going to stand here and vibrate.
+Oh, we're doing ALL of them, are we?
+I used to have patience. It was in that jar. You touched the jar.
+Last warning. It's always the last warning. This one's laster.
+There's a vein in my forehead and I don't even HAVE veins. I'm stuffed.
+You're one lamp away from a scene.
+## poke.calm
+Right. I've had my moment. Where were we?
+I'm fine. That was therapeutic. Don't touch anything.
+I may have overreacted. The lamp started it.
+We're good. I love you. Keep your hands where I can see them.
+Sorry about that. I'm a small animal with big furniture.
+It's out of my system now. Give it an hour.
+All forgiven. It's written down, but it's forgiven.
+Phew. Tea? You touch nothing, I'll touch the kettle.
+## poke.soft
+You can touch that. Today you can touch whatever you like.
+Go on, hold it a while. It's a good one for holding.
+I'd normally shout. Not today. Come here instead.
+That one's yours for the evening. I'll want it back. No rush.
+Poke whatever you need to. I'll put it all back later.
+## poke.away
+I can HEAR that! From the GARDEN!
+Whoever's touching my things: I know your name and where you keep the biscuits!
+Is that my lamp? It'd better not be my lamp!
+I've been gone five minutes and she's redecorating!
+## rage.cannon
+I said DON'T TOUCH IT. Now look. Now you've met the OTHER arm.
+Right. That's it. Forty-one moving parts, and you've just woken up every single one.
+You wouldn't listen to the fox. So now you can talk to the ARTILLERY.
+## rage.cannon.flag
+...It's a peaceful weapon. I'm very disappointed in it.
+That's all it does. I paid extra for the lights.
+## rage.cannon.sock
+Direct hit. That's one of the left ones. It's been in there since March.
+You've been socked. Think about what you did.
+## rage.cannon.jam
+...That was the warning shot.
+Nobody saw that. You saw nothing. I've got soot in my ears.
+## rage.glass
+Come here. Closer. I want you to read this.
+Since listening's not your thing, let's try it in writing.
+## rage.shutter
+That's it. We're CLOSED.
+Shop's shut. Come back when you've grown some manners. Try Thursday.
+## rage.lights
+Fine. If you can't see it, you can't touch it.
+There. Nobody's home. This is the wall speaking.
+## rage.armour
+You want to touch things? Then you go through ME.
+Fetching the big trousers. You've brought this on yourself.
+## rage.armour.visor
+...The visor's down. I can't see. Are you still there? HALT.
+Nobody move. Mainly me. I'm facing the wall, aren't I?
+## rage.sulk
+I'm not talking to you. This is me, not talking to you. Notice how quiet it is.
+I've turned round. That's how serious this is. You're getting the bad side.
+## rage.tape
+Crime scene. Nobody touches anything until the detective gets here. I'm the detective.
+You see tape, you stop. That's the whole system. That's civilisation.
+## rage.bill
+You've been touching things for a while, so I've totted it up.
+Browsing isn't free. Here. Itemised.
+## rage.pillow
+Excuse me one moment. I need to go and be calm into something.
+Hold on. I'm just going to say this to the pillow, because the pillow can take it.
+## rage.pillow.after
+Better.
+Lovely. The pillow says hello.
+## rage.touchback
+Oh, you like touching things? Let ME have a go. What's this? And this? What does THIS do?
+Let's see how YOU like it. Ooh, a button. Ooh, another button.
+## rage.faint
+That's it. You've killed me. Over a lamp. Tell my story. Make me taller.
+Oh, the shock. Everything's going dark. Is it dark? I want it on record that it's dark.
+## rage.faint.up
+You didn't even gasp. I gave you SHAKESPEARE.
+Nothing? No scream? I threw my whole body at that.
+## yard.hen
+She's not staff. She just turned up. Now she's got opinions about my schedule.
+Leave the hen. She's seen things. Mostly me.
+Don't make eye contact. She takes it as a contract.
+## yard.scarecrow
+Don't encourage him.
+He moved. You saw that. Tell me you SAW that.
+You two seem close. Interesting. I'll remember it.
+## yard.veg
+Don't squeeze the produce. It's shy.
+That cabbage has a name and you haven't earned it.
+Leave them be. They think they're in charge, and it keeps them quiet.
+## yard.pond
+Something in there owes me a boot.
+Don't put your hand in. It's not deep, it's just rude.
+It's a pond. I call it a lake when I'm writing home.
+## yard.house
+Nobody's in. I'm out here. That's how doors work.
+Mind the roof. I built it to match my head and I got it right first time.
+## yard.tree
+Great. Now it's bald on one side. We match.
+That tree was minding its own business. Unlike some.
+You shake it, you rake it.
+## yard.things
+That's garden equipment. You're not insured.
+Put it down. It's holding up something else, emotionally.
+Every bit of this farm is exactly where I dropped it.

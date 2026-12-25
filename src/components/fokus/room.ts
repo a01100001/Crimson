@@ -1,6 +1,9 @@
 'use client';
 import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId, Spot } from '@/fokus/stage/den';
+import type { Thing } from '@/fokus/stage/poke';
+import type { Cue } from '@/fokus/stage/rage';
+import type { RageId } from '@/fokus/temper';
 import type { ThemeId } from '@/lib/types';
 
 // The 3D side of his home, kept away from React: one object that owns the
@@ -24,6 +27,11 @@ export interface Room {
   wool(colors: string[]): void;
   hit(x: number, y: number): 'head' | 'metal' | 'body' | null;
   spot(): Spot;
+  /** one of his things, if she touched one; it wobbles */
+  poke(x: number, y: number): Thing | null;
+  /** he has had enough; the page draws whatever lands on the glass */
+  rage(id: RageId, variant: number, cue: (c: Cue) => void): void;
+  calm(): void;
   pause(on: boolean): void;
   dispose(): void;
 }
@@ -38,6 +46,11 @@ export function webgl(): boolean {
 
 export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: string, reduced: boolean): Promise<Room> {
   const [{ Stage }, { Den }, THREE, buf] = await Promise.all([import('@/fokus/stage/stage'), import('@/fokus/stage/den'), import('three'), loadModel()]);
+  const { thingAt, Wobble } = await import('@/fokus/stage/poke');
+  const wobble = new Wobble();
+  let tell: (c: Cue) => void = () => undefined;
+  let rages: InstanceType<typeof import('@/fokus/stage/rage')['Rages']> | undefined;
+  let gone = false;
   const st = new Stage({ canvas, model: buf, background: bg, reduced, shadows: true });
   let den = new Den(st, theme);
   let worn: ThemeId = theme;
@@ -49,7 +62,9 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   };
   st.onFrame = (dt) => {
     den.update(dt);
+    if (!reduced) wobble.update(dt);
     den.frame();
+    rages?.frame(dt);
   };
   st.start();
   const redraw = () => {
@@ -80,6 +95,8 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       if (id !== worn) {
         const spot = den.spot;
         const clip = st.anim.clip;
+        rages?.stop();
+        wobble.stop();
         st.scene.remove(den.group);
         den.dispose();
         den = new Den(st, id);
@@ -101,11 +118,29 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     },
     hit: (x, y) => (den.spot === 'out' ? null : st.hit(x, y)),
     spot: () => den.spot,
+    poke(x, y) {
+      const r = canvas.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), st.camera);
+      const n = thingAt(ray.ray);
+      if (n && !reduced) wobble.start(den.group, n);
+      return n;
+    },
+    rage(id, variant, cue) {
+      tell = cue;
+      void import('@/fokus/stage/rage').then(({ Rages }) => {
+        if (gone) return;
+        (rages ??= new Rages(st, () => den, reduced, (c) => tell(c))).start(id, variant);
+      }).catch(() => cue('end'));
+    },
+    calm: () => rages?.stop(),
     pause(on) {
       if (on) st.stop();
       else st.start();
     },
     dispose() {
+      gone = true;
+      rages?.dispose();
       den.dispose();
       st.dispose();
     },
