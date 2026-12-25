@@ -58,6 +58,8 @@ const DEFAULT_CFG = {
   storyUntil: 0,
   // line: the story that opens when she taps it
   stories: {},
+  // { from, to, line, show }: a note of his with its own words, for the hours in which it is due
+  special: [],
 };
 const oneOf = (a) => (Array.isArray(a) && a.length ? String(a[Math.floor(Math.random() * a.length)]).slice(0, 180) : '');
 
@@ -99,8 +101,13 @@ self.addEventListener('push', (event) => {
         }
       }
       if (k === 'fokus') {
-        const line = oneOf(cfg.storyUntil > Date.now() ? cfg.storyLines : cfg.helloLines);
-        if (line) {
+        const own = (Array.isArray(cfg.special) ? cfg.special : []).find((x) => x && x.line && x.from <= Date.now() && Date.now() < x.to);
+        const line = own ? String(own.line).slice(0, 180) : oneOf(cfg.storyUntil > Date.now() ? cfg.storyLines : cfg.helloLines);
+        if (own && /^[a-z]+$/.test(own.show)) {
+          title = 'Foküs';
+          text = line;
+          story = `&show=${own.show}`;
+        } else if (line) {
           title = 'Foküs';
           text = line;
           const id = (cfg.stories || {})[line];
@@ -115,6 +122,11 @@ self.addEventListener('push', (event) => {
         renotify: true,
         data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },
       };
+      if (story === '&show=alarm') {
+        // His face, his name and no sound: at a glance it is never her pill, and never a call for help.
+        opts.icon = '/fokus/faces/brag.webp';
+        opts.silent = true;
+      }
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];
         opts.requireInteraction = true;

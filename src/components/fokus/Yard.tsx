@@ -21,6 +21,8 @@ interface Props {
   say: (keys: [string, number][]) => { text: string } | null;
   onClose: () => void;
   onCall?: () => void;
+  /** the evening that it called her: he has something to say about that first */
+  hello?: string;
   /** for the preview: this one, in this light */
   only?: string;
   scene?: Partial<Scene>;
@@ -31,7 +33,7 @@ const SEEN = 360;
 const KEY = 'fk-yard-near';
 const readNear = () => { try { const n = Number(localStorage.getItem(KEY)); return n >= 0.4 && n <= 4 ? n : 1; } catch { return 1; } };
 
-export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
+export function Yard({ say, onClose, onCall, only, scene, hello, ...at }: Props) {
   const { s } = useApp();
   // as it was when she came out: the page behind may change its mind, the scene must not start again
   const [{ fresh, rain }] = useState(at);
@@ -62,6 +64,12 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
     hush.current = setTimeout(() => setText(null), 2600 + t.length * 62);
   }, []);
   const look = JSON.stringify(scene ?? {});
+  const hold = useRef(0); // nobody talks over that
+  useEffect(() => {
+    if (!hello) return;
+    const id = setTimeout(() => { hold.current = Date.now() + 2600 + hello.length * 62; tell(hello); }, 1500);
+    return () => clearTimeout(id);
+  }, [hello, tell]);
 
   useEffect(() => {
     const el = canvas.current, root = box.current;
@@ -96,7 +104,7 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
       if (old) { old.resize(w, h); paint(); return; }
       const y = make(w, h);
       yard.current = y;
-      y.onSay = tell;
+      y.onSay = (l, who) => { if (Date.now() > hold.current) tell(l, who); };
       y.start(pick(), fresh);
       if (!fresh && !reduced) y.cam = [86, 150];
       paint();

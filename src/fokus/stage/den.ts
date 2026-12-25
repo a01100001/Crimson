@@ -5,6 +5,8 @@ import { makeProp } from './world';
 import { RBOX, many, patch } from './paint';
 import type { Clip } from './anim';
 import { PAPERS, type PaperId } from './papers';
+import { SHADES, drawShades } from './shades';
+import { THINGS, type Thing } from './poke';
 
 // His home: one warm little room under the stairs of the app. Everything is
 // simple shapes in code, coloured to match the theme she picked.
@@ -27,6 +29,15 @@ const PALETTE: Record<ThemeId, { wall: string; wall2: string; floor: string; rug
   ada: { wall: '#a9bfa8', wall2: '#8ea78f', floor: '#b98d62', rug: '#b05a3f', rug2: '#f0e2c4', wood: '#8a5f3c', bed: '#3f6b55', pillow: '#f5f2ea', accent: '#c9a24e' },
   seker: { wall: '#ffc9b5', wall2: '#ffb29c', floor: '#d99a6c', rug: '#8fd5c8', rug2: '#fff1c9', wood: '#b0724a', bed: '#ff8f80', pillow: '#fff8f1', accent: '#ffc94d' },
 };
+
+/** the evening that the garden calls: one light on, and it isn't in here */
+const DARK: Look = { key: '#8ea2e0', keyPower: 0.13, sky: '#4c5590', ground: '#2f2740', rim: '#ffc988', rimPower: 0.42, env: 0.07 };
+const blend = (a: Look, b: Look, k: number): Look => {
+  const c = (x: THREE.ColorRepresentation, y: THREE.ColorRepresentation) => new THREE.Color(x).lerp(new THREE.Color(y), k), n = (x: number, y: number) => x + (y - x) * k;
+  return { key: c(a.key, b.key), keyPower: n(a.keyPower, b.keyPower), sky: c(a.sky, b.sky), ground: c(a.ground, b.ground), rim: c(a.rim, b.rim), rimPower: n(a.rimPower, b.rimPower), env: n(a.env, b.env) };
+};
+/** how long somebody takes to cross the window */
+const PASS = 5.2;
 
 /** as many stripes as fit between the foot of the bed and the pillow */
 export const WOOL_MAX = 14;
@@ -58,6 +69,16 @@ export class Den {
   private stand!: THREE.Object3D;
   private trophies = new THREE.Group();
   private blanket = new THREE.Group();
+  private hole!: THREE.Mesh;
+  private beam = new THREE.Group();
+  private dust: THREE.Mesh[] = [];
+  private shades?: THREE.Texture;
+  private shadeG!: THREE.Mesh;
+  private calling = false;
+  private dark = 0;
+  private light: { look: Look; lamp: number; sky: THREE.Color; orb: boolean; stars: boolean } = { look: DAY, lamp: 0, sky: new THREE.Color('#9fd6f0'), orb: true, stars: false };
+  private halo!: THREE.Mesh;
+  private lit: Thing[] = [];
 
   constructor(private stage: Stage, theme: ThemeId) {
     this.build(theme);
@@ -136,6 +157,19 @@ export class Den {
     }
     this.rainG.visible = false;
     win.add(this.rainG);
+    // whoever is out there
+    const cv = this.canvas(256 * SHADES, 256);
+    if (cv) {
+      drawShades(cv);
+      this.shades = new THREE.CanvasTexture(cv.canvas);
+      this.shades.wrapS = THREE.RepeatWrapping;
+      this.shades.repeat.x = 1 / SHADES;
+      this.trash.push(this.shades);
+    }
+    const shade = new THREE.MeshBasicMaterial({ map: this.shades ?? null, transparent: true, depthWrite: false, opacity: 0 });
+    this.trash.push(shade);
+    this.shadeG = this.add(new THREE.CircleGeometry(0.62, 40), shade, [0, 0, 0.042], win);
+    this.shadeG.visible = false;
     this.add(new THREE.TorusGeometry(0.64, 0.055, 12, 48), wood, [0, 0, 0.05], win);
     this.add(new THREE.BoxGeometry(1.24, 0.035, 0.05), wood, [0, 0, 0.05], win);
     this.add(new THREE.BoxGeometry(0.035, 1.24, 0.05), wood, [0, 0, 0.05], win);
@@ -282,7 +316,8 @@ export class Den {
     this.group.add(door);
     const arch = new THREE.Shape();
     arch.moveTo(-0.62, 0); arch.lineTo(-0.62, 1.25); arch.absarc(0, 1.25, 0.62, Math.PI, 0, true); arch.lineTo(0.62, 0); arch.closePath();
-    this.add(new THREE.ShapeGeometry(arch, 24), this.std('#1b1524', 1), [0, 0, 0.02], door);
+    this.hole = this.add(new THREE.ShapeGeometry(arch, 24), this.std('#1b1524', 1), [0, 0, 0.02], door);
+    this.invitation(arch, door);
     const leafG = new THREE.Group();
     leafG.position.set(-0.58, 0, 0.05);
     door.add(leafG);
@@ -316,6 +351,100 @@ export class Den {
       this.zzz.push(s);
     }
   }
+
+  /** What comes in when the door is left ajar: a strip of evening, across the floor and up to her feet. */
+  private invitation(arch: THREE.Shape, door: THREE.Object3D) {
+    const soft = (pts: [number, number, number][], shade: number[], c: string) => {
+      const g = new THREE.BufferGeometry(), k = new THREE.Color(c);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(shade.flatMap((a) => [k.r * a, k.g * a, k.b * a]), 3));
+      g.setIndex([0, 1, 2, 2, 1, 3]);
+      const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      this.trash.push(m);
+      return this.add(g, m, [0, 0, 0], this.beam);
+    };
+    // on the floor, on the rug, and what hangs in the air between
+    soft([[1.98, 0.03, -1.44], [2.27, 0.03, -1.44], [-0.95, 0.034, 2.2], [0.95, 0.034, 2.9]], [1, 1, 0.03, 0.03], '#ffb55c');
+    soft([[1.9, 0.026, -1.44], [2.32, 0.026, -1.44], [-1.7, 0.03, 1.9], [1.5, 0.03, 3.1]], [0.4, 0.4, 0, 0], '#ff9d4a');
+    soft([[2.02, 0.035, -1.44], [2.23, 0.035, -1.44], [-0.45, 0.04, 2.3], [0.45, 0.04, 2.7]], [0.9, 0.9, 0, 0], '#ffd79a');
+    soft([[2.12, 1.62, -1.44], [2.12, 0.03, -1.44], [0.1, 1.0, 2.5], [0, 0.04, 2.5]], [0.13, 0.5, 0, 0.1], '#ffb55c');
+    soft([[2.25, 1.55, -1.44], [2.25, 0.03, -1.44], [1.0, 0.9, 2.6], [0.9, 0.04, 2.6]], [0.1, 0.36, 0, 0.06], '#ffcf8a');
+    const m = new THREE.MeshBasicMaterial({ color: '#ffd79a', transparent: true, opacity: 0 });
+    this.trash.push(m);
+    const out = this.add(new THREE.ShapeGeometry(arch, 24), m, [0, 0, 0.022], door);
+    out.name = 'evening';
+    for (let i = 0; i < 14; i++) {
+      const d = new THREE.MeshBasicMaterial({ color: '#ffe9b8', transparent: true, opacity: 0, depthWrite: false });
+      this.trash.push(d);
+      this.dust.push(this.add(new THREE.SphereGeometry(0.011 + 0.006 * (i % 3), 6, 5), d, [0, 0, 0], this.beam));
+    }
+    this.beam.visible = false;
+    this.group.add(this.beam);
+    const h = new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.trash.push(h);
+    this.halo = this.add(new THREE.SphereGeometry(1, 24, 16), h, [0, 0, 0]);
+    this.halo.visible = false;
+  }
+  /** The lights go out, the door stays ajar, and somebody walks past the window. */
+  invite(on: boolean, now = false) {
+    this.calling = on;
+    if (now) this.dark = on ? 1 : 0;
+    this.dim();
+  }
+  get dusky() { return this.dark; }
+  /** Things that she hasn't found yet: every few seconds one of them can't help itself. */
+  glow(list: Thing[]) { this.lit = list; }
+  private dim() {
+    const { light: l, dark: k } = this;
+    this.stage.setLook(k ? blend(l.look, DARK, k) : l.look);
+    this.lampLight.intensity = l.lamp * 7 * (1 - k);
+    this.lampMat.emissiveIntensity = l.lamp * 1.1 * (1 - k);
+    this.sky.color.copy(l.sky).lerp(new THREE.Color('#d9894a'), k);
+    this.orb.visible = l.orb && k < 0.5;
+    this.stars.visible = l.stars && k < 0.5;
+    this.beam.visible = k > 0.01;
+    this.shadeG.visible = k > 0.01 && !!this.shades;
+    const ev = this.hole.parent!.getObjectByName('evening') as THREE.Mesh;
+    ev.visible = k > 0.01;
+    (ev.material as THREE.MeshBasicMaterial).opacity = k;
+  }
+  private call(dt: number) {
+    const want = this.calling ? 1 : 0;
+    if (this.dark !== want) {
+      const step = dt / 2.6;
+      this.dark = want > this.dark ? Math.min(1, this.dark + step) : Math.max(0, this.dark - step);
+      this.dim();
+    }
+    const k = this.dark;
+    if (!k && !this.leafNarrow) return;
+    // a door that opens away from us only gets narrower
+    this.leafNarrow = k * (0.3 + 0.025 * Math.sin(this.time * 0.9));
+    this.leaf.scale.x = 1 - this.leafNarrow;
+    if (!k) { this.leafNarrow = 0; return; }
+    // they pass the window from the left, and then they stand in the light for a moment
+    const p = (this.time / PASS) % 1, across = Math.exp(-(((p - 0.78) / 0.07) ** 2));
+    if (this.shades) this.shades.offset.x = -(this.time / PASS) / SHADES;
+    (this.shadeG.material as THREE.MeshBasicMaterial).opacity = 0.92 * k;
+    const breathe = (0.86 + 0.07 * Math.sin(this.time * 1.3) + 0.05 * Math.sin(this.time * 3.1)) * (1 - 0.6 * across);
+    this.beam.children.forEach((o) => { if (!this.dust.includes(o as THREE.Mesh)) ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = k * breathe * 0.85; });
+    this.dust.forEach((d, i) => {
+      const u = (i * 0.618 + this.time * 0.02) % 1;
+      d.position.set(2.1 - 1.9 * u + 0.12 * Math.sin(this.time * 0.5 + i), 0.25 + 0.9 * ((i * 0.37) % 1) + 0.08 * Math.sin(this.time * 0.7 + i * 2), -1.3 + 3.4 * u);
+      (d.material as THREE.MeshBasicMaterial).opacity = k * 0.8 * Math.sin(u * Math.PI) * breathe;
+    });
+  }
+  private leafNarrow = 0;
+  private hint() {
+    const n = this.lit.length, m = this.halo.material as THREE.MeshBasicMaterial, p = (this.time % 7) / 1.8;
+    this.halo.visible = n > 0 && p < 1 && !this.dark;
+    if (!this.halo.visible) return;
+    const z = THINGS[this.lit[Math.floor(this.time / 7) % n]];
+    this.halo.position.set(...z.at);
+    this.halo.scale.set(z.half[0] * 1.35, z.half[1] * 1.2, z.half[2] * 1.35);
+    m.opacity = 0.3 * Math.sin(p * Math.PI);
+  }
+  /** which of them is at it right now, so that it can be made to wobble */
+  restless(): Thing | null { const n = this.lit.length, p = this.time % 7; return n && p < 0.1 && !this.dark ? this.lit[Math.floor(this.time / 7) % n] : null; }
 
   private canvas(w: number, h: number): CanvasRenderingContext2D | null {
     const cv = document.createElement('canvas');
@@ -366,16 +495,11 @@ export class Den {
     const night = h < 6 || h >= 20.5;
     const dusk = !night && (h < 7.5 || h >= 18);
     const look: Look = night ? NIGHT : dusk ? DUSK : DAY;
-    this.stage.setLook(look);
-    this.sky.color.set(rain ? (night ? '#232a44' : '#8295a5') : night ? '#1f2450' : dusk ? '#f2a77f' : '#9fd6f0');
+    this.light = { look, lamp: night || dusk || rain ? 1 : 0, sky: new THREE.Color(rain ? (night ? '#232a44' : '#8295a5') : night ? '#1f2450' : dusk ? '#f2a77f' : '#9fd6f0'), orb: !rain, stars: night && !rain };
     (this.orb.material as THREE.MeshBasicMaterial).color.set(night ? '#f4efda' : dusk ? '#ffdf9a' : '#fff4b8');
-    this.orb.visible = !rain;
-    this.stars.visible = night && !rain;
     this.raining = rain;
     this.rainG.visible = rain;
-    const lamp = night || dusk || rain;
-    this.lampLight.intensity = lamp ? 7 : 0;
-    this.lampMat.emissiveIntensity = lamp ? 1.1 : 0;
+    this.dim();
   }
 
   /** Camera that keeps the whole room in view on any phone. */
@@ -457,6 +581,8 @@ export class Den {
 
   update(dt: number) {
     this.time += dt;
+    this.call(dt);
+    this.hint();
     this.flames.forEach((f, i) => f.scale.set(1, 1.7 + 0.45 * Math.sin(this.time * 9 + i * 2), 1));
     this.steam.forEach((s, i) => {
       const k = (this.time * 0.25 + i / 3) % 1;

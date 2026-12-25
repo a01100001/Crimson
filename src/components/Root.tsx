@@ -11,10 +11,13 @@ import { getLock } from '@/lib/lock';
 import { registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
-import { planCapsuleDay, planHellos, storyUntil } from '@/lib/fokusSync';
+import { moment, planCapsuleDay, planHellos, readSpecials, storyUntil, type Plan } from '@/lib/fokusSync';
 import { nextOpening } from '@/lib/letters';
+import { alarmFor, hintsFor, type Find } from '@/fokus/week';
+import { LOW } from '@/fokus/brain';
+import { foundIn, mayFind } from './fokus/found';
 import { FOKUS_PREFS, type SharedPrefs, type ThemeId } from '@/lib/types';
-import { loadFokus, pushStories, readState } from './fokus/useFokus';
+import { loadFokus, pushStories, readState, writeState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
 import { Nav } from './Chrome';
@@ -65,7 +68,7 @@ export function Screens() {
       if (dg !== 'none' || meta.role !== 'tracker' || (!hello && !pillVoice)) return void writeSwConfig(base);
       void loadFokus().then((f) => {
         const say = (k: string, on: boolean) => (on ? (f.lines[k] ?? []).filter((t) => !/\{/.test(t)) : []);
-        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {} });
+        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {}, special: hello ? readSpecials() : [] });
       }).catch(() => writeSwConfig(base));
     };
     update();
@@ -80,8 +83,31 @@ export function Screens() {
   useEffect(() => {
     if (meta.mode !== 'cloud') return;
     if (meta.role === 'partner') return void planCapsuleDay(capsule).catch(() => undefined);
-    void planHellos(hello, prefs.pill?.enabled ? prefs.pill.time : undefined, false, capsule).catch(() => undefined);
-  }, [meta, hello, prefs.pill, capsule]);
+    const pill = prefs.pill?.enabled ? prefs.pill.time : undefined;
+    const go = async (force: boolean) => {
+      const st = readState(vault), own: Plan['own'] = [];
+      if (hello) {
+        const { lines } = await loadFokus(), line = (k: string) => lines[k]?.[0] ?? '';
+        const a = alarmFor(st, today, pill, Object.values(vault.list('fokusPack')[0]?.data.days ?? {}));
+        // no jokes on a hard day
+        const low = !!logs.find((l) => l.date === today)?.moods?.some((m) => LOW.includes(m));
+        if (a && !(low && a.date === today)) own.push({ at: moment(a.date, a.minutes), why: 'alarm', line: line('push.alarm'), show: 'alarm' });
+        const h = hintsFor(st, foundIn(vault, st), today, Date.now(), (f) => mayFind(vault, today, f)).push;
+        if (h) {
+          const old = st.hints?.[h.id]?.push, d = h.from > today ? h.from : addDays(today, 1), t = old && Date.parse(old) > Date.now() ? new Date(old) : moment(d, pill && Math.abs(Number(pill.split(':')[0]) * 60 - 1020) < 90 ? 800 : 1020);
+          own.push({ at: t, why: 'find', line: line(`push.find.${h.id}`), show: h.id });
+        }
+      }
+      const kept = await planHellos({ on: hello, pillTime: pill, capsule, own }, force), p = kept?.find((x) => x.why === 'find');
+      if (!p?.show) return;
+      const id = p.show as Find, when = new Date(p.at).toISOString();
+      if (readState(vault).hints?.[id]?.push !== when) await writeState(vault, (x) => ({ ...x, hints: { ...x.hints, [id]: { n: 0, ...x.hints?.[id], push: when } } }));
+    };
+    void go(false).catch(() => undefined);
+    const again = () => void go(true).catch(() => undefined);
+    window.addEventListener('fokus:plan', again);
+    return () => window.removeEventListener('fokus:plan', again);
+  }, [meta, vault, hello, prefs.pill, capsule, today, logs, him?.hints, him?.found, him?.week, him?.alarm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { warmGames(); warmLetters(); }, []);
 

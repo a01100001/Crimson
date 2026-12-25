@@ -1,0 +1,133 @@
+# Her first week with him: one thing a day, two sentences, and she can always
+# say "later". Then what he says about the things that she hasn't found, and
+# the important announcement. The order of the week is in src/fokus/week.ts.
+
+## week.home
+Enough about me. Where have YOU been? All those years, and not so much as a missing poster. I had to hang up my own, and it ended up being about my tail.
+
+## week.home.grew
+I noticed. You used to be able to lift me with one hand and drop me with the other. Now you've got a phone in both.
+
+## week.home.looked
+Under the bed? Everybody looks under the bed. I'd like it on record that I'm not crying. This arm leaks.
+
+## week.home.left
+I went out for one sock. Things got complicated. There was a war, and the sock wasn't even mine.
+
+## week.home.house
+Two things matter in this house. The pill: tap it when you've taken it, and I'll guard the list with my life. And the log: tell it how today feels, so that somebody other than me has to know.
+
+## week.lamp
+I have to go and look at something in the corner. Do what you like. But don't touch the lamp.
+
+## week.lamp.wont
+Good. Excellent. Nobody has ever said that and meant it, but good.
+
+## week.lamp.what
+The one on the left. The one that I've just drawn attention to. Bugger.
+
+## week.lamp.did
+Four seconds. I had a bet on with the scorpion, and I said five. I trusted you with one whole extra second.
+
+## week.lamp.all
+Everything in here can be touched. The jars, the bed, the soup, the door. I'd only like it known that none of it should be, and that I keep count.
+
+## week.us
+There's a man on the Us page, and he's only an outline. Send him a kiss and he fills in a bit. I watched it happen once, and I had to go and stand in the garden.
+
+## week.garden
+(From outside, very quietly.) Is she still there? Don't let her see the door. It's never open. Why is it open?
+
+## week.garden.known
+(From outside, very quietly.) She's seen it by day. That's nothing. That's the brochure. Is the door still open? Good. I mean, oh no.
+
+## week.garden.in
+You weren't meant to find this. Mind the hen, she's armed. And you never saw me water anything.
+
+## week.cards
+There's a card game in here, and every card is somebody who has wronged me. {him} owns the same deck, and he's never been beaten by you. He says that as if it's a good thing.
+
+## week.blanket
+Don't be alarmed, but I've been knitting. One row a day, in the colour of your mood. This is your first week. One of the rows is crooked, and we don't talk about that one.
+
+# he leans round the door on another page, because today's thing is waiting
+## week.peek
+Got a second? I've got something to show you. It's not a rash.
+Come through. I've got one thing to show you, and then I'll shut up. For an hour.
+Are you busy? Don't answer. Come and look at this.
+There's something next door that you haven't seen. I've dusted it. With my face.
+
+## week.peek.garden
+Don't panic, but it's gone dark at mine, and I didn't do it. Come and see.
+
+# ten days, and she still hasn't found it: he lets it slip, once
+## hint.talk
+You know that you can write to me? There's a box. I've been staring at it. It's been like waiting at a bus stop on the moon.
+
+## hint.things
+You've been very polite with my furniture. Nobody's THAT polite. Go on. Poke a jar. I'll act furious.
+
+## hint.kiss
+{him}'s still an outline on that Us page, you know. A draughty one. One kiss and he'd at least get a jumper.
+
+## hint.garden
+I've got mud on my paws and you haven't asked. That's fine. There's nothing behind that door. Nothing with a pond, anyway.
+
+## hint.cards
+Fifty-eight cards, and not one of them has been dealt. The goose card's getting ideas. Shall we?
+
+## hint.blanket
+I've knitted for days, and nobody's looked. It's fine. Artists are always understood once they're dead. Do you want to see it or not?
+
+## hint.castle
+I built a castle out of a hundred problems. It's under Games. I got stuck on the fourth one, and I'm the architect.
+
+## hint.letters
+There's a letter with your name on it, sitting on the Us page. I haven't read it. I've held it up to a candle, but I haven't read it.
+
+# twenty-one days: one notification, and a tap goes straight there
+## push.find.talk
+There's a box in my room that you can write in. I'm not saying I'm waiting. I've brought a chair.
+
+## push.find.things
+The lamp asked after you. It wants to know if it's ugly. Come and touch it, for God's sake.
+
+## push.find.kiss
+Somebody on the Us page is still only a drawing. You could fix that with your face.
+
+## push.find.garden
+I left a door open again. I'm a very careless fox. Tap here to be nosy.
+
+## push.find.cards
+I've shuffled. I've shuffled for three weeks. Come and lose with dignity.
+
+## push.find.blanket
+It's got a sleeve now. Blankets don't have sleeves. Come and look at what I've done.
+
+## push.find.castle
+My castle's got a hundred doors, and I'm stuck behind number four. Bring snacks.
+
+## push.find.letters
+The envelope and I have run out of small talk. Come and open it.
+
+# once a month. The notification says two words, and they are not about her pill
+## push.alarm
+Important announcement.
+
+## alarm.ask
+He's got an important announcement.
+
+## alarm.say
+False alarm.
+
+## alarm.after
+We'll take no questions.
+That's all from the podium. Somebody open a window.
+The minutes will show that I was brave.
+I practised that speech for a week. You got the summary.
+Any follow-up questions can be sent to the goose.
+History will remember the first half of that breath.
+
+# a hard day has no press conference
+## alarm.low
+The announcement's been cancelled. Something more important came up. You. Sit down, I'll put the kettle on.

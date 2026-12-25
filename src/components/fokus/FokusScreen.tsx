@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import '@/fokus/teller.css';
 import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
-import { factFor, lineId, LOW, subjects } from '@/fokus/brain';
+import { factFor, fill, lineId, LOW, subjects } from '@/fokus/brain';
 import type { Act } from '@/fokus/chat';
 import { oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
@@ -42,9 +42,12 @@ import { useRage } from './Rage';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
 import { TaleSheet } from './TaleSheet';
+import { alarmFor, alarmOn, calling, hintsFor, HIDDEN, introFor, LATER, turnOf, wordsFor, type Find, type Intro, type Turn } from '@/fokus/week';
+import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
 
 const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
+const Announcement = lazy(() => import('./Announcement').then((m) => ({ default: m.Announcement })));
 const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({ default: m.BlanketSheet })));
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
@@ -77,6 +80,13 @@ export function FokusScreen({ first }: { first?: string }) {
   /** the first evening: he sits down with her and says what the chat is for */
   const [intro, setIntro] = useState(false);
   const introOver = useRef(false);
+  /** he is showing her something, and she can answer */
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [press, setPress] = useState<{ month: string; after: string } | null>(null);
+  const [hello, setHello] = useState<string | undefined>();
+  const low = her && moment().moods.some((k) => LOW.includes(k));
+  const found = foundIn(vault, state);
+  const hints = her ? hintsFor(state, found, today, Date.now(), (x) => mayFind(vault, today, x)) : { stir: [] as Find[] };
   const [sound, setSound] = useState<null | 'hum'>(null);
   const stopSound = useRef<() => void>(() => undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -85,7 +95,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const mounted = useRef(true);
   const rain = useRef(false);
 
-  const cur: Doing = !awake && sent ? { spot: 'out', clip: 'idle', key: 'life.note' }
+  const call = her && calling(state, today, found);
+  const cur: Doing = !awake && (sent || call) ? { spot: 'out', clip: 'idle', key: 'life.note' }
     : awake && (now.asleep || now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
   const busy = (ms: number) => (busyUntil.current = Date.now() + ms);
 
@@ -153,7 +164,18 @@ export function FokusScreen({ first }: { first?: string }) {
     }, 30_000);
     return () => clearInterval(id);
   }, [dress]);
-  useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!paper), [tale, sheet, yard, paper]);
+  useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!press || !!paper), [tale, sheet, yard, press, paper]);
+  const called = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    room.current?.invite(call && !awake, call && !called.current && !turn);
+    called.current = true;
+  }, [ready, call, awake, turn]);
+  const lampDay = her && state.week?.lamp === today && !found.things;
+  const stirring = [...new Set([...(lampDay ? ['lamp' as const] : []), ...hints.stir.flatMap((x) => HIDDEN.find((h) => h.id === x)?.thing ?? [])])].join();
+  useEffect(() => {
+    if (ready) room.current?.glow(stirring ? (stirring.split(',') as NonNullable<(typeof HIDDEN)[number]['thing']>[]) : []);
+  }, [ready, stirring]);
 
   // ---- hello
   const greeted = useRef(false);
@@ -227,23 +249,108 @@ export function FokusScreen({ first }: { first?: string }) {
     setTalking(true);
   }, [story, storyBegun, data, ready]);
 
-  // Her first time in here, and once only. A story that is about to start, or one
-  // that a notification promised, goes first; then this waits for her next visit.
-  const due = her && !!data && ready && !!(state.arrived ?? state.met) && !state.intro;
+  // ---- one new thing a day in her first week, and later a word about what she hasn't found
+  const lines = data?.lines ?? {};
+  const take = (id: string, wait = 0) => {
+    const x = turnOf(id);
+    if (!x) return;
+    const words = fill(wordsFor(lines, x.say), names.her, names.him);
+    setTurn(x);
+    busy(180_000);
+    if (x.clip) room.current?.play(x.clip);
+    if (!wait) return setBubble(words);
+    setBubble('');
+    setTimeout(() => mounted.current && setBubble(words), wait);
+  };
+  const openYard = () => {
+    if (call) setHello(wordsFor(lines, 'week.garden.in'));
+    markFound(vault, meta.role, 'garden');
+    setTurn(null);
+    setBubble('');
+    setSent(Date.now());
+    setYard(true);
+  };
+  const openFind = (x: Find) => {
+    setTurn(null);
+    if (x === 'garden') return openYard();
+    if (x === 'talk') return setTalking(true);
+    if (x === 'blanket') { markFound(vault, meta.role, 'blanket'); return setSheet('blanket'); }
+    if (x === 'kiss') return go('us');
+    if (x === 'letters') return go('letters');
+    if (x !== 'things') return go('games');
+    setAwake(true);
+    room.current?.play('point');
+  };
+  const reply = (c: Turn['chips'][number]) => {
+    haptic('soft');
+    if (c.to) return take(c.to);
+    if (c.find) return openFind(c.find);
+    setTurn(null);
+    if (c.go) return go(c.go);
+    setBubble('');
+  };
+  const announce = (month: string) => {
+    setTurn(null);
+    setBubble('');
+    setPress({ month, after: say([['alarm.after', 1]])?.text ?? '' });
+    void update((x) => ({ ...x, alarm: month }));
+  };
+
+  // a notification of his with a purpose
+  const { show, shown } = f;
+  useEffect(() => {
+    if (!show || !data || !ready) return;
+    shown();
+    if (!her) return;
+    introOver.current = true;
+    if (show !== 'alarm') return HIDDEN.some((h) => h.id === show) ? openFind(show as Find) : undefined;
+    if (!low) return announce(today.slice(0, 7));
+    setAwake(true);
+    setBubble(wordsFor(lines, 'alarm.low'));
+    void update((x) => ({ ...x, alarm: today.slice(0, 7) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show, data, ready]);
+
+  // A story that is about to start, or one that a notification promised, goes
+  // first; then this waits for her next visit.
+  const next: Intro | undefined = her && data && ready ? introFor(state, today, low, found) : undefined;
   const taleComing = !!first && !begun.current && !state.told[first];
   useEffect(() => {
-    if (!due || introOver.current) return;
-    if (story || tapped) return void (introOver.current = true);
-    if (tale || sheet || yard || paper || taleComing) return;
+    if (!next || introOver.current) return;
+    if (story || tapped || show) return void (introOver.current = true);
+    if (tale || sheet || yard || press || paper || taleComing || (talking && next !== 'chat') || (sent && !awake)) return; // she has only just shown him the door
     const id = setTimeout(() => {
       if (rage.raging.current) return; // she has touched his jar; it can wait
       introOver.current = true;
-      setIntro(true);
-      setTalking(true);
-      void update((x) => ({ ...x, intro: new Date().toISOString() }));
-    }, talking ? 0 : 1600); // she may be quicker than he is
+      if (next === 'chat') { setIntro(true); setTalking(true); }
+      else if (next === 'garden') take(found.garden ? 'garden.known' : 'garden', 3000);
+      else {
+        if (cur.asleep || cur.spot === 'out') setAwake(true);
+        take(next);
+      }
+      void update((x) => ({ ...x, week: { ...x.week, [next]: today }, ...(next === 'chat' ? { intro: new Date().toISOString() } : {}) }));
+    }, next === 'chat' && talking ? 0 : next === 'home' ? 3600 : 1800); // she may be quicker than he is
     return () => clearTimeout(id);
-  }, [due, talking, story, tapped, tale, sheet, yard, paper, taleComing, update]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [next, talking, story, tapped, show, tale, sheet, yard, press, paper, taleComing, sent, awake, update]);
+
+  const hint = data && ready && !next && !low ? hints.say : undefined;
+  useEffect(() => {
+    if (!hint || introOver.current || talking || tale || sheet || yard || press || paper || turn || cur.asleep || cur.spot === 'out') return;
+    const id = setTimeout(() => {
+      if (rage.raging.current) return;
+      introOver.current = true;
+      setTurn({ say: `hint.${hint}`, chips: [{ t: 'Show me', find: hint }, { t: LATER }] });
+      setBubble(fill(wordsFor(lines, `hint.${hint}`), names.her, names.him));
+      busy(60_000);
+      void update((x) => ({ ...x, hints: { ...x.hints, [hint]: { ...x.hints?.[hint], n: (x.hints?.[hint]?.n ?? 0) + 1, last: today } } }));
+    }, 9000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint, talking, tale, sheet, yard, press, paper, turn, cur.asleep, cur.spot]);
+
+  const alarm = her ? alarmFor(state, today, f.prefs.pill?.enabled ? f.prefs.pill.time : undefined, Object.values(vault.list('fokusPack')[0]?.data.days ?? {})) : undefined;
+  const alarmed = alarm && !low && alarmOn(alarm, today, minutesOf(new Date())) ? alarm.date.slice(0, 7) : undefined;
 
   // ---- the record shelf
   const records = discs(vault);
@@ -252,15 +359,17 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     if (ready) room.current?.records(ids ? ids.split(',') : [], turning.disc?.id, turning.on, !her);
   }, [ready, ids, turning.disc?.id, turning.on, her]);
-  // the music is in his room: it waits when she leaves, and while he's telling something
+  // the music is in his room: it waits when she leaves, while he's telling something,
+  // when he has an announcement to make, and on the evening the garden calls
   useEffect(() => () => liftNeedle(), []);
-  const quiet = !!tale || yard || sheet === 'hot' || sheet === 'films';
+  const quiet = !!tale || yard || !!press || (call && !awake) || sheet === 'hot' || sheet === 'films';
   useEffect(() => hold(quiet), [quiet]);
   const listen = (d: Disc, key: string, then?: () => void) => {
     stopSound.current();
     setSound(null);
     if (putOn(vault, d, then)) return void toast(s.fokus.humOff);
-    if (cur.asleep || cur.spot === 'out' || rage.raging.current) return;
+    // in the middle of showing her something he only puts it on
+    if (turn || cur.asleep || cur.spot === 'out' || rage.raging.current) return;
     busy(240_000);
     room.current?.play('dance');
     const l = say([[key, 1]]);
@@ -298,16 +407,17 @@ export function FokusScreen({ first }: { first?: string }) {
   });
   const touch = (x: number, y: number) => {
     if (rage.raging.current) return;
-    if (!talking && room.current?.shelf(x, y)) {
+    // on the evening the garden calls, a tap up there means the door
+    if (!talking && !(call && !awake) && room.current?.shelf(x, y)) {
       if (records.length && !playing().disc) forMood();
       haptic('soft');
       return setSheet('records');
     }
     if (cur.spot === 'out') {
-      const read = room.current?.paper(x, y);
+      const read = call ? null : room.current?.paper(x, y);
       if (read) return setPaper(read);
       const thing = room.current?.poke(x, y);
-      if (thing === 'door' || !room.current) return setYard(true);
+      if (thing === 'door' || !room.current) return openYard();
       const l = thing && say([['poke.away', 1]]);
       if (l) { setBubble(l.text); haptic('soft'); }
       return;
@@ -325,15 +435,23 @@ export function FokusScreen({ first }: { first?: string }) {
       const read = room.current?.paper(x, y);
       if (read) {
         // he has an opinion on that too, and it may be the last straw
-        if (thing) rage.touch(thing);
+        if (thing) { markFound(vault, meta.role, 'things'); setTurn(null); rage.touch(thing); }
         if (!rage.raging.current) setPaper(read);
         return;
       }
-      if (thing !== 'door') return thing ? rage.touch(thing) : undefined;
+      if (thing && thing !== 'door') {
+        const said = lampDay && thing === 'lamp';
+        markFound(vault, meta.role, 'things');
+        if (said) { haptic('pop'); return take('lamp.did'); }
+        setTurn(null);
+        return rage.touch(thing);
+      }
+      if (!thing) return;
       // out, then
       const l = say([['poke.door', 1]]);
       if (l) setBubble(l.text);
       haptic('soft');
+      setTurn(null);
       setAwake(false);
       return setSent(Date.now());
     }
@@ -348,6 +466,7 @@ export function FokusScreen({ first }: { first?: string }) {
   };
   const feed = (food: FoodId) => {
     setSheet(null);
+    setTurn(null);
     if (rage.raging.current) room.current?.calm();
     setAwake(true);
     busy(60_000);
@@ -396,7 +515,7 @@ export function FokusScreen({ first }: { first?: string }) {
   return (
     <main className={`screen fk-screen-page${talking ? ' fk-talking' : ''}`}>
       <TopBar title={s.fokus.title} />
-      <section className="fk-room" aria-label={s.fokus.room}>
+      <section className={`fk-room${call && !awake ? ' fk-night' : ''}`} aria-label={s.fokus.room}>
         {flat ? (
           // eslint-disable-next-line @next/next/no-img-element
           <button type="button" className="fk-flat" aria-label={s.fokus.title} onClick={() => touch(0, 0)}>{cur.spot !== 'out' && <img src={`/fokus/faces/${face(cur)}.webp`} alt="" />}</button>
@@ -406,24 +525,23 @@ export function FokusScreen({ first }: { first?: string }) {
         {rage.glass}
         {!ready && <span className="fk-wait small">{s.fokus.loading}</span>}
         {bubble && !talking && (
-          <button type="button" className="fk-bubble" lang="en" dir="ltr" onClick={() => setBubble('')}>
+          <button type="button" className="fk-bubble" lang="en" dir="ltr" onClick={() => (turn?.chips.length ? undefined : setBubble(''))}>
             <span aria-live="polite">{bubble}</span>
           </button>
         )}
       </section>
 
       <NowPlaying />
-      {cur.spot === 'out' && (
+      {cur.spot === 'out' && !turn && (
         <div className="row between">
           <span className="sub">{now.back ? fmt(s.fokus.out, { time: clock(now.back) }) : s.fokus.outNow}</span>
           <span className="row">
-            <button type="button" className="btn btn-small" onClick={() => setYard(true)}>{s.fokus.follow}</button>
+            <button type="button" className="btn btn-small" onClick={openYard}>{s.fokus.follow}</button>
             <button type="button" className="btn btn-small btn-ghost" onClick={callBack}>{s.fokus.call}</button>
           </span>
         </div>
       )}
-      {yard && <Suspense fallback={null}><Yard fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => setYard(false)} onCall={() => { setYard(false); callBack(); }} /></Suspense>}
-      {paper && <Paper id={paper} says={talking || cur.spot === 'out' ? '' : bubble} onClose={() => setPaper(null)} onFollow={paper === 'note' ? () => { setPaper(null); setYard(true); } : undefined} />}
+      {yard && <Suspense fallback={null}><Yard hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); }} onCall={() => { setYard(false); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (
@@ -445,7 +563,18 @@ export function FokusScreen({ first }: { first?: string }) {
         </section>
       )}
 
-      {offer && !talking && (
+      {turn && !talking && turn.chips.length > 0 && bubble && (
+        <div className="fk-turn" lang="en" dir="ltr">
+          {turn.chips.map((c, i) => <button key={c.t} type="button" className={`btn btn-small${i && c.t === LATER ? ' btn-ghost' : ''}`} onClick={() => reply(c)}>{c.t}</button>)}
+        </div>
+      )}
+      {alarmed && !turn && !talking && !press && (
+        <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => announce(alarmed)}>{wordsFor(lines, 'alarm.ask')}</button>
+      )}
+      {paper && <Paper id={paper} says={talking || cur.spot === 'out' ? '' : bubble} onClose={() => setPaper(null)} onFollow={paper === 'note' ? () => { setPaper(null); openYard(); } : undefined} />}
+      {press && <Suspense fallback={null}><Announcement month={press.month} line={wordsFor(lines, 'alarm.say')} after={press.after} onClose={() => setPress(null)} /></Suspense>}
+
+      {offer && !talking && !turn && (
         <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => { void update((x) => ({ ...x, offer: { date: today, id: offer.id } })); tell(offer); }}>
           {offer.ask}
         </button>
@@ -472,10 +601,10 @@ export function FokusScreen({ first }: { first?: string }) {
 
       <div className="fk-actions">
         <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
-        <button type="button" className="chip" aria-pressed={talking} onClick={() => setTalking(!talking)}>{s.fokus.talk}</button>
+        <button type="button" className={`chip${hints.stir.includes('talk') ? ' fk-glint' : ''}`} aria-pressed={talking} onClick={() => { setTurn(null); setTalking(!talking); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
-        {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
+        {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}${hints.stir.includes('blanket') ? ' fk-glint' : ''}`} onClick={() => openFind('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
         {hasFilms && <button type="button" className="chip" onClick={() => setSheet('films')}>{s.film.shelf}</button>}
         {(records.length > 0 || !her) && <button type="button" className="chip" onClick={() => setSheet('records')}>{SHELF[f.lang].open}</button>}
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>

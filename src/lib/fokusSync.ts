@@ -9,6 +9,42 @@ const STORY = 'dongu.fokusStory';
 const STORY_DUE = 'dongu.fokusStoryDue';
 const DONE = 'dongu.fokusPlan';
 
+/** Three notes a week from him, whatever they are about, and never two within most of a day; a hello that is only a hello keeps further away. */
+export const PER_WEEK = 3;
+const WEEK_MS = 7 * 864e5;
+const APART = 18 * 3_600_000;
+const HELLO_APART = 40 * 3_600_000;
+export type Why = 'capsule' | 'comfort' | 'alarm' | 'find' | 'hello';
+export interface Want { at: number; why: Why; /** what a tap opens */ show?: string }
+const FIRST: Why[] = ['capsule', 'comfort', 'alarm', 'find', 'hello'];
+
+/**
+ * Which of them may go out. The ones that matter choose first, and a hello
+ * gives up its place for them: something new never comes on top. Whatever has
+ * already gone out in the last seven days counts, wherever it was planned.
+ */
+export function ration(now: number, sent: number[], wants: Want[]): Want[] {
+  const out: Want[] = [], taken = sent.filter((t) => t > now - WEEK_MS && t <= now);
+  for (const w of wants.filter((x) => x.at > now).sort((a, b) => FIRST.indexOf(a.why) - FIRST.indexOf(b.why) || a.at - b.at)) {
+    const all = [...taken, w.at].sort((a, b) => a - b);
+    if (all.some((t, i) => i >= PER_WEEK && t - all[i - PER_WEEK] < WEEK_MS) || taken.some((t) => Math.abs(t - w.at) < (w.why === 'hello' ? HELLO_APART : APART))) continue;
+    taken.push(w.at);
+    out.push(w);
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/** Notes that have a sentence of their own; the service worker looks here first. */
+export interface Special { from: number; to: number; line: string; show: string }
+const SPECIAL = 'dongu.fokusSpecial';
+export const readSpecials = (): Special[] => {
+  try {
+    return (JSON.parse(localStorage.getItem(SPECIAL) ?? '[]') as Special[]).filter((x) => x.to > Date.now());
+  } catch {
+    return [];
+  }
+};
+
 /** About three hellos a week, between 11:00 and 21:00, away from pill time. */
 export function helloTimes(from: ISODate, days: number, pillTime?: string): { date: ISODate; minutes: number }[] {
   const [h, m] = (pillTime ?? '').split(':').map(Number);
@@ -43,26 +79,52 @@ export async function planCapsuleDay(day: ISODate | undefined): Promise<void> {
   if (!error || error.code === '23505') localStorage.setItem(CAPSULE, day!); // 23505: planned already
 }
 
-/** Rewrites the plan for the next ten days. Once a day is enough. */
-export async function planHellos(on: boolean, pillTime?: string, force = false, capsule?: ISODate): Promise<void> {
-  const key = `${todayLocal()}|${on}|${pillTime ?? ''}${capsule ? `|${capsule}` : ''}`;
+export interface Plan {
+  on: boolean;
+  pillTime?: string;
+  capsule?: ISODate;
+  /** the monthly one and a surprise that she hasn't found, each with its own words */
+  own?: { at: Date; why: 'alarm' | 'find'; line: string; show: string }[];
+}
+export const moment = at;
+let running: Promise<unknown> = Promise.resolve();
+/** Rewrites the plan for the next ten days. Once a day is enough, unless something has changed. */
+export function planHellos(p: Plan, force = false): Promise<Want[] | undefined> {
+  const run = running.then(() => plan(p, force));
+  running = run.catch(() => undefined);
+  return run;
+}
+async function plan({ on, pillTime, capsule, own = [] }: Plan, force: boolean): Promise<Want[] | undefined> {
+  const key = [todayLocal(), on, pillTime ?? '', capsule ?? '', ...own.map((x) => `${x.show}${x.at.getTime()}`)].join('|');
   try {
-    if (!force && localStorage.getItem(DONE) === key) return;
+    if (!force && localStorage.getItem(DONE) === key) return undefined;
   } catch {
-    return;
+    return undefined;
   }
-  const now = new Date();
+  const now = new Date(), ms = now.getTime();
   const { error } = await sb().from('fokus_nudges').delete().gt('due_at', now.toISOString());
-  if (error) return; // the server hasn't been updated yet
+  if (error) return undefined; // the server hasn't been updated yet
+  let kept: Want[] = [];
   if (on) {
-    const rows = helloTimes(todayLocal(), 10, pillTime).map((x) => at(x.date, x.minutes)).filter((d) => d > now).map((d) => ({ due_at: d.toISOString() }));
-    const story = Number(localStorage.getItem(STORY_DUE) ?? 0); // the visit after a rough day stays in the plan
-    if (story > now.getTime()) rows.push({ due_at: new Date(story).toISOString() });
-    const day = capsuleHello(capsule, now);
-    if (day) rows.push({ due_at: day.toISOString() });
-    if (rows.length) await sb().from('fokus_nudges').insert(rows);
+    const { data } = await sb().from('fokus_nudges').select('due_at').gt('due_at', new Date(ms - WEEK_MS).toISOString());
+    const sent = ((data ?? []) as { due_at: string }[]).map((x) => Date.parse(x.due_at));
+    const story = Number(localStorage.getItem(STORY_DUE) ?? 0), day = capsuleHello(capsule, now);
+    kept = ration(ms, sent, [
+      ...helloTimes(todayLocal(), 10, pillTime).map((x): Want => ({ at: at(x.date, x.minutes).getTime(), why: 'hello' })),
+      ...own.map((x): Want => ({ at: x.at.getTime(), why: x.why, show: x.show })),
+      ...(story > ms ? [{ at: story, why: 'comfort' } as Want] : []), // the visit after a rough day stays in the plan
+      ...(day ? [{ at: day.getTime(), why: 'capsule' } as Want] : []),
+    ]);
+    if (kept.length) {
+      const { error: no } = await sb().from('fokus_nudges').insert(kept.map((x) => ({ due_at: new Date(x.at).toISOString() })));
+      if (no) return undefined;
+    }
   }
+  // the clock on the server looks every quarter of an hour, and is late by two hours at most
+  localStorage.setItem(SPECIAL, JSON.stringify(kept.flatMap((k) => { const o = own.find((x) => x.show === k.show && k.why === x.why); return o ? [{ from: k.at - 60_000, to: k.at + 2.25 * 3_600_000, line: o.line, show: o.show }] : []; })));
   localStorage.setItem(DONE, key);
+  window.dispatchEvent(new Event('fokus:sw'));
+  return kept;
 }
 
 /** After a rough day he comes by a couple of hours later, or next morning if it's late. */
@@ -76,7 +138,7 @@ export function comfortTime(now: Date): Date {
   }
   return d;
 }
-export async function planComfort(now = new Date()): Promise<void> {
+export function planComfort(now = new Date()): void {
   try {
     const last = Number(localStorage.getItem(STORY) ?? 0);
     if (last > now.getTime()) return; // one is already on its way
@@ -84,7 +146,7 @@ export async function planComfort(now = new Date()): Promise<void> {
     localStorage.setItem(STORY, String(due.getTime() + 3 * 3_600_000));
     localStorage.setItem(STORY_DUE, String(due.getTime()));
     window.dispatchEvent(new Event('fokus:sw'));
-    await sb().from('fokus_nudges').insert({ due_at: due.toISOString() });
+    window.dispatchEvent(new Event('fokus:plan')); // it takes the place of a hello, it isn't one more
   } catch {
     /* the visit inside the app still happens */
   }

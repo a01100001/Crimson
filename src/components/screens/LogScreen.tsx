@@ -72,7 +72,7 @@ export function LogScreen() {
     if (logDate === today) {
       cue('log');
       const rough = (clean.moods ?? []).some((k) => ['aglamakli', 'hassas', 'kaygi', 'lonely', 'overwhelmed'].includes(k));
-      if (rough && vault.online && { ...FOKUS_PREFS, ...prefs.fokus }.hello) void planComfort();
+      if (rough && vault.online && { ...FOKUS_PREFS, ...prefs.fokus }.hello) planComfort();
     }
   };
 

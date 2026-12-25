@@ -8,6 +8,7 @@ import { brokeKey, isBroken, markSeen, openedBy, sealedFor, takeBack, wasOpened,
 import { NAV_ICONS } from '@/lib/content';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
+import { markFound } from '../fokus/found';
 import { Icon } from '../Icon';
 import { Envelope, Seal } from './art';
 import { CapsulePart } from './Capsule';
@@ -21,6 +22,7 @@ import { dayOf, labelOf, wordsOf } from './words';
 
 function Drawer() {
   const { vault, prefs, lang, s, today } = useApp(), w = wordsOf(lang), sealed = sealedFor(vault), opened = openedBy(vault);
+  useEffect(() => markFound(vault, 'tracker', 'letters'), [vault]); // this is her drawer
   const [open, setOpen] = useState<(typeof sealed)[number] | null>(null), [read, setRead] = useState<Opened | null>(null);
   // a letter whose day has come doesn't wait to be picked up
   const due = sealed.find((l) => isBroken(l, today) && !wasOpened(brokeKey(l))), dueNow = useRef(due);

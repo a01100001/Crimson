@@ -41,6 +41,10 @@ export interface Room {
   /** he has had enough; the page draws whatever lands on the glass */
   rage(id: RageId, variant: number, cue: (c: Cue) => void): void;
   calm(): void;
+  /** it goes dark in here, and a light comes in from the garden */
+  invite(on: boolean, now?: boolean): void;
+  /** what she hasn't touched yet, and would like to be */
+  glow(list: Thing[]): void;
   pause(on: boolean): void;
   dispose(): void;
 }
@@ -74,6 +78,11 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     else shelf.group.visible = false;
   };
   hang(theme);
+  let lit: Thing[] = [];
+  let calling = false;
+  let plain = bg;
+  const NIGHT = new THREE.Color('#0f0b18');
+  const back = () => (st.scene.background as InstanceType<typeof THREE.Color>).set(plain).lerp(NIGHT, den.dusky);
   const spin = () => {
     if (!wool.length) return;
     den.setWool(wool);
@@ -82,6 +91,9 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   st.onFrame = (dt) => {
     den.update(dt);
     shelf?.update(dt, reduced);
+    if (calling || den.dusky) back();
+    const n = reduced ? null : den.restless();
+    if (n) wobble.start(den.group, n);
     if (!reduced) wobble.update(dt);
     den.frame();
     rages?.frame(dt);
@@ -131,8 +143,11 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
         worn = id;
         spin();
         hang(id);
+        den.glow(lit);
+        den.invite(calling, true);
       }
-      (st.scene.background as InstanceType<typeof THREE.Color>).set(color);
+      plain = color;
+      back();
       den.setHour(hour, rain);
       den.setTrophies(trophies);
       redraw();
@@ -166,6 +181,16 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       }).catch(() => cue('end'));
     },
     calm: () => rages?.stop(),
+    invite(on, now) {
+      calling = on;
+      den.invite(on, now || reduced);
+      back();
+      if (reduced) { den.update(0.016); redraw(); }
+    },
+    glow(list) {
+      lit = list;
+      den.glow(list);
+    },
     pause(on) {
       if (on) st.stop();
       else st.start();

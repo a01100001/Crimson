@@ -39,6 +39,12 @@ export function readState(vault: Vault): FokusState {
   return { ...freshFokus(), ...(vault.list('fokusState')[0]?.data ?? {}) };
 }
 
+/** Changes his memory of her from outside his screens. Her phone only. */
+export async function writeState(vault: Vault, fn: (s: FokusState) => FokusState): Promise<void> {
+  const id = await vault.idFor('fokusState', 'state');
+  await vault.put('fokusState', fn({ ...freshFokus(), ...(vault.get('fokusState', id) ?? {}) }), { id });
+}
+
 /** Everything about him that both his home and his visits need. */
 export function useFokus() {
   const app = useApp();

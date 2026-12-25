@@ -65,3 +65,23 @@
 @keyframes fk-r{from{transform:translateX(100%)}}
 @keyframes fk-l{from{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.fk-tale *{animation:none!important;transition:none!important}}
+
+/* the first week: what she can say to him */
+.fk-turn{display:flex;flex-wrap:wrap;gap:8px}
+.fk-room::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 82% 62%,transparent 34%,rgb(8 5 16/.55) 100%);opacity:0;transition:opacity 2.6s}
+.fk-room.fk-night::after{opacity:1}
+/* something that she hasn't opened yet */
+.fk-glint{position:relative;overflow:hidden}
+.fk-glint::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgb(255 226 160/.6) 50%,transparent 62%);transform:translateX(-110%);animation:fk-glint 7s 2s infinite}
+@keyframes fk-glint{0%{transform:translateX(-110%)}16%,100%{transform:translateX(110%)}}
+/* the press conference */
+.fk-press .fk-door-view{background:#1a1120}
+.fk-press .fk-door-foot{min-height:170px;justify-content:flex-start;gap:16px}
+.fk-aside{opacity:.78;font-style:italic;font-size:18px}
+.fk-flashbulb{position:absolute;inset:0;background:radial-gradient(60% 40% at 24% 82%,rgb(255 255 255/.5),transparent);opacity:0;animation:fk-bulb .5s ease-out}
+@keyframes fk-bulb{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fk-glint::before,.fk-flashbulb{animation:none;display:none}.fk-room::after{transition:none}}
+.fk-room>.fk-bubble{z-index:1}
+.nav .fk-stir svg{animation:fk-stir 7s 1.5s infinite}
+@keyframes fk-stir{0%,14%,100%{transform:none}2%{transform:rotate(-13deg) scale(1.1)}5%{transform:rotate(11deg) scale(1.12)}8%{transform:rotate(-7deg)}11%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.nav .fk-stir svg{animation:none}}

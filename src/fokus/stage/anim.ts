@@ -13,7 +13,7 @@ export type Clip =
   | 'sniff' | 'flower' | 'pounce' | 'startle' | 'dance' | 'cheer' | 'point' | 'stretch' | 'shrug' | 'peek' | 'pet' | 'brag'
   | 'guard' | 'charge' | 'swing' | 'plant' | 'raise' | 'drag' | 'tumble' | 'fall' | 'kneel' | 'bow' | 'salute' | 'offer' | 'read' | 'climb' | 'sneak' | 'hide'
   | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare' | 'holdup'
-  | 'arm' | 'aim' | 'jammed' | 'smother' | 'swoon';
+  | 'arm' | 'aim' | 'jammed' | 'smother' | 'swoon' | 'announce';
 
 type V3 = [number, number, number];
 export interface Reach { p: V3; w?: number; /** 0..1: measured from his mouth instead of from the floor */ mouth?: number; pole?: V3 }
@@ -63,7 +63,7 @@ export const CLIP_LENGTH: Record<Clip, number> = {
   sniff: 2.6, flower: 4.2, pounce: 1.9, startle: 1.8, dance: 0, cheer: 0, point: 2.8, stretch: 3, shrug: 1.9, peek: 0, pet: 2.4, brag: 3.4,
   guard: 0, charge: 0, swing: 0, plant: 0, raise: 0, drag: 0, tumble: 0, fall: 0, kneel: 0, bow: 0, salute: 0, offer: 0, read: 0, climb: 0, sneak: 0, hide: 0,
   shake: 0, fly: 0, knit: 0, hatstuck: 0, tell: 0, talk: 0, shout: 0, listen: 0, stare: 0, holdup: 0,
-  arm: 0, aim: 0, jammed: 0, smother: 0, swoon: 0,
+  arm: 0, aim: 0, jammed: 0, smother: 0, swoon: 0, announce: 0,
 };
 export const CLIP_NAMES = Object.keys(CLIP_LENGTH) as Clip[];
 
@@ -240,7 +240,25 @@ const gait = (t: number, speed: number, big: number): Pose => {
   };
 };
 
+/** The false alarm, second by second (stage/podium.ts has the other half). */
+const announcing: Move = (t) => {
+  const tidy = ramp(t, 0.3, 0.7) * (1 - ramp(t, 2.6, 3)) + ramp(t, 13.9, 14.3) * (1 - ramp(t, 15.6, 16));
+  const tap = pulse(t, 3.1, 3.9, 0.2), air = ramp(t, 4.6, 6.35) * (1 - ramp(t, 6.5, 6.58)), oh = ramp(t, 6.5, 6.56) * (1 - ramp(t, 8.2, 9)), hush = ramp(t, 7.6, 8.4) * (1 - ramp(t, 12.9, 13.2)), says = pulse(t, 13.2, 14.05, 0.08);
+  const eyes = hush * (pulse(t, 9, 10, 0.12) * -0.9 + pulse(t, 10.6, 11.6, 0.12) * 0.9);
+  const shake = pulse(t, 6.5, 7.6, 0.05) * 0.02 * sin(t * 70);
+  return {
+    lid: mix(0.4, 0, max(oh, air * 0.6)) + 0.55 * pulse(t, 12.1, 12.5, 0.18), under: 0.06, mood: 0.25 * air - 0.35 * oh,
+    look: [eyes, -0.75 * tidy + 0.35 * air], mouth: 0.6 * air + 0.14 * oh + says * (0.25 + 0.35 * abs(sin(t * 11))),
+    x: shake, y: 0.03 * air, squash: 0.05 * air - 0.045 * oh * (1 - ramp(t, 6.9, 7.6)),
+    chest: [0.05 + 0.1 * tidy - 0.2 * air, 0, 0], head: [0.03 + 0.22 * tidy - 0.24 * air + 0.05 * oh, 0.05 * eyes, 0.02 * sin(t * 0.6) * (1 - hush)],
+    earL: [-0.2 * oh - 0.1 * air, 0, 0], earR: [-0.2 * oh - 0.1 * air, 0, 0],
+    soft: { p: [-0.33 + 0.05 * tidy * sin(t * 5), 0.83 + 0.03 * tidy * abs(sin(t * 7)), 0.6], pole: [-1, -0.4, 0] },
+    bio: { p: [0.36 - 0.05 * tidy * sin(t * 5) + 0.02 * tap, 0.83 + tap * (0.24 + 0.05 * abs(sin(t * 12))), 0.6 + 0.12 * tap], pole: [1, -0.4, 0] }, grip: 0.45,
+  };
+};
+
 export const CLIPS: Record<Clip, Move> = {
+  announce: announcing,
   eat: eating,
   tinker: fixing,
   idle: (t) => ({

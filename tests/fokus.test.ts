@@ -174,6 +174,17 @@ describe('the lock screen', () => {
     expect(await push(cfg, { k: 'fokus' })).toMatchObject({ title: 'Foküs', o: { body: 'Psst.', data: { url: '/?tab=fokus' } } });
     expect((await push({ ...cfg, storyUntil: Date.now() + 1000 }, { k: 'fokus' })).o.body).toBe('Got five minutes?');
   });
+  it('uses the words that belong to the hour, and only then', async () => {
+    const own = (from: number, show = 'alarm') => ({ ...cfg, special: [{ from: Date.now() + from, to: Date.now() + from + 7.2e6, line: 'Important announcement.', show }] });
+    const x = await push(own(-60000), { k: 'fokus' }) as unknown as { title: string; o: Record<string, unknown> };
+    expect(x).toMatchObject({ title: 'Foküs', o: { body: 'Important announcement.', tag: 'fokus', silent: true, icon: '/fokus/faces/brag.webp', data: { url: '/?tab=fokus&show=alarm' } } });
+    expect((await push(own(3.6e6), { k: 'fokus' })).o.body).toBe('Psst.');
+    expect((await push(own(-8e6), { k: 'fokus' })).o.body).toBe('Psst.');
+    expect((await push(own(-60000, 'x&tab=us'), { k: 'fokus' })).o.data.url).toBe('/?tab=fokus');
+    const pill = await push(own(-60000), reminderPayload('pill', 'A little reminder')) as unknown as { title: string; o: Record<string, unknown> };
+    expect(pill).toMatchObject({ title: 'Pill time', o: { tag: 'pill' } });
+    expect(pill.o.silent).toBeUndefined();
+  });
   it('takes her to the story that the line promised', async () => {
     const stories = { 'Psst.': 'any', 'The door.': 'door', 'Odd.': 'x&tab=us' };
     const url = async (l: string) => (await push({ ...cfg, helloLines: [l], stories }, { k: 'fokus' })).o.data.url;

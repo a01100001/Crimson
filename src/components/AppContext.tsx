@@ -42,12 +42,18 @@ interface Ctx {
   /** the story from a notification that she has just tapped, until he starts it */
   story?: string;
   storyBegun: () => void;
+  /** what another notification of his was about, until he has shown it */
+  show?: string;
+  shown: () => void;
+  /** straight to something of his, from any page */
+  visit: (show: string) => void;
   logDate: ISODate;
   toast: (msg: string) => void;
   version: number;
 }
 
 const storyIn = (url: string) => /[?&]story=([a-z]+)\b/.exec(url)?.[1];
+const showIn = (url: string) => /[?&]show=([a-z]+)\b/.exec(url)?.[1];
 /** screens that are about her cycle and nothing else */
 const HERS: ReadonlySet<Tab> = new Set<Tab>(['calendar', 'log', 'pill', 'report']);
 
@@ -70,6 +76,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     return 'today';
   });
   const [story, setStory] = useState<string | undefined>(() => (typeof window !== 'undefined' ? storyIn(location.search) : undefined));
+  const [show, setShow] = useState<string | undefined>(() => (typeof window !== 'undefined' ? showIn(location.search) : undefined));
   const [logDate, setLogDate] = useState<ISODate>(() => todayLocal());
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -91,6 +98,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       if (String(e.data.url).includes('tab=fokus')) {
         setTab('fokus');
         setStory(storyIn(String(e.data.url)));
+        setShow(showIn(String(e.data.url)));
       }
       if (String(e.data.url).includes('tab=games')) setTab('games');
     };
@@ -130,6 +138,16 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     setStory(undefined);
     if (storyIn(location.search)) history.replaceState(history.state, '', '/?tab=fokus');
   }, []);
+
+  const shown = useCallback(() => {
+    setShow(undefined);
+    if (showIn(location.search)) history.replaceState(history.state, '', '/?tab=fokus');
+  }, []);
+
+  const visit = useCallback((what: string) => {
+    setShow(what);
+    go('fokus');
+  }, [go]);
 
   const value = useMemo<Ctx>(() => {
     const choice = choiceOf(vault);
@@ -176,13 +194,16 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       go,
       story,
       storyBegun,
+      show,
+      shown,
+      visit,
       logDate,
       toast,
       version,
     };
     // version forces recompute when the vault changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vault, meta, prefsId, themeId, lang, today, tab, logDate, story, storyBegun, version, setTheme, setLang, go, toast]);
+  }, [vault, meta, prefsId, themeId, lang, today, tab, logDate, story, storyBegun, show, shown, visit, version, setTheme, setLang, go, toast]);
 
   return (
     <C.Provider value={value}>

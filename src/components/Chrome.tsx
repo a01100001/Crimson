@@ -4,6 +4,7 @@ import { dateLong } from '@/i18n';
 import { waiting } from '@/lib/cardsTurn';
 import { hasNews } from '@/lib/letters';
 import { useApp, type Tab } from './AppContext';
+import { useStir } from './fokus/found';
 import { Icon } from './Icon';
 import { ThemeButton } from './ThemeSwitcher';
 
@@ -27,6 +28,7 @@ export function TopBar({ title }: { title?: string }) {
 export function Nav() {
   const { tab, go, theme, meta, s, vault, today, sees } = useApp(), news = tab !== 'letters' && hasNews(vault, meta.role, today);
   const turn = waiting(vault, meta.role), dot = turn === 'mine' || turn === 'moved';
+  const stir = useStir(), wants = (t: Tab) => (t === 'games' && stir.some((x) => x === 'cards' || x === 'castle')) || (t === 'us' && stir.some((x) => x === 'kiss' || x === 'letters'));
   const items: { t: Tab; label: string; d: string }[] = [
     { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
     ...(sees === 'all' ? [{ t: 'calendar' as Tab, label: s.nav.calendar, d: NAV_ICONS.calendar }] : []),
@@ -38,7 +40,7 @@ export function Nav() {
   return (
     <nav className="nav" aria-label={s.nav.today}>
       {items.map((i) => (
-        <button key={i.t} type="button" aria-current={tab === i.t || (tab === 'letters' && i.t === 'us') ? 'page' : undefined} onClick={() => go(i.t)}>
+        <button key={i.t} type="button" className={tab !== i.t && wants(i.t) ? 'fk-stir' : undefined} aria-current={tab === i.t || (tab === 'letters' && i.t === 'us') ? 'page' : undefined} onClick={() => go(i.t)}>
           <Icon d={i.d} width={theme.iconW} />
           {i.label}
           {i.t === 'games' && dot && <span className="nav-dot"><span className="sr-only">{s.nav.gamesTurn}</span></span>}

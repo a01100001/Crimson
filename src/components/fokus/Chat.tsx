@@ -10,6 +10,7 @@ import { aiPossible, askAi } from '@/lib/fokusAi';
 import { reducedMotion } from '@/lib/fx';
 import type { Vault } from '@/lib/vault';
 import { listen, wakeEar, type Heard } from './ear';
+import { markFound } from './found';
 import type { useFokus } from './useFokus';
 
 interface Msg { me?: boolean; ai?: boolean; text: string }
@@ -104,6 +105,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, onWish, closed,
     const text = raw.trim();
     if (!text || !ear) return;
     finish();
+    markFound(vault, f.meta.role, 'talk');
     const mine = ++turn.current;
     put({ ...cur.current, msgs: [...cur.current.msgs.slice(-60), { me: true, text }], chips: [] });
     // what is serious is answered on the spot

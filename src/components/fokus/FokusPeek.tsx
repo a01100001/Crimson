@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '@/i18n';
-import { LOW, subjects } from '@/fokus/brain';
+import { fill, LOW, subjects } from '@/fokus/brain';
 import { haptic } from '@/lib/fx';
 import { NAV_ICONS } from '@/lib/content';
 import type { Tab } from '../AppContext';
 import { Icon } from '../Icon';
+import { hintsFor, introFor, wordsFor } from '@/fokus/week';
+import { foundIn, mayFind } from './found';
 import { useFokus, type Cue } from './useFokus';
 
 // He sticks his head into the other screens: now and then on his own, and
@@ -15,7 +17,7 @@ const WHERE: Tab[] = ['today', 'calendar', 'log', 'us'];
 const KEY = 'dongu.peek';
 const PACE = { calm: { gap: 150 * 60e3, day: 3 }, chatty: { gap: 40 * 60e3, day: 8 } };
 
-interface Log { day: string; n: number; last: number }
+interface Log { day: string; n: number; last: number; /** today he has already said that there's something to see */ w?: string }
 function readLog(day: string): Log {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) ?? '') as Log;
@@ -25,7 +27,7 @@ function readLog(day: string): Log {
   }
 }
 
-interface Visit { text: string; face: string; side: 'l' | 'r'; story?: boolean; sweet?: boolean }
+interface Visit { text: string; face: string; side: 'l' | 'r'; story?: boolean; sweet?: boolean; /** her day's introduction waits in his room */ come?: boolean; /** something she hasn't found */ find?: string }
 
 export function FokusPeek() {
   const f = useFokus();
@@ -39,21 +41,46 @@ export function FokusPeek() {
   shown.current = visit;
   const hide = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const come = (v: Visit, stay = 11_000) => {
-    if (document.querySelector('.backdrop') || !WHERE.includes(latest.current.tab)) return;
+  /** true if he could */
+  const come = (v: Visit, stay = 11_000): boolean => {
+    if (document.querySelector('.backdrop') || !WHERE.includes(latest.current.tab)) return false;
     setVisit(v);
     haptic('soft');
     clearTimeout(hide.current);
     hide.current = setTimeout(() => setVisit(null), stay);
     try {
       const l = readLog(latest.current.today);
-      localStorage.setItem(KEY, JSON.stringify({ day: l.day, n: l.n + 1, last: Date.now() }));
+      localStorage.setItem(KEY, JSON.stringify({ ...l, n: l.n + 1, last: Date.now(), ...(v.come ? { w: l.day } : {}) }));
     } catch {
       /* private mode */
     }
+    return true;
   };
   useEffect(() => () => clearTimeout(hide.current), []);
   useEffect(() => setVisit(null), [tab]);
+
+  // her first week, and the things that she still hasn't found: this comes before small talk
+  useEffect(() => {
+    if (!data || !her || away || fokus.peek === 'off' || !WHERE.includes(tab)) return;
+    const id = setTimeout(() => {
+      const c = latest.current;
+      if (shown.current || document.hidden || !c.data) return;
+      const m = c.moment(), low = m.moods.some((k) => LOW.includes(k)), found = foundIn(vault, c.state);
+      const next = introFor(c.state, c.today, low, found);
+      if (next) {
+        if (next === 'home' || readLog(c.today).w === c.today) return;
+        const x = c.say([[next === 'garden' ? 'week.peek.garden' : 'week.peek', 1]]);
+        if (x) come({ text: x.text, face: 'peek', side: 'r', come: true }, 16_000);
+        return;
+      }
+      if (low) return;
+      const h = hintsFor(c.state, found, c.today, Date.now(), (f_) => mayFind(vault, c.today, f_)).say;
+      if (!h) return;
+      if (!come({ text: fill(wordsFor(c.data.lines, `hint.${h}`), c.names.her, c.names.him), face: 'think', side: 'r', find: h }, 16_000)) return;
+      void c.update((x) => ({ ...x, hints: { ...x.hints, [h]: { ...x.hints?.[h], n: (x.hints?.[h]?.n ?? 0) + 1, last: c.today } } }));
+    }, 5000);
+    return () => clearTimeout(id);
+  }, [data, her, away, fokus.peek, tab, today, vault]);
 
   // on his own
   useEffect(() => {
@@ -113,6 +140,8 @@ export function FokusPeek() {
           <Icon d={NAV_ICONS.close} size={16} />
         </button>
         <p lang="en" dir="ltr" role="status">{visit.text}</p>
+        {visit.come && <div className="wrap"><button type="button" className="fk-peek-b" lang="en" onClick={() => go('fokus')}>What is it?</button></div>}
+        {visit.find && <div className="wrap"><button type="button" className="fk-peek-b" lang="en" onClick={() => f.visit(visit.find!)}>Show me</button></div>}
         {(visit.story || visit.sweet) && (
           <div className="wrap">
             {visit.story && <button type="button" className="fk-peek-b" onClick={() => go('fokus')}>{s.fokus.offerPill}</button>}

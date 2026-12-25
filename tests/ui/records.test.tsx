@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({ shelf: false, sent: [] as unknown[][] }));
 vi.mock('@/fokus/life', async (real) => ({ ...(await real<object>()), doing: () => ({ spot: 'rug', clip: 'sit', key: 'life.idle' }) }));
 vi.mock('@/components/fokus/room', () => ({
   webgl: () => true,
-  openRoom: async () => ({ go() {}, play() {}, feed() {}, look() {}, wool() {}, records: (...a: unknown[]) => h.sent.push(a), shelf: () => h.shelf, paper: () => null, hit: () => null, spot: () => 'rug', poke: () => null, rage() {}, calm() {}, pause() {}, dispose() {} }),
+  openRoom: async () => ({ go() {}, play() {}, feed() {}, look() {}, wool() {}, invite() {}, glow() {}, records: (...a: unknown[]) => h.sent.push(a), shelf: () => h.shelf, paper: () => null, hit: () => null, spot: () => 'rug', poke: () => null, rage() {}, calm() {}, pause() {}, dispose() {} }),
 }));
 import { AppProvider } from '@/components/AppContext';
 import { FokusScreen } from '@/components/fokus/FokusScreen';
