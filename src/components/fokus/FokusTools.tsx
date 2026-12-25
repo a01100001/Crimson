@@ -11,9 +11,9 @@ import { readText, reason } from '@/lib/readFile';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
 import { removeDinner } from '@/lib/menu';
+import { RecordTools } from '../records/Records';
 import { InviteForm } from './Invite';
 import { MenuEditor } from './Menu';
-import { readSong, saveSong, SONG_MAX } from './song';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
@@ -68,7 +68,6 @@ export function FokusTools() {
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
   const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const wishes = vault.list('signal').filter((x) => x.data.code === 'wish' && !x.data.doneAt).sort((a, b) => b.data.at.localeCompare(a.data.at));
-  const song = readSong(vault);
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();
   const left = unheard(lines, seen);
@@ -165,25 +164,7 @@ export function FokusTools() {
         </div>
       ))}
 
-      <div className="stack">
-        <span className="label">{s.fokus.song}</span>
-        <span className="small">{song ? song.name : s.fokus.songSub}</span>
-        <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
-          {s.fokus.songAdd}
-          <input type="file" accept="audio/*" className="sr-only" onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            if (!f) return;
-            if (f.size > SONG_MAX) return toast(s.fokus.songBig);
-            try {
-              await saveSong(vault, f);
-              toast(s.common.saved);
-            } catch {
-              toast(s.errors['err.generic']);
-            }
-          }} />
-        </label>
-      </div>
+      <RecordTools />
 
       <div className="stack">
         <span className="label">{s.fokus.pack}</span>

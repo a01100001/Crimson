@@ -20,6 +20,8 @@ export function sb(): SupabaseClient {
 
 /** everything that comes after this row, in the order of the pages */
 const after = (r: { at: string; id: string }) => `updated_at.gt."${r.at}",and(updated_at.eq."${r.at}",id.gt.${r.id})`;
+/** the private box for songs; see supabase/migrations/20261226000000_songs.sql */
+const SONGS = 'songs';
 const COLS = 'id, kind, iv, ct, deleted, updated_at';
 
 export function supabaseRemote(coupleId: string, userId: string): Remote {
@@ -100,6 +102,20 @@ export function supabaseRemote(coupleId: string, userId: string): Remote {
       return () => {
         void sb().removeChannel(ch);
       };
+    },
+    async putFile(id, bytes) {
+      const { error } = await sb().storage.from(SONGS).upload(`${coupleId}/${id}`, new Blob([bytes], { type: 'application/octet-stream' }), { contentType: 'application/octet-stream', cacheControl: '31536000' });
+      // sent before, and the answer got lost: then it's there
+      if (error && !/exists|duplicate/i.test(error.message)) throw new Error(error.message);
+    },
+    async getFile(id) {
+      const { data, error } = await sb().storage.from(SONGS).download(`${coupleId}/${id}`);
+      if (error) throw new Error(error.message);
+      return new Uint8Array(await data.arrayBuffer());
+    },
+    async dropFile(id) {
+      const { error } = await sb().storage.from(SONGS).remove([`${coupleId}/${id}`]);
+      if (error) throw new Error(error.message);
     },
     async notifyPartner(signalId, kind = 'signal') {
       const { error } = await sb().functions.invoke('send-push', { body: { signalId, kind } });

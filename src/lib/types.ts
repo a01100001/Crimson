@@ -175,8 +175,8 @@ export interface RecordMap {
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; cards?: import('@/games/cards/cards').CardWords; at: string };
   /** their own pictures for the hot button */
   fokusImage: { dataUrl: string; at: string; from: Role; film?: import('./films').FilmInfo; part?: string; /** which films she has found */ watched?: import('./filmWeek').Watched; /** the back of a blanket; no = which one */ knit?: import('./stitch').PictureFile & { no: number } };
-  /** their own song, in pieces small enough for one record each */
-  fokusSong: { song: string; name: string; type: string; part: number; of: number; data: string };
+  /** A record on his shelf: what it is; the sound is a file of its own. Before there was a shelf it was one song, in pieces. */
+  fokusSong: { song: string; name: string; type: string; part: number; of: number; data: string; vinyl?: import('./vinyl').Vinyl };
 }
 
 /** Kinds that came after the first database setup. A server that has not been

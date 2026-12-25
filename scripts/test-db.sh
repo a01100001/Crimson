@@ -21,6 +21,6 @@ PSQL=(psql -h "$SOCK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -f "$ROOT/tests/db-supabase-stub.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f"; done
 # the later ones must be safe to run again
-for f in 20261224000000_fokus 20261225000000_sharing; do "${PSQL[@]}" -f "$ROOT/supabase/migrations/$f.sql" 2>/dev/null; done
+for f in 20261224000000_fokus 20261225000000_sharing 20261226000000_songs; do "${PSQL[@]}" -f "$ROOT/supabase/migrations/$f.sql" 2>/dev/null; done
 "${PSQL[@]}" -o /dev/null -f "$ROOT/tests/db.sql"
 echo "DB tests passed"

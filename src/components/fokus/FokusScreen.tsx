@@ -27,6 +27,10 @@ import { FilmsSheet } from '../film/Films';
 import { shelf } from '@/lib/filmWeek';
 import { isNews, useBlankets } from '../blanket/useBlankets';
 import { WORDS as WOOL } from '../blanket/words';
+import { discs, pickDisc, type Disc } from '@/lib/vinyl';
+import { hold, heard as played, pause as liftNeedle, play as putOn, playing, resume, stop as recordOff, usePlaying } from '../records/player';
+import { NowPlaying, RecordsSheet } from '../records/Records';
+import { WORDS as SHELF } from '../records/words';
 import { FokusTools } from './FokusTools';
 import { BookPrompt, BookSheet } from './Book';
 import { Chat } from './Chat';
@@ -37,7 +41,6 @@ import { Paper } from './Paper';
 import { useRage } from './Rage';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
-import { readSong } from './song';
 import { TaleSheet } from './TaleSheet';
 import { useFokus } from './useFokus';
 
@@ -61,7 +64,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films' | 'records'>(null);
   const hasFilms = usePremieres().length > 0 || shelf(vault, her).found.length > 0;
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
@@ -74,7 +77,7 @@ export function FokusScreen({ first }: { first?: string }) {
   /** the first evening: he sits down with her and says what the chat is for */
   const [intro, setIntro] = useState(false);
   const introOver = useRef(false);
-  const [sound, setSound] = useState<null | 'hum' | 'song'>(null);
+  const [sound, setSound] = useState<null | 'hum'>(null);
   const stopSound = useRef<() => void>(() => undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
   const room = useRef<Room | null>(null);
@@ -242,6 +245,42 @@ export function FokusScreen({ first }: { first?: string }) {
     return () => clearTimeout(id);
   }, [due, talking, story, tapped, tale, sheet, yard, paper, taleComing, update]);
 
+  // ---- the record shelf
+  const records = discs(vault);
+  const turning = usePlaying();
+  const ids = records.map((d) => d.id).join();
+  useEffect(() => {
+    if (ready) room.current?.records(ids ? ids.split(',') : [], turning.disc?.id, turning.on, !her);
+  }, [ready, ids, turning.disc?.id, turning.on, her]);
+  // the music is in his room: it waits when she leaves, and while he's telling something
+  useEffect(() => () => liftNeedle(), []);
+  const quiet = !!tale || yard || sheet === 'hot' || sheet === 'films';
+  useEffect(() => hold(quiet), [quiet]);
+  const listen = (d: Disc, key: string, then?: () => void) => {
+    stopSound.current();
+    setSound(null);
+    if (putOn(vault, d, then)) return void toast(s.fokus.humOff);
+    if (cur.asleep || cur.spot === 'out' || rage.raging.current) return;
+    busy(240_000);
+    room.current?.play('dance');
+    const l = say([[key, 1]]);
+    if (l) setBubble(l.text);
+  };
+  const choose = (d: Disc) => {
+    const p = playing();
+    if (p.disc?.id === d.id && !p.missing) return p.on ? liftNeedle() : void (resume() && toast(s.fokus.humOff));
+    listen(d, 'record.one');
+  };
+  /** one that suits her day, and then another; on his phone, any */
+  const latest = useRef<() => void>(() => undefined);
+  const forMood = () => {
+    const moods = her ? moment().moods : [];
+    const d = pickDisc(discs(vault), moods, played());
+    if (d) listen(d, moods.some((k) => LOW.includes(k)) ? 'record.low' : 'record.mood', () => latest.current());
+    else recordOff();
+  };
+  latest.current = forMood;
+
   // ---- hands on
   const react = (clip: Clip, key: string) => {
     busy(20_000);
@@ -259,6 +298,11 @@ export function FokusScreen({ first }: { first?: string }) {
   });
   const touch = (x: number, y: number) => {
     if (rage.raging.current) return;
+    if (!talking && room.current?.shelf(x, y)) {
+      if (records.length && !playing().disc) forMood();
+      haptic('soft');
+      return setSheet('records');
+    }
     if (cur.spot === 'out') {
       const read = room.current?.paper(x, y);
       if (read) return setPaper(read);
@@ -316,32 +360,15 @@ export function FokusScreen({ first }: { first?: string }) {
   };
 
   // ---- sounds
-  const play = (what: 'hum' | 'song') => {
+  const play = () => {
     stopSound.current();
-    if (sound === what) return setSound(null);
+    if (sound) return setSound(null);
     if (!soundOn()) return toast(s.fokus.humOff);
-    if (what === 'hum') {
-      stopSound.current = hum(() => mounted.current && setSound(null));
-      room.current?.play('dance');
-      busy(25_000);
-    } else {
-      const song = readSong(vault);
-      if (!song) return;
-      const url = URL.createObjectURL(song.blob());
-      const a = new Audio(url);
-      const end = () => {
-        a.pause();
-        URL.revokeObjectURL(url);
-        stopSound.current = () => undefined;
-        if (mounted.current) setSound(null);
-      };
-      a.onended = end;
-      stopSound.current = end;
-      void a.play().catch(end);
-      room.current?.play('dance');
-      busy(240_000);
-    }
-    setSound(what);
+    liftNeedle(); // he can't hum over that
+    stopSound.current = hum(() => mounted.current && setSound(null));
+    room.current?.play('dance');
+    busy(25_000);
+    setSound('hum');
   };
 
   // ---- talking
@@ -349,7 +376,7 @@ export function FokusScreen({ first }: { first?: string }) {
     if (a.go) return go(a.go);
     if (a.feed) return setSheet('food');
     if (a.tale) return tell();
-    if (a.hum) return play('hum');
+    if (a.hum) return play();
     if (a.hot) return setSheet('hot');
     if (a.sos) {
       const id = await vault.put('signal', { code: 'sos', at: new Date().toISOString(), from: meta.role });
@@ -363,7 +390,6 @@ export function FokusScreen({ first }: { first?: string }) {
     const id = await vault.put('signal', { code: 'wish', text, at: new Date().toISOString(), from: 'tracker' });
     if (vault.online) await vault.notifyPartner(id, 'gift').catch(() => undefined); // it is saved either way
   };
-  const song = readSong(vault);
   const told = tales.filter((t) => state.told[t.id]);
   const gift = her ? gifts[0] : undefined;
 
@@ -386,6 +412,7 @@ export function FokusScreen({ first }: { first?: string }) {
         )}
       </section>
 
+      <NowPlaying />
       {cur.spot === 'out' && (
         <div className="row between">
           <span className="sub">{now.back ? fmt(s.fokus.out, { time: clock(now.back) }) : s.fokus.outNow}</span>
@@ -450,6 +477,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
         {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
         {hasFilms && <button type="button" className="chip" onClick={() => setSheet('films')}>{s.film.shelf}</button>}
+        {(records.length > 0 || !her) && <button type="button" className="chip" onClick={() => setSheet('records')}>{SHELF[f.lang].open}</button>}
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>
@@ -481,11 +509,11 @@ export function FokusScreen({ first }: { first?: string }) {
       )}
       {sheet === 'more' && (
         <Sheet title={s.fokus.more} onClose={() => setSheet(null)}>
-          <button type="button" className="btn" onClick={() => play('hum')}>{sound === 'hum' ? s.fokus.stop : s.fokus.hum}</button>
-          {song && <button type="button" className="btn btn-ghost" onClick={() => play('song')}>{sound === 'song' ? s.fokus.stop : `${s.fokus.ourSong}: ${song.name.replace(/\.\w+$/, '')}`}</button>}
+          <button type="button" className="btn" onClick={play}>{sound ? s.fokus.stop : s.fokus.hum}</button>
           <a className="btn btn-ghost" href={OFFICIAL_SONG} target="_blank" rel="noopener noreferrer">{s.fokus.songLink}</a>
         </Sheet>
       )}
+      {sheet === 'records' && <RecordsSheet names={names} onDisc={choose} onMood={forMood} onClose={() => setSheet(null)} />}
       {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
       {sheet === 'blanket' && <Suspense fallback={null}><BlanketSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'films' && <FilmsSheet onClose={() => setSheet(null)} />}

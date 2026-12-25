@@ -85,6 +85,19 @@ export async function open<T = unknown>(keys: Keys, sealed: Sealed, aad: string)
   return JSON.parse(dec.decode(pt)) as T;
 }
 
+/** For big things (a song): the bytes themselves, with the iv in front. No text in between, so it stays as small as it was. */
+export async function sealBytes(keys: Keys, bytes: Uint8Array<ArrayBuffer>, aad: string): Promise<Uint8Array<ArrayBuffer>> {
+  const iv = randomBytes(12);
+  const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, keys.aes, bytes));
+  const out = new Uint8Array(new ArrayBuffer(12 + ct.length));
+  out.set(iv);
+  out.set(ct, 12);
+  return out;
+}
+export async function openBytes(keys: Keys, box: Uint8Array<ArrayBuffer>, aad: string): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: box.slice(0, 12), additionalData: enc.encode(aad) }, keys.aes, box.slice(12)));
+}
+
 /**
  * Deterministic, opaque id for records that have a natural key (a date).
  * The server sees only this hash, never the date itself.

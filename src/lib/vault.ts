@@ -3,7 +3,7 @@
 // It works fully offline; when a Remote is configured it syncs with
 // last-write-wins on the server's updated_at.
 
-import { open, randomId, seal, stableId, type Keys } from './crypto';
+import { open, openBytes, randomId, seal, sealBytes, stableId, type Keys } from './crypto';
 import { todayLocal } from './dates';
 import { veil } from './letters';
 import { asChoice, choiceOf, PRIVATE_KINDS, type Choice } from './sharing';
@@ -40,6 +40,10 @@ export interface Remote {
   check?(last: Mark | null): Promise<'ok' | 'out' | 'back'>;
   /** Every record the server has, without its contents. */
   index?(): Promise<Mark[]>;
+  /** Songs are too big for the table, so they have a box of their own. What goes in is already encrypted. */
+  putFile?(id: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
+  getFile?(id: string): Promise<Uint8Array<ArrayBuffer>>;
+  dropFile?(id: string): Promise<void>;
 }
 
 export interface Mark {
@@ -61,6 +65,9 @@ const LAST_PULL = 'lastPull';
 const LAST_PHOTO = 'lastPhoto';
 /** the newest record this phone has fetched: a server that lacks it has gone back in time */
 const NEWEST = 'newest';
+const FILE = 'file:';
+/** files to send; with a minus in front: files to take away */
+const FILES_OUT = 'filesOut';
 /** his phone: the answer of hers for which it has fetched everything */
 const GOT = 'gotFor';
 
@@ -308,6 +315,9 @@ export class Vault {
       if (!at || at < row.updated_at) mine.push(row.id);
     }
     if (mine.length) await this.outbox((box) => [...new Set([...box, ...mine])]);
+    // no backup holds the songs; one that is there already stays as it is
+    const songs = (await this.kv.keys()).filter((k) => k.startsWith(FILE)).map((k) => k.slice(FILE.length));
+    if (songs.length) await this.filesOut((l) => [...new Set([...l, ...songs])]);
     await this.kv.del(LAST_PULL);
     await this.kv.del(LAST_PHOTO);
     await this.kv.del(NEWEST);
@@ -424,6 +434,7 @@ export class Vault {
       this.lastSyncError = undefined;
       if (changed) this.emit();
       if (remote.pullPhotos) await this.fetchPhotos(remote);
+      void this.sendFiles();
     } catch (e) {
       this.lastSyncError = e instanceof Error ? e.message : String(e);
     }
@@ -442,6 +453,69 @@ export class Vault {
       await this.kv.set(LAST_PHOTO, at);
       if (changed) this.emit();
     }
+  }
+
+  // ---- files: a song goes out by itself, so that it never holds up an entry
+  private filesTurn: Promise<unknown> = Promise.resolve();
+  private filesOut(change: (list: string[]) => string[]): Promise<void> {
+    const run = this.filesTurn.then(async () => this.kv.set(FILES_OUT, change((await this.kv.get<string[]>(FILES_OUT)) ?? [])));
+    this.filesTurn = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Keeps it on this phone, encrypted, and sends it when it can. */
+  async saveFile(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+    const id = randomId();
+    await this.kv.set(FILE + id, await sealBytes(this.keys, bytes, FILE + id));
+    if (this.remote) await this.filesOut((l) => [...l, id]);
+    void this.sendFiles();
+    return id;
+  }
+
+  /** From this phone, or fetched once and then kept here. Nothing if it can't be had right now. */
+  async openFile(id: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    try {
+      let box = await this.kv.get<Uint8Array<ArrayBuffer>>(FILE + id);
+      const fetched = !box;
+      box ??= await this.remote?.getFile?.(id);
+      if (!box) return undefined;
+      const bytes = await openBytes(this.keys, box, FILE + id);
+      if (fetched) await this.kv.set(FILE + id, box).catch(() => undefined); // a full phone can still play it
+      return bytes;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async dropFile(id: string): Promise<void> {
+    await this.kv.del(FILE + id);
+    if (this.remote) await this.filesOut((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, `-${id}`]));
+    void this.sendFiles();
+  }
+
+  async filesWaiting(): Promise<number> {
+    return ((await this.kv.get<string[]>(FILES_OUT)) ?? []).filter((x) => !x.startsWith('-')).length;
+  }
+
+  private sending?: Promise<void>;
+  sendFiles(): Promise<void> {
+    const r = this.remote;
+    if (!r?.putFile || !r.dropFile) return Promise.resolve();
+    return (this.sending ??= (async () => {
+      for (;;) {
+        await this.filesTurn;
+        const next = ((await this.kv.get<string[]>(FILES_OUT)) ?? [])[0];
+        if (!next) return;
+        if (next.startsWith('-')) await r.dropFile!(next.slice(1));
+        else {
+          const box = await this.kv.get<Uint8Array<ArrayBuffer>>(FILE + next);
+          if (box) await r.putFile!(next, box);
+          // thrown away while it was on its way up: it has to come down again
+          if (box && !(await this.kv.get(FILE + next))) await r.dropFile!(next);
+        }
+        await this.filesOut((l) => l.filter((x) => x !== next));
+      }
+    })().catch(() => undefined).finally(() => { this.sending = undefined; })); // the next round of syncing tries again
   }
 
   startLive() {

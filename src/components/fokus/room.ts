@@ -7,6 +7,9 @@ import type { Cue } from '@/fokus/stage/rage';
 import type { RageId } from '@/fokus/temper';
 import type { ThemeId } from '@/lib/types';
 
+/** the same wood as the rest of his furniture (den.ts) */
+const WOOD: Record<ThemeId, string> = { ay: '#7d5744', ada: '#8a5f3c', seker: '#b0724a' };
+
 // The 3D side of his home, kept away from React: one object that owns the
 // canvas and takes simple orders.
 let model: Promise<ArrayBuffer> | undefined;
@@ -26,6 +29,9 @@ export interface Room {
   look(theme: ThemeId, bg: string, hour: number, rain: boolean, trophies: string[]): void;
   /** the colours of the blanket he's knitting, the latest one last */
   wool(colors: string[]): void;
+  /** the shelf over the door: the records, which one is on, whether it turns, and whether an empty shelf hangs there */
+  records(ids: string[], on: string | undefined, turning: boolean, empty: boolean): void;
+  shelf(x: number, y: number): boolean;
   hit(x: number, y: number): 'head' | 'metal' | 'body' | null;
   spot(): Spot;
   /** one of his things, if she touched one; it wobbles */
@@ -50,7 +56,10 @@ export function webgl(): boolean {
 export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: string, reduced: boolean): Promise<Room> {
   const [{ Stage }, { Den }, THREE, buf] = await Promise.all([import('@/fokus/stage/stage'), import('@/fokus/stage/den'), import('three'), loadModel()]);
   const { paperAt, thingAt, Wobble } = await import('@/fokus/stage/poke');
+  const { RecordShelf } = await import('@/fokus/stage/records');
   const wobble = new Wobble();
+  let shelf: InstanceType<typeof RecordShelf> | undefined;
+  let songs: Parameters<Room['records']> | undefined;
   let tell: (c: Cue) => void = () => undefined;
   let rages: InstanceType<typeof import('@/fokus/stage/rage')['Rages']> | undefined;
   let gone = false;
@@ -58,6 +67,13 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   let den = new Den(st, theme);
   let worn: ThemeId = theme;
   let wool: string[] = [];
+  const hang = (id: ThemeId) => {
+    shelf?.dispose();
+    st.scene.add((shelf = new RecordShelf(WOOD[id])).group);
+    if (songs) shelf.set(...songs);
+    else shelf.group.visible = false;
+  };
+  hang(theme);
   const spin = () => {
     if (!wool.length) return;
     den.setWool(wool);
@@ -65,6 +81,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   };
   st.onFrame = (dt) => {
     den.update(dt);
+    shelf?.update(dt, reduced);
     if (!reduced) wobble.update(dt);
     den.frame();
     rages?.frame(dt);
@@ -113,6 +130,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
         st.play(clip);
         worn = id;
         spin();
+        hang(id);
       }
       (st.scene.background as InstanceType<typeof THREE.Color>).set(color);
       den.setHour(hour, rain);
@@ -125,6 +143,13 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       spin();
       redraw();
     },
+    records(...a) {
+      songs = a;
+      shelf?.set(...a);
+      if (reduced) shelf?.update(1, true);
+      redraw();
+    },
+    shelf: (x, y) => !!shelf?.hit(ray(x, y)),
     hit: (x, y) => (den.spot === 'out' ? null : st.hit(x, y)),
     spot: () => den.spot,
     poke(x, y) {
@@ -149,6 +174,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       gone = true;
       rages?.dispose();
       den.dispose();
+      shelf?.dispose();
       st.dispose();
     },
   };

@@ -1,0 +1,35 @@
+.rc-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rc-now { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--card); color: var(--card-text); }
+.rc-disc { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: repeating-radial-gradient(circle, #1a1719 0 1.5px, #2c272b 1.5px 3px); }
+.rc-disc .rc-art { position: absolute; inset: 27%; width: 46%; height: 46%; border-radius: 50%; }
+.rc-what { flex: 1; min-width: 0; display: grid; gap: 1px; text-align: start; }
+.rc-what b { font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-now .small { color: inherit; opacity: 0.8; }
+.rc-key { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card-text); color: var(--card); cursor: pointer; }
+
+/* the wall: planks with records standing on them, whole covers to the front */
+.rc-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 22px 0; direction: ltr; }
+.rc-rec { display: grid; align-content: start; gap: 9px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
+.rc-pack { position: relative; display: block; padding: 20px 8px 0; border-bottom: 9px solid #8a5f3c; box-shadow: 0 5px 7px -3px rgb(40 20 10 / 0.35); }
+.rc-pack .rc-art { position: relative; height: auto; aspect-ratio: 1; border-radius: 3px; box-shadow: 0 1px 5px rgb(30 15 20 / 0.4); }
+.rc-vinyl { position: absolute; left: 11px; right: 11px; top: 23px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f3e6cf 0 4%, #b5483c 4% 17%, transparent 17%), conic-gradient(from 20deg, #3b353a, #131012 18% 40%, #453e44 50%, #131012 62% 88%, #3b353a); transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.rc-out .rc-vinyl { transform: translateY(-22%); }
+.rc-label { display: grid; padding-inline: 6px; font-size: 13px; line-height: 1.25; }
+.rc-label b, .rc-label span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.rc-label span { opacity: 0.75; -webkit-line-clamp: 1; }
+.rc-rec:focus-visible, .rc-line:focus-visible, .rc-key:focus-visible { outline: 3px solid var(--ovul); outline-offset: 2px; border-radius: 8px; }
+
+.rc-tools { border: 2px dashed transparent; }
+.rc-over { border-color: currentColor; }
+.rc-chip { min-height: 44px; }
+.rc-line { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rc-line > .rc-art { flex: none; width: 44px; height: 44px; border-radius: 3px; }
+.rc-line > svg:last-child { flex: none; }
+.rc-edit { padding-block: 4px 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rc-disc.rc-turn { animation: rc-turn 1.8s linear infinite; }
+  .rc-turn .rc-vinyl { animation: rc-up 1.8s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .rc-vinyl { transition: none; } }
+@keyframes rc-turn { to { transform: rotate(360deg); } }
+@keyframes rc-up { from { transform: translateY(-22%) rotate(0); } to { transform: translateY(-22%) rotate(360deg); } }

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { addDisc } from '@/lib/vinyl';
 import { deriveKeys, newSalt } from '@/lib/crypto';
 import { writeChoice } from '@/lib/sharing';
 import { MemoryKV, Vault } from '@/lib/vault';
@@ -63,6 +64,18 @@ describe('the server is not what it was', () => {
     await him2.sync();
     expect([...server.rows.values()].filter((r) => r.kind === 'note')).toHaveLength(2);
     expect(texts(him2)).toEqual(['hers, first after the loss', 'only on his phone by now']);
+  });
+
+  it('gets its songs back as well, though no backup has them', async () => {
+    const { server, him, openHis } = await phones();
+    await addDisc(him, new File([new Uint8Array(900).fill(3)], 'x.mp3'), []);
+    await him.sync(); await him.sync();
+    await vi.waitFor(() => expect(server.files.size).toBe(1));
+    server.rollBack(); server.files.clear();
+    const him2 = await openHis();
+    await him2.sync();
+    await vi.waitFor(() => expect(server.files.size).toBe(1));
+    await vi.waitFor(async () => expect(await him2.filesWaiting()).toBe(0));
   });
 
   it('a deleted record stays deleted', async () => {

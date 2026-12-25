@@ -15,6 +15,9 @@ export class FakeServer {
   rollBack(rows: Map<string, Row> = new Map()) {
     this.rows = new Map(rows);
   }
+  files = new Map<string, Uint8Array<ArrayBuffer>>();
+  /** the box for songs hasn't been set up yet */
+  noBox = false;
   remote(): Remote {
     return {
       pull: async (since, without) => {
@@ -40,6 +43,19 @@ export class FakeServer {
       subscribe: (fn) => {
         this.listeners.add(fn);
         return () => this.listeners.delete(fn);
+      },
+      putFile: async (id, b) => {
+        if (this.down || this.noBox) throw new Error('Bucket not found');
+        this.files.set(id, b);
+      },
+      getFile: async (id) => {
+        const f = this.files.get(id);
+        if (this.down || !f) throw new Error('Object not found');
+        return f;
+      },
+      dropFile: async (id) => {
+        if (this.down || this.noBox) throw new Error('Bucket not found');
+        this.files.delete(id);
       },
       notifyPartner: async (id) => {
         this.notified.push(id);

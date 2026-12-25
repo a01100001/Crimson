@@ -173,4 +173,16 @@ do $$ begin
   assert not (select enabled from public.reminders where kind = 'period_soon'), 'closed: his reminder is off';
   perform pg_temp.expect_error($q$ update public.reminders set enabled = true where kind = 'period_soon' $q$, 'closed: and stays off');
 end $$;
+-- songs: a box for each couple
+insert into storage.objects (bucket_id, name) values ('songs', public.my_couple()::text || '/one');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+do $$ begin
+  assert (select count(*) from storage.objects) = 1, 'songs: the other phone gets them';
+  perform pg_temp.expect_error($q$ insert into storage.objects (bucket_id, name) values ('songs', gen_random_uuid()::text || '/x') $q$, 'songs: not into somebody else''s folder');
+  perform pg_temp.expect_error($q$ insert into storage.objects (bucket_id, name) values ('songs', 'x') $q$, 'songs: not outside a folder');
+end $$;
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+do $$ begin
+  assert (select count(*) from storage.objects) = 0, 'songs: a stranger sees none';
+end $$;
 reset role;
