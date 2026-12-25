@@ -8,6 +8,7 @@ import type { Said } from './brain';
 import type { Act, Answer } from './chat';
 import type { Clip } from './stage/anim';
 import { Ear, keyword, mood, plain, stem, type Doc } from './hear';
+import { asksFor, wishText } from './wish';
 
 export interface After { yes?: string; no?: string; any?: string; why?: string }
 export interface Topic { key: string; ex: string[]; soft?: 1; chips?: string[]; yarn?: string; tale?: string }
@@ -27,9 +28,11 @@ export interface Reply {
   story?: string;
   /** he hasn't understood, and he's only being polite about it */
   unsure?: boolean;
+  /** she has said yes: these words go to Ata, and nothing else ever does */
+  wish?: string;
 }
 
-type Open = { k: 'line'; raw: string } | { k: 'tale' | 'yarn'; id: string } | { k: 'like' } | { k: 'ended'; id: string };
+type Open = { k: 'line'; raw: string } | { k: 'tale' | 'yarn'; id: string } | { k: 'like' } | { k: 'ended'; id: string } | { k: 'intro' } | { k: 'wish'; /** what he has read back to her; without it he is still listening */ text?: string };
 type Care = 'life' | 'harm' | 'health';
 export interface Talk {
   topic?: string;
@@ -78,6 +81,8 @@ export interface Room {
   hear: (id: string) => void;
   /** what the small model makes of this message, when there is one */
   near?: ReadonlyMap<string, number>;
+  /** can he reach Ata from this phone? */
+  reach?: boolean;
   /** and how close one of his lines is to it */
   fit?: (raw: string) => number;
   rnd?: () => number;
@@ -117,6 +122,12 @@ export function spelled(raw: string, him: string, her: boolean): string {
 /** She tapped a notification of his: the story that it names, or one that he picks if it names none. */
 export const begin = (id: string, was: Talk, r: Room): [Talk, Reply] => talk('', was, r, id);
 
+/** The first evening: he says what the box at the bottom is for. */
+export function welcome(was: Talk, r: Room, ask?: Chip): [Talk, Reply] {
+  const more = { label: 'Who’s the man?', act: { say: 'Who’s the man?' } };
+  return [{ ...was, open: { k: 'intro' }, last: undefined, topic: undefined, lost: 0 }, { text: (r.book.lines['intro.first'] ?? []).map(r.fill), chips: ask ? [more, ask] : [more], clip: 'wave' }];
+}
+
 export function talk(raw: string, was: Talk, r: Room, tapped?: string): [Talk, Reply] {
   const t: Talk = { ...was, named: [...was.named], quiet: was.quiet + 1 };
   const { book } = r;
@@ -147,7 +158,13 @@ export function talk(raw: string, was: Talk, r: Room, tapped?: string): [Talk, R
 
   // ---------------------------------------------------------------- what is not a game
   const a = r.first(raw);
-  if (a.text && !a.acts?.some((x) => x.act.hum)) {
+  const read = spelled(raw, r.names.him, r.her).replace(/ ?\?/g, '').trim();
+  const calm = r.her && !was.care?.left;
+  const wish = calm ? asksFor(read) : undefined;
+  // her request may have a word in it that the help also knows; her pill and her health still go first
+  const help = !a.serious && !a.acts?.some((x) => x.act.go === 'pill' || x.act.go === 'today');
+  const asking = calm && was.open?.k === 'wish' && !was.open.text;
+  if (a.text && !a.acts?.some((x) => x.act.hum) && !(help && (wish || asking))) {
     const k: Care | undefined = !a.serious ? undefined : /ending your life/.test(a.text) ? 'life' : /isn't one for a toy/.test(a.text) ? 'harm' : 'health';
     if (k) t.care = { k, left: k === 'health' ? 1 : 6 };
     t.open = undefined;
@@ -260,6 +277,61 @@ export function talk(raw: string, was: Talk, r: Room, tapped?: string): [Talk, R
     t.named.push(y.id);
     return part(y.id, 0, [r.fill(y.in)]);
   }
+  // ---------------------------------------------------------------- a request for Ata
+  const back: Chip[] = was.yarn ? [{ label: 'Go on with the story', act: { say: 'Go on with the story' } }] : [];
+  const wo = r.her && was.open?.k === 'wish' ? was.open : undefined;
+  const listen = (key: string): [Talk, Reply] => {
+    t.open = { k: 'wish' };
+    t.topic = undefined;
+    t.lost = 0;
+    return end({ text: [say(key)], chips: [{ label: 'Like what?', act: { say: 'Like what?' } }, { label: 'Never mind', act: { say: 'Never mind' } }], clip: 'listen' });
+  };
+  const readBack = (): [Talk, Reply] => {
+    if (r.reach === false) {
+      t.open = undefined;
+      return end({ text: [say('wish.stuck')], chips: [{ label: 'Open Settings', act: { go: 'settings' } }], clip: 'think' });
+    }
+    const mine = wishText(raw);
+    t.open = { k: 'wish', text: mine };
+    t.topic = undefined;
+    t.lost = 0;
+    return end({ text: [`“${mine}”`, say('wish.ask')], chips: [{ label: `Take it to ${r.names.him}`, act: { say: 'Yes, take it to him' } }, { label: 'Say it differently', act: { say: 'Let me say it differently' } }, { label: 'I was only joking', act: { say: 'I was only joking' } }], clip: 'think' });
+  };
+  const dropped = (): [Talk, Reply] => {
+    t.open = undefined;
+    return end({ text: [say('wish.no')], chips: back, clip: 'tell' });
+  };
+  const never = no || /^(never ?mind|forget it|nothing|cancel|stop|do not( send it)?|leave it|no do not.*|(i was |i am |it was )?(only |just )?(a )?(joking|kidding|talking|joke))$/.test(bare);
+  if (wo?.text) {
+    if (yes || /^(yes|yeah|ok|okay|sure|please|go on|do|just)?\s*(please )?(take|send|tell|pass|give|carry|bring) (it|that|him|them)( on| over)?( to (him|my husband))?( please)?$/.test(bare)) {
+      t.open = undefined;
+      return end({ text: [say('wish.yes')], chips: back, wish: wo.text, clip: 'brag' });
+    }
+    if (/\b(differently|another way|other words|rephrase|change it|let me say)\b/.test(bare) && words(bare) <= 7) return listen('wish.again');
+    if (never) return dropped();
+    if (wish?.k === 'wish') return readBack();
+    // she has gone on to something else: he says once that nothing has left the room
+    const [t2, x] = talk(raw, { ...was, open: undefined }, r);
+    return [t2, x.serious ? x : { ...x, text: [say('wish.left'), ...x.text] }];
+  }
+  if (wo) {
+    if (never) return dropped();
+    if (/^(like what|what|such as|for example|examples?|what kind|what can i (change|ask for)|i do not know|idk|not sure|hm+|what do you mean|anything)$/.test(bare)) return listen('wish.like');
+    if (wish?.k === 'door' || !bare) return listen('wish.listen');
+    if (wish?.k !== 'carry' && !/^(tell me|another)\b/.test(bare)) return readBack();
+  }
+  if (r.her && was.open?.k === 'intro' && (yes || MORE.test(bare) || WHY.test(bare) || REALLY.test(bare) || /^(who|what man|which man|whos|you know a man|a man)\b/.test(bare))) {
+    t.open = undefined;
+    const say_ = (x: string): Chip => ({ label: x, act: { say: x } });
+    return end({ text: (book.lines['intro.man'] ?? []).map(r.fill), chips: [say_(`I'd change something`), say_('Ramen or sushi?'), say_('What happened to your arm?')], clip: 'tell' });
+  }
+  if (wish?.k === 'door') return listen('wish.listen');
+  if (wish?.k === 'wish') return readBack();
+  if (wish?.k === 'carry') {
+    t.topic = undefined;
+    return end({ text: [say('wish.carry')], chips: [{ label: 'Open Us', act: { go: 'us' } }], clip: 'tell' });
+  }
+
   if (OUT.test(bare)) return end({ text: [say('chat.time').replaceAll('{time}', `${String(r.now.getHours()).padStart(2, '0')}:${String(r.now.getMinutes()).padStart(2, '0')}`)], chips: [], clip: 'tell' });
   if (/^(what is|do you know|say) my name$|^who am i$|^do you know who i am$/.test(bare) && r.her) return end({ text: [say('chat.name')], chips: [], clip: 'hug' });
   if (bare && !/[\p{L}\p{N}]/u.test(bare.replace(/[^\u0000-\u024f]/g, '')) && /\p{L}/u.test(raw)) return end({ text: [say('chat.foreign')], chips: [], clip: 'think' });

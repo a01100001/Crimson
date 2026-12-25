@@ -1,0 +1,53 @@
+# The first evening, and the one thing that he carries out of the room: what
+# she would like to have changed in his house. He always reads her own sentence
+# back to her first, and only her yes sends it.
+
+# he says these one after the other, once, when she first sits down with him
+== intro.first
+- One thing, before I unpack. See the box at the bottom? Write to me in it, and I'll write back. Slowly. I've got one good paw.
+- Tell me about your day, make me choose your dinner, or ask about the goose. And if it's a bad day, say so, and I'll stop being funny. It hurts, but I can.
+- Now and then I'll remember a story, and you'll have to hear it. And if you'd like something changed in this house, I know a man.
+
+# ... and these when she asks who the man is
+== intro.man
+- {him}. Tell me what you'd change. A plant, a hat, a door that shuts. I'll read it back to you, and if you say yes, I'll take it to him. What he does with it is his business. I only do the walking.
+- That's the only thing that I'll ever carry out of here. Whatever else you write to me, he won't hear it from me.
+
+== wish.listen
+- Go on, then. One sentence, the way you'd say it to a builder. I'll read it back before it goes anywhere.
+- I'm listening. What should be different in here? If it's the lamp, keep your voice down.
+- Tell me. I've got a pencil. It's behind my ear, and I can't reach it, but I've got it.
+
+== wish.again
+- Say it again, then. I've crossed out the first one.
+- Right. Clean page. What should it say?
+
+== wish.like
+- Something for the wall. A better hat. A cat that I'm allowed to disapprove of. Or a story about somebody you know. One sentence will do.
+- A window with a worse view. A chair for guests, so that they stop sitting on me. That sort of thing. What's yours?
+
+== wish.ask
+- That's what I've written down. Shall I take it to {him}?
+- Read it once more. If it's right, I'll carry it over to {him}. If it isn't, it stays here.
+- A proper request, that. Does it go to {him}, or were you only thinking out loud?
+
+== wish.yes
+- Good. It's in the inside pocket, next to the biscuit. I'll see that he gets it.
+- Then it's on its way. Don't ask me how. There's a system, and parts of it work.
+- I'll take it to him. If something changes in here one day, act surprised. I always do.
+
+== wish.no
+- Then it never left the rug.
+- Good. I've eaten the note. Nobody will ever know.
+- Fine. I like it in here the way it is. I'd just never say so.
+
+== wish.left
+- That note stays here, then. It hasn't gone to anybody. Now, the other thing.
+- I'll throw the note away. He won't get it. Right, where were we going?
+
+== wish.carry
+- I only carry things about this house. For everything else there's Us. Write it there, and it goes straight to him, without paw prints on it.
+- Not my department. I do lamps and curtains. The rest goes under Us, and he gets it word for word.
+
+== wish.stuck
+- I can't get to {him} from here yet. The two phones haven't been introduced. That's under Settings. Then ask me again.

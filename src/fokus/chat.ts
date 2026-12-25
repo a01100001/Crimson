@@ -55,7 +55,7 @@ export function answer(raw: string, him: string): Answer {
     if (has(t, /\b(kiss(?:es)?|rewards?|owe|vouchers?|photos?|pictures?)\b/)) return { text: `Us is where you send kisses until ${him}'s all coloured in. Then he owes you something. It's a good system. I'd have invented it.`, acts: [{ label: 'Open Us', act: { go: 'us' } }] };
     if (has(t, /\b(notifications?|reminders?|quiet|mute|sounds?|peeks?|stop (coming|popping))\b/)) return { text: 'Settings. You can choose how often I stick my head in, what I may say on your lock screen, and the sounds. I won’t sulk. Much.', acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
     if (has(t, /\b(lock|pin|face|passwords?|privacy|private|who can see)\b/)) return { text: "Settings has the lock. And everything you write is scrambled on your phone before it goes anywhere. Only your two phones can read it. I can read it too, but I'm in on it.", acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
-    if (has(t, /\bwhat can you do\b|^ (please )?help( me)?[ !?]*$/)) return { text: "I can find things in the app, tell you what happened to me, eat what you give me and sit with you when it's a bad day. I'm also a decent paperweight.", acts: [{ label: 'Tell me a story', act: { tale: true } }, { label: 'Feed him', act: { feed: true } }] };
+    if (has(t, /\bwhat can you do\b|^ (please )?help( me)?[ !?]*$/)) return { text: "I can find things in the app, tell you what happened to me, eat what you give me and sit with you when it's a bad day. I'm also a decent paperweight. And if you'd like something changed in my house, tell me, and I'll take it to " + him + '.', acts: [{ label: 'Tell me a story', act: { tale: true } }, { label: 'Feed him', act: { feed: true } }] };
   }
 
   // ---- things he can do
@@ -138,6 +138,8 @@ export function answerHim(raw: string, him: string, her: string, shown = true): 
       : !shown ? { text: `Writing the day down is ${her}'s department. Mine's soup.` } : { text: `Writing the day down is ${her}'s department. What she's written is in Calendar.`, acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
   if (!shown && go('calendar')) return { text: `That one's ${her}'s, and it lives on her phone. I only work here.` };
   if (/mark the start or the end/.test(a.text ?? '')) return { text: `Only ${her} can mark that, on her own phone. You can look at it in Calendar.`, acts: a.acts };
+  // the requests go to him, so he has nobody to send one to
+  if (a.text?.includes('decent paperweight.')) return { ...a, text: a.text.replace(/(paperweight\.).*$/, '$1') };
   if (go('us')) return { text: `Us is where ${her}'s kisses land. When she's coloured you in, you owe her something. I helped with the maths.`, acts: a.acts };
   return a;
 }

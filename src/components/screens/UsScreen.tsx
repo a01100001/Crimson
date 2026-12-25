@@ -104,6 +104,7 @@ function signalText(app: ReturnType<typeof useApp>, x: Signal) {
   const { s, lang, prefs } = app;
   if (x.code === 'kiss') return s.us.kinds.kiss;
   if (x.code === 'note') return `${s.us.kinds.note}: “${x.text ?? ''}”`;
+  if (x.code === 'wish') return `${s.us.kinds.wish}: “${x.text ?? ''}”`;
   if (x.code === 'sos') return s.us.kinds.sos;
   if (x.code === 'jokes') return s.us.kinds.jokes;
   if (x.code === 'jokesLow') return s.us.kinds.jokesLow;

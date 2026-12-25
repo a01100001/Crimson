@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { fmt } from '@/i18n';
+import { fmt, timeAgo } from '@/i18n';
 import type { Days } from '@/fokus/pace';
 import type { CardWords } from '@/games/cards/cards';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
@@ -55,6 +55,7 @@ export function FokusTools() {
   }, [toGo, vault]);
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
   const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const wishes = vault.list('signal').filter((x) => x.data.code === 'wish' && !x.data.doneAt).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const song = readSong(vault);
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();
@@ -69,6 +70,18 @@ export function FokusTools() {
         <h2>{s.fokus.hisTitle}</h2>
         <p className="sub">{fmt(s.fokus.hisSub, names)}</p>
       </div>
+      {wishes.length > 0 && (
+        <div className="card">
+          <span className="card-title">{s.fokus.wishes}</span>
+          <span className="small">{s.fokus.wishesSub}</span>
+          {wishes.map((x) => (
+            <div key={x.id} className="list-item">
+              <span className="grow"><span className="card-body" style={{ display: 'block' }} dir="auto">“{x.data.text}”</span><span className="small">{timeAgo(s, x.data.at)}</span></span>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => { const now = new Date().toISOString(); void vault.put('signal', { ...x.data, seenAt: x.data.seenAt ?? now, doneAt: now }, { id: x.id }); }}>{s.fokus.wishDone}</button>
+            </div>
+          ))}
+        </div>
+      )}
       {(fewLines || fewTales) && (
         <div className="card">
           <span className="card-title">{s.fokus.lowTitle}</span>

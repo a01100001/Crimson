@@ -30,6 +30,12 @@ describe('Foküs at home (words only, as on a phone without 3D)', () => {
     await click(screen.getByRole('button', { name: 'Look by the sea' }));
     expect(screen.getByText(/you should stand still/)).toBeTruthy();
     await click(screen.getByRole('button', { name: 'Close' }));
+    // the first time, he then says what the box at the bottom is for
+    const log = await screen.findByRole('log', {}, { timeout: 10000 });
+    await waitFor(() => expect(log.textContent).toContain('I know a man.'), { timeout: 10000 });
+    await click(await screen.findByRole('button', { name: 'Who’s the man?' }, { timeout: 10000 }));
+    await waitFor(() => expect(screen.getByRole('log').textContent).toContain('Ata. Tell me what you\'d change.'), { timeout: 10000 });
+    await click(screen.getByRole('button', { name: 'Talk' }));
     // one new tale a day
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Where did you go, when I lost you?' })).toBeNull());
     await click(screen.getByRole('button', { name: 'Memories' }));

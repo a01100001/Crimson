@@ -16,6 +16,8 @@ export interface FokusState {
   /** when she opened the door to him for the first time */
   arrived?: string;
   met?: string;
+  /** when he told her what the chat is for */
+  intro?: string;
   visit?: string;
   fed?: { at: string; food: string };
   meals?: number;

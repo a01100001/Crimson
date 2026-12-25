@@ -4,7 +4,7 @@ import { fill } from '@/fokus/brain';
 import { answer, answerHim, type Act } from '@/fokus/chat';
 import { Ear } from '@/fokus/hear';
 import { oldTale } from '@/fokus/pace';
-import { begin, docs, freshTalk, spelled, talk, type Chip, type Reply, type Room, type Talk } from '@/fokus/talk';
+import { begin, docs, freshTalk, spelled, talk, welcome, type Chip, type Reply, type Room, type Talk } from '@/fokus/talk';
 import type { Clip } from '@/fokus/stage/anim';
 import { aiPossible, askAi } from '@/lib/fokusAi';
 import { reducedMotion } from '@/lib/fx';
@@ -22,7 +22,7 @@ const answered = new WeakSet<object>();
 /** as long as he would need to type it, within reason */
 const pace = (text: string) => Math.min(1500, 420 + text.length * 11);
 
-export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped }: {
+export function Chat({ f, opening, doing, onAct, onTale, onClip, onWish, closed, tapped, intro }: {
   f: ReturnType<typeof useFokus>;
   /** what he was saying when she sat down */
   opening: string;
@@ -30,10 +30,14 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
   onAct: (a: Act) => void;
   onTale: (id: string) => void;
   onClip: (c: Clip, serious: boolean) => void;
+  /** she has said yes to these words, so they go to Ata */
+  onWish: (text: string) => void;
   /** the big story that she has just heard to the end */
   closed?: { id: string; n: number };
   /** the story that a notification promised her */
   tapped?: { id: string };
+  /** her first time here: he explains the box, once */
+  intro?: boolean;
 }) {
   const { s, her, names, data, tales, state, vault } = f;
   const [now, setNow] = useState<Kept>(() => kept.get(vault) ?? { t: { ...freshTalk(), last: opening || undefined }, msgs: opening ? [{ text: opening }] : [], chips: [] });
@@ -68,7 +72,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
     queue.current = [];
     setTyping(false);
   };
-  const speak = (lines: Msg[], now_: boolean) => {
+  const speak = (lines: Msg[], now_: boolean, slowly = false) => {
     queue.current = lines;
     if (now_ || reducedMotion()) return finish();
     const next = () => {
@@ -79,7 +83,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
         queue.current = more;
         put({ ...cur.current, msgs: [...cur.current.msgs, m] });
         next();
-      }, pace(m.text));
+      }, slowly && more.length + 1 < lines.length ? 2 * pace(m.text) : pace(m.text)); // time to read the one before
     };
     next();
   };
@@ -93,7 +97,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
     told: (id) => !!state.told[id],
     offer: f.offer?.id,
     old: (not) => (her ? oldTale(tales.filter((t) => !not.includes(t.id)), state) : tales.filter((t) => !not.includes(t.id))[Math.floor(Math.random() * tales.length)])?.id,
-    heard: f.heard, hear: f.hear,
+    heard: f.heard, hear: f.hear, reach: vault.online,
   });
 
   const send = async (raw: string) => {
@@ -122,9 +126,10 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
     }
     say(t, r);
   };
-  const say = (t: Talk, r: Reply) => {
+  const say = (t: Talk, r: Reply, slowly = false) => {
     put({ ...cur.current, t, chips: r.chips });
-    speak(r.text.map((text) => ({ text })), !!r.serious);
+    speak(r.text.map((text) => ({ text })), !!r.serious, slowly);
+    if (r.wish) onWish(r.wish);
     if (r.story) onTale(r.story);
   };
 
@@ -139,6 +144,16 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
     say(...begin(tapped.id, cur.current.t, room()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tapped, ear]);
+
+  const met = useRef(false);
+  useEffect(() => {
+    if (!intro || !ear || met.current) return;
+    met.current = true;
+    // the question that waits outside the chat comes along inside it
+    onClip('wave', false);
+    say(...welcome(cur.current.t, room(), f.offer && { label: f.offer.ask, act: { story: f.offer.id } }), true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro, ear]);
 
   // she comes back from one of the big stories, and he is still sitting there
   const done = useRef(closed?.n);
@@ -172,7 +187,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
           </div>
         )}
       </div>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); const t = draft; setDraft(''); void send(t); }}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); if (!ear) return; const t = draft; setDraft(''); void send(t); }}>
         <input className="input" dir="auto" aria-label={s.fokus.talkPlaceholder} placeholder={s.fokus.talkPlaceholder} value={draft} maxLength={400} enterKeyHint="send" autoComplete="off" onChange={(e) => setDraft(e.target.value)} />
         <button type="submit" className="btn btn-small" disabled={!draft.trim()}>{s.fokus.send}</button>
       </form>

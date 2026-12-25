@@ -29,7 +29,7 @@ export function FromHer() {
       <span className="card-title">{s.today.partnerSignals}</span>
       {unseen.map((x) => (
         <span key={x.id} className="card-body">
-          {x.data.code === 'note' ? `“${x.data.text}”` : x.data.label}
+          {x.data.code === 'note' || x.data.code === 'wish' ? `“${x.data.text}”` : x.data.label}
         </span>
       ))}
       <button type="button" className="btn btn-small" style={{ marginTop: 6 }} onClick={() => go('us')}>

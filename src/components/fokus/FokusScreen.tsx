@@ -65,6 +65,9 @@ export function FokusScreen({ first }: { first?: string }) {
   const heardOut = useRef(false);
   /** the story that belongs to the notification she came in through */
   const [tapped, setTapped] = useState<{ id: string }>();
+  /** the first evening: he sits down with her and says what the chat is for */
+  const [intro, setIntro] = useState(false);
+  const introOver = useRef(false);
   const [sound, setSound] = useState<null | 'hum' | 'song'>(null);
   const stopSound = useRef<() => void>(() => undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -215,6 +218,24 @@ export function FokusScreen({ first }: { first?: string }) {
     setTalking(true);
   }, [story, storyBegun, data, ready]);
 
+  // Her first time in here, and once only. A story that is about to start, or one
+  // that a notification promised, goes first; then this waits for her next visit.
+  const due = her && !!data && ready && !!(state.arrived ?? state.met) && !state.intro;
+  const taleComing = !!first && !begun.current && !state.told[first];
+  useEffect(() => {
+    if (!due || introOver.current) return;
+    if (story || tapped) return void (introOver.current = true);
+    if (tale || sheet || yard || taleComing) return;
+    const id = setTimeout(() => {
+      if (rage.raging.current) return; // she has touched his jar; it can wait
+      introOver.current = true;
+      setIntro(true);
+      setTalking(true);
+      void update((x) => ({ ...x, intro: new Date().toISOString() }));
+    }, talking ? 0 : 1600); // she may be quicker than he is
+    return () => clearTimeout(id);
+  }, [due, talking, story, tapped, tale, sheet, yard, taleComing, update]);
+
   // ---- hands on
   const react = (clip: Clip, key: string) => {
     busy(20_000);
@@ -322,6 +343,11 @@ export function FokusScreen({ first }: { first?: string }) {
       toast(s.us.sosSent);
     }
   };
+  /** the one thing that he takes to the other phone: her words, after her yes */
+  const carry = async (text: string) => {
+    const id = await vault.put('signal', { code: 'wish', text, at: new Date().toISOString(), from: 'tracker' });
+    if (vault.online) await vault.notifyPartner(id, 'gift').catch(() => undefined); // it is saved either way
+  };
   const song = readSong(vault);
   const told = tales.filter((t) => state.told[t.id]);
   const gift = her ? gifts[0] : undefined;
@@ -389,6 +415,8 @@ export function FokusScreen({ first }: { first?: string }) {
           tapped={tapped}
           doing={cur.key}
           closed={closed}
+          intro={intro}
+          onWish={(text) => void carry(text)}
           onAct={(a) => void act(a)}
           onTale={(id) => tell(tales.find((t) => t.id === id))}
           onClip={(clip) => {

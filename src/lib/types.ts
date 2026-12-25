@@ -75,7 +75,8 @@ export interface MoodMessage {
 
 /**
  * Something one phone sends the other. `code` is a partner button code, or
- * one of: kiss, note (text = her note to him), sos, claim (rewardId set).
+ * one of: kiss, note (text = her note to him), sos, claim (rewardId set), wish
+ * (text = what she would like changed in Foküs's house, sent after her yes).
  */
 export interface Signal {
   code: string;
@@ -85,6 +86,8 @@ export interface Signal {
   at: string; // ISO timestamp
   from: Role;
   seenAt?: string;
+  /** a wish that he has made come true */
+  doneAt?: string;
 }
 
 /** A filled silhouette turns into a voucher he owes her. */
