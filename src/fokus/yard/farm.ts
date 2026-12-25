@@ -5,6 +5,9 @@ import { C, Px, blend, noise, rnd, tone } from './px';
 // nothing is loaded. Every season has its own colours.
 
 export const MAP = { w: 368, h: 420 };
+/** and everything round it: an orchard, a field, a brook with a bridge, the wood */
+export const WORLD = { x0: -170, y0: -90, x1: 540, y1: 600 };
+export const BRIDGE = { x: 172, y: 496 };
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export const seasonOf = (month: number): Season => (month <= 2 || month === 12 ? 'winter' : month <= 5 ? 'spring' : month <= 8 ? 'summer' : 'autumn');
 
@@ -26,25 +29,36 @@ export const BEDS = [ { x: 40, y: 188, w: 64, h: 28 }, { x: 40, y: 232, w: 64, h
 export const DOOR = { x: 86, y: 132 };
 const pondAt = (x: number, y: number) => { const a = Math.atan2((y - POND.y) / POND.ry, (x - POND.x) / POND.rx); return Math.hypot((x - POND.x) / POND.rx, (y - POND.y) / POND.ry) / (1 + 0.09 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 5)); };
 /** how far a point is from the trodden path; below 0 is on it */
-const WAYS: [number, number, number, number, number][] = [[86, 128, 86, 168, 9], [86, 168, 112, 176, 9], [112, 172, 111, 276, 7], [112, 176, 214, 172, 8], [111, 276, 130, 318, 9], [130, 318, 196, 326, 7], [214, 172, 246, 150, 7]];
+const WAYS: [number, number, number, number, number][] = [[86, 128, 86, 168, 9], [86, 168, 112, 176, 9], [112, 172, 111, 276, 7], [112, 176, 214, 172, 8], [111, 276, 130, 318, 9], [130, 318, 196, 326, 7], [214, 172, 246, 150, 7], [130, 318, 166, 410, 7], [166, 410, 172, 470, 7], [172, 470, 172, 526, 8], [172, 526, 236, 600, 8], [111, 276, 30, 286, 6], [30, 286, -60, 292, 6], [-60, 292, -170, 276, 6]];
 const way = (x: number, y: number) => {
   let d = 99;
   for (const [ax, ay, bx, by, r] of WAYS) { const u = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1))); d = Math.min(d, Math.hypot(x - ax - (bx - ax) * u, y - ay - (by - ay) * u) - r); }
   return d + (noise(x, y, 7, 3) - 0.5) * 7;
 };
-export const wet = (x: number, y: number) => pondAt(x, y) < 1;
+/** how far from the middle of the brook, 1 is the bank */
+const brookAt = (x: number, y: number) => (y < 440 ? 9 : Math.abs(y - (496 + 13 * Math.sin((x - BRIDGE.x) / 62) + 5 * Math.sin((x - BRIDGE.x) / 23))) / (14 + 2.4 * Math.sin(x / 37)));
+export const wet = (x: number, y: number) => pondAt(x, y) < 1 || (brookAt(x, y) < 1 && Math.abs(x - BRIDGE.x) > 15);
+/** ploughed land east of the hedge */
+export const FIELD = { x: 404, y: 150, w: 96, h: 150 };
 
 export function ground(season: Season): Px {
-  const c = LAND[season], p = new Px(MAP.w, MAP.h);
+  const c = LAND[season], W = WORLD.x1 - WORLD.x0, H = WORLD.y1 - WORLD.y0, all = new Px(W, H).at(-WORLD.x0, -WORLD.y0);
+  // drawn in the garden's own numbers, kept in the world's
+  const p = { dot: (x: number, y: number, v: number) => all.dot(x + all.ox, y + all.oy, v), box: (x: number, y: number, w: number, h: number, v: number) => all.box(x + all.ox, y + all.oy, w, h, v), oval: (x: number, y: number, a: number, b: number, v: number) => all.oval(x + all.ox, y + all.oy, a, b, v) };
   const snow = season === 'winter';
-  for (let y = 0; y < MAP.h; y++)
-    for (let x = 0; x < MAP.w; x++) {
+  for (let y = WORLD.y0; y < WORLD.y1; y++)
+    for (let x = WORLD.x0; x < WORLD.x1; x++) {
       const n = noise(x, y, 26, 1) * 0.65 + noise(x, y, 9, 2) * 0.35;
       let v = n > 0.62 ? c.g3 : n < 0.36 ? c.g2 : c.g;
       if ((n > 0.59 && n <= 0.62 && (x + y) % 2) || (n < 0.39 && n >= 0.36 && (x + y) % 2)) v = n > 0.5 ? c.g3 : c.g2;
-      const w = way(x, y);
+      const far = x > MAP.w || y < 100 || (x < 0 && (y < 250 || y > 320));
+      const w = far ? 99 : way(x, y);
       if (w < 0) { v = noise(x, y, 5, 9) > 0.7 ? c.path3 : noise(x, y, 6, 8) < 0.27 ? c.path2 : c.path; if (w > -1.4) v = c.path2; }
       else if (w < 1.2) v = c.g4;
+      const b = brookAt(x, y);
+      if (b < 1.4) { v = b < 0.42 ? c.water2 : b < 1 ? c.water : b < 1.14 ? tone(c.path2, 0.75) : snow ? c.g4 : c.path2; if (b < 1 && noise(x * 0.5, y * 2, 5, 12) > 0.76) v = c.water3; }
+      if (x >= FIELD.x && x < FIELD.x + FIELD.w && y >= FIELD.y && y < FIELD.y + FIELD.h) { const k = (y - FIELD.y) % 15, m = noise(x, y, 3, 4); v = k < 3 ? c.soil2 : k < 5 ? c.soil3 : m > 0.66 ? c.soil3 : m < 0.2 ? c.soil2 : c.soil; }
+      if (x < 150 || x > MAP.w || y < 250 || y > 390) { p.dot(x, y, v); continue; }
       const q = pondAt(x, y);
       if (q < 1.13) v = snow ? c.g4 : c.path;
       if (q < 1.08) v = c.path2;
@@ -54,9 +68,10 @@ export function ground(season: Season): Px {
       p.dot(x, y, v);
     }
   // blades, daisies and pebbles where nobody walks
-  for (let i = 0; i < 900; i++) {
-    const x = Math.floor(rnd(i, 1) * MAP.w), y = Math.floor(rnd(i, 2) * MAP.h);
-    if (way(x, y) < 4 || pondAt(x, y) < 1.2 || BEDS.some((b) => x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6)) continue;
+  for (let i = 0; i < 2700; i++) {
+    const x = i < 900 ? Math.floor(rnd(i, 1) * MAP.w) : Math.floor(WORLD.x0 + rnd(i, 1) * W), y = i < 900 ? Math.floor(rnd(i, 2) * MAP.h) : Math.floor(WORLD.y0 + rnd(i, 2) * H);
+    if (i >= 900 && x >= 0 && x < MAP.w && y >= 0 && y < MAP.h) continue;
+    if (way(x, y) < 4 || brookAt(x, y) < 1.6 || (x > FIELD.x - 6 && x < FIELD.x + FIELD.w + 6 && y > FIELD.y - 6 && y < FIELD.y + FIELD.h + 6) || pondAt(x, y) < 1.2 || BEDS.some((b) => x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6)) continue;
     const k = rnd(i, 3);
     if (k < 0.7) { p.dot(x, y, c.g4); p.dot(x + 1, y - 1, c.g4); p.dot(x - 1, y - 1, c.g4); if (k < 0.3) { p.dot(x, y - 1, c.g4); p.dot(x + 1, y - 2, c.g3); } }
     else if (k < 0.86 && !snow) { const f = season === 'autumn' ? [c.leaf, c.leaf2, c.leaf3][i % 3] : [WHITE, PINK, GOLD, LILA][i % 4]; if (season === 'autumn') { p.dot(x, y, f); p.dot(x + 1, y, f); p.dot(x + 1, y + 1, tone(f, 0.8)); } else { p.dot(x, y - 1, f); p.dot(x - 1, y, f); p.dot(x + 1, y, f); p.dot(x, y + 1, f); p.dot(x, y, GOLD); p.dot(x, y + 2, c.g4); } }
@@ -70,7 +85,7 @@ export function ground(season: Season): Px {
   }
   // the light off the water
   for (let i = 0; i < 26; i++) { const x = POND.x - 50 + rnd(i, 61) * 100, y = POND.y - 28 + rnd(i, 62) * 56; if (pondAt(x, y) < 0.88) { const l = 2 + Math.floor(rnd(i, 63) * 5); for (let k = 0; k < l; k++) p.dot(x + k, y, c.water3); } }
-  return p;
+  return all;
 }
 
 // ------------------------------------------------------------------ things
@@ -120,6 +135,22 @@ function make(n: string, season: Season, f: number): Px {
       if (season === 'summer' && v === 1) for (let i = 0; i < 9; i++) { const x = 18 + rnd(i, 71) * 28, y = 14 + rnd(i, 72) * 30; p.oval(x, y, 1.6, 1.6, RED); p.dot(x - 1, y - 1, PINK); }
       return p.outline(hue[3]);
     }
+    case 'apple': {
+      const p = new Px(56, 62).at(28, 58);
+      p.poly([[24, 58], [26, 38], [31, 38], [33, 58]], WOOD.b); p.poly([[26, 57], [27, 38], [29, 38], [29, 57]], WOOD.a);
+      if (snow) { for (const [x, y] of [[12, 24], [20, 14], [30, 10], [40, 18], [46, 28]] as const) { p.line(28, 42, x, y, WOOD.b, 2); p.line(28, 40, x, y - 1, WHITE); } return p.outline(WOOD.e); }
+      const s = f % 2 ? 0.7 : 0;
+      leafy(p, [[28 + s, 15, 13], [16 + s, 24, 11], [40 + s, 25, 11], [28, 30, 14]], season === 'spring' ? C('#f3c3cd') : c.leaf2, season === 'spring' ? PINK : tone(c.leaf2, 0.8), season === 'spring' ? WHITE : c.leaf, 29);
+      if (season !== 'spring') for (const [x, y] of [[16, 26], [27, 14], [38, 23], [25, 32], [42, 31], [19, 17]] as const) { p.oval(x, y, 2.6, 2.6, RED); p.dot(x - 1, y - 1, PINK); p.dot(x, y - 3, WOOD.d); }
+      return p.outline(c.edge);
+    }
+    case 'basket': { const p = new Px(26, 22).at(13, 19); p.poly([[3, 9], [22, 9], [19, 19], [6, 19]], WOOD.a); for (let i = 0; i < 5; i++) p.line(5 + i * 4, 9, 6 + i * 3.4, 18, WOOD.b); p.box(2, 8, 21, 2, WOOD.c); for (const x of [7, 12, 17]) { p.oval(x, 6, 2.8, 2.8, snow ? WHITE : RED); p.dot(x - 1, 5, PINK); } return p.outline(WOOD.e); }
+    case 'ladder': { const p = new Px(22, 50).at(11, 47); for (const x of [4, 15]) p.line(x, 47, x + 3, 2, WOOD.a, 2); for (let i = 0; i < 7; i++) p.line(5 + i * 0.4, 42 - i * 6, 17 + i * 0.4, 42 - i * 6, WOOD.c); return p.outline(WOOD.e); }
+    case 'hay': { const p = new Px(38, 30).at(19, 27); p.oval(19, 16, 15, 11, C('#d9a441')); p.oval(17, 14, 12, 8, C('#eec564')); for (let i = 0; i < 26; i++) { const x = 6 + rnd(i, 141) * 26, y = 7 + rnd(i, 142) * 18; p.over(x, y, i % 2 ? C('#b98a35') : C('#f8df92')); p.over(x + 1, y, i % 2 ? C('#b98a35') : C('#f8df92')); } if (snow) p.oval(17, 8, 10, 3.4, WHITE); return p.outline(C('#7c4f35')); }
+    case 'mushroom': { const p = new Px(16, 16).at(8, 14), a = arg ? LILA : RED; p.box(6, 8, 4, 6, CREAM.c); p.oval(8, 6, 6, 4, a); p.box(2, 7, 12, 1, tone(a, 0.75)); p.dot(6, 4, WHITE); p.dot(10, 5, WHITE); p.dot(8, 3, WHITE); return p.outline(C('#4a2036')); }
+    case 'sign': { const p = new Px(30, 28).at(15, 25); p.box(13, 10, 3, 15, WOOD.b); p.poly([[2, 4], [23, 4], [28, 8], [23, 13], [2, 13]], WOOD.c); for (let i = 0; i < 2; i++) p.line(5, 7 + i * 3, 19 - i * 5, 7 + i * 3, WOOD.d); return p.outline(WOOD.e); }
+    case 'bridge': { const p = new Px(40, 48).at(20, 24); for (let i = 0; i < 9; i++) { p.box(4, 2 + i * 5, 32, 4, i % 2 ? WOOD.a : WOOD.c); p.line(4, 6 + i * 5, 35, 6 + i * 5, WOOD.d); if (snow) p.box(8 + i % 3, 3 + i * 5, 22, 2, WHITE); } p.box(2, 0, 3, 47, WOOD.b); p.box(35, 0, 3, 47, WOOD.b); return p.outline(WOOD.e); }
+    case 'rail': { const p = new Px(44, 24).at(22, 21); for (const x of [3, 37]) { p.box(x, 4, 4, 17, WOOD.a); p.box(x, 4, 1, 17, WOOD.c); cap(p, x, 3, 4); } return p.outline(WOOD.e); }
     case 'fir': {
       const p = new Px(48, 74).at(24, 70);
       p.box(21, 60, 6, 11, WOOD.b); p.box(21, 60, 2, 11, WOOD.a);
@@ -243,7 +274,7 @@ export function layout(season: Season): Thing[] {
   const add = (n: string, x: number, y: number, sway = 0, low = false) => out.push({ n, x, y, sway, low });
   add('house', 86, 130);
   // the wood behind the garden
-  [[14, 60, 'fir'], [150, 46, 'fir'], [172, 62, 'tree:0'], [200, 44, 'fir'], [224, 60, 'tree:1'], [252, 42, 'fir'], [278, 58, 'tree:0'], [306, 44, 'fir'], [330, 62, 'tree:1'], [356, 50, 'fir'], [132, 34, 'fir'], [4, 100, 'tree:1'], [362, 110, 'fir'], [8, 150, 'fir'], [364, 170, 'tree:0'], [6, 214, 'tree:0'], [364, 236, 'fir'], [4, 272, 'fir'], [366, 298, 'tree:1'], [6, 340, 'tree:1'], [364, 362, 'fir'], [10, 402, 'fir'], [60, 416, 'tree:0'], [354, 414, 'tree:0'], [250, 418, 'bush:1'], [310, 416, 'bush'], [180, 418, 'bush:2'], [120, 420, 'fir']].forEach(([x, y, n]) => add(n as string, x as number, y as number, 1));
+  [[14, 60, 'fir'], [150, 46, 'fir'], [172, 62, 'tree:0'], [200, 44, 'fir'], [224, 60, 'tree:1'], [252, 42, 'fir'], [278, 58, 'tree:0'], [306, 44, 'fir'], [330, 62, 'tree:1'], [356, 50, 'fir'], [132, 34, 'fir'], [4, 100, 'tree:1'], [362, 110, 'fir'], [8, 150, 'fir'], [364, 170, 'tree:0'], [6, 214, 'tree:0'], [364, 236, 'fir'], [4, 272, 'fir'], [366, 298, 'tree:1'], [4, 384, 'tree:1'], [364, 362, 'fir'], [10, 402, 'fir'], [60, 416, 'tree:0'], [354, 414, 'tree:0'], [250, 418, 'bush:1'], [310, 416, 'bush'], [98, 420, 'fir'], [210, 424, 'bush:2']].forEach(([x, y, n]) => add(n as string, x as number, y as number, 1));
   for (let i = 0; i < 10; i++) add('fence', 156 + i * 20, 80);
   add('hammocktree', 0, 0);
   out.pop();
@@ -263,7 +294,23 @@ export function layout(season: Season): Thing[] {
   // long grass to hunt in
   for (let i = 0; i < 34; i++) { const x = 230 + rnd(i, 101) * 96, y = 206 + rnd(i, 102) * 62; if (Math.hypot(x - 334, y - 190) > 16) add(`grass:${i % 4}`, Math.round(x), Math.round(y), 1); }
   // the bush with a reputation
-  add('bush', 74, 344, 1); add('bush:1', 34, 372, 1); add('bush', 152, 372, 1); add('bush:2', 336, 262, 1); add('bush', 140, 84, 1); add('bush:1', 226, 276, 1);
+  add('bush', 74, 344, 1); add('bush:1', 34, 372, 1); add('bush', 190, 380, 1); add('bush:2', 336, 262, 1); add('bush', 140, 84, 1); add('bush:1', 226, 276, 1);
   for (let i = 0; i < 6; i++) add(`grass:${i % 4}`, 30 + i * 19, 390 - (i % 2) * 6, 1);
+  // ---- beyond the hedge
+  // the wood goes on and on
+  for (let i = 0; i < 46; i++) { const x = WORLD.x0 + 10 + (i % 23) * 31 + rnd(i, 111) * 14, y = -38 + Math.floor(i / 23) * 42 + rnd(i, 112) * 16; if (y > 8 && x > 20 && x < 356) continue; add(rnd(i, 113) < 0.62 ? 'fir' : `tree:${i % 3}`, Math.round(x), Math.round(y), 1); }
+  // an orchard in rows
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const y = 118 + r * 52 + (k % 2) * 8; add('apple', -136 + k * 50, y > 246 ? y + 92 : y, 1); }
+  add('basket', -62, 168); add('ladder', -92, 226); add('hay', -128, 446); add('hay', -96, 456); add('mushroom', -30, 250); add('mushroom:1', -20, 244); add('mushroom', -150, 336); add('stump', -44, 410);
+  // the field, and somebody's hay
+  const crop = season === 'winter' ? 'crop:cabbage' : season === 'autumn' ? 'crop:pumpkin' : 'crop:sunflower';
+  for (let r = 0; r < 10; r++) for (let x = 0; x < (crop === 'crop:pumpkin' ? 5 : 7); x++) add(crop, FIELD.x + 8 + x * (crop === 'crop:pumpkin' ? 20 : 13), FIELD.y + 12 + r * 15, crop === 'crop:sunflower' ? 1 : 0);
+  add('hay', 414, 336); add('hay', 446, 344); add('hay', 430, 326);
+  for (const [x, y, n] of [[396, 120, 'fir'], [512, 130, 'tree:0'], [528, 190, 'fir'], [524, 250, 'tree:1'], [530, 312, 'fir'], [500, 366, 'tree:0'], [524, 420, 'fir'], [398, 392, 'bush:1'], [462, 404, 'tree:2'], [-160, 92, 'fir'], [-162, 390, 'tree:0'], [-150, 520, 'fir'], [-110, 566, 'tree:1'], [-60, 530, 'bush'], [-30, 584, 'fir'], [20, 552, 'tree:2'], [70, 590, 'tree:0'], [116, 560, 'bush:1'], [300, 566, 'tree:1'], [350, 590, 'fir'], [396, 556, 'tree:0'], [440, 590, 'fir'], [486, 560, 'tree:1'], [528, 588, 'fir'], [330, 528, 'bush:2'], [60, 466, 'bush'], [-20, 460, 'tree:0'], [290, 462, 'bush:1'], [420, 460, 'fir'], [500, 470, 'bush']] as const) add(n, x, y, 1);
+  for (const [x, y] of [[120, 480], [226, 482], [52, 514], [300, 508], [384, 484], [-70, 494], [-124, 482], [470, 512]] as const) add('reeds', x, y, 1);
+  add('bridge', BRIDGE.x, BRIDGE.y, 0, true); add('rail', BRIDGE.x, BRIDGE.y + 16);
+  add('lamp', 146, 474); add('rock', 214, 532); add('rock', 40, 440); add('sign', 206, 560);
+  for (let i = 0; i < 26; i++) { const x = WORLD.x0 + rnd(i, 121) * 700, y = 428 + rnd(i, 122) * 160; if (way(x, y) > 8 && brookAt(x, y) > 1.9) add(`grass:${i % 4}`, Math.round(x), Math.round(y), 1); }
+  for (let i = 0; i < 12; i++) { const y = 150 + i * 24; add(i % 3 === 1 ? 'bush' : 'grass:1', 386 + Math.round(rnd(i, 131) * 8), y, 1); }
   return out;
 }

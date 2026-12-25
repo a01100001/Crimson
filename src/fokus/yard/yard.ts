@@ -1,6 +1,6 @@
 import { actor, CAST_NAMES, emote, FX, GLYPH, kit, type Fx } from './cast';
 import { C, Px, blend, rnd } from './px';
-import { DOOR, MAP, POND, ground, layout, thing, wet, type Season, type Thing } from './farm';
+import { DOOR, MAP, POND, WORLD, ground, layout, thing, wet, type Season, type Thing } from './farm';
 import { paintFox, type FoxPose } from './fox';
 import { hear } from './noises';
 import { POSES, walk } from './poses';
@@ -11,7 +11,9 @@ import type { Activity, Beat, Held } from './script';
 // nothing about the page; the page asks for the picture.
 
 export interface Scene { season: Season; hour: number; rain: boolean; reduced?: boolean }
-export type Tap = 'fox' | 'hen' | 'scarecrow' | 'veg' | 'pond' | 'house' | 'tree' | 'things' | null;
+/** how much there is to see at all */
+export const SPAN: [number, number] = [WORLD.x1 - WORLD.x0, WORLD.y1 - WORLD.y0];
+export type Tap = 'fox' | 'hen' | 'scarecrow' | 'veg' | 'pond' | 'house' | 'tree' | 'things' | `who:${string}` | null;
 interface Who { kind: string; state: string; x: number; y: number; x0: number; y0: number; x1: number; y1: number; hop: number; face: 'r' | 'l'; z: number; since: number }
 interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; c: number; r: number; g: number; glyph?: string[] }
 
@@ -21,26 +23,30 @@ const HEN: [number, number][] = [[150, 182], [70, 172], [186, 282], [206, 160]];
 /** he keeps to the path, mostly */
 function route(from: [number, number], to: [number, number]): [number, number][] {
   const out: [number, number][] = [];
-  const zone = (p: [number, number]) => (p[0] > 206 && p[1] < 292 ? 'east' : p[1] > 262 ? 'south' : 'north');
+  const zone = (p: [number, number]) => (p[1] > 470 ? 'over' : p[0] < 6 ? 'west' : p[0] > 206 && p[1] < 292 ? 'east' : p[1] > 262 ? 'south' : 'north');
   const a = zone(from), b = zone(to);
   const J: [number, number] = [112, 174];
   if (a !== b || b === 'north') {
     if (a === 'south') out.push([112, 280], J);
     else if (a === 'east') out.push([212, 176], J);
+    else if (a === 'over') out.push([172, 522], [172, 472], [166, 410], [130, 318], [111, 278], J);
+    else if (a === 'west') out.push([-40, 292], [30, 288], [111, 278], J);
     else out.push(J);
     if (b === 'south') out.push([111, 278]);
     if (b === 'east') out.push([212, 176]);
+    if (b === 'over') out.push([111, 278], [130, 318], [166, 410], [172, 472], [172, 522]);
+    if (b === 'west') out.push([111, 278], [30, 288], [-40, 292]);
   }
   out.push(to);
   return out.filter((p, i) => { const q = i ? out[i - 1] : from; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 3; });
 }
 
 export class Yard {
-  readonly view: Px;
+  view: Px;
   cam: [number, number] = [DOOR.x, DOOR.y];
   zoom = 1;
   /** what he is saying, and which beat it belongs to */
-  onSay?: (text: string) => void;
+  onSay?: (text: string, who?: string) => void;
   /** a beat has begun (the page may want to know, tests do) */
   onBeat?: (i: number) => void;
   onLoop?: () => void;
@@ -70,7 +76,7 @@ export class Yard {
   private night: number;
   private free = false;
 
-  constructor(readonly w: number, readonly h: number, readonly o: Scene) {
+  constructor(public w: number, public h: number, readonly o: Scene) {
     this.view = new Px(w, h);
     this.land = ground(o.season);
     const hr = o.hour;
@@ -112,7 +118,7 @@ export class Yard {
   }
   /** Straight from one activity to the next, without going home first. */
   change(a: Activity) {
-    const at: [number, number] = [this.fox.x, Math.min(MAP.h - 20, this.fox.y)];
+    const at: [number, number] = [this.fox.x, Math.min(WORLD.y1 - 20, this.fox.y)];
     this.start(a, true);
     if (this.o.reduced) return;
     if (wet(...at)) { at[1] = 278; }
@@ -142,7 +148,7 @@ export class Yard {
     this.mark = '';
     for (const o of b.orders) this.obey(o);
     this.onBeat?.(this.i);
-    if (b.say) this.onSay?.(b.say);
+    if (b.say) this.onSay?.(b.say, b.who && (a.names[b.who] ?? b.who));
   }
   private obey(o: Beat['orders'][number]) {
     const f = this.fox;
@@ -236,7 +242,14 @@ export class Yard {
   pan(dx: number, dy: number) { this.want = this.clamp([this.want[0] + dx, this.want[1] + dy]); this.cam = this.clamp([this.cam[0] + dx, this.cam[1] + dy]); }
   private clamp([x, y]: [number, number]): [number, number] {
     const w = this.w / this.zoom / 2, h = this.h / this.zoom / 2;
-    return [w * 2 >= MAP.w ? MAP.w / 2 : Math.max(w, Math.min(MAP.w - w, x)), h * 2 >= MAP.h ? MAP.h / 2 : Math.max(h, Math.min(MAP.h - h, y))];
+    return [Math.max(WORLD.x0 + w, Math.min(WORLD.x1 - w, x)), Math.max(WORLD.y0 + h, Math.min(WORLD.y1 - h, y))];
+  }
+  /** A bigger or smaller window on the same garden: he carries on, nothing starts again. */
+  resize(w: number, h: number) {
+    if (w === this.w && h === this.h) return;
+    this.w = w; this.h = h;
+    this.view = new Px(w, h);
+    this.cam = this.clamp(this.cam);
   }
 
   /** What is under this pixel of the picture? */
@@ -244,15 +257,22 @@ export class Yard {
     const x = this.cam[0] - this.w / this.zoom / 2 + px / this.zoom, y = this.cam[1] - this.h / this.zoom / 2 + py / this.zoom, f = this.fox;
     if (Math.abs(x - f.x) < 15 && y > f.y - f.z - 46 && y < f.y + 4) return 'fox';
     const hen = this.who.get('hen');
-    if (hen && Math.abs(x - hen.x) < 13 && y > hen.y - 24 && y < hen.y + 4) { hen.state = 'stare'; hear('cluck'); this.burst('feathers', hen.x, hen.y - 8); return 'hen'; }
+    if (hen && !this.act?.replies.hen && Math.abs(x - hen.x) < 13 && y > hen.y - 24 && y < hen.y + 4) { hen.state = 'stare'; hear('cluck'); this.burst('feathers', hen.x, hen.y - 8); return 'hen'; }
+    // the neighbours have something to say as well
+    for (const [id, w] of this.who) {
+      if (id === 'hen' && !this.act?.replies.hen) continue;
+      if (!this.act?.replies[id]) continue;
+      const p = actor(w.kind, w.state, 0.01);
+      if (p && Math.abs(x - w.x) < p.w / 2 && y > w.y - p.oy && y < w.y + 4) { hear('squeak'); return `who:${id}`; }
+    }
     let best: Thing | undefined;
     for (const th of this.things) { const p = thing(th.n, this.o.season); if (x > th.x - p.ox && x < th.x - p.ox + p.w && y > th.y - p.oy && y < th.y - p.oy + p.h && p.get(Math.floor(x - th.x + p.ox), Math.floor(y - th.y + p.oy)) && (!best || th.y > best.y)) best = th; }
     if (best) {
       this.nudge = { x: best.x, y: best.y, t: this.t };
       const n = best.n.split(':')[0];
-      if (n === 'tree' || n === 'fir' || n === 'bush') this.burst('leaves', best.x, best.y - 18);
+      if (n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush') this.burst('leaves', best.x, best.y - 18);
       hear('rustle');
-      return n === 'scarecrow' ? 'scarecrow' : n === 'crop' ? 'veg' : n === 'house' ? 'house' : n === 'tree' || n === 'fir' || n === 'bush' || n === 'grass' ? 'tree' : 'things';
+      return n === 'scarecrow' ? 'scarecrow' : n === 'crop' ? 'veg' : n === 'house' ? 'house' : n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush' || n === 'grass' ? 'tree' : 'things';
     }
     if (wet(x, y)) { this.burst('splash', x, y); hear('plop'); return 'pond'; }
     return null;
@@ -279,8 +299,9 @@ export class Yard {
     const vw = Math.ceil(this.w / z), vh = Math.ceil(this.h / z);
     const v = z === 1 ? view : new Px(vw, vh);
     const sh = this.shake > 0 ? Math.round((Math.random() - 0.5) * this.shake * 2) : 0;
-    const ox = Math.max(0, Math.min(MAP.w - vw, Math.round(this.cam[0] - vw / 2) + sh)), oy = Math.max(0, Math.min(MAP.h - vh, Math.round(this.cam[1] - vh / 2)));
-    for (let y = 0; y < vh; y++) { const s = (y + oy) * MAP.w + ox; if (y + oy < MAP.h) v.d.set(this.land.d.subarray(s, s + Math.min(vw, MAP.w - ox)), y * vw); }
+    const ox = Math.max(WORLD.x0, Math.min(WORLD.x1 - vw, Math.round(this.cam[0] - vw / 2) + sh)), oy = Math.max(WORLD.y0, Math.min(WORLD.y1 - vh, Math.round(this.cam[1] - vh / 2)));
+    const L = this.land;
+    for (let y = 0; y < vh; y++) { const s = (y + oy + L.oy) * L.w + ox + L.ox; v.d.set(L.d.subarray(s, s + vw), y * vw); }
     const t = o.reduced ? 0 : this.t, still = !!o.reduced;
     // light on the water
     for (let i = 0; i < 14; i++) { const p = (t * 0.35 + rnd(i, 5)) % 1; const x = POND.x - 46 + rnd(i, 6) * 92, y = POND.y - 24 + rnd(i, 7) * 48, l = Math.round(Math.sin(p * Math.PI) * 6); if (wet(x - 5, y) && wet(x + 7, y)) for (let j = 0; j < l; j++) v.dot(x - ox + j - l / 2, y - oy, FOAM); }
@@ -306,6 +327,9 @@ export class Yard {
       v.blit(p, lying.x - ox, lying.y - f.z - oy + (f.sink ? Math.min(f.sink, 25) : 0), { flip: f.face === 'l', sink: f.sink ? p.h - p.oy + f.sink : 0 });
       if (f.sink) for (let i = -15; i <= 15; i++) if (Math.abs(i) > 9 || (i + Math.floor(t * 3)) % 4) v.dot(f.x - ox + i, f.y - oy - 1 + Math.round(Math.sin(i * 0.9 + t * 4) * 0.7), FOAM);
       if (inside && this.who.has('can')) { const c = this.who.get('can')!; if (c.x < f.x) v.line(f.x - 22 - ox + swing, f.y - 22 - oy, c.x + 9 - ox, c.y + 2 - oy, C('#f0dcb8')); }
+      // the lodger is on a lead
+      const lodger = [...this.who.values()].find((w) => w.kind === 'scorpion');
+      if (lodger && !f.sink) v.line(f.x + (lodger.x > f.x ? 12 : -12) - ox, f.y - 15 - f.z - oy, lodger.x + (lodger.face === 'l' ? -1 : 1) - ox, lodger.y - 9 - oy, C('#8fd5c8'));
       if (this.mark) v.blit(emote(this.mark), f.x - ox + (inside ? 26 : f.face === 'l' ? -14 : 14), f.y - f.z - oy - (inside ? 40 : f.sink ? 30 : 44) + (still ? 0 : Math.round(Math.sin(t * 6)))) ;
     } });
     list.sort((a, b) => a.y - b.y);
@@ -334,8 +358,9 @@ export class Yard {
     const n = s === 'winter' ? (this.o.rain ? 60 : 26) : s === 'autumn' ? 9 : s === 'spring' ? 8 : 0;
     const cs = s === 'winter' ? [WHITE] : s === 'autumn' ? [C('#dd8238'), C('#b0532f'), C('#f2b14c')] : [C('#fbd0d6'), C('#ee9fb0')];
     for (let i = 0; i < n; i++) {
-      const k = (t * (0.05 + 0.04 * rnd(i, 31)) + rnd(i, 32)) % 1, wx = rnd(i, 33) * (MAP.w + 60) + Math.sin(t * 0.9 + i) * 8 - k * 40, wy = k * (MAP.h + 20) - 10;
-      const x = Math.round(wx - ox), y = Math.round(wy - oy);
+      const k = (t * (0.05 + 0.04 * rnd(i, 31)) + rnd(i, 32)) % 1, wx = rnd(i, 33) * (w + 60) + Math.sin(t * 0.9 + i) * 8 - k * 40, wy = k * (h + 20) - 10;
+      // the same flake wherever the camera goes
+      const x = Math.round((((wx - ox) % (w + 20)) + w + 20) % (w + 20)) - 10, y = Math.round((((wy - oy) % (h + 20)) + h + 20) % (h + 20)) - 10;
       v.dot(x, y, cs[i % cs.length]);
       if (s !== 'winter' || i % 3 === 0) v.dot(x + (Math.floor(t * 4 + i) % 2 ? 1 : 0), y + 1, cs[i % cs.length]);
     }
@@ -351,16 +376,23 @@ export class Yard {
     // orange first, then blue
     const e = Math.sin(Math.min(1, n) * Math.PI);
     const r = (1 - 0.6 * n + 0.14 * e) * (1 - 0.22 * wetDay), g = (1 - 0.54 * n - 0.03 * e) * (1 - 0.12 * wetDay), b = (1 - 0.24 * n - 0.16 * e) * (1 - 0.02 * wetDay);
-    const L = this.lights, d = v.d, fl = 1 + 0.03 * Math.sin(this.t * 9);
-    for (let y = 0; y < h; y++)
+    const L = this.lights.map(([x, y, q]) => [x - ox, y - oy, q] as const).filter(([x, y, q]) => x > -q && y > -q && x < w + q && y < h + q), d = v.d, fl = 1 + 0.03 * Math.sin(this.t * 9);
+    // most of the picture is far from any lamp, and there a small table is enough
+    const tr = new Uint8Array(256), tg = new Uint8Array(256), tb = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) { tr[i] = Math.min(255, i * r); tg[i] = Math.min(255, i * g); tb[i] = Math.min(255, i * b); }
+    const most = Math.max(n, wetDay * 0.4);
+    for (let y = 0; y < h; y++) {
+      const near = L.filter(([, ly, lr]) => Math.abs(y - ly) * 1.15 < lr * 1.03);
       for (let x = 0; x < w; x++) {
         const c = d[y * w + x];
         let k = 0;
-        for (const [lx, ly, lr] of L) { const dx = x + ox - lx, dy = (y + oy - ly) * 1.15, q = dx * dx + dy * dy, R = lr * lr * fl; if (q < R) { const m = 1 - q / R; if (m > k) k = m; } }
+        for (const [lx, ly, lr] of near) { const dx = x - lx, dy = (y - ly) * 1.15, q = dx * dx + dy * dy, R = lr * lr * fl; if (q < R) { const m = 1 - q / R; if (m > k) k = m; } }
+        if (k <= 0) { d[y * w + x] = (0xff000000 | (tb[(c >> 16) & 255] << 16) | (tg[(c >> 8) & 255] << 8) | tr[c & 255]) >>> 0; continue; }
         // bands instead of a smooth fade: it is a pixel picture
-        k = k <= 0 ? 0 : Math.max(0, Math.min(1, Math.ceil(k * 5 + ((x + y) % 2) * 0.35 - 0.35) / 4.4)) * Math.max(n, wetDay * 0.4);
+        k = Math.max(0, Math.min(1, Math.ceil(k * 5 + ((x + ox + y + oy) & 1) * 0.35 - 0.35) / 4.4)) * most;
         const R2 = Math.min(255, (c & 255) * (r + (1.06 - r) * k)), G2 = Math.min(255, ((c >> 8) & 255) * (g + (0.94 - g) * k)), B2 = Math.min(255, ((c >> 16) & 255) * (b + (0.72 - b) * k));
         d[y * w + x] = (0xff000000 | (B2 << 16) | (G2 << 8) | R2) >>> 0;
       }
+    }
   }
 }

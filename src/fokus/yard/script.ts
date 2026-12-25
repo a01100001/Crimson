@@ -6,6 +6,8 @@
 //   start 232,240 r      where he begins, and which way he looks (r l)
 //   1.5 | name=rabbit 312,236 stare l | fox sneak 270,240 | ...    one beat: seconds | orders
 //   > What he says, from the start of the beat above.
+//   >goose What somebody else says; `name goose The goose` further up says who that is.
+//   ?goose What she gets when she taps that somebody.
 //   ~                    from here on it goes round and round until she leaves
 //   ! What he says when she taps him in the middle of it.
 //
@@ -24,8 +26,8 @@ export type Order =
   | { o: 'fx'; kind: string; at: [number, number] }
   | { o: 'sfx' | 'emote'; n: string }
   | { o: 'shake' | 'sink'; k: number };
-export interface Beat { t: number; orders: Order[]; say?: string }
-export interface Activity { id: string; title: string; kind: string; when: string[]; cam: [number, number]; start: [number, number]; face: 'r' | 'l'; beats: Beat[]; loop: number; caught: string[] }
+export interface Beat { t: number; orders: Order[]; say?: string; /** somebody else says it */ who?: string }
+export interface Activity { id: string; title: string; kind: string; when: string[]; cam: [number, number]; start: [number, number]; face: 'r' | 'l'; beats: Beat[]; loop: number; caught: string[]; names: Record<string, string>; replies: Record<string, string[]> }
 
 const at = (s: string): [number, number] | undefined => { const m = /^(-?\d+),(-?\d+)$/.exec(s); return m ? [Number(m[1]), Number(m[2])] : undefined; };
 
@@ -59,12 +61,15 @@ export function parseYard(src: string): Activity[] {
     if (!l || l.startsWith('#')) continue;
     if (l.startsWith('== ')) {
       const [id, title, kind, when] = l.slice(3).split('|').map((x) => x.trim());
-      out.push((a = { id, title, kind, when: (when ?? '').split(/\s+/).filter(Boolean), cam: [184, 210], start: [112, 170], face: 'r', beats: [], loop: 0, caught: [] }));
+      out.push((a = { id, title, kind, when: (when ?? '').split(/\s+/).filter(Boolean), cam: [184, 210], start: [112, 170], face: 'r', beats: [], loop: 0, caught: [], names: {}, replies: {} }));
     } else if (!a) throw new Error(`before the first activity: ${l}`);
     else if (l.startsWith('cam ')) a.cam = at(l.slice(4))!;
     else if (l.startsWith('start ')) { const [p, f] = l.slice(6).split(' '); a.start = at(p)!; a.face = f === 'l' ? 'l' : 'r'; }
     else if (l === '~') a.loop = a.beats.length;
     else if (l.startsWith('> ')) a.beats[a.beats.length - 1].say = l.slice(2);
+    else if (/^>\w/.test(l)) { const b = a.beats[a.beats.length - 1], i = l.indexOf(' '); b.who = l.slice(1, i); b.say = l.slice(i + 1); }
+    else if (/^\?\w/.test(l)) { const i = l.indexOf(' '); (a.replies[l.slice(1, i)] ??= []).push(l.slice(i + 1)); }
+    else if (l.startsWith('name ')) { const [, id, ...w] = l.split(/\s+/); a.names[id] = w.join(' '); }
     else if (l.startsWith('! ')) a.caught.push(l.slice(2));
     else { const [t, ...o] = l.split('|'); if (!(Number(t) > 0)) throw new Error(`${a.id}: no time in "${l}"`); a.beats.push({ t: Number(t), orders: o.map(order) }); }
   }

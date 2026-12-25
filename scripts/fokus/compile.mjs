@@ -73,7 +73,7 @@ const facts = list('facts.txt').map((l) => { const [topic, flags, text, source] 
 
 // the garden: his words are checked with the rest, the beats by tests/yard.test.ts
 const yard = files('yard').join('\n').split('\n').filter((l) => !/^#/.test(l));
-const garden = yard.filter((l) => /^[>!] /.test(l)).map((l) => l.slice(2));
+const garden = yard.filter((l) => /^([>!] |[>?]\w)/.test(l)).map((l) => l.replace(/^([>!]|[>?]\w+) /, ''));
 
 // near-duplicates: two lines that share most of their words
 const STOP = new Set('a an the i you it is are was to of and in on for me my your that this at with be have has do not no so but if or as its'.split(' '));

@@ -78,6 +78,11 @@ describe('following him out', () => {
     const back = vi.fn(), call = vi.fn();
     render(<Yard fresh={false} rain={false} say={() => null} only="the-hunt" onClose={back} onCall={call} />);
     expect(await screen.findByText(/Nobody breathe/)).toBeTruthy();
+    // further away and nearer, and this phone remembers it
+    fireEvent.click(screen.getByRole('button', { name: 'Closer' }));
+    expect(Number(localStorage.getItem('fk-yard-near'))).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Further away' }));
+    expect(Number(localStorage.getItem('fk-yard-near'))).toBe(1);
     fireEvent.click(screen.getByRole('button', { name: 'Call him in' }));
     expect(call).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back inside' }));

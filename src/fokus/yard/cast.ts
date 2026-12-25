@@ -34,6 +34,13 @@ const KIT: Record<string, () => Px> = {
   sockear: () => { const p = new Px(14, 20).at(7, 6); p.box(4, 1, 6, 12, TEAL); p.box(4, 3, 6, 2, WHITE); p.oval(7, 14, 4.4, 3.4, TEAL); return p.outline(EDGE); },
   hat: () => { const p = new Px(32, 14).at(15, 10); p.poly([[2, 11], [28, 11], [24, 7], [20, 1], [10, 2], [7, 7]], WOOD2); p.line(2, 11, 29, 11, C('#6a4330'), 2); p.line(8, 8, 23, 8, RED); return p.outline(INK); },
   sack: () => { const p = new Px(26, 26).at(13, 23); p.oval(13, 16, 10, 8, C('#c9a878')); p.oval(11, 14, 6, 5, CREAM); p.box(10, 5, 6, 5, C('#c9a878')); p.line(9, 9, 17, 9, RED); p.box(17, 3, 3, 6, TEAL); p.box(6, 2, 3, 7, RED); return p.outline(WOOD2); },
+  bread: () => { const p = new Px(16, 12).at(8, 6); p.oval(8, 6, 6, 3.6, C('#c98a4a')); p.oval(7, 5, 4.4, 2, C('#e6b878')); for (let i = 0; i < 3; i++) p.line(5 + i * 3, 3, 4 + i * 3, 6, C('#a5682f')); return p.outline(WOOD2); },
+  bowl: () => { const p = new Px(20, 16).at(10, 10); p.oval(10, 9, 7, 5, BLUE); p.box(2, 3, 16, 6, 0); p.oval(10, 8, 7.4, 2.4, CREAM); p.oval(10, 8, 5.4, 1.4, C('#c9704a')); p.box(7, 13, 6, 1, C('#4a6fa0')); return p.outline(C('#2a3f66')); },
+  cards: () => { const p = new Px(20, 16).at(10, 11); for (const [i, a] of [[0, -0.5], [1, 0], [2, 0.5]] as const) { const x = 10 + a * 10; p.poly([[x - 3, 13 - Math.abs(a) * 2], [x + 3, 13 + Math.abs(a) * 2], [x + 4 + a * 4, 3 + Math.abs(a) * 3], [x - 2 + a * 4, 2 + Math.abs(a) * 3]], i % 2 ? RED : WHITE); } return p.outline(INK); },
+  form: () => { const p = new Px(18, 22).at(9, 11); p.box(2, 2, 13, 18, WHITE); for (let i = 0; i < 6; i++) p.line(4, 5 + i * 2, 12 - (i % 3) * 2, 5 + i * 2, C('#a99e8e')); p.oval(11, 17, 2, 2, RED); return p.outline(INK); },
+  helmet: () => { const p = new Px(30, 24).at(14, 20); p.oval(14, 13, 11, 9, STEEL); p.box(3, 14, 22, 6, STEEL); p.oval(11, 10, 5, 4, C('#dfe3ea')); p.box(5, 13, 18, 2, INK); p.oval(20, 8, 3, 2.4, STEEL2); p.line(14, 4, 22, 0, RED, 3); return p.outline(INK); },
+  spoon: () => { const p = new Px(8, 18).at(4, 14); p.box(3, 5, 2, 12, WOOD); p.oval(4, 3, 2.6, 2.6, WOOD); return p.outline(WOOD2); },
+  flag: () => { const p = new Px(22, 34).at(4, 26); p.box(3, 2, 2, 30, WOOD); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) p.box(5 + i * 4, 3 + j * 4, 4, 4, (i + j) % 2 ? INK : WHITE); return p.outline(EDGE); },
 };
 export const KIT_NAMES = Object.keys(KIT);
 export const kit = (n: string): Px | null => (KIT[n] ? keep(n, KIT[n]) : null);
@@ -112,6 +119,105 @@ const CAST: Record<string, { fps: number; draw: Look }> = {
   flies: { fps: 9, draw: (_s, f) => { const p = new Px(26, 18).at(13, 9); for (let i = 0; i < 3; i++) { const a = f * 0.7 + i * 2.1; const x = 13 + Math.cos(a) * (5 + i * 2), y = 9 + Math.sin(a * 1.7) * 5; p.box(x, y, 2, 1, INK); p.dot(x + (f % 2), y - 1, STEEL); } return p; } },
   bob: { fps: 2, draw: (_s, f) => { const p = new Px(14, 12).at(7, 7); p.line(2, 8 + (f % 2), 12, 8 + (f % 2), C('#cdeff2')); p.oval(7, 5 + (f % 2), 2.4, 2.4, WHITE); p.box(5, 3 + (f % 2), 5, 2, RED); p.dot(7, 1 + (f % 2), INK); return p; } },
   sign: { fps: 1, draw: () => { const p = new Px(26, 26).at(13, 23); p.box(12, 12, 3, 12, WOOD2); p.box(2, 3, 22, 11, CREAM); p.box(2, 13, 22, 1, WOOD); for (let i = 0; i < 3; i++) p.line(5, 5 + i * 3, 20 - i * 3, 5 + i * 3, INK); return p.outline(WOOD2); } },
+  // ---- the neighbours
+  /** there was an incident with a shield */
+  goose: { fps: 4, draw: (s, f) => {
+    const p = new Px(54, 46).at(20, 43), w = s === 'walk' ? (f % 2 ? 2 : -2) : 0, honk = s === 'honk', low = s === 'hiss';
+    for (const [x, d] of [[16, w], [22, -w]] as const) { p.line(x, 35, x + d, 41, ORANGE, 1.6); p.box(x + d - 1, 42, 5, 1, ORANGE); }
+    p.oval(18, 29, 12, 8, C('#d9d3e4')); p.oval(17, 28, 11, 6.6, WHITE); p.poly([[2, 22], [10, 26], [8, 33]], WHITE); p.line(11, 29, 22, 31, C('#c3b9d2')); p.line(9, 31, 20, 33, C('#c3b9d2'));
+    if (honk) for (const q of [-1, 1]) p.poly([[14, 26], [10 + q * 4, 12 + (f % 2) * 3], [22, 24]], q > 0 ? WHITE : C('#d9d3e4'));
+    const hx = low ? 37 : honk ? 33 : 28, hy = low ? 27 : 9 + (s === 'stand' && f % 8 === 0 ? 1 : 0);
+    p.line(26, 26, low ? 32 : 28, low ? 24 : 18, WHITE, 5); p.line(low ? 32 : 28, low ? 24 : 18, hx, hy, WHITE, 4.6); p.oval(hx, hy, 4, 3.4, WHITE);
+    if (honk || low) { p.poly([[hx + 3, hy - 2], [hx + 9, hy - 4], [hx + 4, hy + 1]], ORANGE); p.poly([[hx + 3, hy + 1], [hx + 8, hy + 4], [hx + 2, hy + 3]], C('#c9602c')); p.dot(hx + 5, hy, RED); } else p.poly([[hx + 3, hy - 1], [hx + 9, hy + 1], [hx + 3, hy + 3]], ORANGE);
+    p.box(hx, hy - 1, 2, 2, INK); p.line(hx - 1, hy - 3, hx + 3, hy - 2, C('#8f8494'));
+    if (s === 'form' || s === 'walk') p.blit(keep('form', KIT.form), hx + 10, hy + 12, { rot: 0.2 });
+    return p.outline(EDGE);
+  } },
+  /** Sir Dent, the best knight of the castle next door */
+  dent: { fps: 3, draw: (s, f) => {
+    const p = new Px(50, 56).at(24, 53), sit = s === 'sit' || s === 'eat', step = s === 'walk' || s === 'charge' ? (f % 2 ? 2 : -2) : 0, y0 = sit ? 9 : 0, sn = s === 'sneeze' && f % 4 > 1;
+    if (sit) { p.box(15, 47, 7, 5, STEEL2); p.box(26, 47, 7, 5, STEEL2); } else { p.box(17, 40 + (step > 0 ? -2 : 0), 5, 12, STEEL2); p.box(26, 40 + (step < 0 ? -2 : 0), 5, 12, STEEL2); p.box(16, 50 + (step > 0 ? -2 : 0), 7, 3, STEEL); p.box(25, 50 + (step < 0 ? -2 : 0), 7, 3, STEEL); }
+    p.poly([[15, 27 + y0], [33, 27 + y0], [35, 43 + y0], [13, 43 + y0]], STEEL); p.poly([[15, 27 + y0], [21, 27 + y0], [19, 43 + y0], [13, 43 + y0]], C('#dfe3ea')); p.box(20, 29 + y0, 9, 13, C('#5a7fb0')); p.line(24, 30 + y0, 24, 40 + y0, GOLD, 2); p.line(21, 33 + y0, 27, 33 + y0, GOLD, 2);
+    const arm = s === 'charge' ? -12 : s === 'wave' ? -14 + (f % 2) * 3 : s === 'eat' ? (f % 2 ? -6 : 0) : 6;
+    p.line(15, 30 + y0, 10, 37 + y0, STEEL2, 4.4); p.line(33, 30 + y0, 39, 31 + y0 + arm, STEEL2, 4.4); p.oval(10, 38 + y0, 2.6, 2.6, STEEL); p.oval(39, 32 + y0 + arm, 2.6, 2.6, STEEL);
+    const hy = y0 + (sn ? 3 : 0), hx = sn ? 2 : 0;
+    p.oval(24 + hx, 17 + hy, 11, 10, STEEL); p.box(13 + hx, 17 + hy, 22, 9, STEEL); p.oval(20 + hx, 13 + hy, 5, 4.4, C('#eef0f4')); p.oval(31 + hx, 11 + hy, 3.6, 3, STEEL2); p.oval(31 + hx, 10 + hy, 2, 1.4, C('#5d6373'));
+    if (s === 'eat' || s === 'face' || s === 'sneeze' || s === 'sit') { p.box(16 + hx, 16 + hy, 17, 8, C('#eec3a4')); p.box(19 + hx, 18 + hy, 2, 2, INK); p.box(28 + hx, 18 + hy, 2, 2, INK); p.oval(24 + hx, 20 + hy, 1.8, 1.8, s === 'face' || s === 'sneeze' || s === 'sit' ? C('#d9606a') : C('#dd9f80')); p.box(19 + hx, 22 + hy, 11, 2, C('#a4552c')); if (sn) p.box(22 + hx, 23 + hy, 4, 2, INK); } else { p.box(15 + hx, 18 + hy, 19, 2, INK); for (let i = 0; i < 4; i++) p.box(18 + hx + i * 4, 22 + hy, 1, 3, INK); }
+    p.line(24 + hx, 7 + hy, 30 + hx, 2 + hy, RED, 3.4); p.line(30 + hx, 2 + hy, 36 + hx, 5 + hy, RED, 2.6);
+    if (s === 'charge' || s === 'sword') { const ty = 32 + y0 + arm; p.box(38, ty - 16, 3, 15, C('#eef0f4')); p.box(35, ty - 2, 9, 2, GOLD); }
+    if (s === 'eat') p.blit(keep('bowl', KIT.bowl), 14, 40 + y0);
+    return p.outline(INK);
+  } },
+  /** from the tax office */
+  snail: { fps: 2, draw: (s, f) => {
+    const p = new Px(44, 32).at(20, 29), q = s === 'crawl' ? f % 2 : 0, a = C('#d9b98a'), b = C('#f0dcb8');
+    p.poly([[4, 28], [30 + q, 28], [36 + q, 25], [35 + q, 21], [26, 23], [8, 25]], a); p.line(6, 27, 32 + q, 27, b);
+    p.oval(17, 15, 10, 10, C('#8f5a7a')); p.oval(16, 14, 8, 8, C('#b77a98')); p.oval(17, 15, 5.4, 5.4, C('#8f5a7a')); p.oval(17, 15, 3.4, 3.4, C('#d9a0b8')); p.dot(17, 15, C('#8f5a7a'));
+    p.line(33 + q, 22, 35 + q, 15, a, 4); p.oval(35 + q, 16, 3.4, 3, b); p.line(34 + q, 13, 32 + q, 7, a); p.line(37 + q, 13, 39 + q, 7, a); for (const x of [32, 39]) { p.oval(x + q, 6, 2, 2, WHITE); p.dot(x + q + (s === 'look' ? 0 : 1), 6, INK); } p.line(32 + q, 6, 39 + q, 6, INK);
+    p.box(33 + q, 18, 5, 1, INK);
+    p.box(21, 22, 9, 6, WOOD2); p.box(21, 22, 9, 1, WOOD); p.dot(25, 24, GOLD); p.line(23, 21, 27, 21, WOOD2);
+    if (s === 'stamp') { p.box(36, 20 + (f % 2) * 3, 3, 5, RED); p.box(35, 25 + (f % 2) * 3, 5, 2, INK); }
+    return p.outline(C('#4a2f3c'));
+  } },
+  /** the other side of the hole war */
+  mole: { fps: 3, draw: (s, f) => {
+    const p = new Px(40, 44).at(20, 39), dirt = () => { p.oval(20, 37, 15, 5, C('#6f4538')); p.oval(18, 35, 11, 3.6, C('#8a5a44')); p.oval(16, 34, 6, 1.8, C('#a06c50')); };
+    if (s === 'down') { dirt(); return p.outline(C('#432a2c')); }
+    if (s === 'scope') { dirt(); p.box(19, 14, 3, 20, STEEL2); p.box(f % 6 < 3 ? 19 : 14, 12, 8, 4, STEEL2); p.box(f % 6 < 3 ? 26 : 14, 13, 1, 2, C('#5be6d6')); return p.outline(C('#432a2c')); }
+    const fur = C('#5a4a5e'), y = s === 'laugh' ? f % 2 : 0;
+    p.oval(20, 26 + y, 10, 12, fur); p.oval(18, 24 + y, 6.4, 8, C('#75637a')); p.oval(20, 24 + y, 3.4, 2.6, PINK); p.box(16, 19 + y, 8, 1, INK); for (const x of [15, 25]) { p.oval(x, 19 + y, 3, 2.6, STEEL); p.oval(x, 19 + y, 1.6, 1.4, TEAL); }
+    p.oval(20, 13 + y, 9, 4.4, C('#5d7a4a')); p.box(10, 14 + y, 20, 2, C('#46603a'));
+    const up = s === 'wave' || s === 'laugh'; for (const q of [-1, 1]) { p.line(20 + q * 8, 28 + y, 20 + q * 13, (up ? 20 : 31) + y, fur, 4); p.oval(20 + q * 14, (up ? 19 : 32) + y, 3.2, 3, PINK); }
+    if (s === 'laugh') p.box(18, 28 + y, 5, 3, C('#5a1f2b')); else p.line(18, 29 + y, 22, 29 + y, INK);
+    if (s === 'wave') { p.box(33, 4, 2, 17, WOOD); p.box(25, 5 + (f % 2), 9, 7, WHITE); }
+    dirt(); return p.outline(C('#2f2438'));
+  } },
+  /** owns everything, including this */
+  tortoise: { fps: 2, draw: (s, f) => {
+    const p = new Px(56, 40).at(26, 37), q = s === 'walk' ? (f % 2 ? 1 : -1) : 0, skin = C('#9fb565'), sk2 = C('#7d9450');
+    for (const [x, d] of [[13, q], [20, -q], [31, q], [37, -q]] as const) p.box(x + d, 29, 5, 7, sk2);
+    p.oval(26, 24, 17, 12, C('#6b5230')); p.box(8, 25, 36, 6, 0); p.oval(26, 22, 15, 9, C('#9a7a42')); for (const [x, y] of [[16, 20], [26, 16], [35, 20], [21, 24], [31, 24]] as const) { p.oval(x, y, 4, 3, C('#c2a05c')); p.oval(x, y, 2.4, 1.6, C('#6b5230')); } p.box(9, 24, 34, 3, C('#7a5d33'));
+    p.line(40, 25, 46, 18, skin, 5); p.oval(47, 16, 5, 4.4, skin); p.box(48, 14, 2, s === 'smug' ? 1 : 2, INK); p.oval(49, 15, 3, 3, 0, false); p.oval(48, 15, 2.6, 2.6, skin); p.box(48, 14, 2, 2, INK); p.line(50, 17, 51, 22, GOLD); p.line(45, 19, 51, 19, sk2);
+    p.box(41, 9, 13, 2, INK); p.box(43, 2, 9, 8, INK); p.box(43, 7, 9, 2, RED);
+    return p.outline(C('#3d3a22'));
+  } },
+  /** the lodger, on a lead */
+  scorpion: { fps: 5, draw: (s, f) => {
+    const p = new Px(44, 34).at(20, 31), a = C('#7a3b46'), b = C('#a5535c'), q = s === 'walk' ? f % 2 : 0;
+    for (let i = 0; i < 4; i++) { p.line(14 + i * 5, 25, 11 + i * 5 + (i % 2 ? q : -q) * 2, 30, a); p.line(15 + i * 5, 25, 18 + i * 5 + (i % 2 ? -q : q) * 2, 30, a); }
+    p.oval(20, 23, 10, 4.4, a); p.oval(19, 22, 8, 3, b); for (let i = 0; i < 4; i++) p.line(13 + i * 4, 20, 13 + i * 4, 25, a);
+    const t: [number, number][] = s === 'sulk' ? [[10, 23], [5, 25], [2, 28]] : [[11, 21], [6, 16], [6, 10], [11, 6], [16, 7]]; for (let i = 0; i + 1 < t.length; i++) { p.line(...t[i], ...t[i + 1], a, 4); } for (const [x, y] of t) p.oval(x, y, 2.2, 2.2, b); const [ex, ey] = t[t.length - 1]; p.poly([[ex, ey - 2], [ex + 5, ey + 3], [ex, ey + 2]], INK);
+    for (const y of [18, 26]) { p.line(28, 23, 33, y, a, 2); p.oval(36, y - 1, 3.6, 2.6, b); p.line(36, y - 1, 40, y - 2 + (f % 4 ? 0 : 1), 0); }
+    p.box(27, 20, 2, 2, WHITE); p.dot(28, 21, INK); p.box(24, 19, 2, 2, WHITE); p.dot(25, 20, INK); p.line(21, 19, 21, 26, TEAL, 2);
+    if (s === 'sulk') { p.line(23, 18, 26, 19, INK); p.line(27, 19, 30, 18, INK); }
+    return p.outline(C('#3b1a28'));
+  } },
+  /** it is his bridge, he says */
+  goat: { fps: 3, draw: (s, f) => {
+    const p = new Px(52, 48).at(24, 45), w = C('#efe9df'), g = C('#cfc6ba'), butt = s === 'butt', ch = s === 'chew' ? f % 2 : 0, st = s === 'walk' ? (f % 2 ? 1 : -1) : 0;
+    for (const [x, d] of [[13, st], [18, -st], [28, st], [33, -st]] as const) { p.box(x + d, 33, 3, 10, g); p.box(x + d, 42, 3, 2, INK); }
+    p.oval(23, 27, 13, 8.4, g); p.oval(22, 26, 12, 6.8, w); for (let i = 0; i < 7; i++) p.line(13 + i * 3, 32, 12 + i * 3, 36, g); p.line(10, 23, 7, 19, w, 3);
+    const hx = butt ? 42 : 37, hy = butt ? 26 : 15 + (s === 'eat' ? 14 : 0);
+    p.line(32, 24, hx - 2, hy + 1, w, 7); p.oval(hx, hy, 5, 4.4, w); p.oval(hx + 4, hy + 2 + ch, 3.6, 2.8, w); p.dot(hx + 6, hy + 1, PINK); p.line(hx + 3, hy + 4 + ch, hx + 7, hy + 3 + ch, INK);
+    p.box(hx + 1, hy - 2, 3, 2, GOLD); p.box(hx + 1, hy - 1, 3, 1, INK); p.poly([[hx + 1, hy + 5 + ch], [hx + 5, hy + 5 + ch], [hx + 2, hy + 11 + ch]], g); p.poly([[hx - 3, hy - 2], [hx - 9, hy - 1], [hx - 4, hy + 1]], g);
+    p.line(hx - 1, hy - 4, hx - 4, hy - 10, C('#8a7a6a'), 2.6); p.line(hx - 4, hy - 10, hx - 9, hy - 11, C('#8a7a6a'), 2); p.line(hx + 2, hy - 4, hx, hy - 11, C('#a5937f'), 2.4); p.line(hx, hy - 11, hx - 4, hy - 13, C('#a5937f'), 1.8);
+    if (s === 'chew') p.box(hx + 7, hy + 3, 5, 3, CREAM);
+    return p.outline(C('#4a3a40'));
+  } },
+  duckling: { fps: 6, draw: (s, f) => {
+    const p = new Px(18, 18).at(8, 16), w = s === 'walk' ? f % 2 : 0, a = C('#f6d35c'), nap = s === 'nap', y = s === 'peep' ? f % 2 : 0;
+    if (!nap) { p.box(6 + w, 14, 2, 2, ORANGE); p.box(10 - w, 14, 2, 2, ORANGE); }
+    p.oval(8, 11 - y + (nap ? 2 : 0), 5, 3.8, a); p.poly([[1, 7 - y + (nap ? 2 : 0)], [5, 9 - y + (nap ? 2 : 0)], [4, 13 - y]], a); p.line(6, 12 - y + (nap ? 2 : 0), 9, 12 - y + (nap ? 2 : 0), GOLD);
+    const hx = nap ? 10 : 11, hy = nap ? 10 : 6 - y; p.oval(hx, hy, 3.4, 3.2, a); if (nap) p.line(hx, hy, hx + 2, hy, INK); else p.box(hx + 1, hy - 1, 1, 2, INK); p.box(hx + 3, hy, 3, s === 'peep' && f % 2 ? 1 : 2, ORANGE);
+    return p.outline(C('#8a5a24'));
+  } },
+  /** a crate that is a table, a desk or a court */
+  table: { fps: 1, draw: (s) => { const p = new Px(44, 32).at(22, 29); p.box(6, 14, 32, 15, WOOD); for (let i = 0; i < 3; i++) p.line(6, 18 + i * 4, 37, 18 + i * 4, WOOD2); p.box(6, 14, 3, 15, WOOD2); p.box(35, 14, 3, 15, WOOD2); p.box(3, 11, 38, 4, C('#c9945f')); if (s === 'cards') { for (const [x, c] of [[10, WHITE], [16, RED], [23, WHITE]] as const) p.box(x, 9, 5, 3, c); p.blit(keep('carrot', KIT.carrot), 31, 9); } if (s === 'empty') p.box(16, 9, 5, 3, RED); if (s === 'desk') { p.poly([[7, 12], [18, 12], [20, 9], [9, 9]], WHITE); p.line(10, 10, 17, 10, C('#a99e8e')); p.box(32, 7, 5, 4, GOLD); p.box(34, 5, 1, 2, INK); } return p.outline(C('#4b2d2c')); } },
+  finish: { fps: 1, draw: () => { const p = new Px(24, 38).at(5, 34); p.blit(keep('flag', KIT.flag), 5, 30); return p; } },
+  bowl: { fps: 1, draw: () => keep('bowl', KIT.bowl) },
+  helmet: { fps: 1, draw: () => keep('helmet', KIT.helmet) },
+  form: { fps: 1, draw: () => keep('form', KIT.form) },
+  bread: { fps: 1, draw: () => keep('bread', KIT.bread) },
   butterfly: { fps: 6, draw: (s, f) => { const p = new Px(10, 8).at(5, 6), c = s === '1' ? C('#f2c14e') : s === '2' ? LILA : WHITE; const w = f % 2 ? 1 : 3; p.oval(5 - w / 2 - 0.5, 3, w / 2 + 0.5, 2.4, c); p.oval(5 + w / 2 + 0.5, 3, w / 2 + 0.5, 2.4, c); p.box(5, 1, 1, 5, INK); return p; } },
 };
 export const CAST_NAMES = Object.keys(CAST);

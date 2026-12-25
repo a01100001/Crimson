@@ -95,6 +95,16 @@ export const POSES: Record<string, Pose> = {
   stuff: (t) => ({ v: 's', lean: 7, h: [2, 2], s: [10, 5 + 4 * abs(sin(t * 6))], b: [9, 6 + 4 * abs(sin(t * 6))], eyes: 'side' }),
   pat: (t) => ({ v: 's', lean: 8, h: [3, 3], s: [10, 9 - 3 * abs(sin(t * 8))], b: [9, 9 - 3 * abs(cos(t * 8))], eyes: 'half' }),
   stomp: (t, k) => ({ eyes: 'cross', mouth: 'grit', y: abs(sin(k * PI * 2)) * 9, f: k < 0.5 ? [[0, -4], [0, 0]] : [[0, 0], [0, -4]], s: [-12, 1], b: [12, 1], ears: [0.6, 0.6] }),
+  // ---- company
+  cower: (t) => ({ v: 's', lean: -3, tall: -3, eyes: 'wide', ears: [1, 1], s: [9, -4 + sin(t * 30) * 0.6], b: [8, -6 - sin(t * 30) * 0.6], mouth: 'grit' }),
+  sign: (t) => ({ v: 's', lean: 5, s: [9, 4], b: [12 + sin(t * 14) * 1.4, 3 + cos(t * 14) * 0.8], eyes: 'half', h: [2, 2] }),
+  sup: (t) => ({ sit: 1, eyes: step(t, 6, 2) > 3 ? 'happy' : 'half', s: [-5, 4], b: [step(t, 2, 1.6) ? 5 : 8, step(t, 2, 1.6) ? -5 : 3], ears: [0.15, 0.15] }),
+  cards: (t) => ({ v: 's', sit: 1, s: [9, 1], b: [9, 0], eyes: t % 3 > 2 ? 'side' : 'half', h: [0, 0.4 * sin(t * 1.6)] }),
+  nap: (t) => ({ v: 'f', r: 1.35, y: 1, eyes: 'shut', mouth: step(t, 4, 1) === 2 ? 'oh' : 'none', s: [-7, 3], b: [9, 1], ears: [0.35, 0.1], tall: step(t, 2, 0.9) }),
+  drag: (t) => ({ v: 's', lean: -5, tall: 1, s: [13, 0], b: [14, 2], f: [[5, 0], [8, 0]], eyes: 'wide', mouth: 'grit', ears: [0.9, 0.9], y: step(t, 2, 9) ? 0.6 : 0 }),
+  sprint: (t) => ({ ...walk('s')(t * 1.7), lean: 4, eyes: 'cross', mouth: 'smile', ears: [0.9, 0.9] }),
+  nest: (t) => ({ sit: 1, eyes: t % 5 > 3.4 ? 'side' : 'half', blush: true, s: [-9, 8], b: [9, 8], ears: [0.35, 0.35], tall: step(t, 2, 0.8) ? 0 : 0.6 }),
+  hush: () => ({ sit: 1, eyes: 'wide', s: [-8, 7], b: [2, -4], ears: [0.2, 0.2] }),
   bounced: (t) => ({ sit: 1, y: abs(sin(t * 5)) * 3, eyes: 'side', s: [-8, 6], b: [8, 6], mouth: 'smile', ears: [0.2, 0.2] }),
 };
 export const POSE_NAMES = [...Object.keys(POSES), 'go', 'run'];

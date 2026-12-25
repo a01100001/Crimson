@@ -61,6 +61,10 @@ const N: Record<string, (a: AudioContext) => void> = {
   waltz: (a) => { const n = [392, 494, 587, 659, 587, 494, 440, 523, 659]; n.forEach((f, i) => tone(a, f, 0.32, { vol: 0.045, at: i * 0.3, type: 'sine' })); [196, 220, 220].forEach((f, i) => tone(a, f, 0.5, { vol: 0.05, at: i * 0.9 })); },
   lullaby: (a) => [523, 440, 392, 440, 349].forEach((f, i) => tone(a, f, 0.5, { vol: 0.04, at: i * 0.42, type: 'sine' })),
   cluck: (a) => [0, 0.12, 0.3].forEach((at, i) => tone(a, 520 + (i === 2 ? 260 : 0), 0.08, { to: 400 + (i === 2 ? 300 : 0), vol: 0.07, at })),
+  honk: (a) => [0, 0.26].forEach((at) => { tone(a, 330, 0.2, { to: 250, vol: 0.1, at, type: 'sawtooth' }); tone(a, 500, 0.18, { to: 390, vol: 0.05, at, type: 'square' }); }),
+  sneeze: (a) => { tone(a, 300, 0.3, { to: 620, vol: 0.05 }); hiss(a, 0.36, 1800, 0.3, 0.36, 600); },
+  stamp: (a) => { tone(a, 150, 0.12, { to: 70, vol: 0.24, type: 'sine' }); hiss(a, 0.05, 900, 0.18); },
+  peep: (a) => [0, 0.13, 0.31, 0.4, 0.62].forEach((at, i) => tone(a, 1500 + (i % 3) * 180, 0.09, { to: 1950, vol: 0.035, at, type: 'sine' })),
   // indoors, when he has had enough
   servo: (a) => { [0, 0.22, 0.46, 0.74, 1.05].forEach((at, i) => { tone(a, 130 + i * 55, 0.2, { to: 210 + i * 80, vol: 0.055, at, type: 'sawtooth' }); hiss(a, 0.035, 2600, 0.16, at + 0.19); }); },
   charge: (a) => { tone(a, 90, 1.5, { to: 1100, vol: 0.06, type: 'sawtooth' }); tone(a, 180, 1.5, { to: 2200, vol: 0.03, type: 'sine' }); },

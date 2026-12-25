@@ -696,6 +696,8 @@ export const en = {
     yard: 'His garden',
     yardIn: 'Back inside',
     yardCall: 'Call him in',
+    yardNear: 'Closer',
+    yardFar: 'Further away',
     enough: 'He’s having a moment.',
     wipe: 'Wipe it off',
     peel: 'Peel this tape off',

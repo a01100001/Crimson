@@ -704,6 +704,8 @@ export const ar: Strings = {
     yard: 'جنينته',
     yardIn: 'ارجعي للحوش',
     yardCall: 'ناديه يخش',
+    yardNear: 'قرّب',
+    yardFar: 'بعّد',
     enough: 'شادّ روحه شوية.',
     wipe: 'امسحيها',
     peel: 'نحّي الشريط هذا',

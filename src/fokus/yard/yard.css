@@ -6,7 +6,11 @@
 .yd-top>*{pointer-events:auto}
 .yd-say{flex:1;min-width:0;display:grid;justify-items:start}
 .yd-say p{margin:0;max-width:340px;padding:10px 14px;background:#fffaf0;color:#3a2b40;font-size:16px;line-height:1.35;font-weight:500;border:3px solid #4a3a5a;border-radius:4px;box-shadow:0 3px 0 #4a3a5a;text-wrap:pretty}
+.yd-say .yd-other{background:#e3f1ea;border-color:#2f5a4c;box-shadow:0 3px 0 #2f5a4c}.yd-other b{display:block;font-size:13px;color:#2f5a4c}
 .yd-x{flex:none;width:46px;height:46px;display:grid;place-items:center;border:3px solid #4a3a5a;border-radius:4px;background:#fffaf0;color:#4a3a5a;box-shadow:0 3px 0 #4a3a5a;padding:0}
+.yd-zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 74px);display:grid;gap:8px}
+.yd-zoom button{width:46px;height:46px;display:grid;place-items:center;border:3px solid #4a3a5a;border-radius:4px;background:#fffaf0;color:#4a3a5a;box-shadow:0 3px 0 #4a3a5a;padding:0;cursor:pointer}
+.yd-zoom button:disabled{opacity:.45;cursor:default}
 .yd-foot{position:absolute;inset:auto 12px calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:10px;justify-content:center;flex-wrap:wrap;pointer-events:none}
 .yd-foot button{pointer-events:auto;min-height:46px;padding:8px 18px;border:3px solid #4a3a5a;border-radius:4px;background:#ffd98a;color:#3a2b40;font:inherit;font-size:15px;font-weight:700;box-shadow:0 3px 0 #4a3a5a;cursor:pointer}
 .yd-foot button+button{background:#fffaf0}

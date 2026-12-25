@@ -1,0 +1,378 @@
+# The neighbours. In these somebody else has a say as well, and answers when
+# she taps them. How to write one: see the top of src/fokus/yard/script.ts
+
+== the-paperwork | Paperwork | neighbours
+cam 160,160
+start 128,180 r
+name goose The goose
+3.0 | fox stand
+> Lovely quiet morning. Nobody about. Just me and my... oh no.
+1.8 | goose=goose 240,174 walk l | fox look | emote !
+2.0 | goose 184,180 walk l | fox freeze | sfx tense
+1.0 | goose stand l | fox cower
+2.8 | goose honk l | sfx honk
+>goose Your shield hit me in the beak. I've brought forms.
+2.6 | goose stand l | fox shrug
+> It was self-defence. You had a LOOK.
+1.6 | goose hiss l | fox cower | sfx honk | shake 1
+2.6 | goose form l | fox look | sfx rustle
+>goose Sign here. And here. And on the back.
+2.4 | fox sign 146,180 | hold form@b:4:5 | goose stand l
+1.8 | hold - | fox look
+> What did I just sign?
+2.2 | goose honk l | sfx honk
+>goose The well. It's mine now.
+2.0 | goose 244,202 walk r | fox caught
+3.4 | fox stare | zoom 2 | cam 146,158
+> She's got a better lawyer than me. It's also her.
+0.6 | zoom 1
+~
+2.6 | goose stand l | fox cross
+2.4 | fox shrug
+2.6 | goose form r | fox look
+! Don't sign anything. Don't even sneeze near a pen.
+! I'm not scared of her. I'm just standing over here for the view.
+! She bites in triplicate.
+?goose Have you got an appointment?
+?goose HONK. That's a legal term.
+?goose I'll need two forms of identification and some bread.
+
+== the-visit | Nine O'Clock | neighbours
+cam 62,272
+start 98,290 l
+name dent Sir Dent
+2.2 | hold pot@head:0:2 sword@b | fox enguard
+> Nine o'clock. He's never once been late.
+1.4 | dent=dent -72,292 charge r | fox enguard | sfx tense
+2.0 | dent 30,292 charge r | sfx whoosh
+>dent HAVE AT YOU, FOX!
+0.9 | dent 56,292 sneeze r | sfx sneeze | shake 2
+2.2 | dent sneeze r | fox look
+>dent Ah... ah... Sorry. One moment.
+2.6 | dent face r | fox stand | hold - | emote ?
+> You're ill. You came to a siege ILL?
+2.6 | dent face | fox look
+>dent It was nine. I thought you'd worry.
+1.6 | dent sit | fox go 84,292 l
+1.4 | fox give | hold bowl@b:2:2 | sfx pop
+2.8 | dent eat r | hold bowl@s:2:2 spoon@b:0:-3 | fox sup
+> Leek. My own recipe. Don't cry in it.
+3.0 | dent eat r | fox sup | fx steam 84,270
+>dent It's very good. I'll burn your gate down on Thursday.
+1.8 | fox sup
+> Thursday's perfect.
+3.4 | hold - | fox stare | zoom 2 | cam 76,268
+> Nine years of war. I've had shorter friendships.
+0.6 | zoom 1
+~
+2.8 | dent eat r | hold bowl@s:2:2 spoon@b:0:-3 | fox sup | fx steam 84,270
+2.6 | dent sit | fox sup
+2.6 | dent eat r | fox sup
+! We're at war. This is a war soup.
+! Say nothing to his king. He thinks we hate each other.
+! It isn't kindness. You can't beat a man with a runny nose. It's in the rules.
+?dent Good morning, my lady. Please ignore the nose.
+?dent I'm undefeated. Emotionally.
+?dent Is there any more of the soup?
+
+== the-inspector | The Inspector | neighbours
+cam 128,258
+start 84,282 r
+name snail The inspector
+2.0 | snail=snail 206,282 crawl l | fox look
+> It's the tax man. Look poor.
+2.2 | snail 194,282 crawl l | fox sulk
+2.4 | snail 182,282 crawl l | fox sit
+> He set off in March.
+2.4 | snail 168,282 crawl l | fox sit | emote zz
+2.6 | snail 154,282 crawl l | fox sit
+>snail Good... morning.
+2.8 | snail look l | fox look
+> It's gone six. It was morning when you started that.
+2.6 | snail look l | fox stand
+>snail How many... cabbages?
+2.8 | fox shrug
+> Cabbages? Those are heads. Of my enemies.
+2.4 | snail look l | emote ...
+>snail And... the tail?
+2.4 | fox sulk
+> That was low. Even for the government.
+1.4 | snail stamp l | sfx stamp
+2.8 | snail stamp l | fox look
+>snail Tax free... on grounds of... pity.
+3.6 | fox stare | zoom 2 | cam 100,262
+> I've never been so insulted. I've never been so well off.
+0.6 | zoom 1
+~
+3.0 | snail crawl l | fox sit
+2.6 | snail look l | fox look
+2.4 | fox shrug
+! Hide the good spoon. HIDE IT.
+! He's not slow. He's thorough. He's also slow.
+! If he asks, we're a charity.
+?snail I'll be... with you... shortly.
+?snail Name? ...Take your time. I will.
+?snail You... first... no... after... you.
+
+== the-hole-war | The Hole War | neighbours
+cam 90,294
+start 50,322 r
+name mole The mole
+name mole2 The mole
+name mole3 The mole
+3.4 | mole=mole 96,324 down | fx dirt 96,320 | sfx dig | fox look
+> Somebody's digging up my lawn. That's MY hobby.
+1.6 | mole scope | fox stand | sfx creak
+1.8 | mole scope | fox sneak 72,322 | sfx tense
+0.6 | fox leap 96,326 ^24 | sfx whoosh | mole down
+0.5 | fox stomp | fx dirt 96,322 | sfx thud | shake 3
+1.4 | mole2=mole 142,312 laugh | sfx pop | fox look | fx dirt 142,308
+>mole2 Missed.
+0.6 | fox leap 142,314 ^26 r | sfx whoosh | mole2 down
+0.5 | fox stomp | fx dirt 142,310 | sfx thud | shake 3
+1.6 | mole3=mole 66,308 laugh | sfx pop | fox cross | fx dirt 66,304
+>mole3 Oh, SO close.
+2.8 | mole3 up | fox shout
+> Come up here and fight like a... whatever you are!
+2.8 | mole3 up | fox look
+>mole3 I'm an accountant. I just like soil.
+2.2 | mole3 wave | sfx pop | fox stand
+>mole3 Truce? I've got worms.
+2.0 | mole3 wave | fox shrug
+> ...How MANY worms?
+3.4 | fox stare | zoom 2 | cam 128,292
+> We've divided the garden. I get the top. He gets the bottom.
+0.6 | zoom 1
+~
+2.4 | mole scope | mole2 down | mole3 down | fox look
+2.4 | mole down | mole3 up | fox stand
+2.4 | mole3 laugh | mole scope | fox shrug
+! Don't stand still. He'll build an office under you.
+! I'm winning. Look how tired he's making me.
+! The lawn's a hole now. With some grass round it.
+?mole Evening. Is it evening? I never know.
+?mole2 Lovely roof you've got up there. Very blue.
+?mole3 Mind your heel. That's my kitchen.
+
+== the-cards | Cards With the Rabbit | neighbours
+cam 262,152
+start 232,174 r
+name rabbit The rabbit
+1.4 | t=table 262,174 cards | rabbit=rabbit 294,172 stare l | hold cards@b:3:-2 | fox cards
+3.0 | fox cards | rabbit stare l
+> I've got a wonderful hand. Look at my face. Nothing.
+1.6 | rabbit idle l | fox cards
+>rabbit Snap.
+2.0 | rabbit stare l | fox cross | hold cards@b
+> We're not PLAYING snap.
+1.6 | hold cards@b:3:-2 | fox cards | rabbit up l
+0.8 | t empty | rabbit carrot l | sfx pop
+2.2 | fox look | hold - | emote ?
+> Where's the carrot? That was the pot.
+1.6 | rabbit carrot l
+>rabbit What carrot?
+2.4 | fox point
+> There's a carrot in your FACE.
+2.2 | rabbit carrot l | fox look
+>rabbit That's a moustache.
+2.4 | fox stand | emote ...
+> ...Is it real? It suits you.
+3.6 | fox stare | zoom 2 | cam 238,152
+> I've lost the hammock. Swing gently, if you must. It's his.
+0.6 | zoom 1
+~
+2.6 | t cards | rabbit stare l | hold cards@b:3:-2 | fox cards
+2.6 | fox cards | rabbit idle l
+2.4 | t empty | rabbit carrot l | fox cards
+! Tell me what he's got. Blink. Not BOTH eyes.
+! I'm not losing. I'm investing in the rabbit.
+! Lend me something. Anything. What's that you've got? A phone?
+?rabbit I've never cheated. I've got lucky ears.
+?rabbit Do you want in? Bring a carrot.
+?rabbit He blinks when he's lying. He's always blinking.
+
+== the-race | The Rematch | neighbours
+cam 84,276
+start 98,308 l
+name tortoise The tortoise
+2.8 | tortoise=tortoise 142,286 smug l | flag=finish -58,290 | fox stand l
+> To the flag. The loser has to be gracious.
+2.8 | tortoise smug l | fox look
+>tortoise That's my flag. This is my path, too.
+1.0 | fox wiggle l | sfx tada
+1.0 | fox sprint 62,308 l | sfx whoosh | tortoise 136,286 walk l | cam 66,276
+2.8 | fox look r | tortoise 128,286 walk l
+> He's in another season. There's time for a quick one.
+0.8 | fox nap | tortoise 118,286 walk l
+3.0 | fox nap | emote zz | tortoise 74,286 walk l | cam 40,276
+3.0 | fox nap | emote zz | tortoise 22,286 walk l
+>tortoise Every. Single. Year.
+2.8 | fox nap | emote zz | tortoise -34,286 walk l | cam 14,276
+1.0 | fox caught | emote ! | sfx tense
+0.9 | fox panic 16,308 l | cam 2,276 | sfx whoosh
+0.5 | fox flat | sfx thud | shake 2 | fx dirt 16,308
+2.6 | tortoise smug r | sfx tada | fox flat
+>tortoise I own the finishing line. Ask anybody.
+3.8 | fox stare | zoom 2 | cam -4,276
+> I wasn't asleep. I was letting him feel fast.
+0.6 | zoom 1
+~
+2.6 | fox sulk | tortoise smug r
+2.6 | fox look
+2.4 | fox shrug
+! Best of three. Best of nine. Best of how long have you got?
+! He cheats. He doesn't stop.
+! My legs work. It's the lying down that keeps beating them.
+?tortoise You're standing on my grass. Carry on.
+?tortoise I've won this since before he had an arm.
+?tortoise Is that your finger? It'll be mine by spring.
+
+== the-lodger | Walking the Lodger | neighbours
+cam 180,152
+start 122,170 r
+name scorp The lodger
+2.8 | scorp=scorpion 156,172 stand r | hen 256,166 peck l | fox stand
+> He needs the air. He gets poetic in that jar.
+2.0 | scorp 180,172 walk r | fox go 144,170 r
+2.0 | scorp sulk r | fox look
+>scorp I didn't WANT a walk.
+2.8 | fox shrug
+> Nobody wants one. You have it, and then you've had it.
+1.4 | scorp stand r | hen 244,166 walk l
+1.4 | scorp stand r | emote ! | sfx tense
+>scorp CHICKEN.
+1.0 | scorp 220,172 walk r | fox drag 184,170 r | sfx whoosh | shake 2 | cam 210,152
+2.4 | scorp walk r | fox drag 192,170 r | hen stare l
+> HEEL! He hasn't GOT heels! STOP!
+1.4 | hen stare l | scorp stand r | fox caught
+1.4 | hen 250,168 walk l | sfx cluck | scorp 224,172 walk l
+2.0 | scorp sulk l | fox look | hen stare l
+>scorp She looked at me.
+2.8 | fox point r
+> She does that. Come on. Home. There's a warm lamp.
+3.6 | fox stare | zoom 2 | cam 194,150
+> He's never stung anybody. He just likes being asked not to.
+0.6 | zoom 1
+~
+2.6 | scorp sulk l | fox look | hen peck
+2.6 | scorp stand r | fox stand
+2.4 | scorp walk r | fox drag
+! He's friendly. He's not. He's LOYAL. He's not that either.
+! It's on a lead for his safety. And the hen's sense of humour.
+! Don't pat the end with the point.
+?scorp I had plans, you know. I had a whole evening of standing still.
+?scorp Tell him that I'm not his friend. Tell him nicely.
+?scorp Is that your ankle? Relax. I'm only asking.
+
+== the-toll | The Toll | neighbours
+cam 192,464
+start 212,470 l
+name goat The goat
+1.4 | goat=goat 172,500 stand r | fox stand
+1.4 | goat stand r | fox look
+>goat Toll.
+3.2 | goat chew r | fox cross
+> It's MY bridge. I built it. It took me most of an afternoon.
+1.6 | goat stand r | fox stand
+>goat Still toll.
+2.8 | hold sockear@b:2:0 | fox give l
+> Fine. One sock. A left one. Barely haunted.
+1.0 | hold - | goat chew r | sfx pop
+2.0 | goat chew r | fox look
+>goat Mm. Wool. A good year.
+1.4 | fox go 196,488 l | goat stand r
+0.6 | goat butt r | emote ! | sfx tense
+0.8 | goat butt 182,496 r | fox spin 236,454 ^40 r | sfx bonk | shake 4 | fx stars 206,470
+0.4 | fox flat | fx dirt 236,456 | sfx thud | shake 3 | cam 204,456
+2.8 | goat 172,500 stand r | fox flat
+>goat That was to look at it. Crossing's extra.
+2.0 | fox sulk
+3.6 | fox stare | zoom 2 | cam 240,440
+> I could just swim. He charges for wet as well.
+0.6 | zoom 1
+~
+2.6 | goat chew r | fox sulk
+2.6 | goat stand r | fox cross
+2.4 | goat chew r | fox look
+! Lend me a sock. I'm good for it. I'm not good for it.
+! I'm not stuck here. I'm enjoying this side.
+! He ate the sign that said how much it costs. That's his whole system.
+?goat Two socks. You've got the face of somebody with two socks.
+?goat Baa. That's extra.
+?goat Nice screen. What's it taste like?
+
+== the-ducklings | Mother | soft
+cam 164,300
+start 168,324 l
+name ducks The ducklings
+name d1 The first duckling
+name d2 The second duckling
+name d3 The third duckling
+name d4 The last duckling
+1.6 | d1=duckling 214,330 peep l | d2=duckling 228,328 peep l | d3=duckling 240,332 peep l | d4=duckling 252,330 peep l | fox stand
+2.4 | fox go 160,322 l | d1 186,328 walk l | d2 198,328 walk l | d3 210,330 walk l | d4 222,330 walk l
+2.0 | fox look r | d1 peep l | d2 peep l | d3 peep l | d4 peep l | emote ...
+> Why am I being followed?
+1.8 | fox stare | d1 peep | d2 peep | sfx peep
+>ducks MAMA!
+2.8 | fox shrug
+> No. No, no. Wrong animal. Look at the EARS.
+2.2 | fox go 124,318 l | d1 146,324 walk l | d2 158,326 walk l | d3 170,326 walk l | d4 182,326 walk l | cam 136,300 | sfx peep
+2.6 | fox cross | d1 peep | d2 peep | d3 peep | d4 peep
+> Stop that. I'm a hunter. I'm FEARED.
+1.8 | fox look | sfx peep
+>ducks Mama's feared!
+1.8 | fox nest | d1 112,326 walk l | d2 122,330 walk l | d3 134,328 walk l | d4 142,322 walk l
+1.6 | fox nest | d1 nap | d2 nap r | d3 nap | d4 nap | sfx lullaby
+3.0 | fox hush | d1 nap
+> Shh. They've only just gone off. Breathe later.
+3.4 | fox nest | zoom 2 | cam 122,304
+> Tell anybody about this and I'll deny it. Quietly.
+0.6 | zoom 1
+~
+3.0 | fox nest | d1 nap | d2 nap
+2.6 | fox nest | emote heart
+2.6 | fox hush | d3 nap
+! I can't get up. There's one on my foot. It's called Kevin.
+! I'm not smiling. My face is resting upwards.
+! They think I'm in charge. It's the first time anybody has.
+?d1 Mama says not to talk to giants.
+?d2 Peep. That's all I've got. I'm two days old.
+?d3 Are you the grandmother?
+?d4 WAIT. I'm the last one. WAIT FOR ME.
+
+== the-review | The Performance Review | neighbours
+cam 252,148
+start 236,170 r
+name hen The hen
+2.6 | desk=table 274,176 desk | hen 274,160 stare l | fox stand
+> I don't know why I'm nervous. She's a CHICKEN.
+1.4 | hen stare l | sfx cluck | fox caught
+>hen Sit.
+1.2 | fox sit
+2.8 | hen peck l | fox sit
+>hen Where do you see yourself in five years?
+2.4 | fox look
+> Here. Lying down. Sooner, if possible.
+2.4 | hen stare l | sfx stamp
+>hen Eggs laid this quarter?
+2.4 | fox blush
+> None. But I've been CLOSE.
+2.0 | hen peck l | fox sit | emote sweat
+2.2 | hen stare l | sfx cluck | fox sit
+>hen We're letting you go.
+2.4 | fox point r
+> From my own GARDEN?
+3.8 | fox stare | zoom 2 | cam 242,148
+> I've got until Friday to clear my desk. That's not even my desk.
+0.6 | zoom 1
+~
+2.6 | hen peck l | fox sulk
+2.6 | hen stare l | fox look
+2.4 | fox shrug
+! She's asked for references. I've put you down. Lie.
+! I gave this garden the best naps of my life.
+! Don't cluck at her. That's how I got the meeting.
+?hen He's not a team player. There isn't a team.
+?hen Your posture's good. Can you start on Monday?
+?hen Next.

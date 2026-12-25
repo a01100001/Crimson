@@ -26,8 +26,10 @@ interface Props {
   scene?: Partial<Scene>;
 }
 
-/** how wide the picture is, in its own pixels */
-const WIDE = 186;
+/** how much garden she sees: the picture's own pixels, about as many each way */
+const SEEN = 360;
+const KEY = 'fk-yard-near';
+const readNear = () => { try { const n = Number(localStorage.getItem(KEY)); return n >= 0.4 && n <= 4 ? n : 1; } catch { return 1; } };
 
 export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
   const { s } = useApp();
@@ -36,15 +38,28 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const yard = useRef<Garden | null>(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState<{ t: string; who?: string } | null>(null);
+  const turns = useRef<Record<string, number>>({});
   const hush = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const caught = useRef(0);
+  // 1 is where it starts, more is closer; this phone remembers it
+  const near = useRef(1);
+  const scale = useRef<{ now: number; low: number; high: number; base: number }>({ now: 1, low: 1, high: 1, base: 1 });
+  const [edge, setEdge] = useState<'' | 'in' | 'out'>('');
+  const fit = useRef<() => void>(() => undefined);
+  const zoom = useCallback((by: number) => {
+    const c = scale.current, k = Math.max(c.low, Math.min(c.high, c.now + by));
+    if (k === c.now) return;
+    near.current = k / c.base;
+    try { localStorage.setItem(KEY, String(near.current)); } catch { /* private mode */ }
+    fit.current();
+  }, []);
   const close = useRef(onClose);
   close.current = onClose;
-  const tell = useCallback((t: string) => {
-    setText(t);
+  const tell = useCallback((t: string, who?: string) => {
+    setText({ t, who });
     clearTimeout(hush.current);
-    hush.current = setTimeout(() => setText(''), 2600 + t.length * 62);
+    hush.current = setTimeout(() => setText(null), 2600 + t.length * 62);
   }, []);
   const look = JSON.stringify(scene ?? {});
 
@@ -54,7 +69,8 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
     const reduced = reducedMotion();
     let gone = false, raf = 0, last = 0, owed = 0, img: ImageData | undefined, timer: ReturnType<typeof setInterval> | undefined;
     let list: Activity[] = [];
-    let make: ((w: number, h: number) => Garden) | undefined;
+    let make: ((w: number, h: number) => Garden) | undefined, span: [number, number] = [368, 420];
+    near.current = readNear();
     const pick = () => { const at = sceneAt(new Date()); return (only && list.find((a) => a.id === only)) || outdoors(list, at.date, at.minutes); };
     const g = el.getContext?.('2d') ?? null;
     const paint = () => {
@@ -66,19 +82,23 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
     const size = () => {
       if (!make) return;
       const dpr = Math.min(4, window.devicePixelRatio || 1), W = root.clientWidth * dpr, H = root.clientHeight * dpr;
-      // whole pixels only, and never more picture than there is garden
-      const k = Math.max(1, Math.round(W / WIDE), Math.ceil(H / 420), Math.ceil(W / 368));
+      // whole pixels only: they stay square and sharp. Never more picture than there is world
+      const base = Math.max(1, Math.round(Math.sqrt(W * H) / SEEN)), low = Math.max(1, Math.ceil(W / span[0]), Math.ceil(H / span[1])), high = Math.max(low, base * 3);
+      const k = Math.max(low, Math.min(high, Math.round(base * near.current)));
+      scale.current = { now: k, low, high, base };
+      setEdge(k <= low ? 'out' : k >= high ? 'in' : '');
       const w = Math.max(60, Math.ceil(W / k)), h = Math.max(60, Math.ceil(H / k));
-      if (yard.current && yard.current.w === w && yard.current.h === h) return;
       const old = yard.current;
-      const y = make(w, h);
-      yard.current = y;
-      y.onSay = (t) => tell(t);
+      if (old?.w === w && old.h === h) return;
       el.width = w; el.height = h;
       el.style.width = `${(w * k) / dpr}px`; el.style.height = `${(h * k) / dpr}px`;
       if (g && typeof ImageData !== 'undefined') img = new ImageData(w, h);
-      y.start(old?.activity ?? pick(), old ? false : fresh);
-      if (!fresh && !reduced && !old) y.cam = [86, 150];
+      if (old) { old.resize(w, h); paint(); return; }
+      const y = make(w, h);
+      yard.current = y;
+      y.onSay = tell;
+      y.start(pick(), fresh);
+      if (!fresh && !reduced) y.cam = [86, 150];
       paint();
     };
     const frame = (now: number) => {
@@ -95,15 +115,20 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
       if (gone) return;
       list = a;
       const at = sceneAt(new Date());
+      span = m.SPAN;
       make = (w, h) => new m.Yard(w, h, { season: at.season, hour: at.hour, rain, reduced, ...(JSON.parse(look) as Partial<Scene>) });
       size();
       if (reduced) timer = setInterval(() => { if (!document.hidden) { yard.current?.update(0.5); paint(); } }, 500);
       else wake();
     });
     const watch = setInterval(() => { const y = yard.current; if (y && list.length && y.looping) { const n = pick(); if (n.id !== y.activity?.id) y.change(n); } }, 5000);
+    fit.current = size;
     window.addEventListener('resize', size);
     document.addEventListener('visibilitychange', wake);
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); else if (e.key === '+' || e.key === '=') zoom(1); else if (e.key === '-') zoom(-1); };
+    let turned = 0;
+    const wheel = (e: WheelEvent) => { e.preventDefault(); turned += e.deltaY; if (Math.abs(turned) >= 60) { zoom(turned > 0 ? -1 : 1); turned = 0; } };
+    root.addEventListener('wheel', wheel, { passive: false });
     document.addEventListener('keydown', key);
     const o = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -117,13 +142,39 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
       window.removeEventListener('resize', size);
       document.removeEventListener('visibilitychange', wake);
       document.removeEventListener('keydown', key);
+      root.removeEventListener('wheel', wheel);
       document.body.style.overflow = o;
       yard.current = null;
     };
-  }, [fresh, rain, only, look, tell]);
+  }, [fresh, rain, only, look, tell, zoom]);
 
-  // a finger drags the view, a tap touches something
-  const drag = useRef<{ x: number; y: number; far: number } | null>(null);
+  // one finger drags the view, two fingers change how near it is, a tap touches something
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const drag = useRef({ far: 0, apart: 0 });
+  const apart = () => { const [a, b] = [...fingers.current.values()]; return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+  const down = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!fingers.current.size) drag.current = { far: 0, apart: 0 };
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size === 2) drag.current = { far: 99, apart: apart() };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const p = fingers.current.get(e.pointerId), d = drag.current;
+    if (!p) return;
+    const n = fingers.current.size, dx = (e.clientX - p.x) / n, dy = (e.clientY - p.y) / n;
+    p.x = e.clientX; p.y = e.clientY;
+    d.far += Math.hypot(dx, dy);
+    if (d.far > 8) yard.current?.pan(-dx / per(), -dy / per());
+    if (n !== 2 || !d.apart) return;
+    // far enough for the next whole step?
+    const a = apart(), { now: k, low, high } = scale.current, q = a / d.apart;
+    if (q > (k + 0.6) / k && k < high) { zoom(1); d.apart = a; }
+    else if (q < (k - 0.6) / k && k > low) { zoom(-1); d.apart = a; }
+  };
+  const up = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const had = fingers.current.delete(e.pointerId);
+    if (had && !fingers.current.size && drag.current.far <= 8 && e.type === 'pointerup') tap(e.clientX, e.clientY);
+  };
   const per = () => { const y = yard.current, el = canvas.current; return y && el ? el.getBoundingClientRect().width / y.w : 1; };
   const tap = (cx: number, cy: number) => {
     const y = yard.current, r = canvas.current?.getBoundingClientRect();
@@ -134,6 +185,10 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
       if (!y.catch() || !y.activity) return;
       const c = y.activity.caught;
       tell(c[caught.current++ % c.length]);
+    } else if (what?.startsWith('who:')) {
+      const id = what.slice(4), l = y.activity?.replies[id] ?? [], n = turns.current[id] ?? 0;
+      turns.current[id] = n + 1;
+      if (l.length) tell(l[n % l.length], y.activity?.names[id] ?? id);
     } else if (what) {
       const l = say([[`yard.${what}`, 1]]);
       if (l) tell(l.text);
@@ -146,14 +201,18 @@ export function Yard({ say, onClose, onCall, only, scene, ...at }: Props) {
         ref={canvas}
         role="img"
         aria-label={s.fokus.yard}
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, far: 0 }; e.currentTarget.setPointerCapture?.(e.pointerId); }}
-        onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.far += Math.hypot(dx, dy); d.x = e.clientX; d.y = e.clientY; if (d.far > 8) yard.current?.pan(-dx / per(), -dy / per()); }}
-        onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && d.far <= 8) tap(e.clientX, e.clientY); }}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
       />
       <div className="yd-top">
-        <div className="yd-say" lang="en" dir="ltr" aria-live="polite">{text && <p key={text}>{text}</p>}</div>
+        <div className="yd-say" lang="en" dir="ltr" aria-live="polite">{text && <p key={text.t} className={text.who ? 'yd-other' : undefined}>{text.who && <b>{text.who}</b>}{text.t}</p>}</div>
         <button type="button" className="yd-x" onClick={onClose} aria-label={s.fokus.yardIn}><Icon d={NAV_ICONS.close} /></button>
+      </div>
+      <div className="yd-zoom">
+        <button type="button" onClick={() => zoom(1)} disabled={edge === 'in'} aria-label={s.fokus.yardNear}><Icon d="M12 5v14M5 12h14" /></button>
+        <button type="button" onClick={() => zoom(-1)} disabled={edge === 'out'} aria-label={s.fokus.yardFar}><Icon d="M5 12h14" /></button>
       </div>
       {onCall && (
         <div className="yd-foot">
