@@ -19,7 +19,7 @@ export const THINGS: Record<Thing, { at: V; half: V; swing?: number }> = {
   bench: { at: [2.0, 0.52, 0.1], half: [0.56, 0.32, 0.4], swing: 0.025 },
   bowl: { at: [1.18, 0.1, 0.98], half: [0.27, 0.16, 0.27], swing: 0.2 },
   sill: { at: [-0.1, 1.42, -1.42], half: [0.5, 0.1, 0.16], swing: 0.05 },
-  poster: { at: [1.12, 2.46, -1.52], half: [0.37, 0.46, 0.1], swing: 0.14 },
+  poster: { at: [1.06, 2.48, -1.52], half: [0.43, 0.54, 0.1], swing: 0.14 },
   door: { at: [1.7, 0.95, -1.5], half: [0.62, 0.95, 0.12] },
   rug: { at: [0, 0.02, 0.55], half: [1.0, 0.03, 1.0] },
 };

@@ -176,7 +176,7 @@ export class Rages {
   private camera(dt: number) {
     const cam = this.st.camera, v = this.view;
     // where the room itself would like the camera
-    const home: Cam = { p: [cam.position.x, cam.position.y, cam.position.z], l: [0.02, 1.3, -0.2], fov: 28 };
+    const home: Cam = { p: [cam.position.x, cam.position.y, cam.position.z], l: this.den().aim.toArray(), fov: 28 };
     v.t += dt;
     const k = ease(v.t / v.d);
     const a = v.from ?? home, b = v.to ?? home;

@@ -1328,7 +1328,7 @@ code.code {
 }
 
 /* ---------------------------------------------------------------- Foküs */
-.fk-room { position: relative; height: clamp(300px, 98vw, 430px); margin-inline: -20px; overflow: hidden; background: var(--screen); }
+.fk-room { position: relative; height: clamp(320px, 104vw, 480px); margin-inline: -20px; overflow: hidden; background: var(--screen); }
 /* his home is read at arm's length: nothing in it is smaller than 14px */
 :is(.fk-screen-page, .fk-sheet) :is(.small, .label) { font-size: 14px; line-height: 1.4; }
 :is(.fk-screen-page, .fk-sheet) :is(.sub, .chip, .btn-small) { font-size: 15px; }

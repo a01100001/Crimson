@@ -4,9 +4,9 @@ import { sleeve } from '@/lib/vinyl';
 // A shelf on his wall, over the door and next to the poster, with Ata's records on it. The one that's
 // on sticks out of its sleeve and turns. A tap anywhere near the shelf counts.
 
-const AT: [number, number, number] = [2.0, 2.12, -1.4];
-const WIDE = 0.98, SIZE = 0.47, SHOWN = 4; // the poster hangs to the left of it
-const AREA = new THREE.Box3(new THREE.Vector3(AT[0] - 0.5, AT[1] - 0.14, -1.6), new THREE.Vector3(AT[0] + 0.62, AT[1] + 0.9, -1.1));
+const AT: [number, number, number] = [2.2, 2.12, -1.4];
+const WIDE = 1.34, SIZE = 0.52, SHOWN = 5; // the poster hangs to the left of it
+const AREA = new THREE.Box3(new THREE.Vector3(AT[0] - 0.68, AT[1] - 0.14, -1.6), new THREE.Vector3(AT[0] + 0.8, AT[1] + 0.9, -1.1));
 
 export class RecordShelf {
   readonly group = new THREE.Group();
@@ -26,7 +26,7 @@ export class RecordShelf {
     const dark = this.keep(new THREE.MeshStandardMaterial({ color: new THREE.Color(wood).multiplyScalar(0.72), roughness: 0.8 }));
     this.mesh(new THREE.BoxGeometry(WIDE, 0.05, 0.28), m, [0, 0, 0], this.group);
     this.mesh(new THREE.BoxGeometry(WIDE, 0.045, 0.02), dark, [0, 0.045, 0.13], this.group);
-    for (const x of [-0.36, 0.36]) this.mesh(new THREE.BoxGeometry(0.05, 0.13, 0.2), dark, [x, -0.085, -0.03], this.group);
+    for (const x of [-0.5, 0.5]) this.mesh(new THREE.BoxGeometry(0.05, 0.13, 0.2), dark, [x, -0.085, -0.03], this.group);
     this.group.add(this.row);
     const black = this.keep(new THREE.MeshStandardMaterial({ color: '#1b181b', roughness: 0.32 }));
     const label = this.keep(new THREE.MeshStandardMaterial({ color: '#c65345', roughness: 0.8 }));

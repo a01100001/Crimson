@@ -304,7 +304,7 @@ export class Den {
 
     // a poster about the tail
     const poster = this.paper('poster');
-    poster.position.set(1.12, 2.46, -1.525);
+    poster.position.set(1.06, 2.48, -1.525);
     poster.rotation.z = 0.04;
     this.group.add(poster);
 
@@ -381,12 +381,19 @@ export class Den {
   /** Camera that keeps the whole room in view on any phone. */
   frame() {
     const cam = this.stage.camera;
-    const need = 4.35; // width of the room that must fit
-    const v = (cam.fov * Math.PI) / 180;
-    const d = Math.max(6.4, need / (2 * Math.tan(v / 2) * cam.aspect));
-    cam.position.set(0.12, 2.05 + d * 0.08, 0.2 + d);
-    cam.lookAt(0.02, 1.3, -0.2);
+    const need = 5.5; // from the head of the bed to the far end of the bench
+    const half = Math.tan((cam.fov * Math.PI) / 360);
+    const d = Math.max(6.4, need / (2 * half * cam.aspect));
+    const y = 2.05 + d * 0.08;
+    cam.position.set(0.02, y, 0.2 + d);
+    // The front of the rug stays near the bottom edge; what is left over goes to
+    // the top, where his words are. A flat window (the chat) looks at his face.
+    const down = Math.atan(y / (d - 1.5)) - Math.atan(0.8 * half);
+    this.aim.set(0, Math.max(1.3, y - Math.tan(down) * (d + 0.4)), -0.2);
+    cam.lookAt(this.aim);
   }
+  /** what the camera looks at when nothing else is going on */
+  readonly aim = new THREE.Vector3(0.02, 1.3, -0.2);
 
   place(s: Spot) {
     this.walk = null;

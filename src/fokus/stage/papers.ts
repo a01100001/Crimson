@@ -12,7 +12,7 @@ export const TIP = 'M61 20L65 32L74 29L78 41L94 40';
 /** width and height in drawing units, and how tall it hangs in the room */
 export const PAPERS: Record<PaperId, { w: number; h: number; tall: number; draw: (g: G2) => void }> = {
   poster: {
-    w: 200, h: 250, tall: 0.92,
+    w: 200, h: 250, tall: 1.08,
     // the word is at the bottom: what he says covers the top of the wall
     draw(g) {
       g.save();
@@ -31,7 +31,7 @@ export const PAPERS: Record<PaperId, { w: number; h: number; tall: number; draw:
     },
   },
   note: {
-    w: 240, h: 200, tall: 0.75,
+    w: 240, h: 200, tall: 0.86,
     draw(g) {
       g.font = 'italic 700 66px Georgia, "Noto Serif", serif';
       g.fillText('Gone', 120, 84, 216);
@@ -39,7 +39,7 @@ export const PAPERS: Record<PaperId, { w: number; h: number; tall: number; draw:
     },
   },
   tail: {
-    w: 200, h: 92, tall: 0.27,
+    w: 200, h: 92, tall: 0.33,
     draw(g) {
       g.lineWidth = 7;
       g.strokeRect(6, 6, 188, 80);
