@@ -24,10 +24,13 @@ export function wakeEar(book: TalkBook) {
   const net = (navigator as { connection?: { saveData?: boolean } }).connection;
   if (asked || net?.saveData || typeof fetch !== 'function') return;
   asked = true;
-  void Promise.all([get('ear.bin'), get('ear-head.bin')])
+  const mark = markOf(book.topics.filter((t) => t.ex.length));
+  // the service worker keeps a file for ever, so the one that changes with his words asks by its mark;
+  // ear.bin itself needs a new name if the model ever changes
+  void Promise.all([get('ear.bin'), get(`ear-head.bin?v=${encodeURIComponent(mark)}`)])
     .then(([m, h]) => {
       const head = new Head(h);
-      if (head.mark === markOf(book.topics.filter((t) => t.ex.length))) ear = { model: new Model(m), head };
+      if (head.mark === mark) ear = { model: new Model(m), head };
     })
     .catch(() => undefined);
 }
