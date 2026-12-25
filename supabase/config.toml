@@ -1,9 +1,12 @@
 # Supabase project settings used by `supabase functions deploy`.
+# The gateway's own check only knows the old shared secret, and this project signs
+# people in with the newer keys, so it would turn everybody away. Both functions
+# ask Supabase who is calling (auth.getUser) before they do anything.
 [functions.send-push]
-verify_jwt = true
+verify_jwt = false
 
 [functions.fokus-chat]
-verify_jwt = true
+verify_jwt = false
 
 [functions.calendar-feed]
 verify_jwt = false # calendar apps cannot send a login; the feed uses its own secret token
