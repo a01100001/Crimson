@@ -8,6 +8,7 @@
 import { visible, yarnFor, yearsLater, type Row } from './blanket';
 import { readBook } from './book';
 import { addDays, diffDays, todayLocal, type ISODate } from './dates';
+import { coloursOf } from './sharing';
 import type { Role } from './types';
 import type { Vault } from './vault';
 
@@ -94,8 +95,9 @@ export function gather(vault: Vault, p: Premiere, see: { role: Role; shareHot?: 
 
   const rewards = vault.list('reward').map((x) => x.data);
   const logs = new Map(vault.list('log').map((x) => [x.data.date, visible(x.data.moods ?? [], see)]));
+  const only = see.role === 'partner' ? coloursOf(vault)?.days : undefined;
   const rows: Row[] = [];
-  for (let d = p.from; d <= p.to; d = addDays(d, 1)) { const moods = logs.get(d) ?? []; rows.push({ date: d, yarn: yarnFor(moods), moods }); }
+  for (let d = p.from; d <= p.to; d = addDays(d, 1)) { const moods = logs.get(d) ?? []; rows.push({ date: d, yarn: only?.[d] ?? yarnFor(moods), moods }); }
 
   return {
     premiere: p,

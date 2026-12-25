@@ -1,15 +1,20 @@
 'use client';
 import { useMemo } from 'react';
 import { blankets, startOf, type Blanket } from '@/lib/blanket';
+import { coloursOf } from '@/lib/sharing';
 import { FOKUS_PREFS } from '@/lib/types';
 import { useApp } from '../AppContext';
 
-/** Every blanket so far, the one he's working on last. */
+/** Every blanket so far, the one he's working on last. None on his phone if she keeps it to herself. */
 export function useBlankets(): Blanket[] {
-  const { vault, logs, today, meta, prefs, version } = useApp();
+  const { vault, logs, today, meta, prefs, version, sees } = useApp();
   const shareHot = { ...FOKUS_PREFS, ...prefs.fokus }.shareHot;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => blankets(startOf(vault), logs, today, { role: meta.role, shareHot }), [vault, version, logs, today, meta.role, shareHot]);
+  return useMemo(() => {
+    const see = { role: meta.role, shareHot };
+    const c = sees === 'colours' ? coloursOf(vault) : undefined;
+    return sees === 'none' ? [] : sees === 'colours' ? blankets(c?.start, [], today, see, c?.days ?? {}) : blankets(startOf(vault), logs, today, see);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vault, version, logs, today, meta.role, shareHot, sees]);
 }
 
 const KEY = 'dongu.blanket';

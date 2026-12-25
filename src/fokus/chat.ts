@@ -119,7 +119,8 @@ export function answer(raw: string, him: string): Answer {
  * The same conversation on Ata's phone. Her pill and her log are not his, and
  * the help that names him as the one to run to must not send him to himself.
  */
-export function answerHim(raw: string, him: string, her: string): Answer {
+/** `shown`: she lets him see her calendar. If not, he isn't sent to look for one. */
+export function answerHim(raw: string, him: string, her: string, shown = true): Answer {
   const a = answer(raw, him);
   const go = (t: Tab) => !!a.acts?.some((x) => x.act.go === t);
   if (a.acts?.some((x) => x.act.sos))
@@ -130,11 +131,12 @@ export function answerHim(raw: string, him: string, her: string): Answer {
   if (go('pill') || go('report') || /\byour pack\b/i.test(a.text ?? ''))
     return a.serious
       ? { serious: true, text: `That one's not for me to answer, and I won't guess. ${her}'s own leaflet says what to do, and it's on her phone. If she's not sure, a pharmacist will tell her in a minute.` }
-      : { text: `The pack is ${her}'s, and it lives on her phone. What she shares with you is on Today.`, acts: [{ label: 'Open Today', act: { go: 'today' } }] };
+      : !shown ? { text: `The pack is ${her}'s, and it lives on her phone. I'd ask her. She's nicer about it than I am.` } : { text: `The pack is ${her}'s, and it lives on her phone. What she shares with you is on Today.`, acts: [{ label: 'Open Today', act: { go: 'today' } }] };
   if (go('log'))
     return a.serious
       ? { serious: true, text: "That's a question for a doctor or a pharmacist, not for a fox. If it's strong, sudden or frightening, ring one now." }
-      : { text: `Writing the day down is ${her}'s department. What she's written is in Calendar.`, acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+      : !shown ? { text: `Writing the day down is ${her}'s department. Mine's soup.` } : { text: `Writing the day down is ${her}'s department. What she's written is in Calendar.`, acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+  if (!shown && go('calendar')) return { text: `That one's ${her}'s, and it lives on her phone. I only work here.` };
   if (/mark the start or the end/.test(a.text ?? '')) return { text: `Only ${her} can mark that, on her own phone. You can look at it in Calendar.`, acts: a.acts };
   if (go('us')) return { text: `Us is where ${her}'s kisses land. When she's coloured you in, you owe her something. I helped with the maths.`, acts: a.acts };
   return a;

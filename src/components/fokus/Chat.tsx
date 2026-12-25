@@ -84,7 +84,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped 
     next();
   };
 
-  const first = (raw: string) => (her ? answer(raw, names.him) : answerHim(raw, names.him, herName));
+  const first = (raw: string) => (her ? answer(raw, names.him) : answerHim(raw, names.him, herName, f.sees === 'all'));
   const room = (heard?: Heard): Room => ({
     book: data!.talk, ear: ear!, her, names: { her: herName, him: names.him }, now: new Date(), doing, near: heard?.near, fit: heard?.fit, first,
     say: (key, ok, fit) => f.say([[key, 1]], ok, fit),

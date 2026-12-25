@@ -10,6 +10,8 @@ export type Mucus = 'kuru' | 'yapiskan' | 'kremsi' | 'sulu' | 'yumurta';
 export interface PeriodRecord {
   start: ISODate;
   end?: ISODate;
+  /** not a period: her own settings (lib/sharing.ts), in the one record that has no start */
+  own?: import('./sharing').OwnPrefs;
 }
 
 export interface DailyLog {

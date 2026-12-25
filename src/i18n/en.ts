@@ -566,6 +566,24 @@ export const en = {
     existingSub: 'This account is already set up. Enter your shared passphrase to unlock your data on this phone.',
   },
 
+  // What he gets to see of her cycle. Hers to answer, and hers to change.
+  sees: {
+    setTitle: 'What {him} sees',
+    title: 'Does he get to see any of this?',
+    sub: 'Your body, your call. You can change it any day in Settings. His phone won’t announce it, sulk about it or ask you why.',
+    all: 'Show him everything',
+    allSub: 'The calendar, the pill, your moods and whatever you write in the log. He gets a forecast, and he runs out of excuses.',
+    allDone: 'Done. He can see it now. God help him.',
+    colours: 'Just the blanket',
+    coloursSub: 'Foküs knits one row a day in the colour of your mood. He sees the colour and that’s it. No dates of anything, no words. Let him wonder about the grey ones.',
+    coloursDone: 'Done. He gets the wool and nothing else.',
+    none: 'Keep it to yourself',
+    noneSub: 'None of it goes to his phone. He gets the weather, your kisses and his debts, which is plenty to be getting on with.',
+    noneDone: 'Done. Whatever he had is gone the next time his phone is online.',
+    past: 'It works from now on. What {him} has already seen, he has seen. I can wipe a phone, but not a husband.',
+    pillNote: 'The heads-up to {him} about a missed pill is still on. That’s its own switch, under Pill.',
+  },
+
   lock: {
     title: 'Locked',
     sub: 'Your business, nobody else’s.',
@@ -841,6 +859,7 @@ export const en = {
     'err.pushDenied': 'Notification permission wasn’t given.',
     'err.pin': 'The PIN must be 4 to 8 digits.',
     'err.cancelled': 'Cancelled.',
+    'err.offline': 'That needs the internet, and there isn’t any. Nothing has changed.',
     'err.generic': 'Something went wrong. Try again.',
   },
 };

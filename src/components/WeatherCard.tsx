@@ -41,7 +41,7 @@ function SkyArt({ sky }: { sky: Sky }) {
 /** Weather, outfit advice with jokes, and the "hormone forecast" line. */
 export type PhaseKey = keyof import('@/i18n').Strings['bulletin']['phase'];
 
-export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseKey; outside?: boolean; onToggleOutside?: () => void }) {
+export function WeatherCard({ phase, outside, onToggleOutside }: { /** without one there's only the sky: no forecast of hers */ phase?: PhaseKey; outside?: boolean; onToggleOutside?: () => void }) {
   const { s, lang, meta } = useApp();
   // The usual lines are written to her; his phone has its own set.
   const words = meta.role === 'tracker' ? { bulletin: s.bulletin.phase, advice: s.weather.advice, outsideOn: s.weather.outsideOn } : s.partnerWords;
@@ -133,23 +133,21 @@ export function WeatherCard({ phase, outside, onToggleOutside }: { phase: PhaseK
   }
 
   const sky = skyOf(w);
+  const place = `${s.weather.title}${city.name ? ` · ${city.name}` : ''}`;
   const tips = advise(w).slice(0, outside ? 3 : 2);
   return (
     <section className="card weather-card" aria-label={s.weather.title}>
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <div className="stack grow" style={{ gap: 4 }}>
-          <span className="card-title">{s.bulletin.title}</span>
+          <span className="card-title">{phase ? s.bulletin.title : place}</span>
           <span className="card-body">
-            {s.bulletin.sky[sky]} {words.bulletin[phase]}
+            {s.bulletin.sky[sky]} {phase && words.bulletin[phase]}
           </span>
         </div>
         <SkyArt sky={sky} />
       </div>
-      <hr className="sep" />
-      <span className="card-title">
-        {s.weather.title}
-        {city.name ? ` · ${city.name}` : ''}
-      </span>
+      {phase && <hr className="sep" />}
+      {phase && <span className="card-title">{place}</span>}
       <span className="small" style={{ color: 'inherit', opacity: 0.85 }}>
         {fmt(s.weather.now, { temp: Math.round(w.temp), min: Math.round(w.min), max: Math.round(w.max) })} · {fmt(s.weather.rain, { p: Math.round(w.rain) })} ·{' '}
         {fmt(s.weather.wind, { w: Math.round(w.wind) })}

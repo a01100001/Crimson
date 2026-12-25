@@ -37,7 +37,7 @@ async function save(meta: Meta, keys: Keys) {
 
 export async function openVault(meta: Meta, keys: Keys): Promise<Vault> {
   const remote = meta.mode === 'cloud' && meta.coupleId && meta.userId ? supabaseRemote(meta.coupleId, meta.userId) : undefined;
-  const v = new Vault(idbKV, keys, remote);
+  const v = new Vault(idbKV, keys, remote, { his: meta.role === 'partner' });
   await v.load();
   if (remote) {
     v.startLive();

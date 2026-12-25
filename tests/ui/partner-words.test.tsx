@@ -40,7 +40,7 @@ async function log(her: Vault, him: Vault, starts: number[]) {
 
 describe('his phone never talks to him about "your period"', () => {
   it('with nothing logged, the ring and the card under it say two different things', async () => {
-    const { her, him } = await pair();
+    const { her, him } = await pair('all');
     const text = await today(him, 'partner');
     expect(text).toContain(en.partnerWords.ringNone);
     expect(text).toContain(en.today.partnerNoData);
@@ -55,7 +55,7 @@ describe('his phone never talks to him about "your period"', () => {
 
   it('with irregular cycles, every phase he can land on is worded for him', async () => {
     for (const day of [2, 9, 14, 24, 50]) {
-      const { her, him } = await pair();
+      const { her, him } = await pair('all');
       await log(her, him, [day, day + 24, day + 60, day + 85, day + 122]);
       const text = await today(him, 'partner');
       expect(text, `day ${day}`).not.toMatch(TO_HER);

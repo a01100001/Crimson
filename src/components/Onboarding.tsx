@@ -4,7 +4,9 @@ import { errorText, fmt, LANGS, type Lang, type Strings } from '@/i18n';
 import { addDays, isValidDate, todayLocal } from '@/lib/dates';
 import { createCouple, joinCouple, rejoinExisting, sendLoginCode, setupLocal, verifyLoginCode, type Meta } from '@/lib/session';
 import { cloudConfigured, coupleInfo } from '@/lib/supabase';
+import type { Sees } from '@/lib/sharing';
 import type { Role, ThemeId } from '@/lib/types';
+import { SeesPicker } from './SeesPicker';
 import { ThemeCards } from './ThemeSwitcher';
 import { defaultPill, SCHEDULES, type PillConfig, type PillType } from '@/lib/pill';
 
@@ -13,9 +15,11 @@ export interface Initial {
   cycle: number;
   period: number;
   pill?: PillConfig;
+  /** what he gets to see */
+  sees?: Sees;
 }
 
-type Step = 'welcome' | 'who' | 'mode' | 'email' | 'code' | 'couple' | 'create' | 'invite' | 'join' | 'existing' | 'local' | 'cycle';
+type Step = 'welcome' | 'who' | 'mode' | 'email' | 'code' | 'couple' | 'create' | 'invite' | 'join' | 'existing' | 'local' | 'cycle' | 'sees';
 
 function PassFields({ s, confirm, onSubmit, busy, label }: { s: Strings; confirm: boolean; busy: boolean; label: string; onSubmit: (p: string) => void }) {
   const [p1, setP1] = useState('');
@@ -79,6 +83,14 @@ export function Onboarding({
   const [cycle, setCycle] = useState(28);
   const [period, setPeriod] = useState(5);
   const [pill, setPill] = useState<PillConfig>({ ...defaultPill(todayLocal()), enabled: false });
+
+  const [first, setFirst] = useState<Initial>();
+  // With one phone there's nobody to show it to.
+  const onward = (m: Meta, i: Initial) => {
+    if (m.mode !== 'cloud') return onDone(m, i);
+    setFirst(i);
+    setStep('sees');
+  };
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -265,7 +277,7 @@ export function Onboarding({
           className="stack"
           onSubmit={(e) => {
             e.preventDefault();
-            onDone(meta, {
+            onward(meta, {
               lastStart: isValidDate(lastStart) ? lastStart : undefined,
               cycle: Math.min(60, Math.max(18, cycle || 28)),
               period: Math.min(12, Math.max(2, period || 5)),
@@ -316,10 +328,18 @@ export function Onboarding({
           <button type="submit" className="btn">
             {o.finish}
           </button>
-          <button type="button" className="link-btn" onClick={() => onDone(meta, { cycle: 28, period: 5, pill: pill.enabled ? pill : undefined })}>
+          <button type="button" className="link-btn" onClick={() => onward(meta, { cycle: 28, period: 5, pill: pill.enabled ? pill : undefined })}>
             {o.dontKnow}
           </button>
         </form>
+      )}
+
+      {step === 'sees' && meta && first && (
+        <>
+          <h1>{s.sees.title}</h1>
+          <p className="sub">{s.sees.sub}</p>
+          <SeesPicker s={s} busy={busy} onPick={(sees) => { setBusy(true); onDone(meta, { ...first, sees }); }} />
+        </>
       )}
 
       {err && (
@@ -327,7 +347,7 @@ export function Onboarding({
           {err}
         </span>
       )}
-      {step !== 'welcome' && step !== 'invite' && step !== 'cycle' && (
+      {step !== 'welcome' && step !== 'invite' && step !== 'cycle' && step !== 'sees' && (
         <button type="button" className="link-btn" onClick={() => (setErr(undefined), setStep('welcome'))}>
           {s.common.back}
         </button>

@@ -33,7 +33,7 @@ describe('the games screen', () => {
     expect(screen.getByRole('button', { name: /The War for the Good Chair/ })).toBeTruthy();
     await click(screen.getByRole('button', { name: /The castle next door/ }));
     expect(await screen.findByRole('heading', { name: 'The castle next door' })).toBeTruthy();
-    expect(within(screen.getByRole('navigation')).getAllByRole('button')).toHaveLength(role === 'tracker' ? 6 : 5);
+    expect(within(screen.getByRole('navigation')).getAllByRole('button')).toHaveLength(role === 'tracker' ? 6 : 4);
   });
 
   it('starts a match with the fox, and it’s still there afterwards', async () => {

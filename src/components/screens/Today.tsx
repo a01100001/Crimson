@@ -10,17 +10,38 @@ import { WeatherCard, type PhaseKey } from '../WeatherCard';
 import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
 import { DaySheet } from './PillHistory';
 import { pickForDay } from '@/lib/content';
+import { SeesAsk } from '../SeesPicker';
 import { DailyJoke, JokesCard } from '../Jokes';
 import { useState } from 'react';
 import { packDay, withdrawalDays } from '@/lib/pill';
 
-function greeting(hour: number) {
+export function greeting(hour: number) {
   return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+}
+
+/** What she has sent that he hasn't answered yet. */
+export function FromHer() {
+  const { s, signals, go } = useApp();
+  const unseen = signals.filter((x) => x.data.from === 'tracker' && !x.data.seenAt).slice(0, 3);
+  if (!unseen.length) return null;
+  return (
+    <div className="card">
+      <span className="card-title">{s.today.partnerSignals}</span>
+      {unseen.map((x) => (
+        <span key={x.id} className="card-body">
+          {x.data.code === 'note' ? `“${x.data.text}”` : x.data.label}
+        </span>
+      ))}
+      <button type="button" className="btn btn-small" style={{ marginTop: 6 }} onClick={() => go('us')}>
+        {s.today.partnerSeeAll}
+      </button>
+    </div>
+  );
 }
 
 export function Today() {
   const app = useApp();
-  const { s, theme, pred, today, prefs, meta, vault, periods, periodItems, logs, go, signals } = app;
+  const { s, theme, pred, today, prefs, meta, vault, periods, periodItems, logs, go } = app;
   const isTracker = meta.role === 'tracker';
 
   const pill = prefs.pill?.enabled ? prefs.pill : undefined;
@@ -73,7 +94,6 @@ export function Today() {
   const loveNote = isTracker ? pickForDay(pool, today, 'note') : undefined;
 
   const insights = isTracker ? findPatterns(periods, logs) : [];
-  const unseen = !isTracker ? signals.filter((x) => x.data.from === 'tracker' && !x.data.seenAt).slice(0, 3) : [];
 
   const last = [...periodItems].sort((a, b) => toUTC(b.data.start) - toUTC(a.data.start))[0];
   const bleedingToday = pred.phase === 'menstrual';
@@ -103,6 +123,7 @@ export function Today() {
         {!isTracker && <p className="sub">{s.today.partnerTitle}</p>}
       </div>
       {!isTracker && <JokesCard phase={key} />}
+      <SeesAsk />
 
       {pill ? (
         <>
@@ -168,19 +189,7 @@ export function Today() {
         </div>
       )}
 
-      {unseen.length > 0 && (
-        <div className="card">
-          <span className="card-title">{s.today.partnerSignals}</span>
-          {unseen.map((x) => (
-            <span key={x.id} className="card-body">
-              {x.data.code === 'note' ? `“${x.data.text}”` : x.data.label}
-            </span>
-          ))}
-          <button type="button" className="btn btn-small" style={{ marginTop: 6 }} onClick={() => go('us')}>
-            {s.today.partnerSeeAll}
-          </button>
-        </div>
-      )}
+      {!isTracker && <FromHer />}
 
       <div className="week" role="list">
         {week.map((d, i) => {

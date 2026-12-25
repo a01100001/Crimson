@@ -25,11 +25,11 @@ export function TopBar({ title }: { title?: string }) {
 }
 
 export function Nav() {
-  const { tab, go, theme, meta, s, vault, today } = useApp(), news = tab !== 'letters' && hasNews(vault, meta.role, today);
+  const { tab, go, theme, meta, s, vault, today, sees } = useApp(), news = tab !== 'letters' && hasNews(vault, meta.role, today);
   const turn = waiting(vault, meta.role), dot = turn === 'mine' || turn === 'moved';
   const items: { t: Tab; label: string; d: string }[] = [
     { t: 'today', label: s.nav.today, d: NAV_ICONS.today },
-    { t: 'calendar', label: s.nav.calendar, d: NAV_ICONS.calendar },
+    ...(sees === 'all' ? [{ t: 'calendar' as Tab, label: s.nav.calendar, d: NAV_ICONS.calendar }] : []),
     ...(meta.role === 'tracker' ? [{ t: 'log' as Tab, label: s.nav.log, d: NAV_ICONS.log }] : []),
     { t: 'fokus', label: s.fokus.tab, d: NAV_ICONS.fokus },
     { t: 'games', label: s.nav.games, d: NAV_ICONS.games },

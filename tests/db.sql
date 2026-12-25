@@ -53,12 +53,19 @@ insert into public.records (couple_id, id, kind, iv, ct, author)
   values (public.my_couple(), repeat('d', 32), 'signal', 'iv2', 'ct2', auth.uid());
 insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://push.example/b', 'k', 'a');
 do $$ begin
-  assert (select count(*) from public.records) = 2, 'B sees both records';
+  assert (select count(*) from public.records) = 1, 'B sees his own record, and not her log';
   assert (select count(*) from public.members) = 2, 'B sees two members';
   assert (select invite_code from public.couple_info()) is null, 'code cleared after join';
   assert (select my_role from public.couple_info()) = 'partner', 'role';
   perform pg_temp.expect_error($q$ insert into public.records (couple_id, id, kind, iv, ct, author) values (public.my_couple(), repeat('e', 32), 'log', 'iv', 'ct', 'aaaaaaaa-0000-0000-0000-000000000001') $q$, 'cannot forge author');
 end $$;
+-- until she says so, he can't change it either; then he can read it
+update public.records set ct = 'ct-x', author = auth.uid() where id = repeat('a', 32);
+select set_config('request.jwt.claim.sub', :A, false);
+do $$ begin assert (select ct from public.records where id = repeat('a', 32)) = 'ct', 'her log is untouched'; end $$;
+select public.share_cycle(true);
+select set_config('request.jwt.claim.sub', :B, false);
+do $$ begin assert (select count(*) from public.records) = 2, 'she said yes: B sees both records'; end $$;
 -- B tries to move A's record out of the couple: the trigger pins couple_id
 update public.records set couple_id = gen_random_uuid(), ct = 'ct-b', author = auth.uid() where id = repeat('a', 32);
 do $$ begin
@@ -133,3 +140,37 @@ do $$ begin
   assert public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 2), 'second use';
   assert not public.fokus_ai_tick('aaaaaaaa-0000-0000-0000-000000000001', 2), 'third is over the limit';
 end $$;
+
+-- ---- what he sees is hers to decide
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into public.calendar_events (couple_id, id, kind, title, starts_on, ends_on) values (public.my_couple(), 'p0', 'period', 'Quiet days', '2027-02-01', '2027-02-05');
+insert into public.records (couple_id, id, kind, iv, ct) select public.my_couple(), md5(k), k, 'iv', 'ct' from unnest(array['period', 'doseEvent', 'jokeState']) k;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+insert into public.reminders (kind) values ('period_soon');
+do $$ begin
+  assert (select count(*) from public.records where kind in ('period', 'log', 'doseEvent', 'jokeState')) = 4, 'open: he sees them';
+  assert (select count(*) from public.calendar_events) = 1, 'open: he sees the dates';
+  assert (select feed_token from public.couple_info()) is not null, 'open: he has the address';
+  perform pg_temp.expect_error($q$ select public.share_cycle(true) $q$, 'he cannot answer for her');
+  perform pg_temp.expect_error($q$ update public.couples set share_cycle = true $q$, 'nor go round it');
+  perform pg_temp.expect_error($q$ select feed_token from public.couples $q$, 'nor read the address from the table');
+end $$;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select public.share_cycle(false);
+do $$ begin
+  assert (select count(*) from public.records where kind in ('period', 'log', 'doseEvent', 'jokeState')) = 4, 'she always sees her own';
+  assert (select count(*) from public.calendar_events) = 1, 'and her own dates';
+  assert (select feed_token from public.couple_info()) is not null, 'and her address';
+end $$;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+do $$ begin
+  assert (select count(*) from public.records where kind in ('period', 'log', 'doseEvent', 'jokeState')) = 0, 'closed: not one of them';
+  assert (select count(*) from public.records where kind = 'signal') = 1, 'closed: the rest is still there';
+  assert (select count(*) from public.calendar_events) = 0, 'closed: no dates';
+  assert (select feed_token from public.couple_info()) is null, 'closed: no address';
+  assert public.rotate_feed_token() is null, 'closed: and no new one';
+  assert not (select enabled from public.reminders where kind = 'period_soon'), 'closed: his reminder is off';
+  perform pg_temp.expect_error($q$ update public.reminders set enabled = true where kind = 'period_soon' $q$, 'closed: and stays off');
+end $$;
+reset role;

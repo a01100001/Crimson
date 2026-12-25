@@ -70,7 +70,7 @@ describe('the blanket on the screen', () => {
   });
 
   it('is empty for him until she’s there, and then keeps “hot” to itself', async () => {
-    const { him } = await pair();
+    const { him } = await pair('all');
     await show(him, 'partner');
     await click(await screen.findByRole('button', { name: /^The blanket/ }));
     expect(await screen.findByText('Nothing on the needles yet')).toBeTruthy();

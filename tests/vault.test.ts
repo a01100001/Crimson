@@ -5,7 +5,7 @@ import { FakeServer, pair } from './fake-server';
 
 describe('vault sync', () => {
   it('syncs encrypted records between the two phones', async () => {
-    const { server, her, him } = await pair();
+    const { server, her, him } = await pair('all');
     await her.put('log', { date: '2026-12-23', flow: 'orta', symptoms: ['kramp'] }, { naturalKey: '2026-12-23' });
     await her.sync();
     for (const r of server.rows.values()) {
@@ -17,7 +17,7 @@ describe('vault sync', () => {
   });
 
   it('updates the same day instead of duplicating it', async () => {
-    const { her, him } = await pair();
+    const { her, him } = await pair('all');
     await her.put('log', { date: '2026-12-23', flow: 'az' }, { naturalKey: '2026-12-23' });
     await her.put('log', { date: '2026-12-23', flow: 'yog' }, { naturalKey: '2026-12-23' });
     await her.sync();
@@ -27,7 +27,7 @@ describe('vault sync', () => {
   });
 
   it('propagates deletes', async () => {
-    const { her, him } = await pair();
+    const { her, him } = await pair('all');
     const id = await her.put('note', { text: 'seni seviyorum', when: 'any' });
     await her.sync();
     await him.sync();
@@ -39,7 +39,7 @@ describe('vault sync', () => {
   });
 
   it('works offline and catches up later', async () => {
-    const { server, her, him } = await pair();
+    const { server, her, him } = await pair('all');
     server.down = true;
     await her.put('period', { start: '2026-12-24' }, { naturalKey: '2026-12-24' });
     await her.sync();
@@ -53,7 +53,7 @@ describe('vault sync', () => {
   });
 
   it('delivers partner signals live and notifies', async () => {
-    const { server, her, him } = await pair();
+    const { server, her, him } = await pair('all');
     him.startLive();
     let changes = 0;
     him.on(() => changes++);
@@ -66,7 +66,7 @@ describe('vault sync', () => {
   });
 
   it('ignores rows encrypted with another key (stranger or tampering)', async () => {
-    const { server, him } = await pair();
+    const { server, him } = await pair('all');
     const other = new Vault(new MemoryKV(), await deriveKeys('tamamen baska parola', newSalt(), 1000), server.remote());
     await other.put('note', { text: 'x', when: 'any' });
     await other.sync();

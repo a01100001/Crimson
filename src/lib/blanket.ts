@@ -72,9 +72,11 @@ export const visible = (moods: string[], see: { role: Role; shareHot?: boolean }
 /** The colour of a day is the first mood that she tapped. */
 export const yarnFor = (moods: string[]): Yarn => moods.map((m) => YARN_OF[m]).find(Boolean) ?? 'cream';
 
-export function blankets(start: ISODate | undefined, logs: DailyLog[], today: ISODate, see: { role: Role; shareHot?: boolean }): Blanket[] {
+export function blankets(start: ISODate | undefined, logs: DailyLog[], today: ISODate, see: { role: Role; shareHot?: boolean }, only?: Record<ISODate, Yarn>): Blanket[] {
   if (!start || start > today) return [];
   const moods = new Map(logs.map((l) => [l.date, visible(l.moods ?? [], see)]));
+  // `only`: he has the colours and nothing else
+  const yarn = (d: ISODate): Yarn => (only ? only[d] ?? 'cream' : yarnFor(moods.get(d) ?? []));
   const out: Blanket[] = [];
   for (let n = 0; ; n++) {
     const from = yearsLater(start, n);
@@ -82,12 +84,11 @@ export function blankets(start: ISODate | undefined, logs: DailyLog[], today: IS
     const next = yearsLater(start, n + 1);
     const to = addDays(next, -1);
     const days = diffDays(from, next);
-    const waiting = today <= to && yarnFor(moods.get(today) ?? []) === 'cream';
+    const waiting = today <= to && yarn(today) === 'cream';
     const count = Math.min(days, diffDays(from, today) + (waiting ? 0 : 1));
     const rows = Array.from({ length: count }, (_, i): Row => {
       const date = addDays(from, i);
-      const m = moods.get(date) ?? [];
-      return { date, yarn: yarnFor(m), moods: m };
+      return { date, yarn: yarn(date), moods: moods.get(date) ?? [] };
     });
     out.push({ no: n + 1, from, to, days, rows, waiting, done: count === days });
   }

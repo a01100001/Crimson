@@ -191,7 +191,7 @@ function Whole({ b, width, label }: { b: Blanket; width: number; label: string }
 
 type View = 'close' | 'whole' | 'pattern';
 export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void; first?: View }) {
-  const { s, lang, her, names, today, go } = useFokus();
+  const { s, lang, her, names, today, go, sees } = useFokus();
   const W = WORDS[lang];
   const all = useBlankets();
   const [no, setNo] = useState<number | null>(null);
@@ -260,7 +260,7 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
 
         {view === 'close' && (
           <>
-            <p className="sub">{count}. {fmt(her ? W.lead : W.leadHim, { her: names.her })}</p>
+            <p className="sub">{count}. {fmt(her ? W.lead : sees === 'colours' ? W.leadColours : W.leadHim, { her: names.her })}</p>
             {b.waiting && her && (
               <div className="row between">
                 <span className="sub">{W.waiting}</span>
@@ -279,7 +279,7 @@ export function BlanketSheet({ onClose, first = 'close' }: { onClose: () => void
                   {at ? (
                     <>
                       <b><i className="bl-dot" style={{ background: YARNS[at.yarn] }} />{date(at.date)}</b>
-                      <span className="small">{W.yarns[at.yarn]} · {at.moods.length ? at.moods.map((m) => moods[m] ?? m).join(', ') : W.plain}</span>
+                      <span className="small">{W.yarns[at.yarn]}{sees === 'colours' ? '' : ` · ${at.moods.length ? at.moods.map((m) => moods[m] ?? m).join(', ') : W.plain}`}</span>
                       {her && !at.moods.length && <button type="button" className="link-btn small" onClick={() => go('log', { date: at.date })}>{W.fill}</button>}
                     </>
                   ) : <b>{count}</b>}

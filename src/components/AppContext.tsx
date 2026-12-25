@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, predict, type CycleSettings, type Prediction } from '
 import { defaultPrefs } from '@/lib/content';
 import { todayLocal, type ISODate } from '@/lib/dates';
 import type { Meta } from '@/lib/session';
+import { choiceOf, ownOf, splitPrefs, writeOwn, type Choice, type Sees } from '@/lib/sharing';
 import { THEMES, type Theme } from '@/lib/themes';
 import type { DailyLog, PeriodRecord, SharedPrefs, ThemeId } from '@/lib/types';
 import type { Item, Vault } from '@/lib/vault';
@@ -28,6 +29,10 @@ interface Ctx {
   logs: DailyLog[];
   logItems: Item<'log'>[];
   prefs: SharedPrefs;
+  /** what this phone may show of her cycle; always 'all' on her own */
+  sees: Sees;
+  /** her answer, once she has given one */
+  choice?: Choice;
   prefsId: string;
   savePrefs: (p: Partial<SharedPrefs>) => Promise<void>;
   settings: CycleSettings;
@@ -43,6 +48,8 @@ interface Ctx {
 }
 
 const storyIn = (url: string) => /[?&]story=([a-z]+)\b/.exec(url)?.[1];
+/** screens that are about her cycle and nothing else */
+const HERS: ReadonlySet<Tab> = new Set<Tab>(['calendar', 'log', 'pill', 'report']);
 
 const C = createContext<Ctx | null>(null);
 
@@ -125,11 +132,14 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
   }, []);
 
   const value = useMemo<Ctx>(() => {
-    const periodItems = vault.list('period');
-    const logItems = vault.list('log');
+    const choice = choiceOf(vault);
+    const sees: Sees = meta.role === 'tracker' ? 'all' : choice?.sees ?? 'none';
+    const periodItems = sees === 'all' ? vault.list('period').filter((x) => x.data.start) : [];
+    const logItems = sees === 'all' ? vault.list('log') : [];
     const periods = periodItems.map((i) => i.data);
     const logs = logItems.map((i) => i.data);
-    const prefs = { ...defaultPrefs(), ...(vault.get('prefs', prefsId) ?? {}) };
+    const stored = vault.get('prefs', prefsId) ?? {};
+    const prefs: SharedPrefs = { ...defaultPrefs(), ...(sees === 'all' ? { ...stored, ...ownOf(vault) } : splitPrefs(stored).shared) };
     const settings: CycleSettings = {
       defaultCycle: prefs.defaultCycle || DEFAULT_SETTINGS.defaultCycle,
       defaultPeriod: prefs.defaultPeriod || DEFAULT_SETTINGS.defaultPeriod,
@@ -152,13 +162,17 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       logs,
       logItems,
       prefs,
+      sees,
+      choice,
       prefsId,
       savePrefs: async (p) => {
-        await vault.put('prefs', { ...prefs, ...p }, { id: prefsId });
+        const { own, shared } = splitPrefs(p);
+        if (Object.keys(own).length && meta.role === 'tracker') await writeOwn(vault, own);
+        if (Object.keys(shared).length) await vault.put('prefs', { ...splitPrefs(prefs).shared, ...shared } as SharedPrefs, { id: prefsId });
       },
       settings,
       pred: predict(periods, logs, today, settings),
-      tab,
+      tab: sees !== 'all' && HERS.has(tab) ? 'today' : tab,
       go,
       story,
       storyBegun,

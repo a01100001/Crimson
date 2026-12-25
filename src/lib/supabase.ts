@@ -24,12 +24,13 @@ const COLS = 'id, kind, iv, ct, deleted, updated_at';
 
 export function supabaseRemote(coupleId: string, userId: string): Remote {
   return {
-    async pull(since) {
+    async pull(since, without) {
       const out: Row[] = [];
       let at: { at: string; id: string } | null = null;
       for (;;) {
         // Rows that were saved together share a time, so the page break needs the id as well.
         let q = sb().from('records').select(COLS).eq('couple_id', coupleId).not('id', 'like', `${PHOTO_ID}%`).order('updated_at', { ascending: true }).order('id', { ascending: true }).limit(500);
+        if (without?.size) q = q.not('kind', 'in', `(${[...without].join()})`);
         if (at) q = q.or(after(at));
         else if (since) q = q.gt('updated_at', since);
         const { data, error } = await q;

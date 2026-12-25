@@ -14,6 +14,7 @@ import { syncPillReminders } from '@/lib/pillSync';
 import { isValidDate } from '@/lib/dates';
 import { TopBar } from '../Chrome';
 import { FokusSettings } from '../fokus/FokusSettings';
+import { SeesSettings } from '../SeesPicker';
 import { ThemeCards } from '../ThemeSwitcher';
 
 const VERSION = '1.0.0';
@@ -442,7 +443,7 @@ function SoundToggle() {
 
 export function SettingsScreen() {
   const app = useApp();
-  const { s, theme, setTheme, lang, setLang, meta, vault, prefs, savePrefs, toast } = app;
+  const { s, theme, setTheme, lang, setLang, meta, vault, prefs, savePrefs, toast, sees } = app;
   const [info, setInfo] = useState<CoupleInfo | null>(null);
   const [invite, setInvite] = useState<string>();
   const [pending, setPending] = useState(0);
@@ -464,6 +465,12 @@ export function SettingsScreen() {
       {meta.role === 'tracker' && (
         <Section title={s.pill.title}>
           <PillSettings />
+        </Section>
+      )}
+
+      {cloud && meta.role === 'tracker' && (
+        <Section title={fmt(s.sees.setTitle, { him: prefs.hisName || 'Ata' })}>
+          <SeesSettings />
         </Section>
       )}
 
@@ -520,7 +527,7 @@ export function SettingsScreen() {
 
       <Section title={s.settings.notifTitle}>{cloud ? <Notifications /> : <p className="sub">{s.settings.notifNeedsCloud}</p>}</Section>
 
-      {cloud && (
+      {cloud && sees === 'all' && (
         <Section title={s.settings.remindersTitle}>
           <Reminders />
         </Section>

@@ -563,6 +563,21 @@ input[type='range'] {
 .theme-card[aria-pressed='true'] {
   border-color: currentColor;
 }
+.sees {
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  background: var(--card);
+  color: var(--card-text);
+}
+.sees b { font-size: 16px; }
+.sees span { font-size: 13.5px; line-height: 1.45; }
+.sees[aria-pressed='true'] { border-color: currentColor; }
+.sees:disabled { opacity: 0.6; }
 .toast {
   position: fixed;
   left: 50%;

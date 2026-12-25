@@ -40,7 +40,7 @@ export function parsePack(text: string): { names?: Record<string, string>; lines
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
 export function FokusTools() {
-  const { s, vault, data, lines, tales, state, untold, left: talesLeft, names, theme, toast, today } = useFokus();
+  const { s, vault, data, lines, tales, state, untold, left: talesLeft, names, theme, toast, today, sees } = useFokus();
   const [line, setLine] = useState('');
   const [key, setKey] = useState<keyof typeof s.fokus.whens>('any');
   const [note, setNote] = useState('');
@@ -101,7 +101,7 @@ export function FokusTools() {
       </form>
       {mine.map((x) => (
         <div key={x.id} className="list-item">
-          <span className="grow card-body" dir="auto">{x.data.text} <span className="small">· {(s.fokus.whens as Record<string, string>)[x.data.key] ?? x.data.key}{seen.has(lineId(x.data.text)) ? ' ✓' : ''}</span></span>
+          <span className="grow card-body" dir="auto">{x.data.text} <span className="small">· {(s.fokus.whens as Record<string, string>)[x.data.key] ?? x.data.key}{seen.has(lineId(x.data.text)) && (sees === 'all' || !/^(mood|phase)\./.test(x.data.key)) ? ' ✓' : ''}</span></span>
           <button type="button" className="icon-btn" aria-label={s.common.delete} onClick={() => vault.remove('fokusLine', x.id)}><Icon d={NAV_ICONS.trash} width={theme.iconW} /></button>
         </div>
       ))}

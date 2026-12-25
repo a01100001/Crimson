@@ -2,6 +2,9 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { applyLang, LANGS, readLang, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents } from '@/lib/calendarShare';
+import { visible, startOf, yarnFor } from '@/lib/blanket';
+import { writeColours, writeOwn, splitPrefs } from '@/lib/sharing';
+import { chooseSees, settleSees } from '@/lib/sharingSync';
 import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
@@ -10,7 +13,7 @@ import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import { planCapsuleDay, planHellos, storyUntil } from '@/lib/fokusSync';
 import { nextOpening } from '@/lib/letters';
-import { FOKUS_PREFS, type ThemeId } from '@/lib/types';
+import { FOKUS_PREFS, type SharedPrefs, type ThemeId } from '@/lib/types';
 import { loadFokus, pushStories, readState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
@@ -21,6 +24,7 @@ import { Onboarding, type Initial } from './Onboarding';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { LogScreen } from './screens/LogScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { PlainDay } from './screens/PlainDay';
 import { Today } from './screens/Today';
 import { UsScreen } from './screens/UsScreen';
 import { PillHistory } from './screens/PillHistory';
@@ -34,7 +38,7 @@ import { applyTheme, readTheme } from './theme';
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
 function Screens() {
-  const { tab, lang, theme, vault, meta, pred, s, prefs, today } = useApp();
+  const { tab, lang, theme, vault, meta, pred, s, prefs, today, sees, choice, logs, version } = useApp();
   const capsule = nextOpening(vault, meta.role, today);
   const fokus = { ...FOKUS_PREFS, ...prefs.fokus };
   // a stranger doesn't write to her: his voice starts once she has let him in
@@ -79,6 +83,21 @@ function Screens() {
 
   useEffect(() => { warmGames(); warmLetters(); }, []);
 
+  // Her answer about what he sees, in case the database missed it.
+  useEffect(() => {
+    if (meta.mode === 'cloud' && meta.role === 'tracker' && choice) void settleSees(vault).catch(() => undefined);
+  }, [meta, vault, choice?.sees]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Only the blanket": the colours are all that leaves her log.
+  const wool = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    if (meta.role !== 'tracker') return;
+    const only = choice?.sees === 'colours';
+    const day = (moods: string[] = []) => yarnFor(visible(moods, { role: 'partner', shareHot: fokus.shareHot }));
+    const days = Object.fromEntries(logs.map((l) => [l.date, day(l.moods)] as const).filter(([, y]) => y !== 'cream'));
+    wool.current = wool.current.then(() => writeColours(vault, only ? { start: startOf(vault), days } : undefined)).catch(() => undefined);
+  }, [meta, vault, choice?.sees, logs, version, fokus.shareHot]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Calendar sharing: republish predicted days when the prediction moves.
   const published = useRef('');
   useEffect(() => {
@@ -95,7 +114,7 @@ function Screens() {
     <div className="app">
       {/* keyed by tab so every screen change plays the enter animation */}
       <div key={tab} className="page-enter">
-        {tab === 'today' && <Today />}
+        {tab === 'today' && (sees === 'all' ? <Today /> : <PlainDay />)}
         {tab === 'calendar' && <CalendarScreen />}
         {tab === 'log' && meta.role === 'tracker' && <LogScreen />}
         {tab === 'us' && <UsScreen />}
@@ -139,7 +158,10 @@ export function Root() {
       await vault.sync();
       if (meta.role === 'tracker') {
         const existing = vault.get('prefs', prefsId);
-        await vault.put('prefs', { ...defaultPrefs(), ...(existing ?? {}), defaultCycle: initial.cycle, defaultPeriod: initial.period, ...(initial.pill ? { pill: initial.pill } : {}) }, { id: prefsId });
+        await vault.put('prefs', splitPrefs({ ...defaultPrefs(), ...(existing ?? {}) }).shared as SharedPrefs, { id: prefsId });
+        await writeOwn(vault, { defaultCycle: initial.cycle, defaultPeriod: initial.period, ...(initial.pill ? { pill: initial.pill } : {}) });
+        // If this doesn't get through, nothing is shared, and Today asks her again.
+        if (initial.sees) await chooseSees(vault, initial.sees, meta.mode === 'cloud').catch(() => undefined);
         if (initial.lastStart) {
           await vault.put('period', { start: initial.lastStart, end: addDays(initial.lastStart, initial.period - 1) }, { naturalKey: initial.lastStart });
         }

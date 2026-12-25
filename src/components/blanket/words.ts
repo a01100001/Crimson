@@ -9,6 +9,7 @@ const en = {
   title: 'The blanket',
   lead: 'He knits one row a day, in the colour of your mood. It takes a year. He’s got the time.',
   leadHim: 'He knits one row a day, in the colour of {her}’s mood. You see the moods that the calendar shows you.',
+  leadColours: 'He knits one row a day, and {her} picks the colour. The colour is all you get. It’s still a very good blanket.',
   none: 'Nothing on the needles yet',
   noneSub: 'He casts on the day {her} moves in. Until then he’s winding wool, and it’s going everywhere.',
   close: 'Close up',
@@ -49,6 +50,7 @@ const ar: Words = {
   title: 'البطّانية',
   lead: 'كل يوم يحيك سطر واحد بلون مزاجك. تبّي عام كامل. هو عنده الوقت.',
   leadHim: 'كل يوم يحيك سطر واحد بلون مزاج {her}. تشوف غير المزاج اللي يورّيهولك التقويم.',
+  leadColours: 'كل يوم يحيك سطر واحد، و{her} تختار اللون. اللون بس هو اللي يوصلك. ومع هذا بطّانية باهية هلبا.', // ?
   none: 'مازال ما بداش',
   noneSub: 'يبدا نهار تجي {her}. لين هداكا الوقت قاعد يلفّ في الصوف، والصوف في كل مكان.',
   close: 'من قريب',

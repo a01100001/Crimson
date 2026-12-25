@@ -6,6 +6,7 @@
 import { open, randomId, seal, stableId, type Keys } from './crypto';
 import { todayLocal } from './dates';
 import { veil } from './letters';
+import { asChoice, choiceOf, PRIVATE_KINDS, type Choice } from './sharing';
 import { LATER_KINDS, type RecordKind, type RecordMap } from './types';
 
 export interface Row {
@@ -25,7 +26,8 @@ export interface KV {
 }
 
 export interface Remote {
-  pull(since: string | null): Promise<Row[]>;
+  /** `without`: kinds that this phone isn't meant to have */
+  pull(since: string | null, without?: ReadonlySet<RecordKind>): Promise<Row[]>;
   push(rows: Row[]): Promise<Row[]>; // returns rows as stored (server timestamps)
   /** Photos of the guest book, a few at a time, oldest first. When this exists, `pull` leaves them out. */
   pullPhotos?(after: { at: string; id: string } | null): Promise<Row[]>;
@@ -46,6 +48,8 @@ const REC = 'rec:';
 const OUTBOX = 'outbox';
 const LAST_PULL = 'lastPull';
 const LAST_PHOTO = 'lastPhoto';
+/** his phone: the answer of hers for which it has fetched everything */
+const GOT = 'gotFor';
 
 /** Photos in the guest book pile up for years, so they aren't decrypted when
  * the app opens. Their ids start with this, and `read` opens one at a time. */
@@ -81,7 +85,26 @@ export class Vault {
     private kv: KV,
     private keys: Keys,
     private remote?: Remote,
+    /** `his`: her cycle comes to this phone only while she lets it */
+    private opts: { his?: boolean } = {},
   ) {}
+
+  private choice?: Choice;
+  private turned = false;
+  private get shut(): boolean {
+    return !!this.opts.his && this.choice?.sees !== 'all';
+  }
+
+  /** Throws away what isn't his to have, down to the last encrypted row. */
+  private async clearOut(): Promise<void> {
+    await this.kv.del(GOT);
+    for (const k of await this.kv.keys()) {
+      if (!k.startsWith(REC) || isPhoto(k.slice(REC.length))) continue;
+      const row = await this.kv.get<Row>(k);
+      if (row && PRIVATE_KINDS.has(row.kind)) await this.kv.del(k);
+    }
+    for (const [id, v] of this.cache) if (PRIVATE_KINDS.has(v.kind)) this.cache.delete(id);
+  }
 
   get online(): boolean {
     return !!this.remote;
@@ -92,6 +115,11 @@ export class Vault {
     for (const k of keys) {
       const row = await this.kv.get<Row>(k);
       if (row) await this.absorb(row, false);
+    }
+    if (this.opts.his) {
+      this.choice = choiceOf(this);
+      this.turned = false;
+      if (this.shut) await this.clearOut();
     }
     this.emit();
   }
@@ -117,6 +145,7 @@ export class Vault {
       await this.kv.set(REC + row.id, row);
       return true;
     }
+    if (persist && this.shut && PRIVATE_KINDS.has(row.kind)) return false;
     const current = this.cache.get(row.id);
     if (current && current.updatedAt > row.updated_at) return false;
     // What was written here and is still waiting to go out is newer, whatever the
@@ -129,7 +158,13 @@ export class Vault {
     }
     try {
       const data = await open(this.keys, { iv: row.iv, ct: row.ct }, this.aad(row));
+      if (persist && this.shut && PRIVATE_KINDS.has(row.kind)) return false; // she closed it while this one was being read
       this.cache.set(row.id, { kind: row.kind, data, updatedAt: row.updated_at });
+      const c = this.opts.his ? asChoice(row.kind, data) : undefined;
+      if (c) {
+        this.choice = c;
+        this.turned = true;
+      }
       return true;
     } catch {
       return false;
@@ -293,8 +328,11 @@ export class Vault {
         }
         await this.outbox((now) => now.filter((id) => !done.has(id)));
       }
-      const since = (await this.kv.get<string>(LAST_PULL)) ?? null;
-      const rows = await remote.pull(since);
+      // What she has just opened is older than the last visit, so that needs one from the very start.
+      const asked = this.shut ? undefined : this.choice?.at;
+      const all = !!this.opts.his && !!asked && (await this.kv.get<string>(GOT)) !== asked;
+      const since = all ? null : ((await this.kv.get<string>(LAST_PULL)) ?? null);
+      const rows = await remote.pull(since, this.shut ? PRIVATE_KINDS : undefined);
       let changed = false;
       let newest = since;
       for (const r of rows) {
@@ -302,6 +340,12 @@ export class Vault {
         if (!newest || r.updated_at > newest) newest = r.updated_at;
       }
       if (newest) await this.kv.set(LAST_PULL, newest);
+      if (all) await this.kv.set(GOT, asked);
+      if (this.turned) {
+        this.turned = false;
+        if (this.shut) await this.clearOut();
+        else if (this.choice?.at !== asked) this.again = true;
+      }
       this.lastSyncError = undefined;
       if (changed) this.emit();
       if (remote.pullPhotos) await this.fetchPhotos(remote);
@@ -328,7 +372,13 @@ export class Vault {
   startLive() {
     if (!this.remote?.subscribe || this.unsub) return;
     this.unsub = this.remote.subscribe(async (row) => {
-      if (await this.absorb(row, true)) this.emit();
+      if (!(await this.absorb(row, true))) return;
+      if (this.turned) {
+        this.turned = false;
+        if (this.shut) await this.clearOut();
+        else void this.sync();
+      }
+      this.emit();
     }, () => void this.sync());
   }
 

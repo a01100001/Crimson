@@ -1,4 +1,5 @@
 import { deriveKeys, newSalt } from '@/lib/crypto';
+import { writeChoice, type Sees } from '@/lib/sharing';
 import { MemoryKV, Vault, type Remote, type Row } from '@/lib/vault';
 
 /** A fake server with the same semantics as the Supabase table: LWW by server time. */
@@ -10,9 +11,9 @@ export class FakeServer {
   down = false;
   remote(): Remote {
     return {
-      pull: async (since) => {
+      pull: async (since, without) => {
         if (this.down) throw new Error('offline');
-        return [...this.rows.values()].filter((r) => !since || r.updated_at > since);
+        return [...this.rows.values()].filter((r) => (!since || r.updated_at > since) && !without?.has(r.kind));
       },
       push: async (rows) => {
         if (this.down) throw new Error('offline');
@@ -34,12 +35,18 @@ export class FakeServer {
   }
 }
 
-export async function pair() {
+/** `sees`: what she has answered; undefined = she hasn't yet */
+export async function pair(sees?: Sees) {
   const salt = newSalt();
   const kA = await deriveKeys('bizim ortak parolamız', salt, 1000);
   const kB = await deriveKeys('bizim ortak parolamız', salt, 1000);
   const server = new FakeServer();
   const her = new Vault(new MemoryKV(), kA, server.remote());
-  const him = new Vault(new MemoryKV(), kB, server.remote());
+  const him = new Vault(new MemoryKV(), kB, server.remote(), { his: true });
+  if (sees) {
+    await writeChoice(her, sees);
+    await her.sync();
+    await him.sync();
+  }
   return { server, her, him };
 }
