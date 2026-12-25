@@ -203,13 +203,13 @@ function PaintAta() {
     // Counted from the vault itself (not the last render), so fast taps can't skip a fill.
     const count = () => meter(vault.list('signal').map((x) => x.data), prefs.meterTarget);
     const last = roundsCrossed(count(), pointsOf({ ...data, from: 'tracker', at: '' })).length > 0;
-    if (data.code === 'kiss' && !(last && findFilm(vault, 'full'))) void startFilm(vault, 'kiss', 'frame');
+    if (data.code === 'kiss' && !(last && findFilm(vault, 'full'))) void startFilm(vault, 'kiss', 'frame', { rule: 'free' });
     let now = count(), filled = false, film: Promise<boolean> | undefined;
     const id = await send(data, 'signal', async () => {
       now = count();
       filled = await ensureRewards(vault, now.round);
       // what he owes her is already written down when this starts
-      if (filled) film = startFilm(vault, 'full', 'stage');
+      if (filled) film = startFilm(vault, 'full', 'stage', { rule: 'earned' });
     });
     if (filled) {
       if (vault.online) void vault.notifyPartner(id, 'gift').catch(() => undefined);
@@ -246,7 +246,7 @@ function PaintAta() {
     if (p.n > 4) {
       p.n = 0;
       setSays('');
-      void startFilm(vault, 'him', 'stage', el?.getBoundingClientRect());
+      void startFilm(vault, 'him', 'stage', { rule: 'ask', origin: el?.getBoundingClientRect() });
       return;
     }
     if (p.n > 1) setSays(s.us.pokes[p.n - 2]);

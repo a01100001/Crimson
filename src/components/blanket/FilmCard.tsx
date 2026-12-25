@@ -32,7 +32,7 @@ export function FilmCard() {
   );
 }
 
-/** All of them, for the drawer with the songs. */
+/** All of them, for the shelf with the short films. */
 export function FilmShelf() {
   const { lang } = useFokus();
   const all = usePremieres();

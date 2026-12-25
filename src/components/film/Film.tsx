@@ -5,7 +5,8 @@ import { reducedMotion } from '@/lib/fx';
 import { findFilm } from '@/lib/films';
 import { playMusic } from '@/lib/sound';
 import { useApp } from '../AppContext';
-import { filmOn, startFilm, useShowing, type Showing } from './play';
+import { NoFilm } from './Films';
+import { closeRefusal, filmOn, startFilm, useShowing, type Showing } from './play';
 
 /** One showing. A tap ends it, and so does anything that goes wrong. */
 function Player({ show, label }: { show: Showing; label: string }) {
@@ -111,7 +112,7 @@ function useAnswer() {
       const busy = filmOn() || document.visibilityState === 'hidden' || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '') || [...document.querySelectorAll('[aria-modal="true"]')].some((d) => !d.contains(sheet));
       if (busy) return false;
       try { localStorage.setItem(ANSWER, at); } catch { return true; }
-      void startFilm(vault, 'him', 'stage');
+      void startFilm(vault, 'him', 'stage', { rule: 'answer' });
       return true;
     };
     if (look()) return;
@@ -127,7 +128,7 @@ export function FilmStage() {
   useAnswer();
   const last = useRef(show);
   last.current = show;
-  useEffect(() => () => last.current?.end(true), []);
+  useEffect(() => () => { last.current?.end(true); closeRefusal(); }, []);
   useEffect(() => {
     if (!show) return;
     const before = document.activeElement as HTMLElement | null, born = performance.now();
@@ -142,13 +143,12 @@ export function FilmStage() {
     document.addEventListener('keydown', key, true);
     return () => { document.removeEventListener('keydown', key, true); before?.focus?.({ preventScroll: true }); };
   }, [show]);
-  if (!show || typeof document === 'undefined') return null;
   const tap = () => box.current?.querySelector<HTMLElement>('.film')?.click();
-  return createPortal(
+  return <><NoFilm />{show && createPortal(
     <div ref={box} tabIndex={-1} className={`film-stage${reducedMotion() ? ' film-calm' : ''}`} role="dialog" aria-modal="true" aria-label={s.film.label} onClick={tap}>
       <Player key={show.film.id} show={show} label={s.film.label} />
       <span className="film-skip" aria-hidden="true">{s.film.skip}</span>
     </div>,
     document.body,
-  );
+  )}</>;
 }

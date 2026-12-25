@@ -21,7 +21,9 @@ import { TopBar } from '../Chrome';
 import { CapsuleDay } from '../letters/LettersCard';
 import { YARNS } from '@/lib/blanket';
 import { pictureFor } from '@/lib/stitch';
-import { FilmCard, FilmShelf } from '../blanket/FilmCard';
+import { FilmCard, usePremieres } from '../blanket/FilmCard';
+import { FilmsSheet } from '../film/Films';
+import { shelf } from '@/lib/filmWeek';
 import { isNews, useBlankets } from '../blanket/useBlankets';
 import { WORDS as WOOL } from '../blanket/words';
 import { FokusTools } from './FokusTools';
@@ -56,7 +58,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const [yard, setYard] = useState(false); // and went after him
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films'>(null);
+  const hasFilms = usePremieres().length > 0 || shelf(vault, her).found.length > 0;
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
   const [talking, setTalking] = useState(false);
@@ -433,6 +436,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
         {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
+        {hasFilms && <button type="button" className="chip" onClick={() => setSheet('films')}>{s.film.shelf}</button>}
         <button type="button" className="chip" onClick={() => setSheet('more')}>{s.fokus.more}</button>
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>
@@ -466,12 +470,12 @@ export function FokusScreen({ first }: { first?: string }) {
         <Sheet title={s.fokus.more} onClose={() => setSheet(null)}>
           <button type="button" className="btn" onClick={() => play('hum')}>{sound === 'hum' ? s.fokus.stop : s.fokus.hum}</button>
           {song && <button type="button" className="btn btn-ghost" onClick={() => play('song')}>{sound === 'song' ? s.fokus.stop : `${s.fokus.ourSong}: ${song.name.replace(/\.\w+$/, '')}`}</button>}
-          <FilmShelf />
           <a className="btn btn-ghost" href={OFFICIAL_SONG} target="_blank" rel="noopener noreferrer">{s.fokus.songLink}</a>
         </Sheet>
       )}
       {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
       {sheet === 'blanket' && <Suspense fallback={null}><BlanketSheet onClose={() => setSheet(null)} /></Suspense>}
+      {sheet === 'films' && <FilmsSheet onClose={() => setSheet(null)} />}
       {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
       {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => { if (heardOut.current) setClosed((x) => ({ id: tale.id, n: (x?.n ?? 0) + 1 })); heardOut.current = false; setTale(null); }} onDone={(i) => { heardOut.current = true; finished(i); }} />}
     </main>

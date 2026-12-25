@@ -64,7 +64,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
     const name = won === 0 ? 'her' : 'him';
     if ((page === 'bot' && won !== me) || !findFilm(vault, name)) return;
     warmFilm(vault, name); clearTimeout(gloat.current);
-    gloat.current = setTimeout(() => { setFilm(true); void startFilm(vault, name, 'stage').then(() => setFilm(false)); }, 1800);
+    gloat.current = setTimeout(() => { setFilm(true); void startFilm(vault, name, 'stage', me === 0 ? { rule: 'quiet' } : {}).then(() => setFilm(false)); }, 1800);
   };
 
   const state = waiting(vault, meta.role), live = pair && pair.table.over === undefined;

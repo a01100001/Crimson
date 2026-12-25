@@ -48,11 +48,23 @@ export function FokusTools() {
   const [packMsg, setPackMsg] = useState('');
   // films are big: say so until the last piece has left this phone
   const [toGo, setToGo] = useState(0);
+  const sending = toGo > 0;
   useEffect(() => {
-    if (!toGo) return;
-    const t = setTimeout(() => void vault.sync().then(() => vault.pending()).then(setToGo), 1500);
-    return () => clearTimeout(t);
-  }, [toGo, vault]);
+    if (!sending) return;
+    let on = true, wait = 1500, last = Infinity, t: ReturnType<typeof setTimeout>;
+    const round = async () => {
+      await vault.sync();
+      const n = await vault.pending();
+      if (!on) return;
+      setToGo(n);
+      // nothing went out this time: keep trying, but less and less often
+      wait = n < last ? 1500 : Math.min(wait * 2, 30_000);
+      last = n;
+      t = setTimeout(() => void round(), wait);
+    };
+    t = setTimeout(() => void round(), wait);
+    return () => { on = false; clearTimeout(t); };
+  }, [sending, vault]);
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
   const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const wishes = vault.list('signal').filter((x) => x.data.code === 'wish' && !x.data.doneAt).sort((a, b) => b.data.at.localeCompare(a.data.at));

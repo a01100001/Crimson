@@ -76,7 +76,7 @@ export function HotSheet({ onClose }: { onClose: () => void }) {
           onClick={async () => {
             const id = await vault.put('signal', { code: 'hot', at: new Date().toISOString(), from: 'tracker' });
             setTold(true);
-            const film = startFilm(vault, 'her', 'stage');
+            const film = startFilm(vault, 'her', 'stage', { rule: 'ask' });
             if (vault.online) await vault.notifyPartner(id, 'signal').catch(() => undefined);
             await film;
             if (!vault.online) return toast(s.us.localOnly);

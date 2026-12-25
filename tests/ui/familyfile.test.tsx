@@ -38,4 +38,12 @@ describe('loading the family file', () => {
     expect(await screen.findByText('Pictures for the blanket: 1.')).toBeTruthy();
     expect(him.list('fokusPack')[0].data.lines).toEqual({ any: ['hello'] }); expect(him.list('fokusImage')).toHaveLength(1);
   });
+  it('keeps counting down after a round in which nothing went out', async () => {
+    const { him, server } = await pair(); server.down = true;
+    render(<AppProvider vault={him} meta={meta} prefsId={await him.idFor('prefs', 'shared')}><FokusTools /></AppProvider>);
+    await act(async () => void fireEvent.change(document.querySelector<HTMLInputElement>('input[accept*="json"]')!, { target: { files: [file(JSON.stringify({ pictures: [{ w: 40, h: 40, dots: btoa('\x12'.repeat(800)) }] }))] } }));
+    expect(await screen.findByText(/^Sending: 1/)).toBeTruthy(); const n = vi.spyOn(him, 'sync');
+    await new Promise((r) => setTimeout(r, 1800)); expect(n).toHaveBeenCalled(); expect(screen.getByText(/^Sending: 1/)).toBeTruthy();
+    server.down = false; await vi.waitFor(() => expect(screen.queryByText(/^Sending/)).toBeNull(), { timeout: 5000 });
+  }, 12_000);
 });

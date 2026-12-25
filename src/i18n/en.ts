@@ -36,7 +36,22 @@ export const en = {
     seker: { name: 'Candy', desc: 'Sweet and playful but simple. Coral, mint and butter.' },
   },
 
-  film: { label: 'A short film', skip: 'Tap to skip' },
+  film: {
+    label: 'A short film',
+    skip: 'Tap to skip',
+    shelf: 'Films',
+    shelfSub: 'Every film you’ve found stays here. Watch them as often as you like. {him} gets no say in it.',
+    shelfHis: 'All of them. On her phone a film turns up here once she has found it.',
+    titles: { kiss: 'The Kiss', him: 'Do Not Poke {him}', her: 'Her Majesty Will See You Now', full: 'The Dance' },
+    found: 'Found on {date}',
+    hidden: 'Still hiding somewhere in the app: {n}.',
+    no: 'No film this time',
+    noAnswer: '{him} is on it',
+    answerSub: 'He answered your button. He wanted to make an entrance as well.',
+    noWhen: 'Films a week: {n}. New ones from Monday.',
+    noOld: 'Watch an old one',
+    noOk: 'Fine',
+  },
 
   phases: {
     menstrual: 'Period',

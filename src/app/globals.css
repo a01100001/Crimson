@@ -1490,6 +1490,11 @@ button.fk-dish > span:first-child { border-bottom: 1px dashed currentColor; }
 .film-stage { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #12070c; color: #fff4ea; outline: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .film-stage .film { flex: none; width: min(100vw, 540px, calc((100dvh - 110px) * 0.75)); height: auto; aspect-ratio: 3 / 4; border-radius: 18px; }
 .film-skip { font-size: 14px; opacity: 0.75; }
+/* the ones she has found */
+.film-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.film-can { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; }
+.film-can img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; margin-bottom: 4px; }
+.film-can b { font-size: 15px; line-height: 1.25; }
 /* the pill stays in front of this too */
 body:has(.kg-due) .film-stage { top: calc(env(safe-area-inset-top) + 56px); padding-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
