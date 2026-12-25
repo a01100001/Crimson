@@ -20,6 +20,49 @@ for (const f of files('lines')) {
     else if (l && !l.startsWith('#')) lines[key].push(l);
   }
 }
+// talk: what he understands in a chat, how each subject goes on, and his short
+// stories. The format is described at the top of content/fokus/talk/*.txt.
+const talk = { lines: {}, tree: {}, topics: [], yarns: [] };
+const later = [];
+for (const f of files('talk')) {
+  let topic, yarn, node;
+  for (const raw of f.split('\n')) {
+    const l = raw.trim();
+    if (!l || l.startsWith('#')) continue;
+    const m = l.match(/^(in|why|after|on|yes|no|any|chips|yarn|tale):\s*(.+)$/);
+    const add = (k, t) => { (talk.lines[k] ??= []).push(t); node = talk.tree[t] ??= {}; };
+    if (l.startsWith('=== ')) {
+      const [id, title, words] = l.slice(4).split('|').map((x) => x.trim());
+      talk.yarns.push((yarn = { id, title, words: words.split(',').map((x) => x.trim()), in: '', parts: [[]], why: '', after: '' }));
+      topic = undefined;
+    } else if (l.startsWith('== ')) {
+      const [key, flag] = l.slice(3).split('|').map((x) => x.trim());
+      topic = talk.topics.find((x) => x.key === key);
+      if (!topic) talk.topics.push((topic = { key, ex: [], ...(flag === 'soft' ? { soft: 1 } : {}) }));
+      yarn = node = undefined;
+    } else if (yarn) {
+      if (l === '/') yarn.parts.push([]);
+      else if (l.startsWith('- ')) yarn.parts.at(-1).push(l.slice(2));
+      else if (m && ['in', 'why', 'after'].includes(m[1])) yarn[m[1]] = m[2];
+      else errs.push(`what is this? ${l}`);
+    } else if (!topic) errs.push(`what is this? ${l}`);
+    else if (l.startsWith('~ ')) topic.ex.push(...l.slice(2).split(';').map((x) => x.trim()).filter(Boolean));
+    else if (l.startsWith('- ')) add(topic.key, l.slice(2));
+    else if (l.startsWith('@ ')) later.push([topic.key, l.slice(2), (node = {})]);
+    else if (m && /^\s/.test(raw) && node) node[m[1]] = m[2];
+    else if (m?.[1] === 'why' || m?.[1] === 'on') add(`${topic.key}.${m[1]}`, m[2]);
+    else if (m?.[1] === 'chips') topic.chips = m[2].split('|').map((x) => x.trim());
+    else if (m?.[1] === 'yarn' || m?.[1] === 'tale') topic[m[1]] = m[2];
+    else errs.push(`what is this? ${l}`);
+  }
+}
+for (const [key, start, node] of later) {
+  const t = (lines[key] ?? []).find((x) => x.startsWith(start));
+  if (t) talk.tree[t] = node;
+  else errs.push(`no line under ${key} starts with: ${start}`);
+}
+for (const x of talk.topics) x.ex = [...new Set(x.ex)];
+for (const [t, n] of Object.entries(talk.tree)) if (!Object.keys(n).length) delete talk.tree[t];
 const list = (f) => (existsSync(src + f) ? readFileSync(src + f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : []);
 const hot = list('hot.txt');
 // facts: topic | tags | text | where it was checked
@@ -28,7 +71,8 @@ const facts = list('facts.txt').map((l) => { const [topic, flags, text, source] 
 // near-duplicates: two lines that share most of their words
 const STOP = new Set('a an the i you it is are was to of and in on for me my your that this at with be have has do not no so but if or as its'.split(' '));
 const words = (s) => new Set(s.toLowerCase().replace(/\{\w+\}/g, '').replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w)));
-const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...hot.map((t) => ['hot', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
+const spoken = [...Object.entries(talk.lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...Object.values(talk.tree).flatMap((n) => Object.values(n).map((t) => ['after', t])), ...talk.yarns.flatMap((y) => [y.in, ...y.parts.flat(), y.why, y.after].map((t) => [`yarn ${y.id}`, t]))].filter(([, t]) => !t.startsWith('!'));
+const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...spoken, ...hot.map((t) => ['hot', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
 for (let i = 0; i < all.length; i++)
   for (let j = i + 1; j < all.length; j++) {
     const [a, b] = [all[i], all[j]];
@@ -45,7 +89,8 @@ if (errs.length) {
   process.exit(1);
 }
 writeFileSync(`${out}lines.json`, JSON.stringify(lines));
+writeFileSync(`${out}talk.json`, JSON.stringify(talk));
 writeFileSync(`${out}hot.json`, JSON.stringify(hot));
 writeFileSync(`${out}facts.json`, JSON.stringify(facts));
 writeFileSync(`${out}tales.json`, JSON.stringify({ src: files('tales').join('\n').split('\n').filter((l) => !/^#/.test(l)).join('\n') }));
-console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts`);
+console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts, ${spoken.length} for the chat in ${talk.topics.length} subjects and ${talk.yarns.length} short stories`);

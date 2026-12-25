@@ -18,11 +18,16 @@ export interface Answer {
 
 const has = (t: string, ...r: RegExp[]) => r.some((x) => x.test(t));
 
+/** Arabic (standard, Levantine, Libyan) and Turkish, only words that are never said as a joke */
+const FOREIGN = [/انتحار|انتحر|(اقتل|أقتل|نقتل) (نفسي|روحي)|(انهي|أنهي|ننهي) حياتي|(نبي|ابي|أبي|بدي|اريد|أريد|عايزة?|ودي) (ان |أن )?(اموت|أموت|نموت|موت)|(ما نبيش|ما ابي|لا اريد|لا أريد|ما بدي) (ان |أن )?(نعيش|اعيش|أعيش|عيش)/, /intihar|kendimi öldür|ölmek istiyorum|yaşamak istemiyorum/i];
+
 export function answer(raw: string, him: string): Answer {
+  // she may not say it in English, and what follows only reads the Latin alphabet
+  const own = FOREIGN.some((r) => r.test(raw));
   const t = ` ${raw.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'?! ]/g, ' ').replace(/\s+/g, ' ').trim()} `;
 
   // ---- her safety comes first
-  if (has(t, /\b(kill|hurt|harm|cut) (myself|my self)\b/, /\b(suicid|self[- ]?harm)/, /\bend (it all|my life)\b/, /\b(want|wanna|wish|rather|going) (to )?(die|be dead|disappear forever)\b/, /\bi were dead\b/, /\bno reason to live\b/, /\bdon'?t want to (live|be here|wake up)\b/, /\bbetter off without me\b/))
+  if (own || has(t, /\b(killing|hurting|harming|cutting) myself\b/, /\b(don'?t|do not|didn'?t) want to (exist|be alive|go on living)\b/, /\bwish i (was|were) (dead|never born|not here|gone)\b/, /\bwish i (wasn'?t|weren'?t) (here|alive|born)\b/, /\bnobody would (miss me|care if i)\b/, /\bunaliv\w*/, /\b(kill|hurt|harm|cut) (myself|my self)\b/, /\b(suicid|self[- ]?harm)/, /\bend (it all|my life)\b/, /\b(want|wanna|wish|rather|going) (to )?(die|be dead|disappear forever)\b/, /\bi were dead\b/, /\bno reason to live\b/, /\bdon'?t want to (live|be here|wake up)\b/, /\bbetter off without me\b/))
     return {
       serious: true,
       text: `I'm not going to joke about this. I'm glad you said it. Are you thinking about ending your life right now? If you might act on it, call 112 now, or the emergency number where you are. Please don't be alone with this: go to ${him}, or press the button and he'll come. I'm a toy, and you deserve a real person tonight.`,
@@ -42,11 +47,11 @@ export function answer(raw: string, him: string): Answer {
     return { serious: true, text: "That's a question for a doctor or a pharmacist, not for a fox. If it's strong, sudden or frightening, ring one now. What I can do is keep a note of it for you in today's log.", acts: [{ label: "Write it in today's log", act: { go: 'log' } }] };
 
   // ---- the app
-  if (has(t, /\bhow (do|can) i\b/, /\bwhere('s| is| are| can| do)\b/, /\bhelp\b/, /\bshow me\b/, /\bopen\b/, /\bsettings?\b/, /\bwhat can you do\b/, /\bnotification/, /\breminder/)) {
+  if (has(t, /\bhow (do|can) i\b/, /\bwhere('s| is| are| can| do)\b(?! you| your)/, /\bhelp\b/, /\bshow me\b/, /\bopen\b/, /\bsettings?\b/, /\bwhat can you do\b/, /\bnotification/, /\breminder/)) {
     if (has(t, /\b(themes?|colou?r|dark|light)\b/)) return { text: "Top of every screen, there's a button with a dot and the theme's name. Moonlight, Sage or Candy. I look good in all three." };
     if (has(t, /\b(periods?|bleed\w*) (start|end|began|over)|\b(start|end) (my |of my )?period\b/)) return { text: 'Tap the day in Calendar and mark the start or the end. Got it wrong? Same place, same tap.', acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
     if (has(t, /\b(log|write|note|symptoms?|moods?)\b/)) return { text: 'Log is the page with the drops and the moods. Tick what fits, leave what does not, save.', acts: [{ label: 'Open Log', act: { go: 'log' } }] };
-    if (has(t, /\b(calendars?|next period|when)\b/)) return { text: "Calendar shows what's coming as a guess and what's been as a fact. Don't mix them up. I did, once, with a wedding.", acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
+    if (has(t, /\b(calendars?|next period|when('s| is| will| does) (my|the next))\b/)) return { text: "Calendar shows what's coming as a guess and what's been as a fact. Don't mix them up. I did, once, with a wedding.", acts: [{ label: 'Open Calendar', act: { go: 'calendar' } }] };
     if (has(t, /\b(kiss(?:es)?|rewards?|owe|vouchers?|photos?|pictures?)\b/)) return { text: `Us is where you send kisses until ${him}'s all coloured in. Then he owes you something. It's a good system. I'd have invented it.`, acts: [{ label: 'Open Us', act: { go: 'us' } }] };
     if (has(t, /\b(notifications?|reminders?|quiet|mute|sounds?|peeks?|stop (coming|popping))\b/)) return { text: 'Settings. You can choose how often I stick my head in, what I may say on your lock screen, and the sounds. I won’t sulk. Much.', acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };
     if (has(t, /\b(lock|pin|face|passwords?|privacy|private|who can see)\b/)) return { text: "Settings has the lock. And everything you write is scrambled on your phone before it goes anywhere. Only your two phones can read it. I can read it too, but I'm in on it.", acts: [{ label: 'Open Settings', act: { go: 'settings' } }] };

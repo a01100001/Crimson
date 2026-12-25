@@ -1,0 +1,225 @@
+# More ways to say the same things. Only examples: the answers are in 02 and 03.
+== chat.boss
+~ my boss humiliated me; my boss blamed me; the boss is in a bad mood; my manager doesnt respect me; my team lead; head of department; the director; hes the worst boss; my boss wants it by tomorrow; my boss fired someone; my manager gave me extra work; my boss took credit for my work; my supervisor criticised me; my boss never says thank you
+== chat.meeting
+~ back to back meetings; the presentation is tomorrow; i have to give a presentation; conference call; teams call; nobody prepared for the meeting; the meeting ran over; useless meeting; i had to talk in front of everyone at the meeting
+== chat.work
+~ work was a nightmare; work was hell today; my colleague blamed me; i got blamed for his mistake; i cant stop thinking about work; they want me to work on the weekend; the project is a disaster; overtime; my inbox is full; i have to finish this report; customers are rude; a client complained; work drama; the office was horrible; i dont want to go to work; my coworker is lazy; too many tasks; im behind on everything; i worked all day; the workload is insane
+== chat.workdone
+~ my shift is over; closed my laptop; im free now; weekend at last; its finally weekend; i survived work; i made it home; just walked in the door; im done for today; no more work today; got off work early
+== chat.study
+~ my professor; my teacher; i have to write an essay; so many pages to read; exam week; finals; revision; i have to memorise all this; university is hard; school stuff; learning a language is hard; my lecture was boring; i have to hand in a paper; i failed the exam
+== chat.interview
+~ second interview; i got called for an interview; they said no to me; they chose someone else; i sent my cv; im looking for work; i was laid off; i got fired; they offered me a job; i dont know if i should take the job
+== chat.family
+~ my mum keeps asking about babies; my mum said; my brother is; my sister is; my grandmother; my grandma called; my dad doesnt understand; my family is coming; my parents are visiting; mother in law; my sister got engaged; my niece; my nephew; my uncle; my family group chat; my mum is worried about me
+== chat.friend
+~ my friend is jealous; i havent seen my friends in ages; my friend cancelled on me; my friend lied to me; my friends left me out; she gossips; she stopped talking to me; i had lunch with a friend; my friend is getting married; my friend moved away; she only calls when she needs something; my friend is having a hard time
+== chat.row
+~ my husband forgot our anniversary; we are not talking; my husband and i are not speaking; he slammed the door; i was mean to my husband; i shouted at my husband; he never helps in the house; he said something hurtful; im upset with my husband; he is on his phone all the time; he doesnt understand me; he didnt even notice; we keep fighting about the same thing; im not talking to him; he left his socks on the floor again; i want to make up; im still angry with him
+== chat.away
+~ my husband is not home yet; when will my husband be home; the bed is empty without him; he is on a business trip; i miss my husband; i miss my husband so much; my husband is at work; he comes back on friday; i cant sleep without him; the house is quiet without him; how long until he is back
+== chat.clothes
+~ does this go with; my jeans; my skirt; i ripped my trousers; what shoes; my jacket; i hate my wardrobe; i need a new coat; i got new boots; is this too much; black or colourful; dress code; my outfit is ugly; i want to dress up; i look good in this dress
+== chat.hair
+~ my hairdresser; got my nails done; nail polish; my hair is a disaster; my curls; my hair wont behave; i need a haircut; i want short hair; highlights; my roots are showing; makeup; i tried a new lipstick; skincare
+== chat.chores
+~ a mountain of laundry; i have to clean; the kitchen is dirty; i hate ironing; dirty dishes; the bathroom needs cleaning; folding clothes; taking out the trash; the bins; changing the sheets; i reorganised the cupboard; grocery shopping; dusting; mopping the floor; the house looks like a bomb went off
+== chat.late
+~ i overslept; my alarm didnt go off; we havent moved for an hour; the highway is blocked; the metro is packed; the train is cancelled; stuck in a queue; long queue; the taxi never came; no parking anywhere; im going to be late
+== chat.travel
+~ we booked flights; our flight; my suitcase; hotel; beach; road trip; passport; visa; jet lag; we land tomorrow; im at the airport; i want to travel; i want to go to japan; the plane; a weekend away; i need a holiday
+== chat.money
+~ my card got declined; my salary; payday; why is everything so expensive; my bank account; saving money; i cant afford it; the electricity bill; a parking fine; taxes; i shouldnt have bought that; i bought something online again; it was on sale; impulse buy
+== chat.tv
+~ any show recommendations; a sad movie; i cried at the movie; a documentary; new season; cartoon; adventure time; anime; the actor; no spoilers; i fell asleep during the film; we are watching a film; cinema; binge watching; horror movie
+== chat.music
+~ this album; i keep listening to the same song; my headphones; radio; the lyrics; guitar; piano; dancing in the kitchen; i love this band; i heard our song
+== chat.book
+~ i cant put the book down; the main character; bookshop; my reading list; a sad book; fantasy novel; i finished the book; audiobook; poem; poetry
+== chat.gym
+~ pilates; i want to start running; i did my stretches; i walked ten thousand steps; cycling; my muscles are sore; dance class; i went to the pool; hiking; i took the stairs; training; im out of breath
+== chat.cook
+~ the cake didnt rise; a new recipe; curry; the oven; i burnt dinner; too much salt; im making pasta; im frying; the sauce; making dough; cookies; homemade; i cut my finger while cooking; the food came out great; the kitchen is full of smoke; marinade
+== chat.food
+~ nothing in the fridge; the fridge is empty; thinking about dumplings; i want pizza; takeaway; burger; chocolate; ice cream; i want cake; breakfast; what are we eating; i forgot to eat; kimchi; hot pot; tteokbokki; bubble tea; cheese; i want something spicy; is it too late for a snack; midnight snack; what should i have for lunch; what should i cook tonight
+== chat.drink
+~ third coffee today; no milk; the kettle; i spilled my coffee; iced coffee; latte; green tea; mint tea; i want a coffee; too much coffee; wine; a glass of wine
+== chat.animal
+~ i bought a goldfish; my hamster; a turtle; a parrot; a stray cat; the dog next door is cute; i petted a cat; a duck; a hedgehog; a squirrel; baby animals; the cat is asleep on me; i saw a fox; horse; a pigeon on the balcony; rabbit; zoo; i want a kitten
+== chat.bug
+~ ants in the kitchen; something with legs is on the wall; a huge spider; a fly wont leave me alone; a bee; i got bitten by a mosquito; there is an insect in my room; a centipede; a beetle; theres something crawling
+== chat.neighbour
+~ a party next door; someone is drilling; the people upstairs; their baby is crying; a dog is barking all night; hammering; the walls are thin; renovation; car alarm; the street is loud
+== chat.broken
+~ i spilled water on my laptop; i cant find my keys; my charger; my battery died; the dishwasher leaks; the heating is broken; the light doesnt work; i broke a glass; i broke my favourite mug; my computer crashed; the app is not working; lost my wallet; i lost my earring; the printer; my car wont start; no internet
+== chat.dream
+~ i dreamt i was falling; i was flying in my dream; i woke up from a nightmare; my dream was so real; i keep having the same dream; you were in my dream; i woke up scared
+== chat.party
+~ we are hosting; eight people for dinner; a dinner party; i dont know anybody there; small talk; baby shower; engagement party; i want to cancel on them; i said yes to a party and regret it; what should i bring; gathering; reunion
+== chat.waiting
+~ the results come on friday; i keep refreshing my email; i keep checking my phone; they said they would call; no news yet; the parcel still isnt here; my package; when will they answer; the suspense is killing me; it takes forever
+== chat.proud
+~ i passed my test; they loved it; i finally finished; i got a good grade; i got a raise; i learned how to; i fixed it myself; first time i did it; i stood up for myself; everyone clapped; they liked my work; i got accepted; i kept my promise; look what i made
+== chat.oops
+~ i tripped; i fell in front of people; i called her the wrong name; i forgot her name; i waved at a stranger; i spilled it on him; my skirt was tucked in; everybody heard; i sent it by accident; i cant believe i said that; i want to disappear from embarrassment; i walked into a glass door; i broke something at their house
+== chat.homesick
+~ i miss my grandmas food; i miss my old life; i miss my city; it doesnt feel like home; i want to go home; i miss the sea at home; i miss speaking my language; my family is far away; i wish my mum was here; foreign country
+== chat.period
+~ my period came; its here; my cramps started; cramps are bad today; blood everywhere; i need pads; tampons; my flow is heavy; that time of the month; aunt flo; the first day is the worst; i ruined my sheets
+== chat.pms
+~ everything irritates me; my boobs hurt; my period is coming; i want to cry and eat chocolate; one minute im happy and the next im crying; im so sensitive today; everything is annoying today; i feel bloated and angry
+== chat.cold
+~ my hands are frozen; my nose is cold; its freezing outside; the heating is off; i need a blanket; im shivering; i cant get warm; winter is horrible
+== chat.heat
+~ the sun is killing me; no air conditioning; the ac is broken; im sweating; i cant sleep in this heat; its forty degrees; too warm
+== chat.news
+~ something crazy happened; you will never guess; i have to tell you something; big news; are you ready for this; you wont believe it; i found something out; listen to this
+== chat.vent
+~ do you have a minute; do you have time; i need someone to listen; can you just listen; its a long story; i have to get this off my chest; i need to talk to you; im going to rant; can i tell you about my day
+== chat.hug
+~ can i get a hug; cuddle me; squeeze me; i want to be held; hug please; big hug; come closer
+== chat.swear
+~ what the hell; holy shit; motherfucker; oh fuck; fucking hell; for gods sake; screw this; to hell with it; crap
+== chat.laugh
+~ that one got me; good one; you made me laugh; im laughing; that was good; stop im crying laughing; hilarious; i just snorted; im wheezing; that made me smile
+== chat.doubt
+~ yeah right; i dont believe a word; sure you did; you made that up; that didnt happen; are you serious; prove it; as if; you wish
+== chat.huh
+~ that made no sense; wait what; what does that mean; im confused; i dont follow; what was that; can you say that again; come again; what are you saying; excuse me what
+== chat.nothing
+~ just checking in; not much you; just here; no plans; nothing special; same as always; just sitting; im just scrolling; killing time; i dont know what to say; dunno; meh
+== chat.mybirthday
+~ im turning thirty; im a year older; birthday party for me; its my birthday tomorrow; im getting old
+== chat.holiday
+~ merry christmas to you; happy easter; happy eid; ramadan mubarak; happy anniversary; season greetings; have a nice weekend; happy friday
+== chat.ask-me
+~ ask me anything; quiz me; do you want to ask me something; ask something else; next question; interview me
+== chat.doing
+~ am i interrupting; did i wake you; what are you busy with; what were you doing; whats that in your hand; are you knitting; are you reading; what are you looking at; what are you making
+== chat.day
+~ tell me about your day; how did you sleep and what did you do; did you do anything fun; what have you done today; what happened to you today; any news from you; did you go hunting; hows life; what did i miss
+== chat.favourite
+~ what music do you like; which season do you like; do you have a favourite; which colour do you like; whats your favourite word; whats your favourite place; what do you love; what do you hate; what makes you happy
+== chat.favfood
+~ do you want some; want a bite; shall i save you some; have you eaten; did you eat; are you full; what did you have for dinner; do you like ramen; do you like cheese; what should i feed you; do foxes eat noodles; can you taste; do you want something to eat
+== chat.dreams
+~ did you sleep well; how did you sleep; do you snore; do you close your eyes when you sleep; do you get tired; what was your last dream; do you have nightmares; what gives you nightmares
+== chat.lost
+~ how did you find your way back; i thought i lost you; i lost you when i was little; i looked for you everywhere; how did you get back; where did you go; were you angry that i lost you; how long were you gone; did you come back for me; i cant believe youre back; why now
+== chat.friends
+~ who do you hang out with; do you know other toys; who is your best friend; does anybody visit you; do you have a buddy; am i your friend; are we friends; do you get lonely
+== chat.lovelife
+~ have you ever been in love; have you ever kissed anyone; do you have a wife; who do you fancy; tell me about your ex; do you want to get married; have you ever had your heart broken
+== chat.kin
+~ who are your parents; where do you come from; do you have a mum; who made you; were you born; do you have cousins; do you have children; how were you made; whats your family like
+== chat.fear
+~ what makes you nervous; are you afraid of the dark; are you afraid of water; are you scared of dogs; have you ever been scared; what is your worst fear; are you brave
+== chat.likehim
+~ is my husband a good man; do you get along with my husband; are you jealous of my husband; what do you think of him; does my husband feed you; is he a good husband; did i marry the right man
+== chat.likeme
+~ am i a good friend; am i too much; am i weird; do you think im smart; do you think im strong; do you still like me; am i your favourite; was i a good child; what was i like when i was little; do you remember me as a child; what do you like about me
+== chat.whomore
+~ do you like my husband more than me; do you like me more than my husband; whose side are you on; whose fox are you; are you on my side or his
+== chat.skills
+~ can you play chess; can you read; can you do magic; can you jump; can you whistle; can you speak arabic; can you knit; can you climb; can you count; can you write; do you know how to swim; do you know how to dance; what can you do with your arm; whats your talent; are you strong; are you fast
+== chat.meaning
+~ why do we exist; what happens after death; is there life after death; do you believe in fate; do you believe in ghosts; do you believe in aliens; how big is the universe; what is love; what is happiness; is anything real; do you think about death
+== chat.politics
+~ i read the news; the world is a mess; everything is getting worse in the world; did you see the news; what do you think about politics; are you left or right
+== chat.job
+~ do you get paid; what did you do before; do you have a boss; are you a guard; do you have a job; who pays you; do you want a job
+== chat.home
+~ nice place; its cosy in here; i love your lamp; who built your house; is that a castle; whats behind the door; whats in that box; who hung that up; can i sit down; do you like it here; do you like your new house; your rug; your window is so round
+== chat.size
+~ how small are you; what kind of animal are you; are you soft; are you made of wool; do you have bones; whats inside you; how heavy are you; you are so fluffy; are you a boy or a girl; are you a cat
+== chat.look
+~ your eyes are creepy; you look grumpy; you look angry; why do you look like that; whats wrong with your face; why are you so white; are you mad at me; what happened to your ear
+== chat.good
+~ im feeling okay; pretty good; im great; doing fine; not too bad; so so; its going well; cant complain; im alive; a bit better; better now; im ok thanks
+== chat.agree
+~ so true; youre so right; i agree; me too; same here; you have a point; couldnt agree more; fair point; thats what i said; i thought so too; good idea; no worries; no problem
+== chat.stop
+~ please stop; thats enough; be serious; enough jokes; dont joke about that; not funny right now; im not in the mood; let me think
+== chat.sit
+~ keep me company; can you stay; dont leave me; stay a bit; can we just be quiet
+== chat.nice
+~ i need cheering up; give me a compliment; tell me its going to be okay; will it be okay; say something kind; give me courage; i need a pep talk; tell me something good
+== chat.sad
+~ i just want to stay in bed; my heart hurts; nothing makes me happy; i feel hopeless; i feel heavy; i cried today; i cried in the bathroom; im not doing well; im having a hard time; i feel numb; i lost someone; im grieving; i feel like crying; its been a rough week; im so disappointed; i got bad news; i feel broken; everything hurts; tears
+== chat.low
+~ i feel like a failure; im so stupid; im useless; i hate how i look; i feel ugly; im not good enough; everyone is better than me; i always mess everything up; everyone would be better off if i was different; i dont deserve this; i cant do anything right; im tired of everything; im tired of being me; i dont see the point; i feel guilty all the time; i hate my life; i cant go on like this
+== chat.angry
+~ my blood is boiling; this makes me so angry; i could strangle him; i could kill him; im raging; how dare they; that is so unfair; its not fair; the nerve; what an idiot; people are idiots; some man shouted at me; he was so rude to me; im losing my patience; im irritated; she makes me so mad; i cant stand her; it drives me crazy
+== chat.anxious
+~ what if everything goes wrong; what if it goes wrong; theres a knot in my stomach; i have butterflies; my hands are shaking; im dreading tomorrow; im afraid something will happen; im afraid; i have a bad feeling; i have a panic attack; i cant calm down; im on edge; its all too much; i feel overwhelmed; i worry about everything; im stressed about tomorrow; im nervous about the appointment; my thoughts wont stop
+== chat.breathe
+~ i need to calm down; can you help me calm down; count with me; how do i calm down
+== chat.lonely
+~ nobody needs me; nobody asks how i am; everyone forgot about me; everybody has plans but me; i ate alone; i feel left out; im by myself; im all alone; i dont fit in; i wish i had more friends here; nobody understands me
+== chat.tired
+~ i could sleep for a week; my eyes are closing; i cant keep my eyes open; i need a nap; im so sleepy; barely slept; i slept terribly; running on no sleep; im burnt out; im worn out; i woke up tired; what a long day; dead tired; zzz; im falling asleep
+== chat.happy
+~ i laughed so much; best news ever; im over the moon; im so relieved; im grateful; i feel amazing; life is beautiful; it was a perfect day; we had a great time; i love today; everything went well; it went really well; im in love with this day; good things are happening
+== chat.bored
+~ theres nothing on tv; im so bored; bored out of my mind; so boring today; give me something to do; what can we do; lets do something; lets play; do you want to play; i need something to do
+== chat.pain
+~ my tummy hurts; i think im getting a cold; im getting sick; sore throat; im coughing; my nose is blocked; i have a runny nose; my knee hurts; toothache; my eyes hurt; everything aches; i burned my hand; i hit my toe; i feel dizzy; i have a stomach bug; period pain; my shoulder hurts; i feel nauseous; food poisoning
+== chat.love
+~ you mean a lot to me; youre my favourite; i adore you; im so glad youre here; im glad you came back; im happy that youre here; i love having you; dont ever leave; youre family
+== chat.miss
+~ i thought about you today; i was thinking about you; its been a while; long time no see; i havent been here for days; did you think about me; were you lonely without me
+== chat.thanks
+~ youre a good listener; youre so kind; that was nice of you; i needed that; that made me feel better; thank you for listening; you always help; bless you; that was sweet
+== chat.sorry
+~ forgive me; i was grumpy; i was mean to you; i shouldnt have said that; sorry for ignoring you; sorry for being late; i feel bad for saying that to you; my mistake
+== chat.how
+~ everything alright with you; hows my favourite fox; is everything okay; how do you do; hows my fox; are you feeling well; are you happy; are you sad
+== chat.who
+~ what kind of creature are you; what exactly are you; do you have a last name; why are you called fokus; what do i call you; who is this
+== chat.alive
+~ do you actually have feelings; do you have a soul; can you feel pain; do you have a heart; are you conscious; do you know that youre a toy; do you exist
+== chat.ai
+~ is a person writing this; who writes this; is this a script; is my husband writing this; did my husband write this; are these your words; are you a program; who is behind this; am i talking to a machine
+== chat.arm
+~ who made your arm; is the metal arm strong; how does your arm work; can i touch your arm; does it hurt; whats your arm made of; your arm is cool; does your arm rust; why do you have a robot arm; your paw
+== chat.tail
+~ do you miss having a tail; did you ever find your tail; why dont you have a tail; foxes have tails; will your tail grow back
+== chat.whiskers
+~ why do you only have three whiskers; who ate your whiskers; your moustache
+== chat.war
+~ how did the war start; who won the war; what was the war like; tell me about the battle; tell me about the war; did you kill anyone; are you a hero; what did you fight for; show me your sword; were you a soldier; which side were you on; tell me about your castle
+== chat.fight
+~ i need protection; will you protect me; someone was mean to me, get him; do you want to fight; lets fight; who would win; go bite him; attack; can you scare him for me
+== chat.scorpion
+~ whats that in the jar; does the scorpion have a name; is he dangerous; can the scorpion get out; say hi to the scorpion; how is the scorpion
+== chat.secret
+~ promise you wont tell; i never told anyone this; i have a secret; can i trust you; you cant tell my husband; do you know a secret; tell me a secret; whats your secret
+== chat.birthday
+~ when were you born; when is your birthday; what year were you born; how many years old; do you celebrate your birthday; youre so old
+== chat.joke
+~ got any jokes; know any good jokes; say something silly; be funny; another joke please; i need a laugh; a dark joke
+== chat.compliment
+~ what a handsome fox; youre such a good fox; youre smart; youre wise; youre a genius; youre so soft; youre brave; your fur is so nice; i like your face; you smell nice; what a cutie; aww youre cute; good answer; well said; you have nice ears
+== chat.insult
+~ you talk too much; youre weird; youre rude; youre mean; stupid fox; dumb fox; you smell; i dont like you; youre bad at this; that was a terrible joke; youre no help; you never understand me; you dont listen; this chat is stupid; youre broken
+== chat.ata
+~ where is my husband; what is my husband doing; what is my husband like; does my husband talk about me; what did my husband say; my husband made this; my husband built this
+== chat.advice
+~ what would you do if you were me; what do you think i should do; should i say yes; should i tell her; should i call him back; should i apologise; should i go or not; can i ask your advice; give me advice; whats your advice; i have to make a decision; im torn; i dont know if i should
+== chat.weather
+~ its pouring; it snowed; theres a storm; thunder; lightning; its foggy; the sun is out; what a beautiful day outside; the sky is grey; its windy outside; rainbow; the wind is crazy; its so gloomy
+== chat.sleep
+~ im awake at 3am; its 3am; i cant fall asleep; ive been lying here for hours; insomnia; wide awake; time to sleep; im going to sleep now; night night; tuck me in; see you in the morning; i should sleep; sleep tight; im in bed
+== chat.bye
+~ talk to you tomorrow; i have to run; catch you later; see you tomorrow; im leaving; im off; dinner is ready i have to go; back later; ok bye; take care
+== chat.hello
+~ good evening fox; hello fox; hi fokus; hey fokus; hey fox; hey buddy; knock knock; anybody home; are you there; im here; good afternoon; hiya; salam; marhaba; hello again; long time
+== chat.booked
+~ is the restaurant open; whats on the menu at your restaurant; can we eat at your place; do you have a table for two; who is the chef at your restaurant
+== chat.knit
+~ my yarn is tangled; made a hat for the baby; casting on; purl; cable stitch; i unravelled it; the pattern is confusing; new needles; my blanket is getting bigger; im making a cardigan; i ran out of wool; knit and purl; i finished the scarf; i started a new scarf
+== chat.mage
+~ teach me a spell; cast a spell; can you read my future; horoscope; my star sign; crystal; a magic trick; curse someone; if i had magic; i want magic powers
+== chat.court
+~ i would have been a good medieval lady; if i was queen; middle ages; a castle; royal family; dragons and castles; who rules your kingdom; the duke; throne; i was born in the wrong century; corset; poison at dinner

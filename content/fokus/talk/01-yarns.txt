@@ -1,0 +1,190 @@
+# Short stories that he tells inside the chat, in three parts.
+#   === id | title | words that lead to it, with commas
+#   in:    how he announces it. It has to name the story, because the button under it opens this one.
+#   -      one bubble. A line with only / starts the next part.
+#   why:   what he says to "why?" or "really?" afterwards
+#   after: what he says to anything else about it
+# Rules: the first part makes you ask a question, the last one answers it. End on a fact.
+
+=== door | The Door | door, lost to a door, beaten by a door
+in: The time I lost to a door, then. I don't come out of it well. Neither does the door.
+- It was the kitchen door. I pushed, and it didn't move. I pushed harder. I thought: that's a heavy door. Respect.
+- So I did what anybody would do. I took ten steps back, and I ran at it.
+/
+- There's a sign on that door, and it says PULL. I saw it at about step seven.
+- You can't stop at step seven. I've got no brakes. I've got a metal arm, and it was already having a lovely time.
+/
+- I went through the wall. Next to the door. I'd missed.
+- Now there's a hole there, and everybody uses the hole. Nobody's touched that door in years. It thinks that it won. It's right.
+why: Pride. I'd already told the whole kitchen that I was coming in.
+after: The hole's got a curtain now. It's the nicest door in the house.
+
+=== scarecrow | The Scarecrow | scarecrow, lost an argument, straw
+in: I once lost an argument to a scarecrow. I'll tell you, but you have to be on my side.
+- I walked past him every morning and said hello. Every morning, nothing. I thought: rude.
+- On the ninth day I stopped, and I told him exactly what I thought of him.
+/
+- He let me finish. That's what got to me. He just stood there with his arms open, like a man with nothing to hide.
+- So I got louder. I brought up his hat. I'm not proud of the hat.
+/
+- After two hours I'd talked myself round to his side. I apologised. I shook his hand, and it came off, so now we've got that in common.
+- He's never mentioned it since. That's class.
+why: Because he was right. He never said what about, and that's how you know.
+after: I still say hello to him. He's still thinking about it.
+
+=== hat | The Hat in the Photo | hat, old photo, lampshade
+in: There's a photo of me, and in it I'm wearing something on my head. I'd like to tell you about that hat before somebody else does.
+- It's me, at a wedding. The invitation said "please cover your head". It didn't say with what.
+- I looked around my house. It was the lampshade or the colander.
+/
+- I went with the lampshade. It had tassels. I looked like a small, expensive evening.
+- Halfway through the speeches, somebody found the switch.
+/
+- They tell me that I was wonderful in the first dance. I was the only light on. Eleven moths proposed.
+- The bride still sends me a new bulb every year.
+why: The colander let the rain in. I'm not an idiot.
+after: I turned all eleven down. One of them still flies past the window, looking fine without me.
+
+=== soup | The Soup | soup, fell in a soup, soup's family
+in: You want the one where I fell in the soup. Nobody died. The soup might see it differently.
+- I only wanted to see if it was ready. That's how all the great disasters start.
+- So I leaned over the pot. I've got one very heavy arm. You can see where this is going. I couldn't.
+/
+- Here's something about wool: it drinks. I went in as a fox, and I came out as the soup.
+- The pot was empty. There were four guests at the table with their spoons already up.
+/
+- The cook did the only decent thing. He wrung me out over the bowls.
+- They asked for the recipe. He said that it was an old family one. I had to sit there, dripping, and take the compliment.
+why: I lean when I'm interested. It's cost me two eyebrows and a career in soup.
+after: It was leek, if you're asking. For about a week, so was I.
+
+=== moth | The Moth | moth, ate a bit of me, moth season
+in: The moth, then. He ate a bit of me. I've forgiven him, but I remember which bit.
+- I woke up, and there was a moth on my shoulder, chewing. He saw me looking. He didn't stop. He slowed down, to be polite.
+/
+- I said, "That's my shoulder." He said, "It's very good."
+- What do you do with that? Nobody had ever said that about my shoulder. So I let him finish.
+/
+- He comes back every spring. He brings his children now, and he shows them the hole. "That's where Daddy ate before he met your mother."
+- You try being angry with a man who's got a favourite table, when the table's you.
+why: He was hungry and I was flattered. A lot of marriages start like that.
+after: The left shoulder. I wear a blanket on it when it's formal.
+
+=== candle | The Candle | candle, watched a candle, who it was seeing
+in: I watched a candle for a week once. It wasn't a hobby. It was more of a case.
+- It was winter, and there was nothing on. So I watched the candle. By Tuesday I knew all its moods.
+- By Wednesday I'd noticed that it leaned. Always to the left. Always at nine o'clock.
+/
+- On the left there was a draught. Tall, cold, came in under the door without knocking. You know the type.
+- I said nothing. It isn't my candle. But I did move my chair a bit closer.
+/
+- On the Sunday the draught came in, and the two of them went out together.
+- So I sat there in the dark. I'd been so busy watching the candle that I'd forgotten what it was for.
+why: Somebody has to look after a candle. You can't trust it alone with a curtain.
+after: I'm happy for them. I bumped into a table for a month, but I'm happy for them.
+
+=== wardrobe | Behind the Wardrobe | wardrobe, hide and seek, three weeks behind a wardrobe
+in: The three weeks that I spent behind a wardrobe. Get comfortable. I didn't.
+- It was hide and seek, with my cousins. I was young, and I was very good at it. I found a gap behind the wardrobe and I thought: nobody will ever find me here.
+/
+- Nobody ever found me there.
+- After two days I heard them having dinner. After a week I heard them talking about somebody who used to play with them. He sounded nice.
+/
+- In the third week, an old woman moved the wardrobe to sweep. She looked at me, and I looked at her, and I said, "Did I win?"
+- She said yes. She didn't have to say that. I think about her a lot.
+why: You don't come out early. That's the whole game. Nobody had told me that it had an end.
+after: I still hold the record. Nobody's come forward. They might still be hiding.
+
+=== nutcracker | The Nutcracker | nutcracker, your rival, all jaw
+in: You're asking about my rival. He was a nutcracker. All jaw, and he never listened.
+- We lived on the same shelf. He had a red coat, a moustache and perfect posture. I had a hole. You can imagine.
+/
+- In December everybody loved him. He could do one thing, and he did it with his whole face. People clapped.
+- So I challenged him. Twelve walnuts each. He did his in a minute.
+/
+- I sat on mine. It took me until February.
+- But in January they'd put him back in his box, and I was still up there, sitting. I won that one by being furniture. Most things are won like that.
+why: He called me "soft". I am soft. It was his tone.
+after: He writes to me from the box sometimes. It's just teeth marks.
+
+=== crossing | The Old Lady and the Road | old lady, across the road
+in: I helped an old lady across the road once. The report used the word "took".
+- She was standing at the side of the road, looking at the other side. I know that look. So I took her arm, and off we went.
+- She shouted the whole way over. I thought that it was excitement.
+/
+- When we got there, she told me that she'd been waiting for a bus. We could see it from there. It was a lovely bus. It was leaving.
+/
+- So I helped her back. Then the next one came, on the other side.
+- We did that until it got dark. We play cards on Thursdays now. She cheats, and I let her, because of the buses.
+why: She had the face of somebody who needed help. It turned out to be the face of somebody who was about to.
+after: She still won't take my arm. She takes the metal one. She says that it's more honest.
+
+=== chess | Chess with the Lamp | chess, lamp, taught the lamp
+in: I taught the lamp to play chess. I regret it, and I'd like that written down.
+- I explained the rules. It took all evening. The lamp didn't interrupt once. I thought: finally, somebody who wants to learn.
+/
+- I made my move, and the lamp thought about it. It thought for four days. I've never seen concentration like it.
+- On the fifth day I couldn't take the pressure any more, and I gave up.
+/
+- It's eleven-nil now. It's never touched a piece.
+why: It just stands there and glows at you. You start to see your own mistakes.
+after: We're not speaking. Well. I'm not. It never was.
+
+=== monday | The Monday That I Fought | monday, fought a monday, whiskers
+in: I went to war with a Monday once. I'll tell you how that ended, and you can tell the other Mondays.
+- I'd had enough of them. So one Sunday night I waited behind the door with a sword. I thought: it's got to come in somewhere.
+/
+- Midnight, nothing. One o'clock, nothing. Nobody tells you this about a Monday. It doesn't come in. It's just suddenly all over the furniture.
+- I swung at it for six hours.
+/
+- I hit a curtain, a loaf of bread, and myself, twice. When it got light it was still Monday, and now there was no breakfast either.
+- On the Tuesday I told everybody that I'd won. You can say that on a Tuesday. There's nobody left to check.
+why: Somebody had to. They come every week, and nobody ever does anything about it.
+after: I leave them alone now. We nod.
+
+=== tail | How I Lost My Tail | tail, lose your tail, what happened to your tail
+in: How I lost my tail. There are nine versions of this one. I'll give you the one with the fewest pirates.
+- We'd been having problems, my tail and I. I'd leave a room, and it always left a bit later. Then it wanted to talk about it.
+/
+- One evening it got caught in a door. I pulled, and it pulled. I thought: one of us has to be the bigger person here.
+- It was the tail.
+/
+- It went out, the door closed, and that was that. I keep a jar for it on the shelf.
+- I never screw the lid on. It might come back, and it's proud, and I don't want it to have to knock.
+why: We wanted different things. I wanted to go forward. It only ever wanted to follow.
+after: Yes, another door. I know. I've got a history with them.
+
+=== goose | The Goose with the Briefcase | goose, briefcase, sign anything
+in: The goose, then. First, if you ever meet one with a briefcase, keep walking.
+- He knocked. He was very well dressed, for a goose. He said that he had a small piece of paper, and that it was only a formality.
+/
+- I asked him what it said. He said, "Honk." He said it with so much confidence that I didn't want to look stupid.
+- So I signed.
+/
+- It turns out that I'd sold him my pond. I haven't got a pond. So now, legally, I have to get him one.
+- He comes by every autumn to ask how it's going. I've got a bucket and some drawings.
+why: Have you ever been looked at by a goose in a tie? You'd have signed as well.
+after: My lawyer says that it's watertight. That was the problem with the last pond.
+
+=== teacosy | The Tea Cosy | tea cosy, pom-pom
+in: I wore a tea cosy into battle. Hand-knitted. I'll tell you how that went.
+- My helmet was at the cleaner's. There's always something. So I took what was on the teapot. It had a pom-pom.
+/
+- It came down over my eyes. It was warm, and it smelled of mint. I could hear the battle, but as if it was happening to somebody else, somewhere nice.
+/
+- After a while it went very quiet. I thought that everybody had died. They'd stopped to look.
+- Nobody wants to be the man who stabbed a teapot. Both sides went home. It's down in the books as a draw.
+why: It was that or the bucket, and the bucket was already in a different story.
+after: I gave it back to the teapot. The teapot's never been the same. It wants to be called Sir.
+
+=== burglar | The Burglar | burglar, thief, broke in, mirror
+in: There was a burglar in my house once. I dealt with him. Mostly.
+- I came down in the dark, and there he was at the end of the hall. Small, white, one arm. I thought: you've picked the wrong house, you ugly little bastard.
+/
+- I raised my sword. He raised his. Same moment, same stance. I thought: all right, he's trained.
+- I said, "Who sent you?" He asked me the same thing, but quietly.
+/
+- We stood like that until it got light. Then I saw that it was a mirror, and that I'd called myself some things that I can't take back.
+- We're working on it.
+why: It was dark, and he looked guilty. He still does, some mornings.
+after: I've put a scarf over him. We both sleep better.

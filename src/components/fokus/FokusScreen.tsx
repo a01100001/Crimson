@@ -4,7 +4,7 @@ import '@/fokus/teller.css';
 import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
 import { factFor, lineId, subjects } from '@/fokus/brain';
-import { answer, answerHim, type Act } from '@/fokus/chat';
+import type { Act } from '@/fokus/chat';
 import { oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
@@ -12,7 +12,6 @@ import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId } from '@/fokus/stage/den';
 import type { Tale } from '@/fokus/stories';
 import { burst, haptic, reducedMotion } from '@/lib/fx';
-import { aiPossible, askAi } from '@/lib/fokusAi';
 import { isOver } from '@/lib/book';
 import { diffDays, todayLocal } from '@/lib/dates';
 import { soundOn } from '@/lib/sound';
@@ -26,6 +25,7 @@ import { isNews, useBlankets } from '../blanket/useBlankets';
 import { WORDS as WOOL } from '../blanket/words';
 import { FokusTools } from './FokusTools';
 import { BookPrompt, BookSheet } from './Book';
+import { Chat } from './Chat';
 import { DentAtTheDoor } from './Dent';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
@@ -39,7 +39,6 @@ const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
 const FOODS: FoodId[] = ['ramen', 'sushi', 'dumplings', 'mochi', 'date', 'chocolate', 'cheese', 'cookie', 'tea', 'wrap', 'berries', 'cereal'];
-interface Msg { me?: boolean; ai?: boolean; text: string; acts?: { label: string; act: Act }[] }
 
 /** A still picture for phones that can't do 3D. */
 const face = (d: Doing) => (d.asleep ? 'sleep' : d.clip === 'eat' ? 'listen' : d.spot === 'window' ? 'think' : 'peek');
@@ -56,8 +55,9 @@ export function FokusScreen({ first }: { first?: string }) {
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
   const [talking, setTalking] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [draft, setDraft] = useState('');
+  /** the last tale that she has heard to the end, for the chat */
+  const [closed, setClosed] = useState<{ id: string; n: number }>();
+  const heardOut = useRef(false);
   const [sound, setSound] = useState<null | 'hum' | 'song'>(null);
   const stopSound = useRef<() => void>(() => undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -279,33 +279,6 @@ export function FokusScreen({ first }: { first?: string }) {
       toast(s.us.sosSent);
     }
   };
-  const list = useRef<HTMLDivElement>(null);
-  const send = async () => {
-    const t = draft.trim();
-    if (!t) return;
-    setDraft('');
-    const a = her ? answer(t, names.him) : answerHim(t, names.him, names.her === 'old friend' ? 'Rima' : names.her);
-    const nothing = !a.text && a.key === 'chat.unknown';
-    if (nothing && her && f.fokus.ai && aiPossible()) {
-      const turns = [...msgs, { me: true, text: t }].map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text }));
-      setMsgs((m) => [...m.slice(-30), { me: true, text: t }]);
-      room.current?.play('think');
-      const got = await askAi(turns);
-      if (!mounted.current) return;
-      setMsgs((m) => [...m, got ? { text: got, ai: true } : { text: say([['chat.unknown', 1]])?.text ?? '' }]);
-      setTimeout(() => list.current?.scrollTo?.({ top: list.current.scrollHeight }), 30);
-      return;
-    }
-    // nothing new today: he says so, and offers one she knows
-    const known = a.key === 'push.story' && her && !offer;
-    const line = a.text ?? say([[known ? 'chat.oldtale' : a.key ?? 'chat.unknown', 1]])?.text ?? '';
-    setMsgs((m) => [...m.slice(-30), { me: true, text: t }, { text: line, acts: known ? [{ label: 'Tell me an old one', act: { tale: true } }] : a.acts }]);
-    busy(90_000);
-    if (cur.asleep || cur.spot === 'out') setAwake(true);
-    room.current?.play(a.serious ? 'listen' : a.key === 'chat.sad' ? 'hug' : a.key === 'chat.joke' || a.key === 'chat.happy' ? 'laugh' : 'tell');
-    setTimeout(() => list.current?.scrollTo?.({ top: list.current.scrollHeight }), 30);
-  };
-
   const song = readSong(vault);
   const told = tales.filter((t) => state.told[t.id]);
   const gift = her ? gifts[0] : undefined;
@@ -362,30 +335,24 @@ export function FokusScreen({ first }: { first?: string }) {
       )}
 
       {talking && (
-        <section className="stack" aria-label={s.fokus.talk}>
-          <div ref={list} className="fk-chat" lang="en" dir="ltr" role="log">
-            {msgs.map((m, i) => (
-              <div key={i} className={m.me ? 'fk-line fk-me' : 'fk-line'}>
-                <p>{m.text}</p>
-                {m.ai && <span className="small" lang={f.lang} dir="auto">{s.fokus.aiMark}</span>}
-                {!!m.acts?.length && (
-                  <div className="wrap">
-                    {m.acts.map((a) => <button key={a.label} type="button" className="btn btn-small" onClick={() => void act(a.act)}>{a.label}</button>)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <form className="row" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-            <input className="input" dir="auto" aria-label={s.fokus.talkPlaceholder} placeholder={s.fokus.talkPlaceholder} value={draft} maxLength={400} onChange={(e) => setDraft(e.target.value)} />
-            <button type="submit" className="btn btn-small" disabled={!draft.trim()}>{s.fokus.send}</button>
-          </form>
-        </section>
+        <Chat
+          f={f}
+          opening={bubble}
+          doing={cur.key}
+          closed={closed}
+          onAct={(a) => void act(a)}
+          onTale={(id) => tell(tales.find((t) => t.id === id))}
+          onClip={(clip) => {
+            busy(90_000);
+            if (cur.asleep || cur.spot === 'out') setAwake(true);
+            room.current?.play(clip);
+          }}
+        />
       )}
 
       <div className="fk-actions">
         <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
-        <button type="button" className="chip" aria-pressed={talking} onClick={() => { setTalking(!talking); if (!msgs.length && bubble) setMsgs([{ text: bubble }]); }}>{s.fokus.talk}</button>
+        <button type="button" className="chip" aria-pressed={talking} onClick={() => setTalking(!talking)}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
         <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}`} onClick={() => setSheet('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>
@@ -429,7 +396,7 @@ export function FokusScreen({ first }: { first?: string }) {
       {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
       {sheet === 'blanket' && <Suspense fallback={null}><BlanketSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
-      {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => setTale(null)} onDone={finished} />}
+      {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => { if (heardOut.current) setClosed((x) => ({ id: tale.id, n: (x?.n ?? 0) + 1 })); heardOut.current = false; setTale(null); }} onDone={(i) => { heardOut.current = true; finished(i); }} />}
     </main>
   );
 }

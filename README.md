@@ -32,6 +32,8 @@ npm test          # unit + UI tests
 npm run test:db   # schema + RLS tests on a throwaway local PostgreSQL
 ```
 Foküs's words live in `content/fokus/` (`node scripts/fokus/compile.mjs` checks and packs them, `node scripts/fokus/check-tales.mjs` checks the tales).
+
+His chat is in `src/fokus/talk.ts` (the conversation), `hear.ts` (search) and `model.ts` (a small language model that runs on the phone, `public/fokus/ear.bin`). After a change in `content/fokus/talk`, run `compile.mjs` and then `node scripts/fokus/build-ear.mjs`; if the second one is forgotten, he falls back to the search. The model is [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (sentence-transformers, Apache 2.0), made smaller by `scripts/fokus/shrink-model.py`; the licence is next to it in `ear.LICENSE.txt`.
 Copy lives in `src/i18n/en.ts` and `src/i18n/ar.ts`. Rewards in `src/data/rewards.json`.
 
 Deploy steps (Turkish): see `DEPLOY.md`.

@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { choose, fill, freshFokus, lineId, LINES_LOW, LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
+import { choose, fill, fitting, freshFokus, lineId, LINES_LOW, LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
 import { minutesOf } from '@/fokus/life';
 import { lineUp, newTale, supply } from '@/fokus/pace';
 import { parseTales, PUBLIC_NAMES, type Tale } from '@/fokus/stories';
+import type { TalkBook } from '@/fokus/talk';
 import { packDay } from '@/lib/pill';
 import { FOKUS_PREFS } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
@@ -11,15 +12,22 @@ import { useApp } from '../AppContext';
 
 /** dishes in the family file: suggestions for the menu, not something he says */
 const IDEAS = 'menu.ideas';
-export interface FokusData { lines: Lines; tales: string; facts: Fact[]; hot: string[] }
+export interface FokusData { lines: Lines; tales: string; facts: Fact[]; hot: string[]; talk: TalkBook }
+/** what he says in a chat joins the rest of his lines */
+const withTalk = (lines: Lines, talk: TalkBook): Lines => {
+  const out = { ...lines };
+  for (const [k, v] of Object.entries(talk.lines)) out[k] = [...(out[k] ?? []), ...v];
+  return out;
+};
 let loading: Promise<FokusData> | undefined;
 /** His words are big, so they load when somebody first needs them. */
 export const loadFokus = () =>
-  (loading ??= Promise.all([import('@/fokus/data/lines.json'), import('@/fokus/data/tales.json'), import('@/fokus/data/facts.json'), import('@/fokus/data/hot.json')]).then(([l, t, f, h]) => ({
-    lines: l.default as unknown as Lines,
+  (loading ??= Promise.all([import('@/fokus/data/lines.json'), import('@/fokus/data/tales.json'), import('@/fokus/data/facts.json'), import('@/fokus/data/hot.json'), import('@/fokus/data/talk.json')]).then(([l, t, f, h, k]) => ({
+    lines: withTalk(l.default as unknown as Lines, k.default as unknown as TalkBook),
     tales: (t.default as { src: string }).src,
     facts: f.default as Fact[],
     hot: h.default as string[],
+    talk: k.default as unknown as TalkBook,
   })));
 
 export function readState(vault: Vault): FokusState {
@@ -99,9 +107,13 @@ export function useFokus() {
 
   /** Picks something to say and remembers that she has heard it. */
   const say = useCallback(
-    (keys: [string, number][]): (Said & { text: string }) | null => {
+    (keys: [string, number][], ok?: (raw: string) => boolean, fit?: (raw: string) => number): (Said & { text: string }) | null => {
       const seen = new Set([...state.seen, ...pending.current]);
-      const x = choose(lines, keys, seen);
+      const some = (k: string) => {
+        const l = (lines[k] ?? []).filter(ok ?? (() => true));
+        return fit ? fitting(l, seen, fit) : l;
+      };
+      const x = choose(ok || fit ? Object.fromEntries(keys.map(([k]) => [k, some(k)])) : lines, keys, seen);
       if (!x) return null;
       if (her) {
         pending.current.add(x.id);
@@ -112,6 +124,15 @@ export function useFokus() {
     },
     [lines, state.seen, her, flush, names.her, names.him],
   );
+
+  /** short stories from the chat are remembered next to the lines */
+  const heard = useCallback((id: string) => state.seen.includes(lineId(`yarn:${id}`)) || pending.current.has(lineId(`yarn:${id}`)), [state.seen]);
+  const hear = useCallback((id: string) => {
+    if (!her) return;
+    pending.current.add(lineId(`yarn:${id}`));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, 4000);
+  }, [her, flush]);
 
   const untold = tales.filter((t) => !state.told[t.id]);
   const left = supply(tales, state, pack?.days).length;
@@ -137,7 +158,7 @@ export function useFokus() {
     })();
   }, [her, data, lines, state, tales.length, left, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, left, offer, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, left, offer, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, heard, hear, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

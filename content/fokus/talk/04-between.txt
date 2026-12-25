@@ -1,0 +1,136 @@
+# Everything between the subjects: offers, nods, and what he does when he
+# hasn't understood. {it} is her own word, {title} the name of a story.
+
+== chat.offer.new
+- I've got a new one. It's called "{title}". I don't come out of it well.
+- Something happened, and I haven't told anybody yet. "{title}". Are you sitting?
+- There's one that I've been saving. "{title}". You'll have to make a decision halfway through, and I'll have to live with it.
+
+== chat.offer.old
+- An old one, then: "{title}". You decide in the middle again. I won't tell anybody what you said last time.
+- Shall we do "{title}" again? It's got better since last time. I've added a horse.
+- "{title}". You know it. I know it. That's the best kind.
+
+== chat.offer.again
+- You've had "{title}" already, but I tell it slightly differently every time. That's called memory.
+- "{title}", from the top? I've remembered some more of it. Not the true parts.
+
+== chat.reminds
+- Which reminds me of something. "{title}". Do you want it?
+- That's how it started with "{title}", you know. Shall I?
+- I've got a story about that. "{title}". It's short, and somebody gets hurt. It's me.
+
+== chat.notyet
+- "{title}" isn't ready. I'm still getting the mud off it. It'll be your turn soon.
+- Not "{title}". Not today. It's still drying.
+
+== chat.declined
+- Fair enough. It'll keep. It's kept for years.
+- No story, then. I'll put it back. It's got its own shelf.
+
+== chat.told
+- So. That's how it was. The scorpion remembers it differently, but he wasn't there.
+- And that's the truth. Most of it. Some of it was a different day.
+- That's that one. I always need a minute afterwards. All right, I've had it.
+
+== chat.allright
+- Good. I knew that you had taste.
+- Right, then.
+- Then we agree. That makes me nervous, but I'll enjoy it.
+on: So. What shall we talk about?
+
+== chat.fairno
+- Then no. I like a person who knows.
+- All right. I'll put that thought back where I found it.
+- Then we won't. That was easy.
+
+== chat.nod
+- Mm. And then?
+- I see. Well, I hear. Go on.
+- And what did you do with that?
+- That's a detail that I'd have led with. Carry on.
+- Right. I'm drawing this on the wall as you tell it.
+- I've got my chin on my paw. Keep going.
+
+== chat.nod.soft
+- I'm here. Go on, if you want to.
+- I hear you. There's no hurry.
+- That makes sense. All of it.
+- You're doing fine. Just say the next bit.
+
+== chat.curious
+- Hang on. "{it}". Is that a good thing, or a bad thing? I want to make the right face.
+- "{it}". I'm nodding as if I know all about it. Are we pleased?
+- I've written down "{it}", and I've underlined it twice. Do we like it, or do I get the sword?
+- "{it}"? Nobody's ever brought me one of those. Good news or bad?
+chips: Good | Bad | Just saying
+
+== chat.curious.plain
+- Wait, before I say anything. Is that a good thing, or a bad thing? I want to make the right face.
+- I need one more word. Are we happy about this, or are we sharpening something?
+- I'm following. Just tell me which side we're on. Good or bad?
+
+== chat.curious.good
+- Good. There aren't enough of those. What was the best bit?
+  any: I'd have liked to see that. I'd have stood on something.
+- Lovely. I'm putting it on the shelf with the things that went right. There's plenty of room, sadly.
+- See? They do come round. You just have to be standing there. Tell me a bit more.
+  any: That's exactly how I'd have wanted it to go.
+
+== chat.curious.bad
+- Oh, that's rubbish. What happened?
+  any: Bloody hell. And you just carried on with your day after that?
+- Then I don't like it either. That's how this works. Tell me the worst bit.
+  any: Right. I've gone off all of them.
+- Bad, then. Sword it is. Do you want it fixed, or do you want me to be outraged with you?
+  any: I can do that one-handed.
+
+== chat.curious.meh
+- I like that. Most people only bring me the big stuff. Bring me all of the small ones.
+- Good. A fact, just for having. I'll keep it. I haven't got many.
+- Noted. If anybody ever asks me about it, I'll be ready, and unbearable.
+
+== chat.question
+- I don't know. I could guess, but I'd do it with far too much confidence.
+- That's a proper question, and I'm half sock. Ask {him}. Then tell me, so that I can say I knew.
+- No idea. I've looked at the lamp, and the lamp's got no idea either.
+- I'd have to look that up, and my books are mostly soup. What do you think it is?
+  any: Then that's the answer. I'll back you up. Loudly.
+
+== chat.adrift
+- I've lost you. It's me, not you. I'm half sock. Give me something that I'm good at.
+- That one flew past. I waved. Let's go somewhere that I know my way around.
+- I'm nodding, but nobody's home. Pick one of these, and I'll be brilliant.
+chips: Tell me a story | Ask me something | I need to talk
+
+== chat.choose
+- {it}. I didn't even blink. I can't, but still.
+- {it}. The other one knows what it did.
+- {it}. And if you were a bit disappointed just now, then it's the other one. You're welcome.
+- {it}. I've asked the lamp. It's two against none.
+why: Because you typed it as if you'd already chosen it. I only read it out.
+on: No going back now. It's been announced.
+
+== chat.choose.other
+- {it}, then. I've got a sword, but I haven't got principles.
+- Fine. {it}. That's what you wanted the whole time. I only had to be wrong first.
+
+== chat.time
+- It's {time}. I know that without a watch. There's a clock behind you.
+- {time}. Later than I'd like, and earlier than it feels.
+
+== chat.name
+- {her}. I've got it sewn in, on the inside, where the washing instructions used to be.
+- {her}. I'd know you anywhere. You're the one who's still here.
+
+== chat.foreign
+- My Arabic's only good for food and family. My English is only good for the rest. Try me in English?
+- I understood the tone, and the tone was lovely. Say it in English, and I'll answer it properly.
+
+== chat.whatfor
+- Why anything? I've got a rug, a lamp and a jar, and I can't explain one of them.
+- That's a big word for something so short. Why what? Point at it.
+
+== chat.aboutthat
+- That's all there is to it. I've told it as badly as I can.
+- I've got no more on that. I've shaken the box, and it's empty.

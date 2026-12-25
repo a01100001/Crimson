@@ -1,0 +1,401 @@
+# How people really write: the sentences that he was first tested on, and got wrong.
+# "none" is for things that he has no subject for, so that he asks about them
+# instead of guessing.
+== chat.boss
+~ my boss shouted at me in front of everyone; my manager keeps texting me on my day off; the head of our department humiliated me today; he fired my colleague and now wants me to do her job; my supervisor gave my idea to someone else as if it was his; im terrified of my boss
+== chat.meeting
+~ three hours of meetings and we decided nothing; that call could have been an email; we have a presentation at nine and nobody prepared; stuck on a call that never ends; i had to speak in front of forty people
+== chat.work
+~ theres so much to do at work i dont know where to start; cant switch off, still thinking about the project; they want me to work on saturday; my colleague left all of it for me to finish; mondays at the office should be illegal; i brought my work home again
+== chat.workdone
+~ finally finished work omg; just got home from the office; survived another shift; laptop closed, weekend starts now; home at last, bra off; i just quit for the day
+== chat.study
+~ i have an exam tomorrow and i havent studied; i cant focus on this course; my professor gave us 200 pages for tomorrow; i have to write an essay and i cant start; im so behind with my reading for class; math makes no sense to me
+== chat.interview
+~ got a job interview on monday; they rejected my application again; they called me back for a second interview!; didnt get the job; sent out ten applications and heard nothing; im meeting the recruiter tomorrow
+== chat.family
+~ my mum called and we argued again; my sister is coming to visit; my mum thinks i should have a baby already; my little brother graduated today; my aunt asked why im not pregnant yet; my sister borrowed my coat and lost it
+== chat.friend
+~ my best friend hasnt replied in 3 days; she's been talking behind my back; i think my friend is jealous of me; havent seen the girls in ages; my friend forgot my birthday; im going for coffee with an old friend
+== chat.row
+~ me and my husband had a fight; he never listens to me; my husband is being so annoying today; he forgot our anniversary; we're not talking to each other right now; i was mean to my husband this morning; my husband promised to fix the shelf three weeks ago; i told him i was upset and he laughed; how do i say sorry to my husband
+== chat.away
+~ my husband is working late again; i miss my husband; when will my husband be home; the bed is so empty without him; my husband is stuck at the office; its weird sleeping alone
+== chat.ata
+~ do you think my husband is handsome
+== chat.clothes
+~ i have nothing to wear; what should i wear tonight; i bought a new dress; does this skirt go with boots; my jeans have a hole; is it weird to wear pyjamas to the shop; my new boots are killing my feet
+== chat.hair
+~ i cut my own fringe; thinking of dyeing my hair red; my hairdresser ruined me; got my nails done; i look like a mushroom after this haircut
+== chat.chores
+~ the dishes are piling up; i've been cleaning all day; i have a mountain of laundry; who invented ironing; why is there always more washing; i scrubbed the oven for two hours
+== chat.late
+~ stuck in traffic; missed the bus again; 45 minutes on the highway and we havent moved; i overslept; theres an accident on the bridge and nothing moves; i got on the wrong train
+== chat.travel
+~ we're going on holiday next week; i hate packing; we booked flights to japan; my suitcase is too heavy; cant wait to see the sea; what should i pack for a cold country
+== chat.money
+~ i spent way too much this month; everything is so expensive now; my card got declined; why is cheese so expensive; my wallet is crying; i need to stop buying yarn i dont need
+== chat.tv
+~ what should we watch tonight; just finished the series and im empty inside; i cried at the end of the movie; any show recommendations?; we started a new show and its so good; they killed my favourite character
+== chat.music
+~ this song has been in my head all day; been listening to the same album all week; i cant get that chorus out of my head; danced like an idiot in the living room
+== chat.book
+~ reading a really good book; i cant put this book down; stayed up until 4 to finish the last chapter
+== chat.gym
+~ went for a long walk; my legs are dead after the gym; did 30 minutes of pilates; i want to start running; i nearly died on the treadmill
+== chat.cook
+~ i burnt the rice; im making soup; the cake didnt rise; trying a new curry recipe; made dumplings from scratch; my soup tastes like nothing
+== chat.food
+~ what should i eat; i want ramen so bad; im starving; theres nothing in the fridge; thinking about dumplings; i could murder a bowl of noodles; what do i make for dinner with two eggs and rice
+== chat.drink
+~ i need coffee; made myself a cup of tea; third coffee today; no milk for my tea; my tea went cold again; is it too late for coffee
+== chat.animal
+~ theres a cat outside my window; i want a dog; a stray cat followed me home; the neighbours dog is so cute; a duck chased me in the park; my neighbour has a very fat cat
+== chat.bug
+~ there is a spider in the bathroom; a mosquito kept me awake; ants everywhere in the kitchen; something with too many legs just ran across the floor; i just killed a cockroach with a shoe; theres a moth in my wardrobe
+== chat.neighbour
+~ the neighbours are so loud; someone is drilling upstairs again; they are partying next door at 2am; the guy upstairs is moving furniture at midnight
+== chat.broken
+~ my phone screen cracked; the wifi is down again; i spilled water on my laptop; cant find my keys anywhere; my zipper broke; the washing machine is making a horrible sound; i locked myself out
+== chat.dream
+~ i had the weirdest dream last night; had a nightmare; i dreamt i was flying; woke up from a horrible nightmare; i dreamt about my old school; in my dream we lived in a shoe
+== chat.party
+~ people are coming over tonight; i dont want to go to this wedding; hosting dinner for eight people on saturday; what do i say at a party where i know nobody; i have to go to my cousins wedding and i dont want to; what if nobody comes to my party
+== chat.waiting
+~ still waiting to hear back from them; results come out on friday; ive been refreshing my email all day; the doctor will call me with the results; why does the post take so long
+== chat.proud
+~ i finished the scarf!!; i got the promotion; i passed my driving test; they loved my presentation; i finally learned to drive; i spoke up in the meeting and they listened
+== chat.oops
+~ i sent the message to the wrong person; i said something so stupid today; i called my teacher mum; i tripped in front of the whole cafe; i laughed at a funeral; i liked a photo from 2015 by accident
+== chat.homesick
+~ i miss home; i miss my family so much; i miss my grandmas kitchen; it doesnt feel like home here; i miss the smell of my mums kitchen; everyone here speaks too fast and i feel foreign
+== chat.period
+~ i got my period; day two is the worst; cramps started this morning, its here; im bleeding so much today; started bleeding at work; no pads left in the house
+== chat.pms
+~ im so hormonal today; i cried because the bread was too soft; everything irritates me and my boobs hurt; i want to bite everyone and also cry
+== chat.cold
+~ im freezing; my feet are like ice; my hands are frozen; i cant feel my toes
+== chat.heat
+~ its so hot in here i cant breathe properly lol; i hate summer; im literally melting; i slept with the fan on my face
+== chat.news
+~ guess what happened; i have good news; you will never believe this; okay so something crazy happened; omg you wont guess who i saw; ive got gossip
+== chat.vent
+~ can i vent for a second; i need to talk to someone; do you have a minute; i just need someone to listen; sorry its going to be a long one; i just need to say this to someone
+== chat.hug
+~ i need a hug; hold me; can i get a hug; cuddle me; arms. now.; squeeze pls
+== chat.swear
+~ fuck this; for fucks sake; what the actual fuck; shit shit shit; oh for fucks sake; bollocks
+== chat.laugh
+~ hahahaha; lol; that was funny; ok that one got me; hahah stop; i actually laughed out loud
+== chat.doubt
+~ youre lying; no way; i dont believe a word; yeah right; thats a lie and you know it; hmm im not sure i believe that
+== chat.huh
+~ what are you talking about; i dont get it; that made no sense; wait what; explain that like im five; you lost me at the goose
+== chat.nothing
+~ nothing much; nm just bored of scrolling; not much, you?; just checking in; eh; no reason, i just opened the app
+== chat.mybirthday
+~ its my birthday; im turning thirty tomorrow; im officially old today
+== chat.holiday
+~ happy new year!; merry christmas fokus; happy new year old friend
+== chat.doing
+~ what are you doing; wyd; am i interrupting something; what are you busy with; whatcha doing; is this a bad time
+== chat.day
+~ how was your day; what did you do today; tell me about your day; so what did the fox do today; anything exciting happen while i was out
+== chat.favourite
+~ whats your favourite colour; what's your favourite film; what music do you like; do you have a favourite season; tea or coffee person? you i mean; what kind of music are you into
+== chat.favfood
+~ what do you like to eat; have you eaten; should i bring you a snack; how do you eat if youre a toy
+== chat.dreams
+~ do you sleep; what do you dream about; did you sleep well; do foxes snore
+== chat.lost
+~ where were you all these years; why did you leave me; how did you find your way back to me; i thought i lost you forever; i cried for days when you disappeared; how come it took you so long to come back
+== chat.friends
+~ do you have any friends; who do you hang out with; is the scorpion your friend
+== chat.lovelife
+~ do you have a girlfriend; have you ever been in love; is there a mrs fokus
+== chat.kin
+~ do you have a family; who are your parents; where do you come from; did you have a mother
+== chat.fear
+~ what are you afraid of; what gives you nightmares; are you scared of the vacuum cleaner
+== chat.likehim
+~ do you like my husband; is my husband a good man; what do you really think of my husband; did my husband pass your test
+== chat.likeme
+~ do you like me; am i a good friend; am i a bad person; what was i like as a kid
+== chat.whomore
+~ who do you love more, me or my husband; do you like my husband more than me; if we were both drowning who would you save, me or my husband
+== chat.skills
+~ can you cook; can you dance; do you know how to swim; i bet you cant do a handstand; can you teach me to fight
+== chat.meaning
+~ what is the meaning of life; why do we exist; do you think theres a heaven
+== chat.job
+~ what do you do for a living; do you get paid for this; what do they pay you
+== chat.home
+~ i like your house; nice place you have here; your place is tiny; who picked the wallpaper
+== chat.arm
+~ how did you lose your arm; does your arm hurt; is the metal arm strong; who made your arm; can you open bottles with that arm; is it annoying to have one metal arm
+== chat.tail
+~ where is your tail; do you miss having a tail; what would you do if your tail came back
+== chat.sad
+~ i feel like shit; i cant stop crying; today was horrible; im not ok; i just want to stay in bed and cry; my heart is broken; nothing makes me happy lately; i dont even know why im crying; everything feels grey; im not okay today
+== chat.angry
+~ im so done with people; im gonna lose it; i could strangle someone; this makes my blood boil; a man on the bus pushed me and didnt say sorry; im THIS close to screaming
+== chat.anxious
+~ my heart is racing; i keep overthinking everything; what if everything goes wrong tomorrow; i have a knot in my stomach about it; i keep checking if the door is locked; im scared about tomorrow
+== chat.tired
+~ i barely slept; im knackered; i could sleep for a week; my eyes are closing; i cant function today; zero energy
+== chat.happy
+~ today was actually really nice; im in such a good mood; i laughed so much today; best news ever; guess who had the best day; im so in love with my life right now
+== chat.bored
+~ entertain me; theres nothing on tv and im so bored; sooo bored; give me something to do
+== chat.lonely
+~ nobody texted me today; i feel invisible; it feels like nobody needs me; everyone is out and im here; no one checks on me
+== chat.pain
+~ my back is killing me; i have a splitting headache; my tummy hurts; i think im getting a cold; i think i pulled something in my neck; my throat is on fire
+== chat.love
+~ i love you fokus; you mean a lot to me; im so happy youre back in my life
+== chat.miss
+~ did you miss me; i thought about you today; sorry i havent visited in a while
+== chat.thanks
+~ ty; youre a good listener thank you; that actually helped
+== chat.sorry
+~ my bad; forgive me for being grumpy; sorry i snapped at you
+== chat.advice
+~ i dont know what to do; should i say yes to them; what would you do if you were me; do i text her first or wait; is it stupid to change careers at my age
+== chat.weather
+~ is it going to rain; its raining cats and dogs; its pouring outside; it snowed!!; the wind almost took my umbrella; so grey outside
+== chat.joke
+~ tell me a joke; know any good jokes; hit me with your worst joke; make me smile
+== chat.compliment
+~ you look nice today; what a handsome fox; you are surprisingly wise for a cushion
+== chat.insult
+~ youre so annoying; you're useless; you talk too much; you are the worst listener; ok that was not funny
+== chat.sleep
+~ i cant sleep; im off to bed; time to sleep; its 3am and im awake; why cant i sleep; sweet dreams fokus
+== chat.bye
+~ gtg; talk to you tomorrow; ok i have to run
+== chat.birthday
+~ how old are you; when were you born; how many birthdays have you had
+== chat.secret
+~ can i tell you a secret; promise you wont tell anyone; i did something bad and nobody knows
+== chat.war
+~ did you really fight in a war; how did the war start; were you ever in a real battle; who won
+== chat.scorpion
+~ whats in the jar
+== chat.knit
+~ i dropped a stitch; started a new scarf; my yarn is all tangled; made a hat for the baby; i knitted three rows and it looks like a net; what should i knit next
+== chat.mage
+~ i wish i was a witch; could you teach me a spell; i wish i could turn people into frogs
+== chat.court
+~ i want to be a queen; i would have been a great medieval lady; id be such a good queen
+== chat.hello
+~ heyyy; good evening fox; knock knock its me; morning old friend
+== chat.how
+~ hows it going; are you okay; everything alright with you; hows my favourite fox doing
+== chat.who
+~ who are you; what kind of creature are you; remind me who you are again
+== chat.ai
+~ are you chatgpt; is a person writing this; did my husband write all of this; is there a computer inside you
+== chat.alive
+~ are you real; do you actually have feelings; do you know that youre a toy
+== none
+~ my sister in law sells pots in a tiny shop near the harbour; i found a coin from 1974; the dentist was nice; i think im going to paint the kitchen yellow; our lift smells like cinnamon; my passport expires in march; we planted tomatoes; the museum was closed; the elevator inspector came; i saw a rainbow; the plumber left his ladder; our street got a new name; someone painted a giant fish on the wall; do penguins have knees; how far is the moon; they put a new bench in the park; my left shoe squeaks; i learned that octopuses have three hearts; the bakery on the corner closed; theres a balloon stuck in our tree; how do planes stay up; can you eat snow; who invented the fork; the shop opens at nine; there are three chairs in the room; a boat went past; they changed the logo; the clock on the tower is wrong; my cousin collects stamps; i found an old key; the library has a new roof; the river is very low; somebody left a glove on the bench; the paint is still wet; the lamp post is leaning; my pen is blue; i counted the stairs, there are fourteen; the shop sells buttons; there was a parade downtown; they are filming something in our street; the fountain is switched off; a man was selling balloons; my umbrella is green; i saw a hot air balloon; the statue has no nose; there is a hole in the fence; the market moved to tuesday; my neighbour is a beekeeper; the bridge is closed for repairs; the elevator plays music; a truck full of oranges; i bought a plant; the plant has a new leaf; my grandfather was a sailor; the gate squeaks; the bus driver was wearing a crown; i learned a new word; there is a coin in the fountain; they opened a new bakery; the sign is upside down; i saw a wedding car; our door is red now; the post office moved; a kite got stuck on the roof; my cup has a crack; the train station has a piano; somebody drew a face on the wall; the flowers came up early; the ferry was empty; there is sand in my bag; the candle smells of oranges; i found a feather; the ceiling is very high; my watch stopped; the garden is full of snails; i saw the moon in the daytime; the mayor was there; there is a new shop on the corner; how many stars are there; how do magnets work; who invented the wheel; why is the sky blue; what is the capital of peru; how deep is the sea; do fish sleep; how old is the earth; what is seven times eight; how do you make glass; why do cats purr; how long is a marathon; who built the pyramids; what is the biggest country; do trees talk; how do bees make honey; what year did the titanic sink; how much does an elephant weigh; why do leaves change colour; how do you spell necessary; what is the fastest animal; can snakes hear; do plants feel; how many bones does a person have; what is a black hole; why is the sea salty; who painted that; how does a phone work; what does this word mean; how tall is the tower
+== chat.low
+~ i feel like such a failure; everyone would be happier if i was different; why am i like this; i cant do anything right
+== chat.politics
+~ im so tired of the news
+== chat.boss
+~ the big boss walked past me like i was furniture; my manager said my work was sloppy
+== chat.meeting
+~ weekly sync again, kill me now
+== chat.work
+~ theyre making me redo the whole thing; i have 63 unread emails
+== chat.workdone
+~ finally out of that building
+== chat.study
+~ my essay is due at midnight
+== chat.interview
+~ i have a trial day at the new place; they ghosted me after the interview
+== chat.family
+~ my mum keeps sending me photos of babies; my brother owes me money
+== chat.friend
+~ i feel like she only calls when shes sad; made a new friend at the market
+== chat.row
+~ he said i was overreacting; my husband ate my leftovers and lied about it; we slept in separate rooms
+== chat.away
+~ he wont be back until sunday; i keep looking at the door waiting for my husband
+== chat.clothes
+~ i bought a jumper with a frog on it; heels or flats, i mean what suits this coat
+== chat.hair
+~ should i get a fringe
+== chat.chores
+~ the bin smells like a crime; folded forty socks and none of them match
+== chat.late
+~ the tram just drove past me
+== chat.travel
+~ we land at six in the morning; i want to see the mountains
+== chat.money
+~ i spent my whole pay in one weekend
+== chat.tv
+~ is there a film that wont make me cry; watched four episodes in a row
+== chat.music
+~ theres a busker under my window and hes actually good
+== chat.book
+~ the ending of this novel made me throw it
+== chat.gym
+~ my trainer hates me; i cycled to the lake and back
+== chat.cook
+~ i dropped the whole pan of rice; made my grandmas bread and it worked
+== chat.food
+~ give me noodles or give me death; what goes well with tofu
+== chat.drink
+~ i put salt in my tea by accident
+== chat.animal
+~ i made friends with a crow; can we adopt a hedgehog
+== chat.bug
+~ it had wings and it looked at me
+== chat.neighbour
+~ someone upstairs is learning the trumpet
+== chat.broken
+~ the shower only does cold now; i sat on my glasses
+== chat.dream
+~ i was late for a train the whole dream
+== chat.party
+~ i have to make a speech at the wedding; i left the party without saying goodbye
+== chat.waiting
+~ still no word from the lawyer; refresh refresh refresh
+== chat.proud
+~ i carried the sofa up by myself; my drawing is in an exhibition
+== chat.oops
+~ i called my boss mummy; said you too when the waiter said enjoy your meal
+== chat.homesick
+~ i heard my language on the bus and nearly cried
+== chat.period
+~ i bled through my favourite trousers; its day one and im already done
+== chat.pms
+~ i yelled at a yoghurt
+== chat.cold
+~ theres ice on the inside of the window
+== chat.heat
+~ the asphalt is melting and so am i
+== chat.news
+~ sit down, you need to hear this; i saw something i shouldnt have seen
+== chat.vent
+~ let me talk for a bit without jokes
+== chat.hug
+~ i could really use a hug
+== chat.swear
+~ ugh fuck everything
+== chat.laugh
+~ ok youre actually funny; im crying 😂
+== chat.doubt
+~ is any of that true
+== chat.huh
+~ im lost, who is the goose
+== chat.nothing
+~ same as yesterday; im just lying here
+== chat.mybirthday
+~ another year older and none the wiser
+== chat.holiday
+~ happy holidays little fox
+== chat.doing
+~ are you in the middle of something
+== chat.day
+~ did anything happen here today
+== chat.favourite
+~ what do you do for fun
+== chat.favfood
+~ whats for dinner at your house
+== chat.dreams
+~ what does a toy dream of
+== chat.lost
+~ who found you; was it dark in the box
+== chat.friends
+~ do you and the lamp get along
+== chat.lovelife
+~ who broke your heart
+== chat.kin
+~ did your family also get lost
+== chat.fear
+~ do thunderstorms scare you
+== chat.likehim
+~ does my husband treat you well
+== chat.likeme
+~ do you think im pretty; did you like me when i was small
+== chat.whomore
+~ pick one: me or my husband
+== chat.skills
+~ could you beat a wolf; are you any good with a needle
+== chat.meaning
+~ what happens to us in the end
+== chat.job
+~ are you a professional fox
+== chat.home
+~ you should buy a sofa; why is there only one window
+== chat.arm
+~ does your metal hand get cold
+== chat.tail
+~ i think a tail would suit you
+== chat.sad
+~ i sat in the car and cried; i dont feel like myself; its one of those days where i hate everything about today
+== chat.low
+~ im such a disappointment; i ruin everything i touch
+== chat.angry
+~ she took credit for my idea and smiled; i want to throw my phone at the wall
+== chat.anxious
+~ my stomach is in knots; i cant stop imagining the worst
+== chat.tired
+~ im running on fumes; i fell asleep standing up
+== chat.happy
+~ it was the best evening in months; i feel light today
+== chat.bored
+~ im staring at the ceiling; amuse me, fox
+== chat.lonely
+~ i talked to nobody today except you; i have no one to call
+== chat.pain
+~ my wisdom tooth is coming through; i twisted my ankle
+== chat.love
+~ dont ever get lost again ok; i love having you back
+== chat.miss
+~ its been ages since we talked
+== chat.thanks
+~ i feel lighter now
+== chat.sorry
+~ i was rude earlier
+== chat.advice
+~ do i tell her the truth; i got two offers and i cant pick
+== chat.weather
+~ its been raining for a week; look at that sunset
+== chat.joke
+~ say something ridiculous
+== chat.compliment
+~ youre good at this
+== chat.insult
+~ youre just a sock; that was a rubbish answer
+== chat.sleep
+~ i keep turning over and over in bed; im closing my eyes now
+== chat.bye
+~ my foods here, bye
+== chat.birthday
+~ so youre basically an antique
+== chat.secret
+~ ive never told anyone this but
+== chat.war
+~ did you win any medals
+== chat.knit
+~ i ran out of blue wool halfway; how do i fix a hole in a jumper
+== chat.mage
+~ id curse the whole street
+== chat.court
+~ imagine me with a crown
+== chat.hello
+~ oh hi there
+== chat.how
+~ and you, are you well
+== chat.who
+~ so what are you, a fox or a cushion
+== chat.ai
+~ do you use chatgpt
+== chat.alive
+~ are you just pretending to be alive
+== none
+~ the lighthouse got repainted; my dentist has a parrot; i bought a lamp shaped like a goose; the escalator is out of order; we have a new mayor; what is the longest river; do snails have teeth; how do submarines work

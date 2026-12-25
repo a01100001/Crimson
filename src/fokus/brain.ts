@@ -84,6 +84,12 @@ export function choose(lines: Lines, keys: [string, number][], seen: ReadonlySet
   return { key: p.key, raw, id: lineId(raw), repeat: !p.fresh.length };
 }
 
+/** The two lines that suit her message best, out of the ones that she hasn't heard; he picks one of them. */
+export function fitting(list: string[], seen: ReadonlySet<string>, fit: (raw: string) => number): string[] {
+  const fresh = list.filter((t) => !seen.has(lineId(t)));
+  return [...(fresh.length ? fresh : list)].map((t) => [t, fit(t)] as const).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
+}
+
 export const fill = (t: string, her: string, him: string) => t.replaceAll('{her}', her).replaceAll('{him}', him);
 
 /** Lines he can say at any moment; when these run low, Ata hears about it. */

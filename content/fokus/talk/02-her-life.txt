@@ -1,0 +1,531 @@
+# What he understands, and what he does with it.
+#   == key | flags        flags: soft (no jokes and no stories afterwards)
+#   ~ how she might say it; more than one on a line, with semicolons
+#   - something that he answers; the lines in content/fokus/lines count as well
+#     yes: / no: / any:   what he says if she answers the question in that line
+#     why:                what he says to "why?" about that line
+#   why:                  what he says to "why?" about anything else here
+#   on:                   what keeps it going when she tells him more
+#   chips:                answers that she can tap, with |
+#   yarn: / tale:         the story of his that belongs to it
+#   @ start of a line     gives a line from content/fokus/lines its own yes/no/any/why
+# Rules: he answers what she said. He never pretends to have seen something that
+# she didn't tell him. Nothing about how much she eats or what she weighs.
+
+# ------------------------------------------------------------------ work
+== chat.boss
+~ my boss shouted at me; my manager keeps texting me; the way my boss talks to me; my boss yelled at me; my boss is awful; i hate my boss; manager; supervisor; my boss is an idiot; the boss made me stay late
+- What did the boss want this time? Give me the short version, and then the one with the swearing in it.
+  any: Right. That's going on the wall, with a date next to it.
+- Some people get a bit of power and it goes straight to their voice.
+- I've worked for four kings. Three were idiots, and one was a painting. The painting was the best of them.
+  why: He never interrupted, and he was always in the same place when you needed him.
+why: Because nobody ever says no to them. It's like milk. Leave it out for too long and it turns.
+on: And did anybody in the room say a word? Or did they all find something interesting on the floor?
+on: What did you want to say? Say it to me. I'll do the boss's face.
+on: That's not about you, you know. You were just standing where it landed.
+on: I'd offer to have a word, but I'm forty centimetres tall and I get emotional.
+yarn: scarecrow
+
+== chat.meeting
+~ we had a meeting about nothing; hours of meetings; the call was useless; it could have been an email; i had a meeting; endless meetings; zoom call; too many calls today; another pointless meeting; standup; presentation
+- How many people were in it, and how many of them needed to be alive for it?
+  any: Thought so. I'd have sent a cushion with a face on it.
+- A meeting's just a queue where everybody's already at the front.
+- I went to one once. We decided to meet again. Nobody cried, but it was close.
+why: Because if they wrote it down, somebody would see how short it was.
+on: Did anything get decided? Even by accident?
+on: And is there going to be another one? Don't tell me. I can hear it in your typing.
+tale: war-meeting
+
+== chat.work
+~ so much to do at work; work was hard today; drowning in work; i have so much work; work is stressing me out; deadlines; my job is exhausting; busy at work; i have to work tomorrow; my colleague is annoying; so many emails
+- What's the worst thing on the list? Only that one. The others can hear us, and they're getting confident.
+  any: Do ten minutes of that one. Then you're allowed to hate it with some experience.
+why: Because it's never finished. It just stops when you leave the room.
+on: Is it the work, or is it the people around the work?
+  any: It's usually that. Work never sent anybody an email at 22:40 by itself.
+on: Who gave you that much? I only want a first name and a rough height.
+on: You don't have to be good at it tonight. Tonight you only have to be somewhere else.
+tale: war-meeting
+
+== chat.workdone
+~ i finished work; done with work; work is over; just got home; im home; finally home; im off work now; clocked out
+- There she is. Shoes off. Whoever you had to be today can wait in the hall.
+- You're out. Did you leave anybody standing?
+  yes: Merciful. I'd have done the same, on a good day.
+  no: Good. They'll tell their children about you.
+- Welcome home. I kept everything exactly as it was. It wasn't hard. I can't reach most of it.
+on: What's the plan now? Say "nothing". I want to hear somebody say it with pride.
+  any: That'll do nicely.
+on: And what was the best bit of the day? There's always one. Sometimes it's lunch.
+
+== chat.study
+~ i have an exam; studying for a test; homework; i need to study; my course is hard; assignment; thesis; i cant concentrate on studying
+- What's it about? Explain it to me. If a fox stuffed with wool gets it, you'll be fine.
+  any: I followed that until the second word, and that's further than I got at school.
+- Twenty minutes, then a break. The brain's like a cat. It comes if you don't chase it.
+- I had one exam in my life. It was a bridge, and I was asked to leave it.
+why: Because you can't pour a whole book into somebody in one evening. It comes out of the ears.
+on: Which bit won't go in? Start there. Everything after that will feel like a holiday.
+on: When is it?
+  any: Then there's time for a cup of tea. There's always time for a cup of tea. That's in every book.
+
+== chat.interview
+~ job interview; i applied for a job; i didnt get the job; they turned me down; rejected; looking for a new job; i quit my job
+- Is that good news, or do I need to put my angry ear on?
+  yes: Then sit up straight and let them be nervous. They're the ones with an empty chair.
+  no: Their loss. I'd say it's a big one, too, and they'll find out on a Tuesday.
+- They only get an hour of you. I've had years, and I still don't have the whole list.
+why: Because they looked at a piece of paper, and you're terrible on paper. You're much too alive.
+on: What do they do there? And do they look like people who own a decent kettle?
+on: Whatever they say, you walked in. Most people only talk about the door.
+
+# ------------------------------------------------------------------ people
+== chat.family
+~ my mum called; my mother; my mom is driving me crazy; my dad; my sister; my brother; my parents; my in laws; my cousin; my aunt; family drama
+- Family. The only club where they remember what you were like at six, and bring it up at dinner.
+- Is this a nice family story, or one of the other ones?
+  yes: Good. Tell me all of it. I like it when they behave.
+  no: Then slowly, and with the names. I'll keep score.
+- They know exactly where your buttons are. They sewed most of them on.
+why: Because they've known you the longest and they've updated you the least.
+on: And what did you say back?
+on: You can love somebody and still put the phone face down for an evening.
+on: Did it end well, or did it just end?
+  any: It'll start again on its own. They always do. Usually with a photo of a soup.
+
+== chat.friend
+~ she is talking behind my back; gossiping about me; she didnt reply to my message; my friend is ignoring me; my friend is upset with me; my best friend; fight with a friend; my friend said something mean; girls night; seeing my friends
+- Is this the friend that you'd ring at three in the morning, or the kind you like photos of?
+  any: Good to know. That changes how loudly I sigh.
+- Tell me what happened. I'm on your side already. I just want to know how angry I should look.
+- If somebody goes quiet, it's nearly always about them. If they talk behind your back, at least you're in front.
+why: People are strange, and they've all got thumbs and a telephone. It was never going to go well.
+on: Do you want to fix it, or do you just want to be cross for a bit? Both are fine.
+  any: Fair. I'd do that as well.
+on: What would you say to them, if they were sitting on this rug?
+yarn: nutcracker
+
+== chat.row | soft
+~ he never listens; he doesnt help me; he is so annoying today; my husband is so annoying; my husband made me angry; we had a fight; we argued; me and my husband had a fight; my husband and i had an argument; i argued with my husband; my husband is ignoring me; hes mad at me; im mad at my husband; he doesnt listen; he forgot; my husband is annoying me
+- That's a rotten feeling. I like you both, so I won't take a side, but I'll sit on yours for a while.
+- Do you want to tell me what it was about? Or what it was really about?
+  any: I see. That second one's the one to say out loud to him. Quietly, and not in a doorway.
+- Two people who love each other, one kitchen, no referee. It happens. It doesn't mean that anything's broken.
+why: Because the people closest to you are the only ones who can step on your foot.
+on: Have you told him that? In those words? He's good, but he isn't a mind reader. I've checked, and it's mostly football in there.
+on: What do you need from him right now? Sorry, or a hug, or an hour of peace?
+  any: Then ask him for exactly that. People are much better when they get the question in advance.
+on: Have some water. Then decide. Nobody's ever sorted anything out while thirsty.
+chips: I'm still angry | I want to make up | Distract me
+
+== chat.away
+~ my husband is working late; he is working again; waiting for my husband to come home; my husband is away; i miss him; he isnt home; hes at work late; when is he coming home; home alone tonight; he is travelling
+- Then it's you and me and the good blanket. I'll do his side of the conversation. "Where are my keys?"
+- He'll be back. He always comes back. He leaves half his things here, so he hasn't got a choice.
+- Send him something short. "The fox is asking for you." I'll take the blame.
+why: Because you've got used to the noise that he makes. It's the same with a fridge.
+on: What do you miss most? Not the nice answer. The silly one.
+  any: Tell him that. Tell him exactly that. He'll be useless for the rest of the day.
+on: I could wear his jumper and stand in a doorway. It wouldn't help, but we'd have done something.
+
+# ------------------------------------------------------------------ the day
+== chat.clothes
+~ what to wear; i need new clothes; i bought shoes; my outfit; this dress; nothing fits my mood; picking an outfit
+- Wear the thing that you keep putting back because it's "too much". Today's exactly that much.
+- Is it for people, or for you?
+  any: Then wear what lets you sit down like a queen. Everything else is only cloth.
+- I've got one outfit, and I'm sewn into it. I can't recommend it, but I'm never late.
+why: Because nobody remembers what everybody else wore. They'll remember that you looked pleased about it.
+on: Which one makes you stand up straighter? That one. We're done here.
+on: And the shoes? Think of the shoes as a promise to your future feet.
+tale: red-in-march
+
+== chat.hair
+~ i cut my own hair; fringe; dyeing my hair; my hair; haircut; hairdresser; i want to cut my hair; bangs; my hair looks awful; hair dye; nails
+- Whatever you do, not after ten at night. No good scissors story starts after ten.
+- I was trimmed once by somebody who was talking. Look at my left ear. No, the other left.
+- It grows back. I say that as somebody with things that didn't.
+why: It's the only thing you can change in ten minutes without telling the landlord.
+on: And is it "I want a change", or is it "I want everything else to change"?
+  any: Then sleep on it first. The hair will still be there. It's attached.
+on: Show him first. Not for permission. For his face.
+
+== chat.chores
+~ cleaning the house; laundry; washing up; the house is a mess; ironing; so many chores; tidying; vacuuming
+- One corner. Do one corner properly, and stand in it when somebody visits.
+- The house will be dirty again on Thursday. I'm not saying don't. I'm saying it isn't personal.
+- I'd help, but I'm technically one of the things that you'd have to dust.
+why: Because dust never sleeps. I've met it. It's mostly me.
+on: Who else lives there and has two working arms? I'm only asking.
+on: Put music on and be furious at it. It goes faster, and the shelves respect you.
+
+== chat.late
+~ i missed the bus; missed my flight; waiting for the bus; traffic; the bus is late; im running late; stuck on the train; i missed my train; commute; im late
+- Then you're late. It's done. Now you can at least arrive slowly and look interesting.
+- I was fifteen years late once, and I still got a cushion. Breathe.
+- Nobody's ever got there faster by being angry at the car in front. I've tried it with a cart.
+why: Because everybody decided to be somewhere else at the same time. It's the worst idea that we all still agree on.
+on: Is anybody waiting for you, or only a clock?
+  any: Then send four words. "On my way, sorry." You don't owe anybody the documentary.
+yarn: crossing
+
+== chat.travel
+~ holiday; vacation; trip; flying tomorrow; airport; packing my suitcase; travelling; flight; we are going away
+- Where to? And is there room in the bag for somebody small who doesn't need a seat?
+  any: Lovely. I'll need a window. I don't need the air, just the view.
+- Pack two days early. Then take half of it out. Then take me out and apologise to me.
+- I travelled for years without a ticket. Mostly down the back of things.
+why: Because home's nicer when you've been away from it. That's the whole trick of travel.
+on: What are you looking forward to most? The place, or not being here?
+  any: Good answer. Write that on the suitcase.
+on: Bring me something back. Nothing big. A small cheese, or a rumour.
+tale: brown-island
+
+== chat.money
+~ im broke; money is tight; i spent too much; bills; rent; prices; expensive; shopping too much
+- Everything costs more now. I had a coin once. It's a button. It's kept its value better than most.
+- Did you at least buy something stupid? If you're going to be poor, there should be a hat in it.
+  yes: Good. In ten years you'll have forgotten the money, and you'll still have the hat.
+  no: That's the sad kind, then. Bills. Paper that shouts.
+why: Because somebody has to pay for the people who set the prices.
+on: Write it down once, all of it. It's always smaller on paper. In your head it's got horns.
+on: That's one for the kitchen table and {him}, with tea. Not for you, alone, at night.
+
+== chat.tv
+~ finished the series; that series was so good; the ending of the show; what to watch; watching a series; netflix; movie night; the last episode; i finished the show; film
+- Something with a castle, a secret and one very good coat. If nobody has a secret by minute ten, turn it off.
+- One episode. We both know what that means. I've already got the blanket.
+- When a good one ends, it's like people moving out. You're allowed to be sad about people who don't exist. I'm one of them.
+why: Because it's nice to watch problems that somebody else has to clean up after.
+on: Who's your favourite in it? And do they make it to the end? Don't tell me. Tell me.
+  any: I'd have picked the horse.
+on: Is it the kind you watch, or the kind that's on while you look at your phone?
+  any: No shame in that. I do it with the window.
+
+== chat.music
+~ listening to music; this song; stuck in my head; concert; what song; playlist; singing
+- Which one? Hum it. I won't hear it, but I'd like to know that you're humming.
+  any: Good. Now I've got it as well. That's how it spreads.
+- A song in your head is a lodger. Sing the last line out loud, and it usually leaves.
+- I only do one tune. It's got four notes, and I've been unfaithful to two of them.
+why: Because it's the only thing that gets in without knocking.
+on: Does it make you want to dance, or stare out of a window?
+  any: Then do that. Three minutes. I'll look away.
+tale: song-about-me
+
+== chat.book
+~ reading; a good book; novel; i started a book; library; chapter
+- What's it about? You can lie. I'll never know.
+  any: That's better than the one I'm in. Mine's mostly soup.
+- One more chapter. That's the oldest lie there is, and I support it.
+- I've read four books. One of them was a menu. The ending was cheese.
+why: Because it's the only way to be somewhere else without packing.
+on: Who do you trust in it? It's never the one with the nice voice.
+
+== chat.gym
+~ gym; workout; i went running; yoga; swimming; a walk; exercise; my legs hurt from running
+- You did that on purpose? With nobody chasing you?
+  yes: Extraordinary. I've only ever run away.
+  no: Then who was it? I'll have a word.
+- Good. The body likes to be taken out. It's like a dog with opinions.
+- I do one exercise. It's called "getting up". I've got it down to twice a day.
+why: Because the legs were getting ideas. Now they know who's in charge.
+on: And how do you feel now? Smug's allowed.
+  any: Good. Sit down like somebody who's earned a chair.
+
+== chat.cook
+~ im cooking; baking a cake; i burned the food; dinner went wrong; cooking dinner; i made bread; recipe
+- What's in the pot? And how close is the nearest fox?
+  any: I'll bring a spoon and no opinions. That's a lie. I've got opinions.
+- If it's burnt, it's "smoky". If it's raw, it's "from the coast". You just have to say it slowly.
+- My rule is that a dish is finished when nobody's shouting any more.
+why: Because you left it alone for one minute. It knew. They always know.
+on: Does it need more salt? It always needs more salt. Don't tell the other kingdom.
+on: Taste it. Now make the face that you'd make in a restaurant. That's the review.
+yarn: soup
+tale: whose-pinch
+
+== chat.food
+~ im starving; i could eat a horse; i want something sweet; i want something salty; im craving noodles; im hungry; what to eat; craving; i want sushi; dinner ideas; lunch; order food; snack; dumplings; noodles; ramen
+- Something in broth. When in doubt, noodles. When not in doubt, also noodles.
+- Close your eyes. What did you just smell? That. Get that.
+  any: See? You knew. I only held the door open.
+why: Because it's hot, it's in a bowl, and it doesn't ask you anything.
+on: Are we cooking, ordering, or standing in front of the fridge and hoping?
+  any: A classic. I'll get the bib.
+on: Get two of whatever it is. {him} always says that he isn't hungry, and then he looks at yours.
+tale: last-dumpling
+
+== chat.drink
+~ coffee; tea; i need caffeine; cup of tea; espresso; hot chocolate; matcha
+- Go and get it. Nothing that you say before the first cup counts anyway.
+- How do you take it? I judge people by this. It's the only thing I judge. That's also a lie.
+  any: I respect that. I take mine near me, for the smell.
+- Tea's for problems. Coffee's for people. Work out which one you've got, and boil accordingly.
+why: Because it's warm, and you have to hold it with both hands, and then you can't hit anybody.
+on: Is this the first one? I'm not counting. I'm just admiring.
+
+== chat.animal
+~ cat; dog; i saw a cute dog; kitten; puppy; bird; i want a pet; animals; fox
+- Did it look at you as if you owed it something? Then it was a cat.
+  yes: Pay it. Whatever it wants. You don't want them talking to each other about you.
+  no: A dog, then. Nice boys. No secrets.
+- I get on with most animals. The geese and I have a legal situation.
+- If you bring one home, I want it introduced to me properly. Name, rank, and what it does to wool.
+why: Because they never ask how work was. They only ask if you're staying.
+on: Has it got a name? If you give it a name, it's yours. That's how he got you.
+yarn: goose
+
+== chat.bug
+~ spider; mosquito; bug; cockroach; insect; wasp; ant; moth in my room
+- Glass, piece of paper, window. Speak firmly. You're a landlady, and he's behind with the rent.
+- How big? With your hands. No, actually, don't show me.
+  any: Then we move. I'll get my jar. He can have the house.
+- He's more scared of you than you are of him. That's what they told me about the moth, and he had seconds.
+why: Eight legs. Nobody needs eight. That's four too many and he knows it.
+on: Do you know where it is now? That's the important bit. A spider that you can see is a pet. One that you can't is a problem.
+yarn: moth
+
+== chat.neighbour
+~ noisy neighbours; loud music next door; drilling; construction; upstairs; they are so loud; noise
+- What are they building up there? Another floor for the noise?
+  any: At this time? I've seen sieges with better manners.
+- Knock on the wall. If they knock back, it's a conversation, and that's worse.
+- My neighbour's a king. He counts his money out loud. I play him the four notes.
+why: Because some people hear silence and think that it's a question.
+on: Do you want peace or revenge? I've got plans for both, and they start with biscuits.
+  any: Good. The biscuits stay in either way.
+
+== chat.broken
+~ my phone broke; laptop died; wifi not working; internet is down; its broken; washing machine broke; i dropped my phone; i lost my keys
+- Have you turned it off, sworn at it, and turned it on again? In that order. The middle one matters.
+  yes: Then it's serious. Swear in another language. Some of them are imported.
+  no: Start there. It worked on my arm.
+- Things break. Then you fix them, and then they're more yours. Look at me.
+- Look where you'd never put it. Then look in your hand.
+why: Because it knew that you needed it. They can smell that.
+on: Is it dead, or is it only sulking?
+  any: Leave it alone for five minutes. Don't look at it. They hate that.
+on: Give {him} a screwdriver and stand behind him with tea. It won't be repaired, but it'll be a lovely evening.
+
+== chat.dream
+~ i had a dream; weird dream; nightmare; bad dream; i dreamt about; i had a dream about you
+- What was in it? If there was a goose, I need to know what you signed.
+  any: That means something. I don't know what. Probably cheese.
+- If it was a bad one, it's over, and none of them have got your address.
+- Dreams are the brain tidying up. Yours just holds everything up to the light first and says "ooh".
+why: Because at night nobody's at the desk. Anything can walk in.
+on: Was I in it? You can say no. I'll only be quiet for a day.
+  yes: Was I taller? I'm usually taller.
+  no: I see. No, it's fine. I'll be by the window.
+yarn: goose
+
+== chat.party
+~ guests coming; party; wedding; dinner with people; i have to go to a birthday; people coming over; i dont want to go out; social event
+- Stand near the food, ask one good question, and leave while they still like you. That's the whole of society.
+- Do you want to go, or do you want to have been?
+  any: Then go for an hour. An hour counts. After that you're allowed to have a headache.
+- If they're coming to yours: hide one messy thing behind one closed door, and light a candle in front of it.
+why: Because people in groups turn into weather.
+on: Who's the one that you're hoping doesn't come? There's always one.
+  any: They'll be first at the door. With a salad.
+yarn: hat
+
+== chat.waiting
+~ waiting to hear back; i still havent heard back from them; any minute now; waiting for an answer; waiting for news; they havent called; still no reply; waiting for results
+- Waiting's the worst job there is. No pay, no uniform, and you can't tell anybody that you were good at it.
+- When are they supposed to tell you?
+  any: Then until that minute it isn't your problem. It's theirs. They've got it in a drawer.
+- Put the phone in another room. If it's good news, it'll shout.
+why: Because your head fills a gap with the worst thing that fits.
+on: I'll wait with you. I'm world class. Look at me. I haven't moved since you came in.
+yarn: wardrobe
+
+== chat.proud
+~ i did it; i finished it; i passed; i got the job; promotion; i won; i made it; im proud of myself; i finally did it
+- You did it. YOU did it. Turn round, so that I can clap you on the back with the good arm.
+- Look at that. Say it again, and this time don't say "just" and don't say "only".
+- I knew. I've known since you were small. I've just been waiting for everybody else to get the letter.
+why: Because you kept going after it stopped being fun. That's the only trick there is.
+on: Who have you told? Tell somebody who'll shout.
+  any: Good. Now tell one more. You're allowed two.
+on: What was the hardest bit?
+  any: And you did that bit as well. I'd like that noted.
+
+== chat.oops
+~ i embarrassed myself; i said something stupid; awkward; i messed up; i made a mistake; so embarrassing; wrong person; i regret it
+- How bad? One is "tripped", ten is "the king's wearing it on a flagpole".
+  any: That's a four. I've had an eight before breakfast, with a flag involved.
+- They've already forgotten. Everybody's lying in bed thinking about their own one.
+- I once waved back at a man who was waving at somebody else. He was a scarecrow. It was windy.
+why: Because your brain keeps those ones in a special drawer, and it's got the drawer open all night.
+on: Is anybody hurt? No? Then it's a story. Give it a week.
+on: Say sorry once, if it needs one. Not eleven times. After three it's a hobby.
+tale: red-in-march
+
+== chat.homesick | soft
+~ i miss home; i miss my family; homesick; i miss my mum; i miss my country; far from home
+- That one doesn't go away. It only gets quieter, and then a smell brings it all back.
+- What would you be doing there right now, if you were there?
+  any: That's a good picture. Keep it. I've got one like that as well, with you in it.
+- Ring them. Not to say anything. Just to hear the kitchen behind them.
+why: Because it's where you learnt what everything's called.
+on: Cook something from there tonight. The whole house will change its accent.
+on: You can miss a place and still be in the right one. I was away for a long time. I know a bit about it.
+chips: Tell me something nice | I'm all right
+
+== chat.period
+~ second day of my period; day two of my period; my period is late; worst day of my period; i got my period; my period started; im on my period; period cramps; heavy day; day one of my period; im bleeding
+- Right. Hot bottle, dark chocolate, and nobody asks you anything until Thursday. I'll stand at the door with the sword.
+- Cancel one thing. I don't mind which. Pick the one with people in it.
+- Have you marked it in Calendar? Then the app knows, and you only have to be cross about one thing.
+  yes: Good. Then we're done with the paperwork.
+  no: It's one tap. Then lie down.
+why: Because the body holds one meeting a month, and it doesn't take minutes.
+on: What would help? Warm, sweet, quiet, or somebody to blame?
+  any: On its way. In spirit. I can't reach the kettle.
+on: If it's much worse than your usual, that's one for a doctor, and I'm not being funny.
+
+== chat.pms
+~ i cried at an advert; i cried over nothing; i cried because of something small; why am i crying about this; pms; hormones; im hormonal; everything makes me cry; im so moody; mood swings; i hate everyone today for no reason
+- You're not being "too much". The world's got its settings wrong, and you're the only one who can hear it.
+- Somebody will ask you if it's hormones. You're allowed one cushion to throw. I'm not that cushion.
+- Everything's true today, just twenty percent louder. Don't sign anything, and don't cut your hair.
+why: Because somebody's in there moving the furniture around, and she doesn't lift. She drags.
+on: Do you want to be left alone, or do you want to be left alone with somebody there?
+  any: I can do that. It's my best trick.
+
+== chat.cold
+~ im cold; im freezing; cold feet; its cold; my hands are cold
+- Socks. Then more socks on the socks. Then we talk.
+- Come here. I'm wool. It's the one thing that I was actually built for.
+- Put your feet on {him}. He'll scream, and then you're both warm.
+why: Because heat goes to whoever wants it least. Look at husbands.
+on: Is there a blanket? Is it on you? Then why are we still talking? Go.
+
+== chat.heat
+~ its so hot today; its boiling; heatwave; im melting; too hot outside; i hate summer; sweating
+- I'm a wool animal. You don't have to explain it to me.
+- Wet cloth, back of the neck. Curtains closed. We live like vampires until seven.
+- Lie on the floor. It's cooler, and you'll finally see where all the hair clips went.
+why: Because the sun hasn't got a middle setting.
+on: Have you had water? Real water. Coffee's only water with a grudge.
+
+# ------------------------------------------------------------------ small talk
+== chat.news
+~ guess what; i have news; you wont believe what happened; i need to tell you something; something happened; big news
+- What? Sit. No, I'll sit. Go.
+- I knew it. You came in like somebody with news. Tell me before the lamp does.
+- Is it good? Don't tell me if it's good. Tell me. Is it good?
+  yes: Then let's have it. Slowly. With the voices.
+  no: All right. Then come here first, and tell me second.
+on: And then?
+on: No. Go on.
+
+== chat.vent
+~ i need to vent; can we talk; i need to talk; listen to me; can i tell you something; are you there; i just want someone to listen
+- Go on. I won't fix it and I won't interrupt. I'll only make the noise.
+- I'm here. Both ears. Even the bad one.
+- Say all of it. In the wrong order, if you like. I'll sort it out later, by size.
+why: Because it weighs less when two of you know about it.
+on: Mm. Go on.
+on: And how long have you been carrying that around?
+on: I'm still here. Keep going.
+on: That sounds like a lot for one person. Is there more?
+  yes: Then let's have the rest.
+  no: Good. Then that's all of it, and it's out here now, and not in there.
+on: Is that the thing, or is that the thing on top of the thing?
+
+== chat.hug
+~ hug me; i want a hug; cuddle; hold me; come here; hugs
+- Come here. Mind the metal bit. There.
+- I don't let go first. That's the only rule I've got.
+- Hug delivered. Lean on the soft side. The other side's for doors.
+why: Because you asked, and because I've got nothing else on until spring.
+on: Still here. Still holding. My arm's gone to sleep, but it does that.
+on: Get one from {him} as well. He's warmer, and he's got the full set of arms.
+
+== chat.kiss
+~ kiss; mwah; xoxo; give me a kiss; kisses
+- On the nose, please. The rest of me's being repaired.
+- I've gone red. You can't see it. It's all underneath.
+- Save one for {him}. Us is where they land, and he's been standing in there with his face out.
+why: Because I'm a professional. Also, my mouth's a stitch.
+
+== chat.swear
+~ fuck; fucks sake; shit; damn it; ffs; bloody hell; what the fuck; wtf; bullshit
+- Good. Louder. The lamp needs to grow up.
+- Fuck it indeed. Do you want to tell me who, or is it more of a general fuck it?
+  any: Then I second it. That's a majority. It's official now.
+- That's the spirit. I know eleven more, and two of them are illegal in the mountains.
+why: Because sometimes the polite words just stand there with their hats in their hands.
+on: Better? Do another one. They're free.
+  yes: See? It's cheaper than therapy, and there's no parking.
+  no: Then it wasn't about the word. What's going on?
+
+== chat.laugh
+~ haha; hahaha; lol; lmao; thats funny; youre funny; im dying; 😂; 🤣
+- There it is. That's the noise that I do it for.
+- I'm writing down the time. The scorpion said that it couldn't be done.
+- Thank you. I'm here all week. I'm here all the time. I live here.
+why: It's the timing. I haven't got any other working parts.
+on: You've got a good laugh. It arrives like somebody falling into a room.
+
+== chat.doubt
+~ youre lying; liar; really; seriously; no way; i dont believe you; is that true; thats not true; are you joking
+- Every word's true. I've changed the names, the places and what happened.
+- I've got a witness. He's a lamp, but he was there.
+- Would I lie to you? Yes. But I'd do it better than that.
+why: Because the true version's shorter, and nobody falls into anything.
+
+== chat.huh
+~ what are you talking about; that didnt make sense; you lost me; what do you mean; i dont understand; i dont get it; huh; what are you on about; that makes no sense; explain
+- Fair. I went round a corner and didn't check that you were behind me. Say it to me again, and I'll go slower.
+- It was a joke. It's hurt, but it'll live. What were we talking about? You.
+- Sorry. My head's full of wool, and sometimes a bit gets into the words.
+
+== chat.nothing
+~ nothing; nothing much; not much; nm; same old; idk; i dont know; just saying hi; no reason; whatever
+- Then we'll do nothing together. I'm very experienced. Move up.
+- "Nothing" is the best thing that can happen on most days. Shall I tell you something, then?
+  yes: !story
+  no: Perfect. Then we'll just sit here. This is going very well.
+- All right. No agenda. I like those the best. Nobody's got a folder.
+why: Because if you leave a silence alone for long enough, it curls up and goes to sleep on you.
+on: Mm.
+on: This is nice. I'd say more, but then it wouldn't be.
+chips: Tell me a story | Ask me something
+
+== chat.mybirthday
+~ its my birthday; my birthday is coming up; birthday girl; im turning; happy birthday to me
+- It's your birthday? Stand still. I had a speech, a hat and a cake. I ate the cake. I'm wearing the hat.
+- Happy birthday, {her}. You've got better every year, and I was there for the draft.
+- I've known you since you were new. Look at you now. They don't make them like that any more, and I've asked.
+on: What do you want? If it fits through a small round window, I can get it.
+  any: Noted. I'll mention it to {him}, by staring at him.
+
+== chat.holiday
+~ happy new year; merry christmas; eid mubarak; ramadan kareem; happy holidays; happy halloween; happy valentines day
+- And to you. I've put my good button on for it.
+- Same to you, old friend. May the food be hot and the relatives be brief.
+- To both of you. I'd raise a glass, but the last time I raised something there was a report.
+on: Who's coming? And who's cooking? And do either of them know about the other?
+
+== chat.ask-me
+~ ask me something; ask me a question; your turn to ask; what do you want to know
+- What's something that you were good at when you were small, and never do any more?
+  any: Do it this week. Badly. That's how you get it back.
+- If you had a castle, which room would you go to first?
+  any: Good. I'd be in the kitchen. We'd meet on the stairs.
+- What did you nearly say out loud today, and then didn't?
+  any: It's a good one. Keep it. It'll be useful on a Thursday.
+- Who made you laugh last? Properly, with the snort.
+  any: Send them something stupid tonight. You owe them one.
+- What's the smallest thing that made today better?
+  any: Small ones keep better. The big ones go off.
+- If I could mend one thing in your week, with one arm and no training, what would it be?
+  any: I can't promise. But I've put it at the top of the list, above "buy cheese".
+on: And why that one?
+  any: That's a better answer than the question deserved.
