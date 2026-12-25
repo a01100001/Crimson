@@ -1,4 +1,4 @@
-# Döngü
+# Crimson
 
 A private, end-to-end encrypted period and cycle tracker for two people:
 she tracks, he gets discreet signals. Next.js PWA + Supabase.

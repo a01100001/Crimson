@@ -4,8 +4,9 @@ import { isThemeId, THEMES } from '@/lib/themes';
 
 export const dynamic = 'force-dynamic';
 
-// The manifest follows the "gizli görünüm" choice and the theme. It is read
-// when the app is added to the Home Screen, so a change needs a re-add.
+// The manifest follows the discreet look; the theme only colours the splash
+// screen. Phones ask before they take over a new icon, so the icon stays the
+// same in every theme, and a redrawn icon needs a new file name.
 export async function GET() {
   const c = await cookies();
   const dg = c.get('dg')?.value;
@@ -13,8 +14,9 @@ export async function GET() {
   const disguise = isDisguise(dg) ? dg : 'none';
   const theme = isThemeId(th) ? th : 'ay';
   const d = DISGUISES[disguise];
-  const icon = d.icon === 'theme' ? theme : d.icon;
-  const bg = d.icon === 'theme' ? THEMES[theme].screen : '#FFFFFF';
+  const icon = d.icon;
+  const bg = disguise === 'none' ? THEMES[theme].screen : '#FFFFFF';
+  const mask = disguise === 'none' ? `${icon}-full` : icon; // edge to edge, for phones that cut their own shape
   const body = {
     name: d.name,
     short_name: d.short,
@@ -29,7 +31,8 @@ export async function GET() {
     icons: [
       { src: `/icons/${icon}-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: `/icons/${icon}-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: `/icons/${icon}-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: `/icons/${mask}-192.png`, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: `/icons/${mask}-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
   return new Response(JSON.stringify(body), {

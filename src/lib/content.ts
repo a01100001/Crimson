@@ -71,9 +71,12 @@ export function pickForDay<T>(items: readonly T[], day: string, salt = ''): T | 
   return items[h % items.length];
 }
 
-export const APP_NAME = 'Döngü';
+// The one name people see. Storage keys, cache names and the calendar feed's ids
+// still start with "dongu": renaming those would sign both phones out, lose what
+// is only on the phone and double the events in the calendar.
+export const APP_NAME = 'Crimson';
 export const DISGUISES = {
-  none: { name: APP_NAME, short: APP_NAME, icon: 'theme' },
+  none: { name: APP_NAME, short: APP_NAME, icon: 'paw' },
   notes: { name: 'Notes', short: 'Notes', icon: 'notes' },
   weather: { name: 'Weather', short: 'Weather', icon: 'weather' },
 } as const;

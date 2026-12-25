@@ -145,7 +145,7 @@ describe('tales', () => {
 
 describe('the lock screen', () => {
   const push = async (cfg: object, data: object) => {
-    const shown: { title: string; o: { body: string; data: { url: string } } }[] = [];
+    const shown: { title: string; o: { body: string; icon: string; data: { url: string } } }[] = [];
     const on: Record<string, (e: unknown) => void> = {};
     const self = { addEventListener: (k: string, f: (e: unknown) => void) => (on[k] = f), registration: { showNotification: async (title: string, o: never) => void shown.push({ title, o }) } };
     const caches = { open: async () => ({ match: async () => ({ json: async () => cfg }) }) };
@@ -155,12 +155,16 @@ describe('the lock screen', () => {
     await done;
     return shown[0];
   };
-  const cfg = { name: 'Döngü', pillLines: ['Pill time, captain.'], nudgeLines: ['Me again. The pill.'], helloLines: ['Psst.'], storyLines: ['Got five minutes?'], storyUntil: 0 };
+  const cfg = { name: 'Crimson', pillLines: ['Pill time, captain.'], nudgeLines: ['Me again. The pill.'], helloLines: ['Psst.'], storyLines: ['Got five minutes?'], storyUntil: 0 };
   it('says plainly that it is pill time when she wants that, and stays neutral otherwise', async () => {
     expect(await push(cfg, reminderPayload('pill', 'A little reminder'))).toMatchObject({ title: 'Pill time', o: { body: 'Pill time, captain.', data: { url: '/' } } });
     expect((await push(cfg, reminderPayload('pill_nudge', 'x'))).o.body).toBe('Me again. The pill.');
     expect(await push({ name: 'Notes' }, reminderPayload('pill', 'A little reminder'))).toMatchObject({ title: 'Notes', o: { body: 'A little reminder' } });
     expect((await push({ ...cfg, pillLines: ['Wrong line'] }, reminderPayload('pill', 'A little reminder'))).o.body).toBe('A little reminder');
+  });
+  it('uses the new name and paw on a phone that saved its settings before the rename, and leaves the discreet look alone', async () => {
+    expect(await push({ name: 'Old', icon: '/icons/seker-192.png' }, { k: 'signal' })).toMatchObject({ title: 'Crimson', o: { icon: '/icons/paw-192.png' } });
+    expect(await push({ name: 'Notes', icon: '/icons/notes-192.png' }, { k: 'signal' })).toMatchObject({ title: 'Notes', o: { icon: '/icons/notes-192.png' } });
   });
   it('never marks the message that goes to the partner', () => {
     expect(reminderPayload('pill_partner', 'x')).toEqual({ k: 'reminder', l: 'x' });

@@ -24,6 +24,6 @@ export function applyTheme(id: ThemeId) {
   } catch {
     /* ignore */
   }
-  // The manifest reads this to pick the Home Screen icon colour.
+  // The manifest reads this to pick the splash screen colour.
   document.cookie = `th=${id}; path=/; max-age=31536000; samesite=lax; secure`;
 }

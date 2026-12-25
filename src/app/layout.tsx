@@ -14,22 +14,18 @@ import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import './globals.css';
 import { DISGUISES, isDisguise } from '@/lib/content';
-import { isThemeId, themeBootScript, THEMES } from '@/lib/themes';
+import { themeBootScript, THEMES } from '@/lib/themes';
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await cookies();
   const dg = c.get('dg')?.value;
-  const th = c.get('th')?.value;
   const d = DISGUISES[isDisguise(dg) ? dg : 'none'];
-  const theme = isThemeId(th) ? th : 'ay';
-  const icon = d.icon === 'theme' ? theme : d.icon;
   return {
     title: d.name,
     description: 'A private, encrypted cycle calendar',
-    manifest: '/manifest.webmanifest',
     robots: { index: false, follow: false },
     appleWebApp: { capable: true, title: d.short, statusBarStyle: 'default' },
-    icons: { icon: `/icons/${icon}-192.png`, apple: `/icons/${icon}-180.png` },
+    icons: { icon: `/icons/${d.icon}-192.png`, apple: `/icons/${d.icon}-180.png` },
     formatDetection: { telephone: false },
     other: { 'mobile-web-app-capable': 'yes' },
   };
@@ -46,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* with credentials, or the browser leaves the look cookies out and the discreet name and icon never reach the Home Screen */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
       </head>
       <body>{children}</body>

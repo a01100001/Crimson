@@ -596,7 +596,7 @@ export function SettingsScreen() {
             const blob = new Blob([JSON.stringify(await vault.exportPlain(), null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `dongu-${app.today}.json`;
+            a.download = `crimson-${app.today}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 5000);
           }}

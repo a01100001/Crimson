@@ -28,6 +28,10 @@ const securityHeaders = [
 export default {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Put the title and the app tags in <head> before the page is sent. By default
+  // Next may add them to the body, and there a phone doesn't take the page for
+  // an app: "Add to Home Screen" then only makes a shortcut.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

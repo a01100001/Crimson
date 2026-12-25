@@ -3,6 +3,7 @@
 // authenticator), or a PIN. This is a privacy screen on top of the phone's
 // own lock; the data itself is protected by encryption.
 
+import { APP_NAME } from './content';
 import { b64, randomBytes, unb64 } from './crypto';
 
 export interface LockConfig {
@@ -43,8 +44,8 @@ export async function enrollBio(): Promise<string> {
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge: randomBytes(32),
-      rp: { name: 'Döngü', id: location.hostname },
-      user: { id: randomBytes(16), name: 'dongu', displayName: 'Döngü' },
+      rp: { name: APP_NAME, id: location.hostname },
+      user: { id: randomBytes(16), name: APP_NAME, displayName: APP_NAME },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },
         { type: 'public-key', alg: -257 },

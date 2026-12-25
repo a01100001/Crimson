@@ -17,7 +17,7 @@ Bu iki değeri bir password manager'a kaydet. Private key sadece Supabase'e gide
    En son `supabase/migrations/20261225000000_sharing.sql` → Run.
    (CLI kullanırsan: `npx supabase link --project-ref <ref>` sonra `npx supabase db push`.)
 3. **Authentication → Providers → Email**: Email açık kalsın, "Confirm email" açık.
-4. **Kendi SMTP'n (şart)**: Supabase'in hazır mail'i yalnızca proje ekibine gider ve şablonları kilitlidir. **Authentication → Emails → SMTP Settings** → Custom SMTP aç. Gmail ile: host `smtp.gmail.com`, port `465`, kullanıcı ve gönderen Gmail adresin, şifre olarak Google hesabından aldığın "App password" (normal şifren değil).
+4. **Kendi SMTP'n (şart)**: Supabase'in hazır mail'i yalnızca proje ekibine gider ve şablonları kilitlidir. **Authentication → Emails → SMTP Settings** → Custom SMTP aç. Gmail ile: host `smtp.gmail.com`, port `465`, kullanıcı ve gönderen Gmail adresin, şifre olarak Google hesabından aldığın "App password" (normal şifren değil). Sender name: `Crimson`.
    Sonra **Email Templates** içinde hem **Magic Link** hem **Confirm signup** şablonuna `{{ .Token }}` ekle (uygulama link değil kod kullanıyor; ilk girişte Confirm signup, sonrakilerde Magic Link gider). Örnek: `Your code: {{ .Token }}`
 5. **Authentication → URL Configuration**: Site URL = Vercel adresin (adım 3'ten sonra geri gelip güncelle).
 6. İkiniz de hesap açıp eşleştikten sonra: **Authentication → Settings → "Allow new users to sign up"** kapat. Böylece üçüncü kişi hesap bile açamaz.
@@ -79,8 +79,8 @@ Bu adımı yapmadan da telefonun o kayıtları istemez ve saklamaz. Bu adımdan 
 Sınırı: ortak parolayı bilen ve veritabanını yöneten biri isterse yine kazıp açabilir. Uygulama bunu hiçbir zaman yapmaz.
 
 ## 5. Telefonlar
-1. **Önce gizli görünüm kararı**: Ana ekranda "Döngü" mü, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
-2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+).
+1. **Önce gizli görünüm kararı**: Ana ekranda "Crimson" mı, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
+2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+). Android: Chrome → ⋮ → **Ana ekrana ekle** → **Yükle** (kısayol değil).
 3. Rima'nın telefonu: "I'm tracking my cycle" → "Sync between our two phones" → email + kod → **Start our space** → ortak parola → çıkan davet kodunu not al.
 4. Senin telefonun: "I'm the partner" → aynı akış → **Join with an invite code** → kod + aynı ortak parola.
 5. Rima'nın telefonunda Settings → **Pill**: paket tipi (21+7, 21+7 placebo, 24+4, 28 kesintisiz, mini pill), mevcut paketin ilk hap günü, hap saati. Kutudaki prospektüsün "unutulan hap" kısmını buraya yapıştırmak iyi olur; uygulama kendi tıbbi tavsiyesini vermez, sadece onu gösterir. Geçmiş ayları girmek için: Pill history → "Fill in earlier months" → eski paketin ilk günü + tipi, sonra "Mark the whole pack as taken" ya da gün gün düzeltme. Doktor için: Pill history → Doctor report → 1/3/6 ay → Print (PDF) ya da CSV. Sana uyarı gitmesi ("Tell Ata if I still haven't checked in") onun anahtarıdır, varsayılan kapalı.

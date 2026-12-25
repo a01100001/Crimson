@@ -1,4 +1,4 @@
-/* Döngü service worker: offline shell + discreet push notifications. */
+/* Crimson service worker: offline shell + discreet push notifications. */
 const SHELL = 'dongu-shell-v1';
 const STATIC = 'dongu-static-v1';
 
@@ -43,8 +43,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 const DEFAULT_CFG = {
-  name: 'Döngü',
-  icon: '/icons/ay-192.png',
+  name: 'Crimson',
+  icon: '/icons/paw-192.png',
   texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new', pill: 'Pill time', fokus: 'Psst. Got a minute?' },
   // Lines Foküs may use on this phone. Empty = he stays out of it.
   pillLines: [],
@@ -61,7 +61,12 @@ async function config() {
   try {
     const c = await caches.open('dongu-cfg');
     const r = await c.match('/__sw-config');
-    if (r) return Object.assign({}, DEFAULT_CFG, await r.json());
+    if (r) {
+      const cfg = Object.assign({}, DEFAULT_CFG, await r.json());
+      // Saved before the app got its name and paw: use the new ones until it is opened again.
+      if (/\/(ay|ada|seker)-/.test(cfg.icon)) Object.assign(cfg, { name: DEFAULT_CFG.name, icon: DEFAULT_CFG.icon });
+      return cfg;
+    }
   } catch (e) {}
   return DEFAULT_CFG;
 }
@@ -101,7 +106,7 @@ self.addEventListener('push', (event) => {
       const opts = {
         body: text,
         icon: cfg.icon,
-        badge: '/icons/badge-96.png',
+        badge: '/icons/badge-paw-96.png',
         tag: data.p ? 'pill' : k,
         renotify: true,
         data: { url: k === 'reminder' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },

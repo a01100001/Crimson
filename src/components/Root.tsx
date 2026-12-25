@@ -38,7 +38,7 @@ import { applyTheme, readTheme } from './theme';
 type Phase = { k: 'boot' } | { k: 'onboard' } | { k: 'locked'; meta: Meta } | { k: 'ready'; meta: Meta; vault: Vault; prefsId: string };
 
 export function Screens() {
-  const { tab, lang, theme, vault, meta, pred, s, prefs, today, sees, choice, logs, version } = useApp();
+  const { tab, lang, vault, meta, pred, s, prefs, today, sees, choice, logs, version } = useApp();
   const capsule = nextOpening(vault, meta.role, today);
   const fokus = { ...FOKUS_PREFS, ...prefs.fokus };
   // a stranger doesn't write to her: his voice starts once she has let him in
@@ -51,13 +51,13 @@ export function Screens() {
     if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
     void syncPillReminders(meta.userId, prefs.pill, s.pill.reminderLabel).catch(() => undefined);
   }, [meta, prefs.pill, s.pill.reminderLabel]);
-  // Keep the service worker's neutral texts and icon in step with language/theme/disguise.
+  // Keep the service worker's neutral texts and icon in step with language/disguise.
   useEffect(() => {
     const update = () => {
       const m = document.cookie.match(/(?:^|; )dg=([^;]+)/);
       const dg = m && isDisguise(m[1]) ? m[1] : 'none';
       const d = DISGUISES[dg];
-      const base = { name: d.name, icon: `/icons/${d.icon === 'theme' ? theme.id : d.icon}-192.png`, texts: s.push };
+      const base = { name: d.name, icon: `/icons/${d.icon}-192.png`, texts: s.push };
       // His lines reach the lock screen only if she wants them there, and never
       // while the app is dressed up as something else.
       if (dg !== 'none' || meta.role !== 'tracker' || (!hello && !pillVoice)) return void writeSwConfig(base);
@@ -73,7 +73,7 @@ export function Screens() {
       window.removeEventListener('dongu:disguise', update);
       window.removeEventListener('fokus:sw', update);
     };
-  }, [lang, theme.id, s.push, meta.role, hello, pillVoice]);
+  }, [lang, s.push, meta.role, hello, pillVoice]);
 
   useEffect(() => {
     if (meta.mode !== 'cloud') return;
