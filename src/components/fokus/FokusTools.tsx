@@ -6,6 +6,7 @@ import type { CardWords } from '@/games/cards/cards';
 import { lineId, LINES_LOW, TALES_LOW, unheard } from '@/fokus/brain';
 import { parseTales } from '@/fokus/stories';
 import { parseFilms, saveFilms, type FilmFile } from '@/lib/films';
+import { readText, reason } from '@/lib/readFile';
 import { NAV_ICONS } from '@/lib/content';
 import { Icon } from '../Icon';
 import { removeDinner } from '@/lib/menu';
@@ -164,19 +165,31 @@ export function FokusTools() {
         <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
           {s.fokus.packLoad}
           <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
+            const input = e.target, f = input.files?.[0];
             if (!f) return;
             setPackMsg(s.common.loading);
+            let text = '', pack: ReturnType<typeof parsePack>;
             try {
-              const { films = [], ...p } = parsePack(await f.text());
+              text = await readText(f);
+            } catch (err) {
+              return setPackMsg(fmt(s.fokus.packShut, { why: reason(err) }));
+            } finally {
+              input.value = ''; // only now: a phone may let go of the file when this is emptied
+            }
+            try {
+              pack = parsePack(text);
+            } catch {
+              return setPackMsg(`${s.fokus.packBad} ${fmt(s.fokus.packGot, { name: f.name, kb: Math.round(text.length / 1024), start: text.trim().slice(0, 7) || '-', end: text.trim().slice(-3) || '-' })}`);
+            }
+            try {
+              const { films = [], ...p } = pack;
               const words = !!(p.tales || p.cards || Object.keys(p.names ?? {}).length || Object.keys(p.lines ?? {}).length);
               if (words) await vault.put('fokusPack', { ...p, at: new Date().toISOString() }, { naturalKey: 'pack' });
               if (films.length) await saveFilms(vault, films, 'partner');
               setPackMsg([words && fmt(s.fokus.packOk, { lines: Object.values(p.lines ?? {}).flat().length, tales: p.tales ? parseTales(p.tales).length : 0 }), films.length && fmt(s.fokus.packFilms, { n: films.length })].filter(Boolean).join(' '));
               if (vault.online && films.length) setToGo(await vault.pending());
-            } catch {
-              setPackMsg(s.fokus.packBad);
+            } catch (err) {
+              setPackMsg(fmt(s.fokus.packNoRoom, { why: reason(err) }));
             }
           }} />
         </label>
