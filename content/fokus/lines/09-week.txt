@@ -17,6 +17,18 @@ I went out for one sock. Things got complicated. There was a war, and the sock w
 ## week.home.house
 Two things matter in this house. The pill: tap it when you've taken it, and I'll guard the list with my life. And the log: tell it how today feels, so that somebody other than me has to know.
 
+## week.home.log
+One thing matters in this house. The log: tell it how today feels, so that somebody other than me has to know. I'm a fox. I can only carry so much.
+
+## week.home.ring
+Before I unpack. May I knock on your phone now and then? Three times a week, no more. Your reminders and whatever {him} sends come the same way, and without it he's just a man shouting into a cupboard.
+
+## week.home.rang
+Splendid. I'll wipe my paws first. Both kinds.
+
+## week.home.unrung
+Fair enough. I'll stand here and be quiet at you. You can change your mind in Settings.
+
 ## week.lamp
 I have to go and look at something in the corner. Do what you like. But don't touch the lamp.
 

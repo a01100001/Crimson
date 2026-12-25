@@ -10,7 +10,7 @@ export interface LobbyProps {
   look: Look; them: string; /** the card that stands for them */ face?: string; onBack?: () => void;
   /** a match that's already going, and whose turn it is */
   bot?: boolean; pair?: 'mine' | 'theirs' | 'moved';
-  onBot: () => void; onPair?: () => void; onAlbum: () => void; children?: React.ReactNode;
+  onBot?: () => void; onPair?: () => void; onAlbum: () => void; children?: React.ReactNode;
 }
 
 /** a bit of the war that you can watch before you join it */
@@ -34,7 +34,7 @@ export function Lobby({ look, them, face = 'mage', onBack, bot, pair, onBot, onP
       <Window />
       <div className="kg-list">
         {onPair && <button type="button" className={`kg-tile${pair === 'moved' || pair === 'mine' ? ' kg-hot' : ''}`} onClick={onPair}><Portrait id={face} tint="tower" live className="kg-tilepic" /><span><b>{say(s.playThem, { name: them })}</b><small>{pair === 'moved' ? say(s.theyMoved, { name: them }) : pair === 'mine' ? s.yourTurn : pair === 'theirs' ? say(s.theirTurn, { name: them }) : ''}</small></span></button>}
-        <button type="button" className="kg-tile" onClick={onBot}><Portrait id="fokus" tint="mud" live className="kg-tilepic" /><span><b>{s.playFokus}</b><small>{bot ? s.goOn : ''}</small></span></button>
+        {onBot && <button type="button" className="kg-tile" onClick={onBot}><Portrait id="fokus" tint="mud" live className="kg-tilepic" /><span><b>{s.playFokus}</b><small>{bot ? s.goOn : ''}</small></span></button>}
         <button type="button" className="kg-tile" onClick={onAlbum}><Portrait id="mother" tint="court" live className="kg-tilepic" /><span><b>{s.album}</b></span></button>
         <button type="button" className="kg-tile" aria-expanded={how} onClick={() => setHow(!how)}><Portrait id="bird" tint="any" live className="kg-tilepic" /><span><b>{s.how}</b></span></button>
         {how && <ol className="kg-rules">{s.rules.map((r) => <li key={r}>{r}</li>)}</ol>}

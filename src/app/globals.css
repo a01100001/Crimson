@@ -1508,3 +1508,15 @@ body:has(.kg-due) .film-stage { top: calc(env(safe-area-inset-top) + 56px); padd
   .film-stage { animation: fade-in 0.2s ease-out; }
   .film-says { animation: rise-in 0.2s ease-out; }
 }
+
+/* the first step on a phone: onto the home screen */
+.home-paw {
+  border-radius: 22px;
+}
+.home-steps {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 12px;
+  line-height: 1.45;
+}

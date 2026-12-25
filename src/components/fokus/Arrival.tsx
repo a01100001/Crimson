@@ -72,7 +72,7 @@ export function Doorstep({ onIn, onLater }: { onIn: (tell: boolean) => void; onL
   }, []);
 
   return (
-    <div ref={box} tabIndex={-1} className="fk-doorstep" role="dialog" aria-modal="true" aria-label={f.s.fokus.title}>
+    <div ref={box} tabIndex={-1} className="fk-doorstep" role="dialog" aria-modal="true" aria-label={f.s.fokus.door}>
       <div ref={root} className="fk-door-root" lang="en" dir="ltr" />
       <button type="button" className="icon-btn fk-door-x" onClick={onLater} aria-label={f.s.fokus.later}><Icon d={NAV_ICONS.close} /></button>
     </div>
@@ -97,24 +97,25 @@ export function FokusTab() {
   );
 }
 
-/** ... until then he knocks, quietly, once her pills are set up. */
+/** ... until then he knocks, quietly, whenever she is on Today. */
 export function Knock() {
   const f = useFokus();
   const [on, setOn] = useState(false);
-  const wait = outside(f) && f.tab === 'today' && !!f.prefs.pill?.enabled;
+  const wait = outside(f) && f.tab === 'today';
   useEffect(() => {
     if (!wait) return setOn(false);
-    const id = setTimeout(() => {
-      if (document.querySelector('.backdrop')) return;
+    const id = setInterval(() => {
+      if (document.querySelector('.backdrop')) return; // she has something open; he can wait
+      clearInterval(id);
       setOn(true);
       play('knock');
       haptic('soft');
     }, 5000);
-    return () => clearTimeout(id);
+    return () => clearInterval(id);
   }, [wait]);
   if (!on) return null;
   return (
-    <aside className="fk-peek fk-peek-l fk-knock" aria-label={f.s.fokus.title}>
+    <aside className="fk-peek fk-peek-l fk-knock" aria-label={f.s.fokus.door}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <button type="button" className="fk-knock-door" aria-label={f.s.fokus.openDoor} onClick={() => f.go('fokus')}><img src="/fokus/door/shut.webp" alt="" width={84} height={112} /></button>
       <div className="fk-peek-say">

@@ -6,7 +6,7 @@ import { fmt } from '@/i18n';
 import { factFor, fill, lineId, LOW, subjects } from '@/fokus/brain';
 import type { Act } from '@/fokus/chat';
 import { oldTale } from '@/fokus/pace';
-import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
+import { clock, doing, minutesOf, staysUp, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
 import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId } from '@/fokus/stage/den';
@@ -45,12 +45,15 @@ import { TaleSheet } from './TaleSheet';
 import { alarmFor, alarmOn, calling, hintsFor, HIDDEN, introFor, LATER, turnOf, wordsFor, type Find, type Intro, type Turn } from '@/fokus/week';
 import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
+import { useRing } from './Ring';
 
 const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
 const Announcement = lazy(() => import('./Announcement').then((m) => ({ default: m.Announcement })));
 const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({ default: m.BlanketSheet })));
 
 export const OFFICIAL_SONG = 'https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249';
+/** what he is up to, on this minute */
+const upTo = (arrived?: string) => { const at = new Date(); return staysUp(doing(todayLocal(at), minutesOf(at)), at, arrived); };
 const FOODS: FoodId[] = ['ramen', 'sushi', 'dumplings', 'mochi', 'date', 'chocolate', 'cheese', 'cookie', 'tea', 'wrap', 'berries', 'cereal'];
 
 /** A still picture for phones that can't do 3D. */
@@ -60,7 +63,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const f = useFokus();
   const { s, theme, today, vault, go, toast, data, her, names, state, tales, offer, say, update, moment, meta } = f;
   const [bubble, setBubble] = useState('');
-  const [now, setNow] = useState(() => doing(todayLocal(), minutesOf(new Date())));
+  const [now, setNow] = useState(() => upTo(state.arrived));
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [sent, setSent] = useState(0); // she showed him the door, at this moment
   const [yard, setYard] = useState(false); // and went after him
@@ -159,11 +162,11 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     const id = setInterval(() => {
       if (Date.now() < busyUntil.current) return;
-      setNow(doing(todayLocal(), minutesOf(new Date())));
+      setNow(upTo(state.arrived));
       dress();
     }, 30_000);
     return () => clearInterval(id);
-  }, [dress]);
+  }, [dress, state.arrived]);
   useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!press || !!paper), [tale, sheet, yard, press, paper]);
   const called = useRef(false);
   useEffect(() => {
@@ -251,7 +254,12 @@ export function FokusScreen({ first }: { first?: string }) {
 
   // ---- one new thing a day in her first week, and later a word about what she hasn't found
   const lines = data?.lines ?? {};
-  const take = (id: string, wait = 0) => {
+  const ring = useRing();
+  const rung = useRef(false);
+  const take = (to: string, wait = 0) => {
+    // the house comes last: first whether he may knock, and no word about a pill she doesn't take
+    const id = to !== 'home.house' ? to : ring.ask && !rung.current ? 'home.ring' : f.prefs.pill?.enabled ? to : 'home.log';
+    if (id === 'home.ring') rung.current = true;
     const x = turnOf(id);
     if (!x) return;
     const words = fill(wordsFor(lines, x.say), names.her, names.him);
@@ -283,6 +291,7 @@ export function FokusScreen({ first }: { first?: string }) {
   };
   const reply = (c: Turn['chips'][number]) => {
     haptic('soft');
+    if (c.ring) return void ring.answer(c.ring === 'yes').then((on) => mounted.current && take(on ? 'home.rang' : 'home.unrung'));
     if (c.to) return take(c.to);
     if (c.find) return openFind(c.find);
     setTurn(null);

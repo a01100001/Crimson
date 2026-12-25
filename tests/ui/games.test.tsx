@@ -9,6 +9,7 @@ import { think } from '@/games/cards/bot';
 import { movePair, readPair, readResults, startPair } from '@/lib/cards';
 import { defaultPrefs } from '@/lib/content';
 import { todayLocal } from '@/lib/dates';
+import { freshFokus } from '@/fokus/brain';
 import { meter } from '@/lib/meter';
 import type { Meta } from '@/lib/session';
 import type { Role } from '@/lib/types';
@@ -20,6 +21,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 const click = (el: Element) => act(async () => void fireEvent.click(el));
 const meta = (role: Role) => ({ v: 1, role, mode: 'local', salt: '', check: { iv: '', ct: '' } }) as Meta;
 function Where() { return <output data-testid="tab">{useApp().tab}</output>; }
+const letIn = (v: Vault) => v.put('fokusState', { ...freshFokus(), arrived: '2030-01-01T10:00:00Z' }, { naturalKey: 'state' });
 async function show(vault: Vault, role: Role, what: React.ReactNode = <><GamesScreen /><Nav /><Where /></>) {
   const prefsId = await vault.idFor('prefs', 'shared');
   render(<AppProvider vault={vault} meta={meta(role)} prefsId={prefsId}>{what}</AppProvider>);
@@ -37,7 +39,7 @@ describe('the games screen', () => {
   });
 
   it('starts a match with the fox, and it’s still there afterwards', async () => {
-    const { her } = await pair(); await show(her, 'tracker');
+    const { her } = await pair(); await letIn(her); await show(her, 'tracker');
     await click(screen.getByRole('button', { name: /The War/ })); await click(screen.getByRole('button', { name: /Play against Foküs/ }));
     await click(await screen.findByRole('button', { name: 'Begin' }));
     await click(screen.getAllByRole('button', { name: 'Back' }).at(-1)!);
@@ -71,7 +73,7 @@ describe('the games screen', () => {
   it('keeps the pill in front of every game, and never locks one', async () => {
     const { her } = await pair(), id = await her.idFor('prefs', 'shared');
     await her.put('prefs', { ...defaultPrefs(), pill: { enabled: true, type: '21-7', packStart: today, time: '00:00', remind: true, nudgeAfter: 60, partnerAlert: false, partnerAfter: 180 } } as never, { id });
-    await show(her, 'tracker'); const go = await screen.findAllByRole('button', { name: /pill|today/i });
+    await letIn(her); await show(her, 'tracker'); const go = await screen.findAllByRole('button', { name: /pill|today/i });
     expect(go.length).toBeGreaterThan(0);
     await click(screen.getByRole('button', { name: /The War/ })); expect(document.querySelector('.kg-due > .games-pill')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Play against Foküs/ })).toBeTruthy();

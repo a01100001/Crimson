@@ -29,7 +29,7 @@ export const calling = (st: FokusState, today: ISODate, found: Found) => st.week
 // ------------------------------------------------------------ what he says
 
 /** One thing that he says, and what she can say to it. */
-export interface Turn { say: string; clip?: Clip; chips: { t: string; to?: string; find?: Find; go?: 'today' }[] }
+export interface Turn { say: string; clip?: Clip; chips: { t: string; to?: string; find?: Find; go?: 'today'; /** ask the phone for notifications, then go on */ ring?: 'yes' | 'no' }[] }
 export const LATER = 'Later';
 const TURNS: Record<string, Turn> = {
   home: { say: 'week.home', clip: 'think', chips: [{ t: 'Growing up. It took ages.', to: 'home.grew' }, { t: 'Looking for you.', to: 'home.looked' }, { t: 'Me? YOU were the one who left.', to: 'home.left' }] },
@@ -37,6 +37,10 @@ const TURNS: Record<string, Turn> = {
   'home.looked': { say: 'week.home.looked', clip: 'hug', chips: [{ t: 'Don’t get used to it.', to: 'home.house' }] },
   'home.left': { say: 'week.home.left', clip: 'shrug', chips: [{ t: 'A likely story.', to: 'home.house' }] },
   'home.house': { say: 'week.home.house', clip: 'tell', chips: [{ t: 'Show me', go: 'today' }, { t: LATER }] },
+  'home.log': { say: 'week.home.log', clip: 'tell', chips: [{ t: 'Show me', go: 'today' }, { t: LATER }] },
+  'home.ring': { say: 'week.home.ring', clip: 'think', chips: [{ t: 'Go on, then.', ring: 'yes' }, { t: 'Not yet.', ring: 'no' }] },
+  'home.rang': { say: 'week.home.rang', clip: 'laugh', chips: [{ t: 'Anything else?', to: 'home.house' }] },
+  'home.unrung': { say: 'week.home.unrung', clip: 'shrug', chips: [{ t: 'Anything else?', to: 'home.house' }] },
   lamp: { say: 'week.lamp', clip: 'point', chips: [{ t: 'Fine. I won’t.', to: 'lamp.wont' }, { t: 'What lamp?', to: 'lamp.what' }] },
   'lamp.wont': { say: 'week.lamp.wont', clip: 'stare', chips: [] },
   'lamp.what': { say: 'week.lamp.what', clip: 'stare', chips: [] },

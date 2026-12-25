@@ -10,6 +10,7 @@ import { WeatherCard, type PhaseKey } from '../WeatherCard';
 import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
 import { DaySheet } from './PillHistory';
 import { pickForDay } from '@/lib/content';
+import { RingAsk } from '../fokus/Ring';
 import { SeesAsk } from '../SeesPicker';
 import { DailyJoke, JokesCard } from '../Jokes';
 import { useState } from 'react';
@@ -124,6 +125,7 @@ export function Today() {
       </div>
       {!isTracker && <JokesCard phase={key} />}
       <SeesAsk />
+      <RingAsk />
 
       {pill ? (
         <>

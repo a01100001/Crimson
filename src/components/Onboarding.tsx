@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { errorText, fmt, LANGS, type Lang, type Strings } from '@/i18n';
-import { addDays, isValidDate, todayLocal } from '@/lib/dates';
+import { errorKey, errorText, fmt, LANGS, type Lang, type Strings } from '@/i18n';
+import { isValidDate, todayLocal } from '@/lib/dates';
+import { invited as byCard, wantsHome } from '@/lib/home';
 import { createCouple, joinCouple, rejoinExisting, sendLoginCode, setupLocal, verifyLoginCode, type Meta } from '@/lib/session';
 import { cloudConfigured, coupleInfo } from '@/lib/supabase';
 import type { Sees } from '@/lib/sharing';
 import type { Role, ThemeId } from '@/lib/types';
+import { HomeFirst } from './HomeFirst';
 import { SeesPicker } from './SeesPicker';
 import { ThemeCards } from './ThemeSwitcher';
 import { defaultPill, SCHEDULES, type PillConfig, type PillType } from '@/lib/pill';
@@ -19,12 +21,14 @@ export interface Initial {
   sees?: Sees;
 }
 
-type Step = 'welcome' | 'who' | 'mode' | 'email' | 'code' | 'couple' | 'create' | 'invite' | 'join' | 'existing' | 'local' | 'cycle' | 'sees';
+type Step = 'home' | 'alone' | 'welcome' | 'who' | 'mode' | 'email' | 'code' | 'couple' | 'create' | 'invite' | 'join' | 'existing' | 'local' | 'cycle' | 'sees';
 
 function PassFields({ s, confirm, onSubmit, busy, label }: { s: Strings; confirm: boolean; busy: boolean; label: string; onSubmit: (p: string) => void }) {
   const [p1, setP1] = useState('');
   const [p2, setP2] = useState('');
   const [err, setErr] = useState<string>();
+  const [show, setShow] = useState(false);
+  const type = show ? 'text' : 'password';
   return (
     <form
       className="stack"
@@ -38,14 +42,17 @@ function PassFields({ s, confirm, onSubmit, busy, label }: { s: Strings; confirm
     >
       <label className="field">
         <span className="small">{s.onboarding.pass}</span>
-        <input className="input" type="password" autoComplete="new-password" value={p1} onChange={(e) => setP1(e.target.value)} />
+        <input className="input" type={type} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={confirm ? 'new-password' : 'current-password'} value={p1} onChange={(e) => setP1(e.target.value)} />
       </label>
       {confirm && (
         <label className="field">
           <span className="small">{s.onboarding.pass2}</span>
-          <input className="input" type="password" autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} />
+          <input className="input" type={type} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} />
         </label>
       )}
+      <button type="button" className="link-btn" aria-pressed={show} onClick={() => setShow(!show)}>
+        {show ? s.onboarding.hide : s.onboarding.show}
+      </button>
       {err && <span className="error">{err}</span>}
       <button type="submit" className="btn" disabled={busy}>
         {busy ? s.onboarding.working : label}
@@ -70,7 +77,15 @@ export function Onboarding({
   onDone: (meta: Meta, initial?: Initial) => void;
 }) {
   const o = s.onboarding;
-  const [step, setStep] = useState<Step>('welcome');
+  const [invited] = useState(byCard); // the card in the envelope: the second phone, and hers
+  const [step, setStep] = useState<Step>(() => (wantsHome() ? 'home' : 'welcome'));
+  const [trail, setTrail] = useState<Step[]>([]);
+  const to = (x: Step) => (setErr(undefined), setTrail([...trail, step]), setStep(x));
+  const back = () => (setErr(undefined), setStep(trail.at(-1) ?? 'welcome'), setTrail(trail.slice(0, -1)));
+  const [sentTo, setSentTo] = useState(''); // the last code went here and hasn't been used
+  const [signedAs, setSignedAs] = useState('');
+  const [again, setAgain] = useState(false);
+  const [joined, setJoined] = useState(false); // the invite code is spent; only the passphrase is missing
   const [role, setRole] = useState<Role>('tracker');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -79,7 +94,7 @@ export function Onboarding({
   const [meta, setMeta] = useState<Meta>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>();
-  const [lastStart, setLastStart] = useState(addDays(todayLocal(), -14));
+  const [lastStart, setLastStart] = useState('');
   const [cycle, setCycle] = useState(28);
   const [period, setPeriod] = useState(5);
   const [pill, setPill] = useState<PillConfig>({ ...defaultPill(todayLocal()), enabled: false });
@@ -98,6 +113,7 @@ export function Onboarding({
     try {
       await fn();
     } catch (e) {
+      if (errorKey(e) === 'err.passWrong') setJoined(true);
       setErr(errorText(s, e));
     } finally {
       setBusy(false);
@@ -110,8 +126,25 @@ export function Onboarding({
     } else onDone(m);
   };
 
+  /** signed in: does this account live somewhere already? */
+  const inside = async (from: Step[]) => {
+    const info = await coupleInfo();
+    setTrail(from);
+    setStep(info ? 'existing' : invited ? 'join' : 'couple');
+  };
+  const sendCode = async () => {
+    const e = email.trim();
+    if (signedAs === e) return inside([...trail, 'email']);
+    if (sentTo !== e) await sendLoginCode(e);
+    setSentTo(e);
+    setAgain(false);
+    to('code');
+  };
+
   return (
     <main className="center-screen">
+      {step === 'home' && <HomeFirst s={s} onHere={() => setStep('welcome')} />}
+
       {step === 'welcome' && (
         <>
           <h1>{o.welcome}</h1>
@@ -126,7 +159,7 @@ export function Onboarding({
           </div>
           <span className="label">{o.pickTheme}</span>
           <ThemeCards value={theme} onPick={setTheme} s={s} />
-          <button type="button" className="btn" onClick={() => setStep('who')}>
+          <button type="button" className="btn" onClick={() => to(invited && cloudConfigured ? 'email' : 'who')}>
             {o.start}
           </button>
         </>
@@ -135,10 +168,10 @@ export function Onboarding({
       {step === 'who' && (
         <>
           <h1>{o.whoTitle}</h1>
-          <button type="button" className="btn" onClick={() => (setRole('tracker'), setStep(cloudConfigured ? 'mode' : 'local'))}>
+          <button type="button" className="btn" onClick={() => (setRole('tracker'), to(cloudConfigured ? 'mode' : 'local'))}>
             {o.tracker}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={() => (setRole('partner'), setStep(cloudConfigured ? 'mode' : 'local'))}>
+          <button type="button" className="btn btn-ghost" onClick={() => (setRole('partner'), to(cloudConfigured ? 'mode' : 'local'))}>
             {o.partner}
           </button>
           {!cloudConfigured && <p className="sub">{o.cloudMissing}</p>}
@@ -148,11 +181,11 @@ export function Onboarding({
       {step === 'mode' && (
         <>
           <h1>{o.modeTitle}</h1>
-          <button type="button" className="btn" onClick={() => setStep('email')}>
+          <button type="button" className="btn" onClick={() => to('email')}>
             {o.modeCloud}
           </button>
           <p className="sub">{o.modeCloudSub}</p>
-          <button type="button" className="btn btn-ghost" onClick={() => setStep('local')}>
+          <button type="button" className="btn btn-ghost" onClick={() => to('local')}>
             {o.modeLocal}
           </button>
           <p className="sub">{o.modeLocalSub}</p>
@@ -160,7 +193,7 @@ export function Onboarding({
       )}
 
       {step === 'email' && (
-        <form className="stack" onSubmit={(e) => (e.preventDefault(), run(async () => (await sendLoginCode(email), setStep('code'))))}>
+        <form className="stack" onSubmit={(e) => (e.preventDefault(), run(sendCode))}>
           <h1>{o.emailTitle}</h1>
           <label className="field">
             <span className="small">{o.email}</span>
@@ -179,8 +212,10 @@ export function Onboarding({
             e.preventDefault();
             void run(async () => {
               await verifyLoginCode(email, code);
-              const info = await coupleInfo();
-              setStep(info ? 'existing' : 'couple');
+              setSentTo('');
+              setCode('');
+              setSignedAs(email.trim());
+              await inside(trail); // back from there is the address, not a code that has been used
             });
           }}
         >
@@ -193,20 +228,38 @@ export function Onboarding({
           <button type="submit" className="btn" disabled={busy || code.length < 6}>
             {o.verify}
           </button>
+          <button type="button" className="link-btn" disabled={busy} onClick={() => void run(async () => (await sendLoginCode(email), setCode(''), setAgain(true)))}>
+            {o.sendAgain}
+          </button>
+          {again && <p className="sub" role="status">{o.sentAgain}</p>}
         </form>
       )}
 
       {step === 'couple' && (
         <>
           <h1>{o.coupleTitle}</h1>
-          <button type="button" className="btn" onClick={() => setStep('create')}>
-            {o.createCouple}
-          </button>
-          <p className="sub">{o.createSub}</p>
-          <button type="button" className="btn btn-ghost" onClick={() => setStep('join')}>
+          <button type="button" className="btn" onClick={() => to('join')}>
             {o.joinCouple}
           </button>
           <p className="sub">{o.joinSub}</p>
+          <button type="button" className="btn btn-ghost" onClick={() => to('alone')}>
+            {o.createCouple}
+          </button>
+          <p className="sub">{o.createSub}</p>
+        </>
+      )}
+
+      {/* an empty space of her own can't be undone from here, so he asks twice */}
+      {step === 'alone' && (
+        <>
+          <h1>{o.aloneTitle}</h1>
+          <p className="sub">{o.aloneSub}</p>
+          <button type="button" className="btn" onClick={() => to('join')}>
+            {o.joinCouple}
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => to('create')}>
+            {o.aloneYes}
+          </button>
         </>
       )}
 
@@ -247,11 +300,13 @@ export function Onboarding({
       {step === 'join' && (
         <>
           <h1>{o.passJoinTitle}</h1>
-          <p className="sub">{o.passJoinSub}</p>
-          <label className="field">
-            <span className="small">{o.inviteCode}</span>
-            <input className="input" autoCapitalize="characters" value={invite} onChange={(e) => setInvite(e.target.value.toUpperCase().slice(0, 12))} />
-          </label>
+          <p className="sub">{joined ? o.joinedSub : o.passJoinSub}</p>
+          {!joined && (
+            <label className="field">
+              <span className="small">{o.inviteCode}</span>
+              <input className="input" autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} value={invite} onChange={(e) => setInvite(e.target.value.toUpperCase().slice(0, 12))} />
+            </label>
+          )}
           <PassFields s={s} confirm={false} busy={busy} label={o.verify} onSubmit={(p) => run(async () => finish(await joinCouple(invite, role, p, email)))} />
         </>
       )}
@@ -347,8 +402,8 @@ export function Onboarding({
           {err}
         </span>
       )}
-      {step !== 'welcome' && step !== 'invite' && step !== 'cycle' && step !== 'sees' && (
-        <button type="button" className="link-btn" onClick={() => (setErr(undefined), setStep('welcome'))}>
+      {step !== 'home' && step !== 'welcome' && step !== 'invite' && step !== 'cycle' && step !== 'sees' && (
+        <button type="button" className="link-btn" onClick={back}>
           {s.common.back}
         </button>
       )}

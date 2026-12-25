@@ -92,6 +92,9 @@ export async function createCouple(role: Role, passphrase: string, email: string
 export async function joinCouple(code: string, role: Role, passphrase: string, email: string): Promise<Meta> {
   const userId = await currentUserId();
   if (!userId) throw new Error('err.signIn');
+  // The code works once, and it may have worked already: the passphrase was wrong that time.
+  const mine = await coupleInfo();
+  if (mine) return finishWithPassphrase(mine, passphrase, userId, email);
   const { data, error } = await sb().rpc('join_couple', { p_code: code, p_role: role });
   if (error) throw new Error(error.message);
   const row = (data as { couple_id: string; salt: string; check_iv: string; check_ct: string }[])[0];

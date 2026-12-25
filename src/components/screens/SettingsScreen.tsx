@@ -15,6 +15,7 @@ import { syncPillReminders } from '@/lib/pillSync';
 import { isValidDate } from '@/lib/dates';
 import { TopBar } from '../Chrome';
 import { FokusSettings } from '../fokus/FokusSettings';
+import { isOutside } from '../fokus/outside';
 import { SeesSettings } from '../SeesPicker';
 import { ThemeCards } from '../ThemeSwitcher';
 
@@ -498,7 +499,7 @@ export function SettingsScreen() {
         </Section>
       )}
 
-      {meta.role === 'tracker' && (
+      {meta.role === 'tracker' && !isOutside(vault, meta.role) && (
         <Section title={s.fokus.setTitle}>
           <FokusSettings />
         </Section>

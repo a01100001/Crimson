@@ -17,7 +17,7 @@ describe('Foküs at home (words only, as on a phone without 3D)', () => {
     await click(screen.getByRole('button', { name: 'Finish' }));
     await screen.findByText('Day 13', {}, { timeout: 10000 });
 
-    await click(screen.getByRole('button', { name: 'Foküs' }));
+    await click(screen.getByRole('button', { name: 'The door' }));
     // the first time, he is still outside
     await click(await screen.findByRole('button', { name: 'Open the door' }, { timeout: 10000 }));
     await click(screen.getByRole('button', { name: 'Foküs?!' }));
@@ -34,7 +34,7 @@ describe('Foküs at home (words only, as on a phone without 3D)', () => {
     await click(await screen.findByRole('button', { name: 'Looking for you.' }, { timeout: 10000 }));
     expect(screen.getByText(/This arm leaks/)).toBeTruthy();
     await click(screen.getByRole('button', { name: 'Don’t get used to it.' }));
-    expect(screen.getByText(/tap it when you've taken it/)).toBeTruthy();
+    expect(screen.getByText(/One thing matters in this house/)).toBeTruthy();
     await click(screen.getByRole('button', { name: 'Later' }));
     expect(screen.queryByRole('log')).toBeNull(); // the chat is for tomorrow
     // one new tale a day

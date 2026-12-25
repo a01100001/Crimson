@@ -16,6 +16,7 @@ import { setSound, soundOn } from '@/lib/sound';
 import { warmVoice } from '@/lib/voice';
 import { findFilm } from '@/lib/films';
 import { useApp } from '../AppContext';
+import { isOutside } from '../fokus/outside';
 import { startFilm, warmFilm } from '../film/play';
 import { PillLine } from './PillLine';
 
@@ -72,7 +73,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
     : page === 'bot' && bot ? <Board key={bot.id} match={bot} me={me} names={me === 0 ? [names[0], 'Foküs'] : ['Foküs', names[1]]} look={look} seen={botSeen} onMove={moveBot} onBack={() => setPage('lobby')} onAgain={newBot} favours={favours} onOver={onOver} sound={sound && !film} onSound={onSound} />
     : page === 'pair' && match ? <Board key={match.id} match={match} me={me} names={names} look={look} seen={seen} onSeen={watched} onMove={move} onBack={() => setPage('lobby')} onAgain={() => void openPair()} favours={favours} onOver={onOver} sound={sound && !film} onSound={onSound} />
     : (
-      <Lobby look={look} them={them} face={me === 0 ? 'knight' : 'mage'} onBack={onExit} bot={!!bot && !over(bot)} pair={state} onAlbum={() => setPage('album')} onPair={() => void openPair()} onBot={() => { if (bot && !over(bot)) { setBotSeen(bot.moves.length); setPage('bot'); } else newBot(); }}>
+      <Lobby look={look} them={them} face={me === 0 ? 'knight' : 'mage'} onBack={onExit} bot={!!bot && !over(bot)} pair={state} onAlbum={() => setPage('album')} onPair={() => void openPair()} onBot={isOutside(vault, meta.role) ? undefined : () => { if (bot && !over(bot)) { setBotSeen(bot.moves.length); setPage('bot'); } else newBot(); }}>
         <Cup lang={lang} names={names} days={cup.days} played={cup.played} score={[cup.score.tracker, cup.score.partner]} won={cup.names.map((n) => ({ year: n.year, name: n.won === 'draw' ? null : names[SIDE[n.won]] }))} />
         {live && (clear
           ? <div className="kg-stale" role="group" aria-label={s.giveUp}><p>{s.giveUpSure}</p><div className="kg-btns"><button type="button" className="kg-btn" onClick={() => { setClear(false); void dropPair(vault, today); }}>{s.giveUp}</button><button type="button" className="kg-btn kg-thin" onClick={() => setClear(false)}>{s.cancel}</button></div></div>

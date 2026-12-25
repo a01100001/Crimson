@@ -31,8 +31,24 @@ export function fmt(s: string, vars: Record<string, string | number> = {}): stri
   return s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
 
-export function errorText(s: Strings, e: unknown): string {
+/** What the server says is not written for her: some of it is Turkish, some of it is about security purposes. */
+const SERVER: [RegExp, string][] = [
+  [/^Davet kodu geçersiz/, 'err.invite'],
+  [/^Bu hesap zaten/, 'err.member'],
+  [/^Bu çift zaten/, 'err.full'],
+  [/^Giriş gerekli/, 'err.signIn'],
+  [/^Çift bulunamadı/, 'err.noCouple'],
+  [/only request this after/, 'err.tooSoon'],
+  [/^(Failed to fetch|Load failed|NetworkError)/, 'err.offline'],
+];
+export const errorKey = (e: unknown): string => {
   const m = e instanceof Error ? e.message : String(e);
+  return SERVER.find(([r]) => r.test(m))?.[1] ?? m;
+};
+
+export function errorText(s: Strings, e: unknown): string {
+  const m = errorKey(e);
+  if (m === 'err.tooSoon') return fmt(s.errors[m], { n: String(e).match(/after (\d+)/)?.[1] ?? 60 });
   return (s.errors as Record<string, string>)[m] ?? (m.startsWith('err.') ? s.errors['err.generic'] : m);
 }
 

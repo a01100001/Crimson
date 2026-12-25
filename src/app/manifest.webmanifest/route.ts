@@ -21,7 +21,8 @@ export async function GET() {
     name: d.name,
     short_name: d.short,
     id: '/',
-    start_url: '/',
+    // an iPhone's home screen app starts with an empty memory, so the address has to say whose it is
+    start_url: c.get('join') ? '/?join' : '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

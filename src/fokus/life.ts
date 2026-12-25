@@ -60,5 +60,12 @@ export function doing(date: string, minutes: number): Doing {
   return HOBBIES[hash(`${date}h${block}`) % HOBBIES.length];
 }
 
+/** The evening he has moved in he doesn't go hunting and he doesn't go to bed: she has only just let him in. */
+export const STAYS_UP = 6 * 3600e3;
+export function staysUp(d: Doing, now: Date, arrived?: string): Doing {
+  const since = arrived ? now.getTime() - Date.parse(arrived) : NaN;
+  return (d.asleep || d.spot === 'out') && since >= 0 && since < STAYS_UP ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : d;
+}
+
 export const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 export const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
