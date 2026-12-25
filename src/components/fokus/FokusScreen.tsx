@@ -10,6 +10,7 @@ import { clock, doing, minutesOf, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
 import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId } from '@/fokus/stage/den';
+import type { PaperId } from '@/fokus/stage/papers';
 import type { Tale } from '@/fokus/stories';
 import { burst, haptic, reducedMotion } from '@/lib/fx';
 import { isOver } from '@/lib/book';
@@ -32,6 +33,7 @@ import { Chat } from './Chat';
 import { DentAtTheDoor } from './Dent';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
+import { Paper } from './Paper';
 import { useRage } from './Rage';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
@@ -56,6 +58,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [sent, setSent] = useState(0); // she showed him the door, at this moment
   const [yard, setYard] = useState(false); // and went after him
+  const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
   const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films'>(null);
@@ -147,7 +150,7 @@ export function FokusScreen({ first }: { first?: string }) {
     }, 30_000);
     return () => clearInterval(id);
   }, [dress]);
-  useEffect(() => room.current?.pause(!!tale || !!sheet || yard), [tale, sheet, yard]);
+  useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!paper), [tale, sheet, yard, paper]);
 
   // ---- hello
   const greeted = useRef(false);
@@ -228,7 +231,7 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     if (!due || introOver.current) return;
     if (story || tapped) return void (introOver.current = true);
-    if (tale || sheet || yard || taleComing) return;
+    if (tale || sheet || yard || paper || taleComing) return;
     const id = setTimeout(() => {
       if (rage.raging.current) return; // she has touched his jar; it can wait
       introOver.current = true;
@@ -237,7 +240,7 @@ export function FokusScreen({ first }: { first?: string }) {
       void update((x) => ({ ...x, intro: new Date().toISOString() }));
     }, talking ? 0 : 1600); // she may be quicker than he is
     return () => clearTimeout(id);
-  }, [due, talking, story, tapped, tale, sheet, yard, taleComing, update]);
+  }, [due, talking, story, tapped, tale, sheet, yard, paper, taleComing, update]);
 
   // ---- hands on
   const react = (clip: Clip, key: string) => {
@@ -257,6 +260,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const touch = (x: number, y: number) => {
     if (rage.raging.current) return;
     if (cur.spot === 'out') {
+      const read = room.current?.paper(x, y);
+      if (read) return setPaper(read);
       const thing = room.current?.poke(x, y);
       if (thing === 'door' || !room.current) return setYard(true);
       const l = thing && say([['poke.away', 1]]);
@@ -273,6 +278,13 @@ export function FokusScreen({ first }: { first?: string }) {
     const part = room.current ? room.current.hit(x, y) : 'head';
     if (!part) {
       const thing = talking ? null : room.current?.poke(x, y);
+      const read = room.current?.paper(x, y);
+      if (read) {
+        // he has an opinion on that too, and it may be the last straw
+        if (thing) rage.touch(thing);
+        if (!rage.raging.current) setPaper(read);
+        return;
+      }
       if (thing !== 'door') return thing ? rage.touch(thing) : undefined;
       // out, then
       const l = say([['poke.door', 1]]);
@@ -384,6 +396,7 @@ export function FokusScreen({ first }: { first?: string }) {
         </div>
       )}
       {yard && <Suspense fallback={null}><Yard fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => setYard(false)} onCall={() => { setYard(false); callBack(); }} /></Suspense>}
+      {paper && <Paper id={paper} says={talking || cur.spot === 'out' ? '' : bubble} onClose={() => setPaper(null)} onFollow={paper === 'note' ? () => { setPaper(null); setYard(true); } : undefined} />}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (

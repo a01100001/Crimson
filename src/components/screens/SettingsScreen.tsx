@@ -5,7 +5,7 @@ import { errorText, fmt, LANGS, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents, setCalShare, type CalShare } from '@/lib/calendarShare';
 import { DISGUISES, isDisguise, type DisguiseId } from '@/lib/content';
 import { bioAvailable, enrollBio, getLock, makePin, setLock, type LockConfig } from '@/lib/lock';
-import { currentPushState, disablePush, enablePush, needsInstallForPush, pushReady } from '@/lib/push';
+import { currentPushState, disablePush, enablePush, needsInstallForPush, pushReady, testPush, type PushTest } from '@/lib/push';
 import { newInviteCode, resetThisDevice } from '@/lib/session';
 import { coupleInfo, sb, supabaseUrl, type CoupleInfo } from '@/lib/supabase';
 import { useApp } from '../AppContext';
@@ -48,6 +48,7 @@ function Notifications() {
   const { s } = useApp();
   const [state, setState] = useState<string>('…');
   const [err, setErr] = useState<string>();
+  const [test, setTest] = useState<PushTest | 'busy'>();
   useEffect(() => {
     void currentPushState().then(setState);
   }, []);
@@ -60,7 +61,7 @@ function Notifications() {
       {state === 'on' ? (
         <div className="toggle">
           <span>{s.settings.notifOn}</span>
-          <button type="button" className="btn btn-ghost btn-small" onClick={async () => setState((await disablePush(), 'off'))}>
+          <button type="button" className="btn btn-ghost btn-small" onClick={async () => { setTest(undefined); setState((await disablePush(), 'off')); }}>
             {s.common.off}
           </button>
         </div>
@@ -82,6 +83,28 @@ function Notifications() {
             {s.settings.notifOff}
           </button>
         )
+      )}
+      {state === 'on' && (
+        <>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={test === 'busy'}
+            onClick={async () => {
+              setErr(undefined);
+              setTest('busy');
+              try {
+                setTest(await testPush({ title: document.title, body: s.push.test }));
+              } catch (e) {
+                setTest(undefined);
+                setErr(errorText(s, e));
+              }
+            }}
+          >
+            {s.settings.notifTry}
+          </button>
+          <span className="sub" role="status">{test && s.settings.notifTried[test]}</span>
+        </>
       )}
       <span className="small">{s.settings.notifTest}</span>
       {err && <span className="error">{err}</span>}

@@ -39,7 +39,7 @@
 .bl-facts dd { margin: 0; font-weight: 600; }
 .bl-need { list-style: none; margin: 0; padding: 0; }
 .bl-need li { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid #eedfba; }
-.bl-need small { grid-column: 2 / -1; font-size: 13px; color: #7a5a4c; }
+.bl-need small { grid-column: 2 / -1; font-size: 14px; color: #7a5a4c; }
 .bl-ball { width: 34px; height: 34px; grid-row: span 2; }
 .bl-note { font-size: 14px; color: #6b4d41; margin-top: 10px !important; }
 .bl-month { padding: 10px 0; border-bottom: 1px solid #eedfba; break-inside: avoid; }

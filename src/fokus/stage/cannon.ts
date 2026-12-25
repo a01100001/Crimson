@@ -113,9 +113,9 @@ export class Cannon {
     const cv = typeof document === 'undefined' ? null : document.createElement('canvas');
     const c = cv?.getContext?.('2d');
     if (cv && c) {
-      cv.width = 220; cv.height = 130;
+      cv.width = 660; cv.height = 390; c.scale(3, 3);
       c.fillStyle = '#fff6e2'; c.fillRect(0, 0, 220, 130); c.strokeStyle = '#b8323d'; c.lineWidth = 9; c.strokeRect(5, 5, 210, 120);
-      c.fillStyle = '#3a2b2f'; c.textAlign = 'center'; c.font = '700 48px Georgia, serif'; c.fillText('PLEASE', 110, 62); c.font = 'italic 600 30px Georgia, serif'; c.fillText('stop that', 110, 100);
+      c.fillStyle = '#3a2b2f'; c.textAlign = 'center'; c.font = '700 54px Georgia, "Noto Serif", serif'; c.fillText('PLEASE', 110, 64, 192); c.font = 'italic 700 43px Georgia, "Noto Serif", serif'; c.fillText('stop that', 110, 107, 192);
       const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; paint.map = t; this.trash.push(t);
     }
     this.flag.visible = false;

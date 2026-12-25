@@ -4,6 +4,7 @@ import { DAY, DUSK, NIGHT, type Look, type Stage } from './stage';
 import { makeProp } from './world';
 import { RBOX, many, patch } from './paint';
 import type { Clip } from './anim';
+import { PAPERS, type PaperId } from './papers';
 
 // His home: one warm little room under the stairs of the app. Everything is
 // simple shapes in code, coloured to match the theme she picked.
@@ -33,6 +34,8 @@ export const WOOL_MAX = 14;
 export class Den {
   readonly group = new THREE.Group();
   spot: Spot = 'rug';
+  /** what can be read in here */
+  readonly papers: Partial<Record<PaperId, THREE.Mesh>> = {};
   private trash: { dispose(): void }[] = [];
   private lampLight = new THREE.PointLight('#ffc27a', 0, 7, 1.6);
   private lampMat!: THREE.MeshStandardMaterial;
@@ -267,9 +270,10 @@ export class Den {
     });
     // window sill for souvenirs
     this.add(new THREE.BoxGeometry(1.0, 0.04, 0.24), wood, [-0.1, 1.345, -1.42]);
-    const tag = this.paper(150, 70, (g) => { g.font = '700 34px Georgia, serif'; g.fillText('TAIL', 75, 38); g.font = '400 17px Georgia, serif'; g.fillText('(borrowed)', 75, 58); });
-    tag.position.set(-1.42, 1.85, -1.32);
-    tag.scale.setScalar(0.17);
+    // the label is bigger than the jar, so it hangs under it
+    for (const x of [-0.2, 0.2]) this.add(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), wood2, [-1.44 + x, 1.65, -1.31]);
+    const tag = this.paper('tail');
+    tag.position.set(-1.44, 1.47, -1.3);
     this.group.add(tag);
 
     // door, with a flap for a fox and room for a note
@@ -289,18 +293,9 @@ export class Den {
     for (const x of [0.32, 0.84]) this.add(new THREE.BoxGeometry(0.014, 1.5, 0.004), wood2, [x, 0.75, 0.053], leafG);
     this.add(new THREE.SphereGeometry(0.045, 16, 12), this.std('#c89b4a', 0.3, { metalness: 0.9 }), [1.02, 0.85, 0.09], leafG);
     this.leaf = leafG;
-    this.note = this.paper(260, 200, (g) => {
-      g.font = 'italic 600 34px Georgia, serif';
-      g.fillText('Gone hunting.', 130, 62);
-      g.font = 'italic 400 25px Georgia, serif';
-      g.fillText('Back soon. Or late.', 130, 104);
-      g.fillText('Mostly late.', 130, 138);
-      g.font = 'italic 600 27px Georgia, serif';
-      g.fillText('F.', 214, 178);
-    });
-    this.note.position.set(0.58, 1.18, 0.065);
+    this.note = this.paper('note');
+    this.note.position.set(0.5, 1.13, 0.065);
     this.note.rotation.z = -0.07;
-    this.note.scale.setScalar(0.62);
     this.note.visible = false;
     leafG.add(this.note);
     const frame = new THREE.Shape();
@@ -308,13 +303,8 @@ export class Den {
     this.add(new THREE.ExtrudeGeometry(frame, { depth: 0.08, bevelEnabled: false, curveSegments: 20 }), wood2, [0, 0, 0.02], door);
 
     // a poster about the tail
-    const poster = this.paper(240, 300, (g) => {
-      g.font = '700 46px Georgia, serif'; g.fillText('MISSING', 120, 58);
-      g.lineWidth = 5; g.beginPath(); g.moveTo(75, 190); g.bezierCurveTo(60, 110, 130, 80, 165, 130); g.bezierCurveTo(195, 175, 150, 215, 108, 205); g.bezierCurveTo(92, 202, 82, 200, 75, 190); g.stroke();
-      g.font = '400 25px Georgia, serif'; g.fillText('one tail, white', 120, 246); g.fillText('answers to nobody', 120, 276);
-    });
-    poster.position.set(0.83, 1.62, -1.525);
-    poster.scale.setScalar(0.42);
+    const poster = this.paper('poster');
+    poster.position.set(1.12, 2.46, -1.525);
     poster.rotation.z = 0.04;
     this.group.add(poster);
 
@@ -333,10 +323,13 @@ export class Den {
     cv.height = h;
     return cv.getContext('2d');
   }
-  private paper(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Mesh {
-    const g = this.canvas(w, h);
+  private paper(id: PaperId): THREE.Mesh {
+    const { w, h, tall, draw } = PAPERS[id];
+    const k = 3; // sharper than the screen, so that it stays sharp when it wobbles
+    const g = this.canvas(w * k, h * k);
     let map: THREE.Texture | null = null;
     if (g) {
+      g.scale(k, k);
       g.fillStyle = '#f6ecd6';
       g.fillRect(0, 0, w, h);
       g.fillStyle = g.strokeStyle = '#3a2b2f';
@@ -344,22 +337,22 @@ export class Den {
       draw(g);
       map = new THREE.CanvasTexture(g.canvas);
       map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = 4;
+      map.anisotropy = 8;
       this.trash.push(map);
     }
     const m = new THREE.MeshStandardMaterial({ map, roughness: 1 });
-    const geo = new THREE.PlaneGeometry(w / h, 1);
+    const geo = new THREE.PlaneGeometry((w / h) * tall, tall);
     this.trash.push(m, geo);
-    return new THREE.Mesh(geo, m);
+    return (this.papers[id] = new THREE.Mesh(geo, m));
   }
   private glyph(ch: string, color: string): THREE.Sprite {
-    const g = this.canvas(64, 64);
+    const g = this.canvas(128, 128);
     let map: THREE.Texture | null = null;
     if (g) {
-      g.font = '700 52px Georgia, serif';
+      g.font = '700 104px Georgia, serif';
       g.textAlign = 'center';
       g.fillStyle = color;
-      g.fillText(ch, 32, 46);
+      g.fillText(ch, 64, 92);
       map = new THREE.CanvasTexture(g.canvas);
       this.trash.push(map);
     }

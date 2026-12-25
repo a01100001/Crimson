@@ -199,7 +199,7 @@ export class Stage {
       if (this.level === 1) this.renderer.setPixelRatio(Math.min(this.ratio, 1.5));
       if (this.level === 2) setShells(this.rig.body.geometry as THREE.InstancedBufferGeometry, 9);
       if (this.level === 3) {
-        this.renderer.setPixelRatio(1);
+        this.renderer.setPixelRatio(Math.min(this.ratio, 1.25)); // below this the room turns to mush
         setShells(this.rig.body.geometry as THREE.InstancedBufferGeometry, 7);
       }
     }

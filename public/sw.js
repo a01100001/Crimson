@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
 const DEFAULT_CFG = {
   name: 'Crimson',
   icon: '/icons/paw-192.png',
-  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new', pill: 'Pill time', fokus: 'Psst. Got a minute?' },
+  texts: { signal: 'New sign', gift: 'Something is waiting for you', sos: 'Come home', claim: 'Someone is collecting', reminder: 'A little reminder', jokes: 'Time for something new', pill: 'Pill time', fokus: 'Psst. Got a minute?', test: 'Just a test. It works.' },
   // Lines Foküs may use on this phone. Empty = he stays out of it.
   pillLines: [],
   nudgeLines: [],
@@ -79,7 +79,7 @@ self.addEventListener('push', (event) => {
         data = event.data ? event.data.json() : {};
       } catch (e) {}
       const cfg = await config();
-      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes', 'fokus'];
+      const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes', 'fokus', 'test'];
       const k = kinds.includes(data.k) ? data.k : 'signal';
       // Body text is always neutral: no health words ever reach the lock screen.
       const body = k === 'reminder' && typeof data.l === 'string' && data.l ? data.l.slice(0, 80) : cfg.texts[k] || DEFAULT_CFG.texts[k];
@@ -109,13 +109,18 @@ self.addEventListener('push', (event) => {
         badge: '/icons/badge-paw-96.png',
         tag: data.p ? 'pill' : k,
         renotify: true,
-        data: { url: k === 'reminder' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },
+        data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },
       };
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];
         opts.requireInteraction = true;
       }
       await self.registration.showNotification(title, opts);
+      if (k === 'test') {
+        // the button in Settings is waiting to hear that it came through
+        const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        open.forEach((c) => c.postMessage({ type: 'test' }));
+      }
     })(),
   );
 });

@@ -4,8 +4,8 @@ import { NAV_ICONS } from '@/lib/content';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
 
-export function Sheet({ title, onClose, children, tall }: { title: string; onClose: () => void; children: React.ReactNode; tall?: boolean }) {
-  const { s } = useApp();
+/** Focus, Escape and a page that stays put, for anything that covers it. */
+export function useDialog(onClose: () => void) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -22,6 +22,12 @@ export function Sheet({ title, onClose, children, tall }: { title: string; onClo
       before?.focus?.();
     };
   }, []);
+  return box;
+}
+
+export function Sheet({ title, onClose, children, tall }: { title: string; onClose: () => void; children: React.ReactNode; tall?: boolean }) {
+  const { s } = useApp();
+  const box = useDialog(onClose);
   return (
     <div className="backdrop" onClick={onClose}>
       <div ref={box} tabIndex={-1} className={`sheet fk-sheet${tall ? ' fk-tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>

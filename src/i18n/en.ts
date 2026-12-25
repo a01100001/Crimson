@@ -633,6 +633,13 @@ export const en = {
     notifUnsupported: 'This browser can’t do notifications.',
     notifIos: 'On iPhone, first add this app to your Home Screen (Share, then Add to Home Screen), open it from there, then turn notifications on. Needs iOS 16.4 or newer.',
     notifNeedsCloud: 'Notifications need sync between the two phones.',
+    notifTry: 'Send a test to this phone',
+    notifTried: {
+      busy: 'Sent off. It should be here in a few seconds.',
+      arrived: 'It went out, it came back, it works. That’s more than most of us manage.',
+      late: 'The server sent it, but nothing has shown up here yet. Check that your phone lets this app send notifications, and that Do Not Disturb and battery saver are off.',
+      local: 'This phone can show notifications. The server hasn’t learnt how to send a test yet, so that half is still unproven.',
+    },
     notifTest: 'They always show a neutral line, never health words.',
     remindersTitle: 'Reminders',
     remPeriod: 'Before my period',
@@ -866,6 +873,7 @@ export const en = {
     jokes: 'Time for something new',
     pill: 'Pill time',
     fokus: 'Psst. Got a minute?',
+    test: 'Just a test. It works.',
   },
 
   again: {
@@ -885,6 +893,9 @@ export const en = {
     'err.pushUnsupported': 'This browser can’t do notifications.',
     'err.pushNotReady': 'The notification server isn’t set up yet.',
     'err.pushDenied': 'Notification permission wasn’t given.',
+    'err.pushOff': 'Notifications are off on this phone. Turn them on first.',
+    'err.pushServer': 'The notification server didn’t answer. Try again in a minute.',
+    'err.pushRefused': 'The server has lost track of this phone. Turn notifications off and on again, then retry.',
     'err.pin': 'The PIN must be 4 to 8 digits.',
     'err.cancelled': 'Cancelled.',
     'err.offline': 'That needs the internet, and there isn’t any. Nothing has changed.',

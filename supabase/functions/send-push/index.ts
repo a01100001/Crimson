@@ -2,6 +2,7 @@
 // OTHER member of the couple. The push carries no health data at all; the
 // phone shows a neutral line and the real content is read from the
 // encrypted record when the app is opened.
+// POST { test: endpoint } sends one to the caller's own phone, and only there.
 import { adminClient, cors, json, sendAll, userClient } from '../_shared/env.ts';
 import { PARTNER_PUSH_KINDS, withinRate, type PushKind } from '../_shared/logic.ts';
 
@@ -13,11 +14,16 @@ Deno.serve(async (req) => {
   const { data: auth } = await user.auth.getUser();
   if (!auth?.user) return json({ error: 'auth' }, 401);
 
-  let body: { signalId?: string; kind?: PushKind };
+  let body: { signalId?: string; kind?: PushKind; test?: string };
   try {
     body = await req.json();
   } catch {
     return json({ error: 'body' }, 400);
+  }
+  if (typeof body.test === 'string') {
+    const admin = adminClient();
+    const { data: mine } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', auth.user.id).eq('endpoint', body.test);
+    return json({ sent: await sendAll(admin, mine ?? [], { k: 'test' }) });
   }
   if (!body.signalId || !/^[0-9a-f]{32}$/.test(body.signalId)) return json({ error: 'signalId' }, 400);
   const kind: PushKind = body.kind && PARTNER_PUSH_KINDS.includes(body.kind) ? body.kind : 'signal';

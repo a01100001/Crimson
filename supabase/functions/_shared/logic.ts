@@ -1,6 +1,6 @@
 // Pure helpers used by the edge functions (and unit-tested in Node).
 
-export type PushKind = 'signal' | 'gift' | 'sos' | 'claim' | 'reminder' | 'jokes' | 'fokus';
+export type PushKind = 'signal' | 'gift' | 'sos' | 'claim' | 'reminder' | 'jokes' | 'fokus' | 'test';
 export const PARTNER_PUSH_KINDS: PushKind[] = ['signal', 'gift', 'sos', 'claim', 'jokes'];
 
 /** What travels through the push service. Deliberately contains no health data. */

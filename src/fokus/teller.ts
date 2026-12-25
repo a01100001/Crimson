@@ -36,6 +36,8 @@ export class Teller {
   private run = 0;
   private w: TellerWords;
   private ratio = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
+  /** pictures that are painted once can afford more pixels than moving ones */
+  private fine = Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
 
   constructor(private root: HTMLElement, private tale: Tale, private o: Opts) {
     this.w = { ...TELLER_WORDS, ...o.words };
@@ -157,7 +159,7 @@ export class Teller {
       const c = this.canvas(f, shots[i].cap);
       f.append(el('figcaption', '', shots[i].cap));
       page.append(f);
-      paintStill(this.o.engine(), c, shots[i], 'comic', c.clientWidth || 300, c.clientHeight || 250, this.ratio);
+      paintStill(this.o.engine(), c, shots[i], 'comic', c.clientWidth || 300, c.clientHeight || 250, this.fine);
       f.classList.add('fk-in');
       if (i === 0) this.bring(page);
       await pause(this.o.reduced ? 0 : 90);
@@ -192,7 +194,7 @@ export class Teller {
         at = i;
         const c = this.canvas(holder, shots[i].cap);
         c.className = on ? 'fk-from-r' : 'fk-from-l';
-        paintStill(this.o.engine(), c, shots[i], 'slides', holder.clientWidth || 340, holder.clientHeight || 260, this.ratio);
+        paintStill(this.o.engine(), c, shots[i], 'slides', holder.clientWidth || 340, holder.clientHeight || 260, this.fine);
         while (holder.children.length > 2) holder.firstElementChild!.remove();
         cap.textContent = shots[i].cap;
         count.textContent = `${i + 1} / ${shots.length}`;

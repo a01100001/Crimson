@@ -57,9 +57,44 @@ export async function enablePush(): Promise<void> {
   const reg = (await registerServiceWorker()) ?? (await navigator.serviceWorker.ready);
   await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(VAPID) }));
+  await save(sub);
+}
+
+async function save(sub: PushSubscription): Promise<void> {
   const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   const { error } = await sb().from('push_subscriptions').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'endpoint' });
   if (error) throw new Error(error.message);
+}
+
+/** 'arrived': it went to the server and came back. 'late': sent, but not seen
+ *  here in time. 'local': the server is too old for this, so the phone showed
+ *  one by itself, which proves only half of it. */
+export type PushTest = 'arrived' | 'late' | 'local';
+
+/** A real notification, all the way round, to this phone and no other. */
+export async function testPush(local: { title: string; body: string }, wait = 25_000): Promise<PushTest> {
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (!reg || !sub) throw new Error('err.pushOff');
+  await reg.update().catch(() => undefined); // the newest worker knows what a test is
+  await save(sub); // the server may have lost this phone
+  let back = false;
+  const onMsg = (e: MessageEvent) => { back ||= e.data?.type === 'test'; };
+  navigator.serviceWorker.addEventListener('message', onMsg);
+  try {
+    const { data, error } = await sb().functions.invoke('send-push', { body: { test: sub.endpoint } });
+    if (error) {
+      // before it learnt about tests, the function answered 400: no signalId
+      if ((error as { context?: { status?: number } }).context?.status !== 400) throw new Error('err.pushServer');
+      await reg.showNotification(local.title, { body: local.body, icon: '/icons/paw-192.png', badge: '/icons/badge-paw-96.png', tag: 'test' });
+      return 'local';
+    }
+    if (!(data as { sent?: number } | null)?.sent) throw new Error('err.pushRefused');
+    for (const end = Date.now() + wait; !back && Date.now() < end; ) await new Promise((r) => setTimeout(r, 200));
+    return back ? 'arrived' : 'late';
+  } finally {
+    navigator.serviceWorker.removeEventListener('message', onMsg);
+  }
 }
 
 export async function disablePush(): Promise<void> {
@@ -80,6 +115,7 @@ export interface SwTexts {
   reminder: string;
   pill?: string;
   fokus?: string;
+  test?: string;
 }
 
 export async function writeSwConfig(cfg: { name: string; icon: string; texts: SwTexts; /** lines he may use; [] = keep the neutral text */ pillLines?: string[]; nudgeLines?: string[]; helloLines?: string[]; storyLines?: string[]; storyUntil?: number; /** the story that a line starts when it is tapped */ stories?: Record<string, string> }) {

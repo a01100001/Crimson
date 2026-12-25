@@ -6,7 +6,7 @@
 .yd-top>*{pointer-events:auto}
 .yd-say{flex:1;min-width:0;display:grid;justify-items:start}
 .yd-say p{margin:0;max-width:340px;padding:10px 14px;background:#fffaf0;color:#3a2b40;font-size:16px;line-height:1.35;font-weight:500;border:3px solid #4a3a5a;border-radius:4px;box-shadow:0 3px 0 #4a3a5a;text-wrap:pretty}
-.yd-say .yd-other{background:#e3f1ea;border-color:#2f5a4c;box-shadow:0 3px 0 #2f5a4c}.yd-other b{display:block;font-size:13px;color:#2f5a4c}
+.yd-say .yd-other{background:#e3f1ea;border-color:#2f5a4c;box-shadow:0 3px 0 #2f5a4c}.yd-other b{display:block;font-size:14px;color:#2f5a4c}
 .yd-x{flex:none;width:46px;height:46px;display:grid;place-items:center;border:3px solid #4a3a5a;border-radius:4px;background:#fffaf0;color:#4a3a5a;box-shadow:0 3px 0 #4a3a5a;padding:0}
 .yd-zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 74px);display:grid;gap:8px}
 .yd-zoom button{width:46px;height:46px;display:grid;place-items:center;border:3px solid #4a3a5a;border-radius:4px;background:#fffaf0;color:#4a3a5a;box-shadow:0 3px 0 #4a3a5a;padding:0;cursor:pointer}
@@ -45,7 +45,7 @@
 .rg-dark{inset:0;background:#07050c}
 .rg-dark .rg-eyes{top:46%}
 .rg-tape{left:-18%;width:136%;height:44px;padding:0;border:0;background:repeating-linear-gradient(115deg,#ffd23f 0 26px,#ffd23f 26px 52px);color:#1d1a22;font:800 17px/44px system-ui,sans-serif!important;letter-spacing:.06em;white-space:nowrap;overflow:hidden;box-shadow:0 3px 10px rgb(0 0 0/.3);border-block:5px solid #1d1a22;box-sizing:content-box}
-.rg-bill{left:50%;top:12px;width:262px;margin-left:-131px;padding:14px 16px 26px;background:#fffdf6;color:#2c2622;box-shadow:0 10px 26px rgb(0 0 0/.3);font-size:14px;line-height:1.35;pointer-events:auto;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),92% 100%,84% calc(100% - 8px),76% 100%,68% calc(100% - 8px),60% 100%,52% calc(100% - 8px),44% 100%,36% calc(100% - 8px),28% 100%,20% calc(100% - 8px),12% 100%,4% calc(100% - 8px),0 100%)}
+.rg-bill{left:50%;top:12px;width:262px;margin-left:-131px;padding:14px 16px 26px;background:#fffdf6;color:#2c2622;box-shadow:0 10px 26px rgb(0 0 0/.3);font-size:15px;line-height:1.35;pointer-events:auto;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),92% 100%,84% calc(100% - 8px),76% 100%,68% calc(100% - 8px),60% 100%,52% calc(100% - 8px),44% 100%,36% calc(100% - 8px),28% 100%,20% calc(100% - 8px),12% 100%,4% calc(100% - 8px),0 100%)}
 .rg-bill h3{margin:0 0 8px;font:700 19px/1.1 Georgia,serif;text-align:center}
 .rg-bill div{display:flex;gap:6px;align-items:baseline}
 .rg-bill div i{flex:1;border-bottom:1px dotted #a8937c}

@@ -78,6 +78,12 @@ Senin telefonun onun döngüsünden ne göreceğini o seçer: her şey, sadece b
 Bu adımı yapmadan da telefonun o kayıtları istemez ve saklamaz. Bu adımdan sonra veritabanı da senin hesabına vermez.
 Sınırı: ortak parolayı bilen ve veritabanını yöneten biri isterse yine kazıp açabilir. Uygulama bunu hiçbir zaman yapmaz.
 
+## Deneme bildirimi (sonradan eklenen)
+Settings → Notifications → "Send a test to this phone": sunucudan sadece o telefona gerçek bir bildirim yollar.
+1. `npx supabase functions deploy send-push`
+
+Bu adımdan önce de düğme çalışır ama bildirimi telefon kendisi gösterir ve bunu söyler; sunucu yarısı denenmemiş olur.
+
 ## 5. Telefonlar
 1. **Önce gizli görünüm kararı**: Ana ekranda "Crimson" mı, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
 2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+). Android: Chrome → ⋮ → **Ana ekrana ekle** → **Yükle** (kısayol değil).

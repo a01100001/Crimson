@@ -1,6 +1,7 @@
 'use client';
 import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId, Spot } from '@/fokus/stage/den';
+import type { PaperId } from '@/fokus/stage/papers';
 import type { Thing } from '@/fokus/stage/poke';
 import type { Cue } from '@/fokus/stage/rage';
 import type { RageId } from '@/fokus/temper';
@@ -29,6 +30,8 @@ export interface Room {
   spot(): Spot;
   /** one of his things, if she touched one; it wobbles */
   poke(x: number, y: number): Thing | null;
+  /** something to read, if that is what she touched */
+  paper(x: number, y: number): PaperId | null;
   /** he has had enough; the page draws whatever lands on the glass */
   rage(id: RageId, variant: number, cue: (c: Cue) => void): void;
   calm(): void;
@@ -46,7 +49,7 @@ export function webgl(): boolean {
 
 export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: string, reduced: boolean): Promise<Room> {
   const [{ Stage }, { Den }, THREE, buf] = await Promise.all([import('@/fokus/stage/stage'), import('@/fokus/stage/den'), import('three'), loadModel()]);
-  const { thingAt, Wobble } = await import('@/fokus/stage/poke');
+  const { paperAt, thingAt, Wobble } = await import('@/fokus/stage/poke');
   const wobble = new Wobble();
   let tell: (c: Cue) => void = () => undefined;
   let rages: InstanceType<typeof import('@/fokus/stage/rage')['Rages']> | undefined;
@@ -67,6 +70,12 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     rages?.frame(dt);
   };
   st.start();
+  const ray = (x: number, y: number) => {
+    const r = canvas.getBoundingClientRect();
+    const c = new THREE.Raycaster();
+    c.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), st.camera);
+    return c.ray;
+  };
   const redraw = () => {
     den.frame();
     st.draw();
@@ -119,13 +128,11 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     hit: (x, y) => (den.spot === 'out' ? null : st.hit(x, y)),
     spot: () => den.spot,
     poke(x, y) {
-      const r = canvas.getBoundingClientRect();
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), st.camera);
-      const n = thingAt(ray.ray);
+      const n = thingAt(ray(x, y));
       if (n && !reduced) wobble.start(den.group, n);
       return n;
     },
+    paper: (x, y) => paperAt(ray(x, y), den.papers),
     rage(id, variant, cue) {
       tell = cue;
       void import('@/fokus/stage/rage').then(({ Rages }) => {
