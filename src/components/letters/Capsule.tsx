@@ -67,36 +67,29 @@ function Kept({ c }: { c: Capsule }) {
   return <span className="small">{!vault.online ? w.capLocal : waiting ? w.capUnsent : w.capSafe}</span>;
 }
 
-/** Up it comes, and both of them read. */
+/** Both notes, side by side. It has already come up by the time anybody gets here. */
 export function OpenCapsule({ c, first, onClose }: { c: Capsule; first: boolean; onClose: () => void }) {
-  const { vault, meta, lang, today } = useApp(), w = wordsOf(lang), names = useNames();
-  const [read, setRead] = useState(!first || reducedMotion());
-  const n = Number(!!c.notes.tracker?.sealed) + Number(!!c.notes.partner?.sealed);
+  const { vault, meta, lang, today } = useApp(), w = wordsOf(lang), names = useNames(), live = first && !reducedMotion();
   useEffect(() => {
     if (!first) return;
     markSeen(vault, meta.role, today, c.id);
-    if (reducedMotion()) return;
-    const t = ([[250, () => { hear('dig'); haptic('pop'); }], [1000, () => { hear('dig'); haptic('pop'); }], [1900, () => hear('slide')], [3000, () => hear('lid')], [3650, () => { hear('glow'); haptic('success'); burst(null, 'confetti', 34); }], [6200, () => setRead(true)]] as [number, () => void][]).map(([ms, fn]) => setTimeout(fn, ms));
-    return () => t.forEach(clearTimeout);
-    // plays once
+    hear('paper');
+    haptic('soft');
+    // once
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // the other one's comes first: that's the one they have been waiting for
   const order: Role[] = [other(meta.role), meta.role];
   return (
-    <Stage label={w.capsule} onClose={onClose} className={read ? 'lt-reading' : 'lt-rising'}>
-      {read ? (
-        <div className="lt-read">
-          <p className="lt-loud">{w.capLoud}</p>
-          {order.map((r, i) => {
-            const note = c.notes[r];
-            return note?.sealed ? <Paper key={r} tone={i as 0 | 1} head={fmt(w.capFrom, { name: names[r] })} text={note.text} live={first && !reducedMotion()} wait={i * 900} /> : <p key={r} className="sub" style={{ textAlign: 'center' }}>{fmt(w.capNone, { name: names[r] })}</p>;
-          })}
-          <div className="lt-actions"><button type="button" className="btn" onClick={onClose}>{w.putAway}</button></div>
-        </div>
-      ) : (
-        <><div className="lt-dig"><Ground phase="rising" g={1} day={today} notes={n} /></div><button type="button" className="lt-skip" onClick={() => setRead(true)}>{w.skip}</button></>
-      )}
+    <Stage label={w.capsule} onClose={onClose} className="lt-reading">
+      <div className="lt-read">
+        <p className="lt-loud">{w.capLoud}</p>
+        {order.map((r, i) => {
+          const note = c.notes[r];
+          return note?.sealed ? <Paper key={r} tone={i as 0 | 1} head={fmt(w.capFrom, { name: names[r] })} text={note.text} live={live} wait={i * 900} /> : <p key={r} className="sub" style={{ textAlign: 'center' }}>{fmt(w.capNone, { name: names[r] })}</p>;
+        })}
+        <div className="lt-actions"><button type="button" className="btn" onClick={onClose}>{w.putAway}</button></div>
+      </div>
     </Stage>
   );
 }
@@ -117,7 +110,28 @@ function CapsuleCard({ c, onNext }: { c: Capsule; onNext?: () => void }) {
     box.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     return () => t.forEach(clearTimeout);
   }, [shut, c.id]);
-  const phase: GroundPhase = closing ? 'closing' : shut ? 'shut' : ready ? 'ready' : 'open';
+  // On its day nobody has to dig: it comes up by itself, once on each phone, as soon as it is looked at.
+  const upKey = `${c.id}^`, due = ready && n > 0, [up, setUp] = useState(() => wasOpened(upKey) || wasOpened(c.id) || reducedMotion()), [rising, setRising] = useState(false);
+  useEffect(() => {
+    if (!due) return;
+    const seen = () => markSeen(vault, me, today, upKey);
+    if (up) return seen();
+    const el = box.current, t: ReturnType<typeof setTimeout>[] = [];
+    const go = () => {
+      setRising(true);
+      ([[250, () => { hear('dig'); haptic('pop'); }], [1000, () => { hear('dig'); haptic('pop'); }], [1900, () => hear('slide')], [3000, () => hear('lid')], [3650, () => { hear('glow'); haptic('success'); burst(null, 'confetti', 34); }], [5900, () => { seen(); setUp(true); setRising(false); }]] as [number, () => void][]).forEach(([ms, fn]) => t.push(setTimeout(fn, ms)));
+    };
+    // not behind her back: a letter may be breaking open on top of it, or it is still below the fold
+    const look = setInterval(() => {
+      const r = el?.getBoundingClientRect();
+      if (!r || document.querySelector('.lt-stage') || r.top > window.innerHeight * 0.75 || r.bottom < 0) return;
+      clearInterval(look);
+      go();
+    }, 400);
+    return () => { clearInterval(look); t.forEach(clearTimeout); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [due, up]);
+  const phase: GroundPhase = closing ? 'closing' : shut ? 'shut' : due && up ? 'up' : rising ? 'rising' : ready ? 'ready' : 'open';
   const rap = () => {
     // every answer once before one comes back
     if (said.current.length >= w.no.length) said.current = said.current.slice(-1);
@@ -133,10 +147,10 @@ function CapsuleCard({ c, onNext }: { c: Capsule; onNext?: () => void }) {
           <><span className="card-title">{long(c.starts)} → {long(c.opens)}</span><button type="button" className="btn btn-ghost" onClick={() => setOpen('again')}>{w.capAgain}</button>{onNext && <button type="button" className="btn" onClick={onNext}>{w.capNext}</button>}</>
         ) : (
           <>
-            <span className="card-title">{w.capToday}</span>
+            <span className="card-title" aria-live="polite">{due && !up ? w.capRising : w.capToday}</span>
             <span className="card-body">{w.capTodaySub}</span>
             {!mine && <><span className="card-body">{w.capYoursMissing}</span><button type="button" className="btn btn-ghost" onClick={() => setWrite(true)}>{c.notes[me]?.text ? w.capCarryOn : w.capWrite}</button></>}
-            <button type="button" className="btn" disabled={!n} onClick={() => setOpen('first')}>{w.capOpen}</button>
+            <button type="button" className="btn" disabled={!due || !up} onClick={() => setOpen('first')}>{w.capOpen}</button>
           </>
         )
       ) : shut ? (

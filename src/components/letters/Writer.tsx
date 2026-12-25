@@ -5,14 +5,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fmt } from '@/i18n';
 import { randomId } from '@/lib/crypto';
 import { haptic, reducedMotion } from '@/lib/fx';
-import { dropDraft, LABEL_MAX, LETTER_MAX, saveDraft, sealLetter, written, type Draft, type Letter } from '@/lib/letters';
+import { addDays, isValidDate } from '@/lib/dates';
+import { dropDraft, LABEL_MAX, LETTER_MAX, saveDraft, sealLetter, suggestStart, written, type Draft, type Letter } from '@/lib/letters';
 import { NAV_ICONS } from '@/lib/content';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
 import { Envelope, Seal } from './art';
 import { hear } from './sounds';
 import { Stage } from './Stage';
-import { labelOf, wordsOf } from './words';
+import { dayOf, labelOf, wordsOf } from './words';
 
 /** Saves `value` shortly after it last changed, when the app is left, and when the desk is closed. */
 export function useAutosave<T>(value: T, save: (v: T) => Promise<void>) {
@@ -73,28 +74,33 @@ export function Sheetful({ value, onChange, placeholder, label }: { value: strin
   );
 }
 
-export function Writer({ letter, onClose, onSealed }: { letter?: Letter; onClose: () => void; onSealed: (x: { id: string; label: string }) => void }) {
-  const { vault, lang, s } = useApp(), w = wordsOf(lang);
+export function Writer({ letter, onClose, onSealed }: { letter?: Letter; onClose: () => void; onSealed: (x: { id: string; label: string; date?: string }) => void }) {
+  const { vault, lang, s, today } = useApp(), w = wordsOf(lang);
   const [id] = useState(() => letter?.id ?? randomId());
-  const [d, setD] = useState<Draft>({ label: letter ? labelOf(w, letter) : '', idea: letter?.idea, text: letter?.text ?? '' });
+  const [d, setD] = useState<Draft>({ label: letter ? labelOf(w, letter) : '', idea: letter?.idea, text: letter?.text ?? '', on: letter?.on });
   const [more, setMore] = useState(false), [sure, setSure] = useState(false), [ph] = useState(() => w.letterPh[Math.floor(Math.random() * w.letterPh.length)]);
   const auto = useAutosave<Draft>(d, (v) => saveDraft(vault, id, v));
   const set = (p: Partial<Draft>) => { const v = { ...d, ...p }; setD(v); auto.touch(v); };
   const used = new Set(written(vault).filter((l) => l.id !== id).map((l) => l.idea));
   const ideas = Object.keys(w.ideas).filter((k) => !used.has(k));
-  const ready = !!d.text.trim() && !!d.label.trim();
+  const soonest = addDays(today, 1), dayOk = !d.on || (isValidDate(d.on) && d.on >= soonest);
+  const born = vault.list('fokusPack')[0]?.data.days?.her;
+  const ready = !!d.text.trim() && !!d.label.trim() && dayOk;
   return (
     <Stage label={w.write} onClose={onClose} className="lt-desk">
       <DeskTop onClose={onClose} state={auto.state} />
       <div className="lt-scroll">
         <label className="field"><span className="label">{w.onEnvelope}</span><input className="input lt-hand" dir="auto" maxLength={LABEL_MAX} placeholder={w.onEnvelopePh} value={d.label} onChange={(e) => set({ label: e.target.value, idea: undefined })} /></label>
         <div className="wrap lt-ideas" role="group" aria-label={w.moreIdeas}>
-          {(more ? ideas : ideas.slice(0, 4)).map((k) => <button key={k} type="button" className="chip" aria-pressed={d.idea === k} onClick={() => { haptic('soft'); set({ label: w.ideas[k], idea: k }); }}>{w.ideas[k]}</button>)}
+          {(more ? ideas : ideas.slice(0, 4)).map((k) => <button key={k} type="button" className="chip" aria-pressed={d.idea === k} onClick={() => { haptic('soft'); set({ label: w.ideas[k], idea: k, ...(k === 'birthday' && born && !d.on ? { on: suggestStart(soonest, born) } : {}) }); }}>{w.ideas[k]}</button>)}
           <button type="button" className="chip lt-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? w.fewerIdeas : w.moreIdeas}</button>
         </div>
         <Sheetful label={w.letter} placeholder={ph} value={d.text} onChange={(text) => set({ text })} />
-        <button type="button" className="btn" disabled={!ready} onClick={async () => { auto.done(); await sealLetter(vault, id, d); onSealed({ id, label: d.label }); }}>{w.sealIt}</button>
-        {!ready && <span className="small" style={{ textAlign: 'center' }}>{w.sealNeeds}</span>}
+        <label className="field"><span className="label">{w.onDay}</span><input className="input" type="date" min={soonest} value={d.on ?? ''} onChange={(e) => set({ on: e.target.value || undefined })} /></label>
+        <span className="small" role={dayOk ? undefined : 'alert'}>{!dayOk ? w.onDayPast : d.on ? w.onDaySet : w.onDayNone}</span>
+        {d.on && <button type="button" className="link-btn small lt-noday" onClick={() => set({ on: undefined })}>{w.onDayClear}</button>}
+        <button type="button" className="btn" disabled={!ready} onClick={async () => { auto.done(); await sealLetter(vault, id, d); onSealed({ id, label: d.label, date: d.on && dayOf(s, d.on, today) }); }}>{w.sealIt}</button>
+        {!ready && dayOk && <span className="small" style={{ textAlign: 'center' }}>{w.sealNeeds}</span>}
         <button type="button" className="btn btn-ghost" onClick={onClose}>{w.later}</button>
         {(d.text || d.label) && (sure
           ? <div className="row"><button type="button" className="btn btn-small grow" onClick={async () => { auto.done(); await dropDraft(vault, id); onClose(); }}>{w.yesThrow}</button><button type="button" className="btn btn-small btn-ghost grow" onClick={() => setSure(false)}>{s.common.cancel}</button></div>
@@ -105,7 +111,7 @@ export function Writer({ letter, onClose, onSealed }: { letter?: Letter; onClose
 }
 
 /** The letter is already sealed when this plays; it only shows it. */
-export function SealScene({ id, label, onDone }: { id: string; label: string; onDone: () => void }) {
+export function SealScene({ id, label, date, onDone }: { id: string; label: string; date?: string; onDone: () => void }) {
   const { lang } = useApp(), w = wordsOf(lang), end = useRef(onDone);
   end.current = onDone;
   useEffect(() => {
@@ -116,7 +122,7 @@ export function SealScene({ id, label, onDone }: { id: string; label: string; on
   return (
     <Stage label={w.sealIt} onClose={onDone} className="lt-sealing">
       <div className="lt-hero">
-        <Envelope id={id} big state="closing" seal={<><span className="lt-pool"><Seal id={id} bare /></span><span className="lt-printed"><Seal id={id} /></span></>}>{label}</Envelope>
+        <Envelope id={id} big date={date} state="closing" seal={<><span className="lt-pool"><Seal id={id} bare /></span><span className="lt-printed"><Seal id={id} /></span></>}>{label}</Envelope>
         <span className="lt-stamp" aria-hidden="true"><i /><b /></span>
       </div>
       <button type="button" className="lt-skip" onClick={onDone}>{w.skip}</button>

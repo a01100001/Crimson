@@ -35,9 +35,13 @@ function blob(seed: number, r = 44): string {
   }
   return `${d}Z`;
 }
+// Five of them, each one running on from the last; the sixth tap needs no crack.
 const CRACKS = [
-  'M50 7L46 22L53 33L45 47L50 58',
-  'M50 58L38 66L33 80L24 87 M45 47L30 44L20 34L8 33 M50 58L63 64L68 78L80 86',
+  'M50 7L46 15L51 23',
+  'M51 23L46 30L54 37L47 47 M54 37L62 35',
+  'M47 47L31 44L21 34L8 33 M31 44L27 53',
+  'M47 47L50 58L63 64L68 78L80 86 M62 35L74 36L80 25L88 22',
+  'M50 58L38 66L33 80L24 87 M27 53L18 61L9 62 M63 64L78 59L92 64 M38 66L46 78L45 92',
 ];
 const SHARDS = ['0 0, 50% 0, 46% 47%, 0 34%', '50% 0, 100% 0, 100% 30%, 60% 40%, 46% 47%', '100% 30%, 100% 72%, 62% 62%, 50% 56%, 60% 40%', '100% 72%, 100% 100%, 56% 100%, 50% 56%, 62% 62%', '56% 100%, 0 100%, 20% 84%, 38% 66%, 50% 56%', '0 100%, 0 34%, 46% 47%, 50% 56%, 38% 66%, 20% 84%'];
 
@@ -60,18 +64,18 @@ const Wax = memo(function Wax({ id, cracks = 0, bare }: { id: string; cracks?: n
           </g>
         </g>
       )}
-      {CRACKS.slice(0, cracks).map((c, i) => <path key={i} d={c} pathLength={1} className="lt-crack" />)}
+      {CRACKS.slice(0, cracks).map((c, i) => <g key={i} className={i === cracks - 1 ? 'lt-new' : undefined}><path d={c} className="lt-crack-hi" transform="translate(1.1 0.9)" /><path d={c} pathLength={1} className="lt-crack" /></g>)}
     </svg>
   );
 });
 
 export function Seal({ id, cracks = 0, broken, bare }: { id: string; cracks?: number; broken?: boolean; bare?: boolean }) {
   if (!broken) return <Wax id={id} cracks={cracks} bare={bare} />;
-  return <>{SHARDS.map((s, i) => <span key={i} className="lt-shard" style={{ clipPath: `polygon(${s})`, '--n': i } as React.CSSProperties}><Wax id={id} cracks={2} /></span>)}</>;
+  return <>{SHARDS.map((s, i) => <span key={i} className="lt-shard" style={{ clipPath: `polygon(${s})`, '--n': i } as React.CSSProperties}><Wax id={id} cracks={5} /></span>)}</>;
 }
 
 /** One envelope from the back. `children` is what's written on it. */
-export function Envelope({ id, children, seal, state = 'shut', big }: { id: string; children?: React.ReactNode; seal?: React.ReactNode; state?: 'shut' | 'open' | 'opening' | 'empty' | 'closing'; big?: boolean }) {
+export function Envelope({ id, children, seal, state = 'shut', big, date }: { id: string; /** the day it opens by itself, stamped in the corner */ date?: string; children?: React.ReactNode; seal?: React.ReactNode; state?: 'shut' | 'open' | 'opening' | 'empty' | 'closing'; big?: boolean }) {
   return (
     <span className={`lt-env lt-p${dice(id, 'paper', 4)} lt-w${dice(id, 'wax', 3)}${big ? ' lt-big' : ''}`} data-state={state}>
       <span className="lt-in" />
@@ -79,6 +83,7 @@ export function Envelope({ id, children, seal, state = 'shut', big }: { id: stri
       <span className="lt-front"><i /><i /></span>
       <span className="lt-flap"><i /></span>
       <span className="lt-label" dir="auto">{children}</span>
+      {date && <span className="lt-date" dir="auto">{date}</span>}
       {seal && <span className="lt-seal">{seal}</span>}
     </span>
   );
@@ -157,7 +162,7 @@ function Can({ notes }: { notes: number }) {
   );
 }
 
-export type GroundPhase = 'open' | 'shut' | 'ready' | 'closing' | 'rising';
+export type GroundPhase = 'open' | 'shut' | 'ready' | 'closing' | 'rising' | 'up';
 /**
  * The whole year in one picture: the light travels along the arch from the day
  * it was closed to the day it opens, the season follows the calendar, and the
@@ -167,7 +172,7 @@ export function Ground({ phase, g, day, notes, knock = 0 }: { phase: GroundPhase
   const id = useId(), season = seasonOf(day), a = Math.PI * (1 - Math.min(1, Math.max(0, g)));
   const sun = [170 + Math.cos(a) * 142, 122 - Math.sin(a) * 96];
   const turf = season === 'winter' ? 'var(--gr-snow)' : season === 'autumn' ? '#b98a4a' : '#7bae67';
-  const deep = phase === 'shut' || phase === 'ready' || phase === 'rising';
+  const up = phase === 'rising' || phase === 'up', deep = phase === 'shut' || phase === 'ready' || up;
   return (
     <svg viewBox="0 0 340 262" className={`gr gr-is-${phase}`} aria-hidden="true">
       <defs>
@@ -195,14 +200,14 @@ export function Ground({ phase, g, day, notes, knock = 0 }: { phase: GroundPhase
 
       {!deep && <g className="gr-hole"><ellipse cx="170" cy="157" rx="62" ry="5" fill="var(--gr-hole)" /><path d="M108 153C98 196 104 236 172 236S246 196 232 154Z" fill="var(--gr-hole)" /></g>}
       {deep && <ellipse cx="170" cy="207" rx="62" ry="27" fill="var(--gr-hole)" fillOpacity="0.75" className="gr-chamber" />}
-      {(phase === 'ready' || phase === 'rising') && <circle cx="170" cy="204" r="70" fill={`url(#${id}l)`} className="gr-glow" />}
-      {phase === 'rising' && <path d="M146 92L92-10H256L200 92Z" fill={`url(#${id}b)`} className="gr-beam" />}
+      {(phase === 'ready' || up) && <circle cx="170" cy="204" r="70" fill={`url(#${id}l)`} className="gr-glow" />}
+      {up && <path d="M146 92L92-10H256L200 92Z" fill={`url(#${id}b)`} className="gr-beam" />}
       <g transform={deep ? 'translate(172 206)' : 'translate(172 122)'}>
         <g className="gr-move"><g key={knock} className={knock ? 'gr-knock' : undefined}><Can notes={notes} /></g></g>
       </g>
       {phase === 'closing' && <g className="gr-fill"><path d="M98 148C84 196 96 242 172 242S260 196 246 152Q208 152 170 149T98 148Z" fill={`url(#${id}e)`} /><path d={TURF} fill="none" stroke={turf} strokeWidth={season === 'winter' ? 9 : 6} strokeLinecap="round" /></g>}
       {phase === 'open' && <g transform="translate(262 146)"><g transform="rotate(14)"><rect x="-2" y="-62" width="4" height="48" rx="2" fill="#a87b4c" /><path d="M-8-66h16v5h-16z" fill="#7a5632" /><path d="M-9-16h18v12q0 12-9 18q-9-6-9-18z" fill="#aab4bd" /></g></g>}
-      {deep && <Plant g={g} bloom={phase === 'ready' || phase === 'rising'} />}
+      {deep && <Plant g={g} bloom={phase === 'ready' || up} />}
       {phase === 'closing' && <g className="gr-sprout"><Plant g={0} /></g>}
     </svg>
   );

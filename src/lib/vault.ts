@@ -121,7 +121,7 @@ export class Vault {
     if (current && current.updatedAt > row.updated_at) return false;
     // What was written here and is still waiting to go out is newer, whatever the
     // two clocks say: it is about to be stored on top of this one anyway.
-    if (persist && current && ((await this.kv.get<string[]>(OUTBOX)) ?? []).includes(row.id)) return false;
+    if (persist && current && (await this.unsent()).has(row.id)) return false;
     if (persist) await this.kv.set(REC + row.id, row);
     if (row.deleted) {
       this.cache.delete(row.id);
@@ -186,21 +186,32 @@ export class Vault {
   }
 
   private async queue(id: string) {
-    this.fresh.add(id);
-    // a flurry of entries shares one write
-    this.joining ??= this.outbox((box) => {
-      this.joining = undefined;
-      const all = [...new Set([...box, ...this.fresh])];
-      this.fresh.clear();
-      return all;
-    }).catch((e) => {
-      this.joining = undefined; // the next entry tries again, and takes these along
-      throw e;
-    });
-    await this.joining;
+    this.fresh.set(id, ++this.freshest);
+    await this.enlist();
   }
 
-  private fresh = new Set<string>();
+  /** Puts everything in `fresh` on the list of things to send. It leaves `fresh`
+   * only once the list has really been written, so a failed write loses nothing. */
+  private enlist(): Promise<void> {
+    if (this.joining) return this.joining; // a flurry of entries shares one write
+    let taken = new Map<string, number>();
+    const run: Promise<void> = this.outbox((box) => {
+      if (this.joining === run) this.joining = undefined;
+      taken = new Map(this.fresh);
+      return [...new Set([...box, ...taken.keys()])];
+    }).then(
+      () => { for (const [id, n] of taken) if (this.fresh.get(id) === n) this.fresh.delete(id); },
+      (e) => {
+        if (this.joining === run) this.joining = undefined; // the next entry, or the next round, takes these along
+        throw e;
+      },
+    );
+    this.joining = run;
+    return run;
+  }
+
+  private fresh = new Map<string, number>();
+  private freshest = 0;
   private joining?: Promise<void>;
 
   private boxTurn: Promise<unknown> = Promise.resolve();
@@ -212,13 +223,17 @@ export class Vault {
     return run;
   }
 
+  private async unsent(): Promise<Set<string>> {
+    return new Set([...((await this.kv.get<string[]>(OUTBOX)) ?? []), ...this.fresh.keys()]);
+  }
+
   /** Is this one still only on this phone? */
   async waiting(id: string): Promise<boolean> {
-    return !!this.remote && ((await this.kv.get<string[]>(OUTBOX)) ?? []).includes(id);
+    return !!this.remote && (await this.unsent()).has(id);
   }
 
   async pending(): Promise<number> {
-    return ((await this.kv.get<string[]>(OUTBOX)) ?? []).length;
+    return (await this.unsent()).size;
   }
 
   sync(): Promise<void> {
@@ -243,6 +258,7 @@ export class Vault {
   private async doSync() {
     const remote = this.remote!;
     try {
+      if (this.fresh.size) await this.enlist().catch(() => undefined); // it can still fetch
       const box = (await this.kv.get<string[]>(OUTBOX)) ?? [];
       if (box.length) {
         const rows: Row[] = [];

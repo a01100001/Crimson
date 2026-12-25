@@ -3,11 +3,13 @@ import { withAudio } from '@/lib/sound';
 
 export type LetterSound = 'crack' | 'break' | 'paper' | 'pour' | 'stamp' | 'lid' | 'dig' | 'thud' | 'glow' | 'slide';
 
-export const hear = (k: LetterSound) => withAudio((a, tone, noise) => {
+/** `hard`, 0 to 1: how much of the wax gives way */
+export const hear = (k: LetterSound, hard = 0.5) => withAudio((a, tone, noise) => {
   switch (k) {
     case 'crack':
-      noise(a, { dur: 0.05, freq: 2600, q: 2.4, vol: 0.3 });
-      noise(a, { dur: 0.03, freq: 1500, q: 3, vol: 0.25, at: 0.06 });
+      tone(a, { f: 190 - hard * 60, to: 90, t: 0.05, dur: 0.09, vol: 0.12 + hard * 0.16 }); // it holds
+      noise(a, { dur: 0.04 + hard * 0.03, freq: 2900 - hard * 900, q: 2.4, vol: 0.18 + hard * 0.24 });
+      for (let i = 0; i < Math.round(hard * 5); i++) noise(a, { dur: 0.025, freq: 1500 + ((i * 700) % 2100), q: 3.5, vol: 0.12 + hard * 0.1, at: 0.05 + i * 0.045 });
       break;
     case 'break':
       noise(a, { dur: 0.09, freq: 1900, q: 1.4, vol: 0.45 });

@@ -28,6 +28,9 @@
 .lt-wax { display: block; width: 100%; height: 100%; overflow: visible; }
 .lt-env[data-state='open'] .lt-flap { transform: translateY(1px) rotateX(180deg); opacity: 0.9; z-index: -1; }
 .lt-env[data-state='open'] { margin-top: 22%; aspect-ratio: 1.6; }
+.lt-crack-hi { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round; opacity: 0.32; }
+.lt-date { position: absolute; top: 5%; inset-inline-end: 4%; padding: 0.25em 0.6em; border: 1.5px solid currentColor; border-radius: 99px; font-family: var(--body); font-weight: 700; font-size: 10px; line-height: 1.2; color: #7a2b34; opacity: 0.78; transform: rotate(7deg); }
+.lt-big .lt-date { font-size: 13px; }
 .lt-crack { fill: none; stroke: #2a050c; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.75; }
 .lt-shard { position: absolute; inset: 0; }
 
@@ -42,12 +45,17 @@
 .lt-big .lt-label { font-size: 21px; line-height: 1.22; inset: auto 7% 6%; height: 32%; }
 .lt-big .lt-seal { width: 25%; top: 41%; }
 .lt-tap { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; border-radius: 50%; position: relative; }
+.lt-crumbs { position: absolute; inset: 0; pointer-events: none; }
+.lt-crumbs i { position: absolute; left: calc(18% + var(--n) * 9%); top: calc(38% + var(--n) * 5%); width: calc(4px + (var(--n) * 1.3px)); height: 5px; border-radius: 40% 60% 50% 30%; background: var(--wax); opacity: 0; }
 .lt-tap::before { content: ''; position: absolute; inset: -18%; border-radius: 50%; }
 .lt-tap::after { content: ''; position: absolute; inset: -8%; border-radius: 50%; border: 2px solid var(--wax-hi); opacity: 0; }
 .lt-say { width: min(86vw, 380px); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .lt-say p { margin: 0; }
 .lt-say p:first-child { font-family: var(--head); font-size: 19px; line-height: 1.35; min-height: 2.7em; display: grid; place-items: center; }
 .lt-say .btn { margin-top: 6px; }
+.lt-say .btn + .btn { margin-top: 0; }
+.lt-final { font-size: 15px; line-height: 1.45; font-weight: 600; }
+.lt-noday { align-self: start; padding: 0; }
 .lt-skip { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); min-height: 44px; padding: 0 22px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; }
 .lt-letter { left: 6%; right: 6%; top: 8%; bottom: 8%; border-radius: 4px; background: linear-gradient(var(--lt-paper) 0 49%, #eadfc8 50%, var(--lt-paper) 51%); box-shadow: 0 2px 8px rgb(30 15 25 / 0.2); }
 .lt-fold { position: absolute; left: 50%; top: 50%; width: min(calc(100vw - 48px), 430px); height: min(76vh, 560px); margin-left: calc(min(calc(100vw - 48px), 430px) / -2); margin-top: calc(min(76vh, 560px) / -2); perspective: 1200px; opacity: 0; }
@@ -92,16 +100,19 @@
 .lt-capsule .small { color: inherit; opacity: 0.8; }
 .lt-ground { position: relative; line-height: 0; }
 .lt-line { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 86%; padding: 8px 14px; border-radius: 14px; background: #fffaf0; color: #3a2a2e; font-size: 14px; line-height: 1.3; font-weight: 700; text-align: center; box-shadow: 0 4px 14px rgb(20 8 20 / 0.35); }
-.lt-dig { width: min(100vw, 480px); }
-.lt-stage.lt-rising { background: linear-gradient(var(--gr-sky1) 50%, var(--gr-soil2) 50%); }
-.lt-rising .lt-motes { display: none; }
-.lt-rising .lt-skip { color: #fff; }
 .gr { display: block; width: 100%; height: auto; }
 .gr * { transform-box: fill-box; }
 .gr-stars { opacity: 0; }
 :root[data-theme='ay'] .gr-stars, :root:not([data-theme]) .gr-stars { opacity: 0.8; }
 .gr-peek { transform: translateY(16px); opacity: 0; }
 .gr-beam { opacity: 0; }
+/* it has come up */
+.gr-is-up .gr-move { transform-origin: center; transform: translateY(-122px) scale(1.25); }
+.gr-is-up .gr-lid { opacity: 0; }
+.gr-is-up .gr-beam { opacity: 0.85; }
+.gr-is-up .gr-n1 { transform: translate(-34px, -26px) rotate(-22deg) scale(1.45); }
+.gr-is-up .gr-n2 { transform: translate(44px, -40px) rotate(16deg) scale(1.45); }
+.gr-is-up .gr-sway { transform-origin: 50% 100%; transform: rotate(-58deg) translate(-10px, 4px); }
 
 @media (prefers-reduced-motion: no-preference) {
   .lt-pick { animation: lt-deal 0.55s calc(var(--i) * 70ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; transition: transform 0.18s; }
@@ -117,9 +128,17 @@
   @keyframes lt-hover { 50% { transform: translateY(-9px) rotate(-1.2deg); } }
   .lt-tap::after { animation: lt-ring 2.2s 1s ease-out infinite; }
   @keyframes lt-ring { 0% { transform: scale(0.8); opacity: 0.9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
-  .lt-hit { animation: lt-hit 0.4s; }
-  @keyframes lt-hit { 20% { transform: scale(0.88) rotate(-5deg); } 45% { transform: scale(1.06) rotate(5deg); } 70% { transform: rotate(-2deg); } }
-  .lt-crack { animation: lt-crack 0.32s ease-out backwards; }
+  /* it gives a little more each time, and pushes back: --k is how many blows it has had */
+  .lt-hit { animation: lt-hit 0.45s; }
+  @keyframes lt-hit { 18% { transform: scale(calc(0.93 - var(--k) * 0.02)) rotate(calc(var(--k) * -1.6deg)); } 42% { transform: scale(calc(1.03 + var(--k) * 0.012)) rotate(calc(var(--k) * 1.5deg)); } 68% { transform: rotate(calc(var(--k) * -0.7deg)); } }
+  .lt-shaky { display: block; }
+  .lt-shaky > svg { animation: lt-shaky calc(0.62s - var(--k) * 0.07s) linear infinite; }
+  @keyframes lt-shaky { 25% { transform: translate(calc(var(--k) * 0.22px), calc(var(--k) * -0.16px)) rotate(calc(var(--k) * 0.28deg)); } 75% { transform: translate(calc(var(--k) * -0.22px), calc(var(--k) * 0.12px)) rotate(calc(var(--k) * -0.28deg)); } }
+  .lt-jolt { animation: lt-jolt 0.4s; }
+  @keyframes lt-jolt { 15% { transform: translateY(calc(var(--k) * 2px)) rotate(calc(var(--k) * -0.5deg)); } 40% { transform: translateY(calc(var(--k) * -1.4px)) rotate(calc(var(--k) * 0.4deg)); } 70% { transform: rotate(calc(var(--k) * -0.2deg)); } }
+  .lt-crumbs i { animation: lt-crumb calc(0.7s + var(--n) * 0.06s) calc(var(--n) * 25ms) cubic-bezier(0.3, 0, 0.8, 0.7); }
+  @keyframes lt-crumb { 0% { opacity: 1; transform: none; } 25% { transform: translate(calc((var(--n) - 3) * 9px), -16px) rotate(120deg); } 100% { opacity: 0; transform: translate(calc((var(--n) - 3) * 20px), 130px) rotate(420deg); } }
+  .lt-new .lt-crack { animation: lt-crack 0.32s ease-out backwards; }
   @keyframes lt-crack { from { stroke-dashoffset: 1; } }
   .lt-say p:first-child { animation: rise-in 0.35s ease-out; }
 
@@ -175,7 +194,7 @@
   @keyframes gr-fall { 0% { transform: translate(0, -30px) rotate(0); opacity: 0; } 15% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { transform: translate(26px, 100px) rotate(220deg); opacity: 0; } }
   .gr-summer .gr-bit { animation-name: gr-fly; }
   @keyframes gr-fly { 0%, 100% { transform: translate(0, 60px); opacity: 0.15; } 40% { transform: translate(30px, 40px); opacity: 1; } 70% { transform: translate(-12px, 70px); opacity: 0.3; } }
-  .gr-sway { transform-origin: 50% 100%; animation: gr-sway 5s ease-in-out infinite; }
+  .gr:not(.gr-is-up) .gr-sway { transform-origin: 50% 100%; animation: gr-sway 5s ease-in-out infinite; }
   @keyframes gr-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
   .gr-flower { transform-origin: center; animation: gr-bloom 0.7s calc(0.3s + var(--n) * 0.12s) cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards; }
   @keyframes gr-bloom { from { transform: scale(0); } }
@@ -220,7 +239,7 @@
   .gr-is-rising .gr-n2 { animation: gr-out2 1.6s 4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
   @keyframes gr-out1 { to { transform: translate(-34px, -26px) rotate(-22deg) scale(1.45); } }
   @keyframes gr-out2 { to { transform: translate(44px, -40px) rotate(16deg) scale(1.45); } }
-  .gr-is-rising .gr-sway { animation: gr-aside 1s 1.4s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
+  .gr.gr-is-rising .gr-sway { animation: gr-aside 1s 1.4s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
   @keyframes gr-aside { to { transform: rotate(-58deg) translate(-10px, 4px); } }
 }
 @media (prefers-reduced-motion: reduce) {

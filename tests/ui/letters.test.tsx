@@ -8,7 +8,7 @@ import { LettersScreen } from '@/components/letters/LettersScreen';
 import { AR, EN } from '@/components/letters/words';
 import { UsScreen } from '@/components/screens/UsScreen';
 import { randomId } from '@/lib/crypto';
-import { todayLocal } from '@/lib/dates';
+import { addDays, todayLocal } from '@/lib/dates';
 import { capsules, openedBy, saveNote, sealedFor, sealLetter, setCapsule, written } from '@/lib/letters';
 import { meter } from '@/lib/meter';
 import type { Meta } from '@/lib/session';
@@ -69,7 +69,7 @@ describe('letters', () => {
     expect((screen.getByRole('textbox', { name: 'The letter' }) as HTMLTextAreaElement).value).toBe('unfinis');
   });
 
-  it('she needs three taps, the words aren’t there before that, and he hears of it only when she says so', async () => {
+  it('she needs six taps, knows what they mean before the first one, and then he knows too', async () => {
     const { him, her, server } = await pair();
     await sealLetter(him, randomId(), { idea: 'angry', label: EN.ideas.angry, text: 'a word nobody has seen' });
     await him.sync(); await her.sync();
@@ -82,27 +82,70 @@ describe('letters', () => {
     expect(screen.queryByText('Something new')).toBeNull(); // she has looked in the drawer
     await show(her, 'tracker');
     await click(button(`${EN.ideas.angry}. Sealed`));
-    await click(button('Break the seal, 1 of 3'));
+    expect(screen.getByText(/can’t be sealed again, and Ata will know/)).toBeTruthy();
+    for (const n of [1, 2, 3, 4, 5]) await click(button(`Break the seal, ${n} of 6`));
     await click(button('Not yet')); // changed her mind
     expect(openedBy(her)).toHaveLength(0);
     await click(button(`${EN.ideas.angry}. Sealed`));
-    for (const n of [1, 2]) await click(button(`Break the seal, ${n} of 3`));
+    for (const n of [1, 2, 3, 4, 5]) { await click(button(`Break the seal, ${n} of 6`)); expect(document.querySelectorAll('.lt-stage .lt-crack')).toHaveLength(n); }
     expect(document.body.innerHTML).not.toContain('nobody has seen');
-    await click(button('Break the seal, 3 of 3'));
-    expect(await screen.findByText('a word nobody has seen')).toBeTruthy();
-    await her.sync(); await him.sync();
-    expect(written(him)[0].opened).toBeUndefined();
     expect(server.notified).toHaveLength(0);
-    await click(button('Let Ata know you read it'));
+    await click(button('Break the seal, 6 of 6'));
+    expect(await screen.findByText('a word nobody has seen')).toBeTruthy();
+    expect(screen.getByText(/Ata knows you’ve read this/)).toBeTruthy();
     await waitFor(() => expect(server.notified).toHaveLength(1));
-    expect(her.list('signal')[0].data).not.toHaveProperty('label');
-    expect(meter(her.list('signal').map((x) => x.data), 10).points).toBe(0);
+    const rings = her.list('signal');
+    expect(rings).toHaveLength(1);
+    expect(Object.keys(rings[0].data).sort()).toEqual(['at', 'code', 'from']);
+    expect(meter(rings.map((x) => x.data), 10).points).toBe(0);
     await click(button('Put it away'));
     await click(button(`Read again: ${EN.ideas.angry}`));
     expect(screen.getByText('a word nobody has seen')).toBeTruthy();
+    expect(server.notified).toHaveLength(1);
     await her.sync(); await him.sync();
     await show(him, 'partner', <UsScreen />);
     expect(screen.getByText('She opened one of your letters.')).toBeTruthy();
+    await show(him, 'partner');
+    await click(button(/She read it on/));
+    expect(screen.queryByText('Take it back and rewrite')).toBeNull();
+  });
+
+  it('he puts a day on one: it holds until then, and that day it opens without being touched', async () => {
+    const { him, her, server } = await pair(), on = addDays(today, 20);
+    await show(him, 'partner');
+    await click(button('Write a letter'));
+    await act(async () => { fireEvent.change(screen.getByRole('textbox', { name: 'On the envelope' }), { target: { value: 'For a Friday' } }); fireEvent.change(screen.getByRole('textbox', { name: 'The letter' }), { target: { value: 'hello from before' } }); });
+    const day = screen.getByLabelText(EN.onDay);
+    await act(async () => void fireEvent.change(day, { target: { value: today } }));
+    expect(screen.getByText('Pick a day after today.')).toBeTruthy();
+    expect((button('Seal it') as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => void fireEvent.change(day, { target: { value: on } }));
+    await click(button('Seal it'));
+    await waitFor(() => expect(written(him)[0]).toMatchObject({ on }));
+    await him.sync(); await her.sync();
+    await show(her, 'tracker');
+    await click(button(/For a Friday\. Sealed\. Opens by itself on/));
+    for (let i = 0; i < 9; i++) await click(button('Try the seal'));
+    expect(EN.wait).toContain(document.querySelector('.lt-say p')!.textContent);
+    expect(openedBy(her)).toHaveLength(0);
+    cleanup();
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${on}T09:00:00`) });
+    const n = server.notified.length;
+    await show(her, 'tracker', <><CapsuleDay /><Nav /></>);
+    expect(screen.getByText(EN.letterDayText)).toBeTruthy();
+    await show(him, 'partner');
+    expect(screen.getByText(/The seal broke by itself on .*Not read yet/)).toBeTruthy();
+    await click(button(/The seal broke by itself/));
+    expect(screen.queryByText('Take it back and rewrite')).toBeNull();
+    await show(her, 'tracker');
+    expect(await screen.findByText('Its day came, and the seal broke by itself.')).toBeTruthy(); // nobody tapped
+    expect(document.body.innerHTML).not.toContain('hello from before');
+    expect(openedBy(her)).toHaveLength(0);
+    await click(button('Read it'));
+    expect(await screen.findByText('hello from before')).toBeTruthy();
+    await waitFor(() => expect(server.notified).toHaveLength(n + 1));
+    await show(her, 'tracker', <CapsuleDay />);
+    expect(screen.queryByText(EN.letterDayText)).toBeNull();
   });
 
   it('nothing of it turns up among the notes that Foküs finds', async () => {
@@ -156,7 +199,9 @@ describe('the capsule', () => {
     expect(screen.getByText('Something new')).toBeTruthy();
     await click(button('Take me there')); expect(screen.getByTestId('tab').textContent).toBe('letters');
     await show(her, 'tracker');
-    await click(button('Dig it up'));
+    expect(screen.getByText('It came up by itself')).toBeTruthy();
+    expect(document.body.innerHTML).not.toMatch(/from her|from him/);
+    await click(button('Read the notes'));
     const papers = within(screen.getByRole('dialog')).getAllByRole('article');
     expect(papers.map((p) => p.textContent)).toEqual(['Ata, a year agofrom him', 'Rima, a year agofrom her']);
     await click(button('Put it away'));

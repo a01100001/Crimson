@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './letters.css';
 import { dateShort, fmt } from '@/i18n';
 import { todayLocal } from '@/lib/dates';
-import { haptic } from '@/lib/fx';
-import { markSeen, openedBy, sealedFor, takeBack, written, type Letter, type Opened } from '@/lib/letters';
+import { haptic, reducedMotion } from '@/lib/fx';
+import { brokeKey, isBroken, markSeen, openedBy, sealedFor, takeBack, wasOpened, written, type Letter, type Opened } from '@/lib/letters';
 import { NAV_ICONS } from '@/lib/content';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
@@ -17,21 +17,31 @@ import { ringOther } from './ring';
 import { hear } from './sounds';
 import { Stage } from './Stage';
 import { SealScene, Writer } from './Writer';
-import { labelOf, wordsOf } from './words';
+import { dayOf, labelOf, wordsOf } from './words';
 
 function Drawer() {
-  const { vault, prefs, lang, s } = useApp(), w = wordsOf(lang), sealed = sealedFor(vault), opened = openedBy(vault);
+  const { vault, prefs, lang, s, today } = useApp(), w = wordsOf(lang), sealed = sealedFor(vault), opened = openedBy(vault);
   const [open, setOpen] = useState<(typeof sealed)[number] | null>(null), [read, setRead] = useState<Opened | null>(null);
+  // a letter whose day has come doesn't wait to be picked up
+  const due = sealed.find((l) => isBroken(l, today) && !wasOpened(brokeKey(l))), dueNow = useRef(due);
+  useEffect(() => {
+    const t = dueNow.current && setTimeout(() => setOpen((o) => o ?? dueNow.current!), reducedMotion() ? 0 : 700);
+    return () => clearTimeout(t);
+  }, []);
   if (!sealed.length && !opened.length) return null;
   return (
     <section className="stack" aria-label={w.drawer} style={{ gap: 12 }}>
       <div className="stack" style={{ gap: 4 }}><h2>{w.drawer}</h2><p className="sub">{sealed.length ? fmt(w.drawerSub, { name: prefs.hisName || 'Ata' }) : w.drawerEmpty}</p></div>
       <div className="lt-drawer">
-        {sealed.map((l, i) => (
-          <button key={l.id} type="button" className="lt-pick" style={{ '--i': Math.min(i, 9), '--tilt': `${((i * 37) % 5) - 2}deg` } as React.CSSProperties} aria-label={fmt(w.envelope, { label: labelOf(w, l) })} onClick={() => { haptic('tap'); hear('slide'); setOpen(l); }}>
-            <Envelope id={l.id} seal={<Seal id={l.id} />}>{labelOf(w, l)}</Envelope>
-          </button>
-        ))}
+        {sealed.map((l, i) => {
+          const broke = isBroken(l, today), when = broke ? w.broke : l.on ? fmt(w.opensOn, { date: dayOf(s, l.on, today) }) : '';
+          return (
+            <button key={l.id} type="button" className="lt-pick" style={{ '--i': Math.min(i, 9), '--tilt': `${((i * 37) % 5) - 2}deg` } as React.CSSProperties} aria-label={broke ? `${labelOf(w, l)}. ${when}` : `${fmt(w.envelope, { label: labelOf(w, l) })}${when && `. ${when}`}`} onClick={() => { haptic('tap'); hear('slide'); setOpen(l); }}>
+              <Envelope id={l.id} date={l.on && dayOf(s, l.on, today)} seal={broke && wasOpened(brokeKey(l)) ? undefined : broke ? <span className="lt-shaky" style={{ '--k': 5 } as React.CSSProperties}><Seal id={l.id} cracks={5} /></span> : <Seal id={l.id} />}>{labelOf(w, l)}</Envelope>
+              {when && <span className="small">{when}</span>}
+            </button>
+          );
+        })}
       </div>
       {opened.length > 0 && <span className="label">{w.openedTitle}</span>}
       {opened.map((o) => (
@@ -47,8 +57,8 @@ function Drawer() {
 }
 
 function Desk() {
-  const { vault, prefs, lang, s, toast } = useApp(), w = wordsOf(lang), her = prefs.herName || 'Rima', all = written(vault);
-  const [write, setWrite] = useState<Letter | 'new' | null>(null), [seal, setSeal] = useState<{ id: string; label: string } | null>(null), [look, setLook] = useState<Letter | null>(null);
+  const { vault, prefs, lang, s, toast, today } = useApp(), w = wordsOf(lang), her = prefs.herName || 'Rima', all = written(vault);
+  const [write, setWrite] = useState<Letter | 'new' | null>(null), [seal, setSeal] = useState<{ id: string; label: string; date?: string } | null>(null), [look, setLook] = useState<Letter | null>(null);
   const drafts = all.filter((l) => !l.sealed), sealed = all.filter((l) => l.sealed);
   const date = (iso: string) => dateShort(s, todayLocal(new Date(iso)));
   return (
@@ -66,8 +76,8 @@ function Desk() {
       <div className="lt-drawer">
         {sealed.map((l, i) => (
           <button key={l.id} type="button" className="lt-pick" style={{ '--i': Math.min(i, 9), '--tilt': `${((i * 37) % 5) - 2}deg` } as React.CSSProperties} onClick={() => { hear('paper'); setLook(l); }}>
-            <Envelope id={l.id} state={l.opened ? 'open' : 'shut'} seal={l.opened ? undefined : <Seal id={l.id} />}>{labelOf(w, l)}</Envelope>
-            <span className="small">{fmt(l.opened ? w.openedHim : w.stillSealed, { date: date(l.opened ?? l.sealed!) })}</span>
+            <Envelope id={l.id} date={l.opened || !l.on ? undefined : dayOf(s, l.on, today)} state={l.opened ? 'open' : 'shut'} seal={l.opened ? undefined : <Seal id={l.id} cracks={isBroken(l, today) ? 5 : 0} />}>{labelOf(w, l)}</Envelope>
+            <span className="small">{l.opened ? fmt(w.openedHim, { date: date(l.opened) }) : l.on ? fmt(isBroken(l, today) ? w.brokeHim : w.opensOn, { date: dayOf(s, l.on, today) }) : fmt(w.stillSealed, { date: date(l.sealed!) })}</span>
           </button>
         ))}
       </div>
@@ -79,7 +89,7 @@ function Desk() {
           <div className="lt-read">
             <Paper head={labelOf(w, look)} text={look.text} sign={prefs.hisName || 'Ata'} live={false} />
             <div className="lt-actions">
-              {!look.opened && <><button type="button" className="btn btn-ghost" onClick={async () => { await takeBack(vault, look.id); setLook(null); setWrite({ ...look, sealed: undefined }); }}>{w.takeBack}</button><span className="small">{w.takeBackNote}</span></>}
+              {!look.opened && !isBroken(look, today) && <><button type="button" className="btn btn-ghost" onClick={async () => { const ok = await takeBack(vault, look.id, today); setLook(null); if (ok) setWrite({ ...look, sealed: undefined }); else toast(w.tooLate); }}>{w.takeBack}</button><span className="small">{w.takeBackNote}</span></>}
               <button type="button" className="btn" onClick={() => setLook(null)}>{w.putAway}</button>
             </div>
           </div>

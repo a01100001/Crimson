@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capsules, capsulesFor, dropDraft, elapsed, isReady, openedBy, openLetter, saveDraft, saveNote, sealedFor, sealLetter, setCapsule, suggestStart, takeBack, takeNoteBack, tellHim, written, yearAfter } from '@/lib/letters';
+import { capsules, capsulesFor, dropDraft, elapsed, isReady, openedBy, openLetter, saveDraft, saveNote, sealedFor, sealLetter, setCapsule, suggestStart, takeBack, takeNoteBack, nextOpening, isBroken, written, yearAfter } from '@/lib/letters';
 import { randomId } from '@/lib/crypto';
 import { MemoryKV, Vault } from '@/lib/vault';
 import { deriveKeys, newSalt } from '@/lib/crypto';
@@ -7,6 +7,7 @@ import { capsuleHello } from '@/lib/fokusSync';
 import { FakeServer, pair } from './fake-server';
 
 const swap = async (...v: Vault[]) => { for (const x of [...v, ...v]) await x.sync(); };
+const DAY = '2030-06-01';
 const draft = (text: string, label = 'Open when it rains') => ({ text, label });
 
 describe('sealed letters', () => {
@@ -22,42 +23,73 @@ describe('sealed letters', () => {
     const [l] = sealedFor(her);
     expect(l).toMatchObject({ id, label: 'Open when it rains' });
     expect(JSON.stringify(l)).not.toContain('the letter');
-    expect((await openLetter(her, id))!.text).toBe('the letter');
-    await openLetter(her, id);
+    expect((await openLetter(her, id, DAY))!.text).toBe('the letter');
+    await openLetter(her, id, DAY);
     expect(sealedFor(her)).toHaveLength(0);
     expect(openedBy(her)).toHaveLength(1);
     await swap(her, him);
-    expect(written(him)[0].opened).toBeUndefined(); // nobody told him
-    expect(await tellHim(her, openedBy(her)[0].id)).toBe(true);
-    await swap(her, him);
-    expect(written(him)[0].opened).toBeTruthy();
+    expect(written(him)[0].opened).toBeTruthy(); // both of them know, and nobody was asked
+    expect(await takeBack(him, id, DAY)).toBe(false); // and neither can undo it
+    expect(written(him)[0].sealed).toBeTruthy();
   });
 
   it('she keeps what she read, whatever he does to it afterwards', async () => {
     const { her, him } = await pair(), id = randomId();
     await sealLetter(him, id, draft('one'));
     await swap(him, her);
-    await openLetter(her, id);
-    await takeBack(him, id);
+    await openLetter(her, id, DAY);
+    expect(await takeBack(him, id, DAY)).toBe(true); // his phone hasn't heard yet
     await saveDraft(him, id, draft('two'));
     await swap(him, her);
+    expect(written(him).map((l) => [l.text, !!l.opened])).toEqual([['two', false], ['one', true]]); // he knows all the same
     expect(sealedFor(her)).toHaveLength(0);
     expect(openedBy(her).map((o) => o.text)).toEqual(['one']);
     await new Promise((r) => setTimeout(r, 5));
     await sealLetter(him, id, draft('two'));
     await swap(him, her);
     expect(sealedFor(her)).toHaveLength(1); // a new envelope
-    await openLetter(her, id);
+    await openLetter(her, id, DAY);
     expect(openedBy(her).map((o) => o.text).sort()).toEqual(['one', 'two']);
     await dropDraft(him, id); // a sealed one can't be thrown away
-    expect(written(him)).toHaveLength(1);
+    expect(written(him).map((l) => l.text).sort()).toEqual(['one', 'two']);
+  });
+
+  it('with a day on it can’t be opened before, breaks by itself, and stays unread until she reads it', async () => {
+    const { her, him } = await pair(), id = randomId();
+    await sealLetter(him, id, { ...draft('for that day'), on: '2030-08-17' });
+    await swap(him, her);
+    expect(sealedFor(her)[0].on).toBe('2030-08-17');
+    expect(await openLetter(her, id, '2030-08-16')).toBeUndefined();
+    expect(openedBy(her)).toHaveLength(0);
+    expect(nextOpening(her, 'tracker', '2030-08-12')).toBe('2030-08-17');
+    expect(nextOpening(him, 'partner', '2030-08-12')).toBeUndefined();
+    expect(await takeBack(him, id, '2030-08-16')).toBe(true); // still whole
+    expect(written(him)[0].on).toBe('2030-08-17');
+    await sealLetter(him, id, { ...draft('for that day'), on: '2030-08-17' });
+    await swap(him, her);
+    for (const l of [sealedFor(her)[0], written(him)[0]]) expect([isBroken(l, '2030-08-16'), isBroken(l, '2030-08-17'), isBroken(l, '2031-01-01')]).toEqual([false, true, true]);
+    expect(await takeBack(him, id, '2030-08-17')).toBe(false);
+    expect(written(him)[0].opened).toBeUndefined();
+    expect((await openLetter(her, id, '2030-08-18'))!.text).toBe('for that day');
+    await swap(her, him);
+    expect(written(him)[0].opened).toBeTruthy();
+  });
+
+  it('sealed before letters had days work as they did', async () => {
+    const { her, him } = await pair(), id = randomId();
+    await him.put('fokusGift', { text: 'old one', at: '2030-01-01T10:00:00.000Z', letter: { k: 'letter', label: 'Open me', sealed: '2030-01-01T10:00:00.000Z' } }, { id });
+    await him.put('fokusGift', { text: 'read long ago', at: '2030-01-02T10:00:00.000Z', letter: { k: 'opened', of: randomId(), seal: 'x', label: 'Gone', told: '2030-01-02' } as never });
+    await swap(him, her);
+    expect(isBroken(sealedFor(her)[0], '2099-01-01')).toBe(false);
+    expect((await openLetter(her, id, DAY))!.text).toBe('old one');
+    expect(openedBy(her)).toHaveLength(2);
   });
 
   it('a new phone gets everything back', async () => {
     const salt = newSalt(), server = new FakeServer(), key = () => deriveKeys('bizim ortak parolamız', salt, 1000);
     const a = new Vault(new MemoryKV(), await key(), server.remote()), id = randomId();
     await sealLetter(a, id, draft('kept'));
-    await openLetter(a, id);
+    await openLetter(a, id, DAY);
     await a.sync();
     const b = new Vault(new MemoryKV(), await key(), server.remote());
     await b.sync();
@@ -71,7 +103,7 @@ describe('sealed letters', () => {
     expect(file).not.toContain('gizli');
     const b = /"sealedTextBase64":"([^"]+)"/.exec(file)![1];
     expect(Buffer.from(b, 'base64').toString('utf8')).toBe('gizli söz ❤');
-    await openLetter(him, id);
+    await openLetter(him, id, DAY);
     expect(JSON.stringify(await him.exportPlain())).toContain('gizli');
   });
 
@@ -118,6 +150,28 @@ describe('sync, again', () => {
 });
 
 describe('sync, when the phone hiccups', () => {
+  it('an entry whose place on the list couldn’t be written goes out with the next one', async () => {
+    const { him, server } = await pair(), kv = (him as unknown as { kv: MemoryKV }).kv, set = kv.set.bind(kv);
+    let broken = true;
+    kv.set = (async (k: string, v: unknown) => { if (broken && k === 'outbox') throw new Error('storage'); return set(k, v); }) as typeof kv.set;
+    const a = randomId(), b = randomId(), c = randomId();
+    const both = await Promise.allSettled([him.put('signal', { code: 'x', at: '', from: 'partner' }, { id: a }), him.put('signal', { code: 'x', at: '', from: 'partner' }, { id: b })]);
+    expect(both.map((x) => x.status)).toEqual(['rejected', 'rejected']); // nobody is told that it worked
+    broken = false;
+    await him.put('signal', { code: 'x', at: '', from: 'partner' }, { id: c });
+    await him.sync();
+    expect([...server.rows.keys()].sort()).toEqual([a, b, c].sort());
+  });
+  it('and without a next one, the next round of sending picks it up', async () => {
+    const { him, server } = await pair(), kv = (him as unknown as { kv: MemoryKV }).kv, set = kv.set.bind(kv);
+    let broken = true;
+    kv.set = (async (k: string, v: unknown) => { if (broken && k === 'outbox') throw new Error('storage'); return set(k, v); }) as typeof kv.set;
+    const a = randomId();
+    await expect(him.put('signal', { code: 'x', at: '', from: 'partner' }, { id: a })).rejects.toThrow('storage');
+    broken = false;
+    await him.sync();
+    expect([...server.rows.keys()]).toEqual([a]);
+  });
   it('one failed write to storage doesn’t stop the ones after it', async () => {
     const { him, server } = await pair(), kv = (him as unknown as { kv: MemoryKV }).kv, get = kv.get.bind(kv);
     let broken = true;

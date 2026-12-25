@@ -1,6 +1,14 @@
 import type { Role } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
 
+/** She has read a letter, so he knows: that she did, not which one. Once for each letter. */
+export async function tellHim(vault: Vault, opened: string): Promise<void> {
+  const id = await vault.idFor('signal', `read:${opened}`);
+  if (vault.get('signal', id)) return;
+  await vault.put('signal', { code: 'letter', at: new Date().toISOString(), from: 'tracker' }, { id });
+  if (vault.online) await vault.notifyPartner(id, 'signal').catch(() => undefined);
+}
+
 const QUIET = 6 * 3_600_000;
 /**
  * Lets the other phone know, with the same neutral line as always: not what it
