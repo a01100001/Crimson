@@ -34,6 +34,17 @@ export interface Remote {
   /** `onGap` when something changed but was too big to be sent along */
   subscribe?(onRow: (row: Row) => void, onGap?: () => void): () => void;
   notifyPartner?(signalId: string, kind?: string): Promise<void>;
+  /** Is this phone still signed in ('out' if not), and does the server still have
+   * what this phone last got from it? 'back' = it was put back from a backup, or
+   * it is another server altogether. */
+  check?(last: Mark | null): Promise<'ok' | 'out' | 'back'>;
+  /** Every record the server has, without its contents. */
+  index?(): Promise<Mark[]>;
+}
+
+export interface Mark {
+  id: string;
+  at: string;
 }
 
 export interface Item<K extends RecordKind> {
@@ -48,6 +59,8 @@ const REC = 'rec:';
 const OUTBOX = 'outbox';
 const LAST_PULL = 'lastPull';
 const LAST_PHOTO = 'lastPhoto';
+/** the newest record this phone has fetched: a server that lacks it has gone back in time */
+const NEWEST = 'newest';
 /** his phone: the answer of hers for which it has fetched everything */
 const GOT = 'gotFor';
 
@@ -80,6 +93,9 @@ export class Vault {
   private syncing?: Promise<void>;
   private again = false;
   lastSyncError?: string;
+  /** The server doesn't know this phone any more. Everything here is safe, but nothing goes out or comes in. */
+  signedOut = false;
+  private checked = false;
 
   constructor(
     private kv: KV,
@@ -271,6 +287,32 @@ export class Vault {
     return (await this.unsent()).size;
   }
 
+  /** After signing in again. */
+  welcomeBack(): Promise<void> {
+    this.signedOut = false;
+    this.checked = false;
+    this.emit();
+    return this.sync();
+  }
+
+  /** The server has lost records that this phone still holds. They go on the list
+   * of things to send, and the next fetch starts from the very beginning. */
+  private async refill(remote: Remote) {
+    const there = new Map((await remote.index!()).map((m) => [m.id, m.at]));
+    const mine: string[] = [];
+    for (const k of await this.kv.keys()) {
+      if (!k.startsWith(REC)) continue;
+      const row = await this.kv.get<Row>(k);
+      if (!row || (this.opts.his && PRIVATE_KINDS.has(row.kind))) continue; // hers to send, not his
+      const at = there.get(row.id);
+      if (!at || at < row.updated_at) mine.push(row.id);
+    }
+    if (mine.length) await this.outbox((box) => [...new Set([...box, ...mine])]);
+    await this.kv.del(LAST_PULL);
+    await this.kv.del(LAST_PHOTO);
+    await this.kv.del(NEWEST);
+  }
+
   sync(): Promise<void> {
     if (!this.remote) return Promise.resolve();
     this.again = true;
@@ -290,9 +332,35 @@ export class Vault {
     return this.syncing;
   }
 
+  /** Ticks off what the server has stored. */
+  private async sent(stored: Row[]) {
+    const done = new Set<string>();
+    for (const r of stored) {
+      const cur = await this.kv.get<Row>(REC + r.id);
+      // Edited again while the push was in flight: keep it queued.
+      if (cur && cur.ct !== r.ct) continue;
+      await this.kv.set(REC + r.id, r);
+      const c = this.cache.get(r.id);
+      if (c) c.updatedAt = r.updated_at;
+      done.add(r.id);
+    }
+    await this.outbox((now) => now.filter((id) => !done.has(id)));
+  }
+
   private async doSync() {
     const remote = this.remote!;
     try {
+      if (!this.checked && remote.check) {
+        const found = await remote.check((await this.kv.get<Mark>(NEWEST)) ?? null);
+        const out = found === 'out';
+        if (out !== this.signedOut) {
+          this.signedOut = out;
+          this.emit();
+        }
+        if (out) throw new Error('err.signIn');
+        if (found === 'back' && remote.index) await this.refill(remote);
+        this.checked = true;
+      }
       if (this.fresh.size) await this.enlist().catch(() => undefined); // it can still fetch
       const box = (await this.kv.get<string[]>(OUTBOX)) ?? [];
       if (box.length) {
@@ -301,8 +369,20 @@ export class Vault {
           const r = await this.kv.get<Row>(REC + id);
           if (r) rows.push(r);
         }
-        const stored = await remote.push(rows.filter((r) => !LATER_KINDS.has(r.kind)));
         const later = rows.filter((r) => LATER_KINDS.has(r.kind));
+        // Usually a handful, but a whole year at once when the server has to be filled again.
+        let load: Row[] = [];
+        let size = 0;
+        for (const r of rows.filter((r) => !LATER_KINDS.has(r.kind))) {
+          if (load.length && (load.length >= 100 || size + r.ct.length > 500_000)) {
+            await this.sent(await remote.push(load));
+            load = [];
+            size = 0;
+          }
+          load.push(r);
+          size += r.ct.length;
+        }
+        if (load.length) await this.sent(await remote.push(load));
         // One at a time at most a few hundred KB each; if the server doesn't know
         // them yet they simply wait on this phone.
         const small = later.filter((r) => !isPhoto(r.id));
@@ -310,23 +390,14 @@ export class Vault {
         for (let i = 0; i < small.length; i += 4) parts.push(small.slice(i, i + 4));
         for (const r of later) if (isPhoto(r.id)) parts.push([r]);
         for (const part of parts) {
+          let stored: Row[];
           try {
-            stored.push(...(await remote.push(part)));
+            stored = await remote.push(part);
           } catch {
             break;
           }
+          await this.sent(stored);
         }
-        const done = new Set<string>();
-        for (const r of stored) {
-          const cur = await this.kv.get<Row>(REC + r.id);
-          // Edited again while the push was in flight: keep it queued.
-          if (cur && cur.ct !== r.ct) continue;
-          await this.kv.set(REC + r.id, r);
-          const c = this.cache.get(r.id);
-          if (c) c.updatedAt = r.updated_at;
-          done.add(r.id);
-        }
-        await this.outbox((now) => now.filter((id) => !done.has(id)));
       }
       // What she has just opened is older than the last visit, so that needs one from the very start.
       const asked = this.shut ? undefined : this.choice?.at;
@@ -335,11 +406,15 @@ export class Vault {
       const rows = await remote.pull(since, this.shut ? PRIVATE_KINDS : undefined);
       let changed = false;
       let newest = since;
+      let mark: Mark | undefined;
       for (const r of rows) {
         if (await this.absorb(r, true)) changed = true;
         if (!newest || r.updated_at > newest) newest = r.updated_at;
+        // On his phone one of her private records may simply be closed to him again.
+        if (!(this.opts.his && PRIVATE_KINDS.has(r.kind)) && (!mark || r.updated_at > mark.at)) mark = { id: r.id, at: r.updated_at };
       }
       if (newest) await this.kv.set(LAST_PULL, newest);
+      if (mark) await this.kv.set(NEWEST, mark);
       if (all) await this.kv.set(GOT, asked);
       if (this.turned) {
         this.turned = false;

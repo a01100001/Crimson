@@ -56,8 +56,8 @@ export async function setupLocal(role: Role, passphrase: string): Promise<Meta> 
 
 // ---------------------------------------------------------------- cloud
 
-export async function sendLoginCode(email: string): Promise<void> {
-  const { error } = await sb().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+export async function sendLoginCode(email: string, opts: { known?: boolean } = {}): Promise<void> {
+  const { error } = await sb().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: !opts.known } });
   if (error) throw new Error(error.message);
 }
 
@@ -125,6 +125,15 @@ export async function newInviteCode(): Promise<string> {
   const { data, error } = await sb().rpc('new_invite');
   if (error) throw new Error(error.message);
   return data as string;
+}
+
+/** The server forgot this phone (or is a new one, filled from the backup). Same
+ * account, same space: only the sign-in is new, nothing on the phone is touched. */
+export async function signInAgain(meta: Meta, code: string): Promise<void> {
+  const userId = await verifyLoginCode(meta.email ?? '', code);
+  if (userId === meta.userId && (await coupleInfo())?.couple_id === meta.coupleId) return;
+  await sb().auth.signOut();
+  throw new Error('err.noCouple');
 }
 
 /** Removes everything from this phone. Cloud data stays for the other phone. */

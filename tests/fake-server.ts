@@ -9,6 +9,12 @@ export class FakeServer {
   listeners = new Set<(r: Row) => void>();
   notified: string[] = [];
   down = false;
+  /** phones the server still knows; empty = all of them */
+  forgot = false;
+  /** Back to how it was: everything after this moment is gone. */
+  rollBack(rows: Map<string, Row> = new Map()) {
+    this.rows = new Map(rows);
+  }
   remote(): Remote {
     return {
       pull: async (since, without) => {
@@ -24,6 +30,13 @@ export class FakeServer {
           return stored;
         });
       },
+      check: async (last) => {
+        if (this.down) throw new Error('offline');
+        if (this.forgot) return 'out';
+        const row = last && this.rows.get(last.id);
+        return !last || (row && row.updated_at >= last.at) ? 'ok' : 'back';
+      },
+      index: async () => [...this.rows.values()].map((r) => ({ id: r.id, at: r.updated_at })),
       subscribe: (fn) => {
         this.listeners.add(fn);
         return () => this.listeners.delete(fn);

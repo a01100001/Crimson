@@ -1,5 +1,5 @@
 'use client';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { PHOTO_ID, type Remote, type Row } from './vault';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -60,6 +60,32 @@ export function supabaseRemote(coupleId: string, userId: string): Remote {
         .select(COLS);
       if (error) throw new Error(error.message);
       return data as Row[];
+    },
+    async check(last) {
+      const { data: auth, error: gone } = await sb().auth.getSession();
+      if (!auth.session) {
+        if (gone && isAuthRetryableFetchError(gone)) throw new Error(gone.message); // no internet, that's all
+        return 'out';
+      }
+      const { data, error, status } = await sb().rpc('couple_info');
+      if (status === 401) return 'out';
+      if (error) throw new Error(error.message);
+      if ((data as CoupleInfo[])[0]?.couple_id !== coupleId) return 'out';
+      if (!last) return 'ok';
+      const row = await sb().from('records').select('updated_at').eq('couple_id', coupleId).eq('id', last.id).maybeSingle();
+      if (row.error) throw new Error(row.error.message);
+      return row.data && row.data.updated_at >= last.at ? 'ok' : 'back';
+    },
+    async index() {
+      const out: { id: string; at: string }[] = [];
+      for (;;) {
+        let q = sb().from('records').select('id, updated_at').eq('couple_id', coupleId).order('id', { ascending: true }).limit(1000);
+        if (out.length) q = q.gt('id', out[out.length - 1].id);
+        const { data, error } = await q;
+        if (error) throw new Error(error.message);
+        out.push(...data.map((r) => ({ id: r.id as string, at: r.updated_at as string })));
+        if (data.length < 1000) return out;
+      }
     },
     subscribe(onRow, onGap) {
       const ch = sb()

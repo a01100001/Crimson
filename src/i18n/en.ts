@@ -868,6 +868,13 @@ export const en = {
     fokus: 'Psst. Got a minute?',
   },
 
+  again: {
+    title: 'The server forgot who you are',
+    body: 'Rude, but fixable. Everything you wrote is safe on this phone. Until you sign in again, nothing new reaches the other one.',
+    send: 'Email me a code',
+    done: 'And we’re back. Catching up now.',
+  },
+
   errors: {
     'err.passShort': 'The passphrase needs at least 8 characters.',
     'err.passWrong': 'That passphrase doesn’t match the one on the other phone.',
