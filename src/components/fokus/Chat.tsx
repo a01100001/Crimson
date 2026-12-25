@@ -4,7 +4,7 @@ import { fill } from '@/fokus/brain';
 import { answer, answerHim, type Act } from '@/fokus/chat';
 import { Ear } from '@/fokus/hear';
 import { oldTale } from '@/fokus/pace';
-import { docs, freshTalk, spelled, talk, type Chip, type Reply, type Talk } from '@/fokus/talk';
+import { begin, docs, freshTalk, spelled, talk, type Chip, type Reply, type Room, type Talk } from '@/fokus/talk';
 import type { Clip } from '@/fokus/stage/anim';
 import { aiPossible, askAi } from '@/lib/fokusAi';
 import { reducedMotion } from '@/lib/fx';
@@ -16,11 +16,13 @@ interface Msg { me?: boolean; ai?: boolean; text: string }
 interface Kept { t: Talk; msgs: Msg[]; chips: Chip[] }
 /** The chat survives a look at another page, but not a restart: it is never written down. */
 const kept = new WeakMap<Vault, Kept>();
+/** notifications that he has answered: closing the chat and opening it again is not another tap */
+const answered = new WeakSet<object>();
 
 /** as long as he would need to type it, within reason */
 const pace = (text: string) => Math.min(1500, 420 + text.length * 11);
 
-export function Chat({ f, opening, doing, onAct, onTale, onClip, closed }: {
+export function Chat({ f, opening, doing, onAct, onTale, onClip, closed, tapped }: {
   f: ReturnType<typeof useFokus>;
   /** what he was saying when she sat down */
   opening: string;
@@ -30,6 +32,8 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed }: {
   onClip: (c: Clip, serious: boolean) => void;
   /** the big story that she has just heard to the end */
   closed?: { id: string; n: number };
+  /** the story that a notification promised her */
+  tapped?: { id: string };
 }) {
   const { s, her, names, data, tales, state, vault } = f;
   const [now, setNow] = useState<Kept>(() => kept.get(vault) ?? { t: { ...freshTalk(), last: opening || undefined }, msgs: opening ? [{ text: opening }] : [], chips: [] });
@@ -81,17 +85,16 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed }: {
   };
 
   const first = (raw: string) => (her ? answer(raw, names.him) : answerHim(raw, names.him, herName));
-  const step = (raw: string, heard?: Heard) =>
-    talk(raw, cur.current.t, {
-      book: data!.talk, ear: ear!, her, names: { her: herName, him: names.him }, now: new Date(), doing, near: heard?.near, fit: heard?.fit, first,
-      say: (key, ok, fit) => f.say([[key, 1]], ok, fit),
-      fill: (raw_) => fill(raw_, herName, names.him),
-      tales,
-      told: (id) => !!state.told[id],
-      offer: f.offer?.id,
-      old: (not) => (her ? oldTale(tales.filter((t) => !not.includes(t.id)), state) : tales.filter((t) => !not.includes(t.id))[Math.floor(Math.random() * tales.length)])?.id,
-      heard: f.heard, hear: f.hear,
-    });
+  const room = (heard?: Heard): Room => ({
+    book: data!.talk, ear: ear!, her, names: { her: herName, him: names.him }, now: new Date(), doing, near: heard?.near, fit: heard?.fit, first,
+    say: (key, ok, fit) => f.say([[key, 1]], ok, fit),
+    fill: (raw_) => fill(raw_, herName, names.him),
+    tales,
+    told: (id) => !!state.told[id],
+    offer: f.offer?.id,
+    old: (not) => (her ? oldTale(tales.filter((t) => !not.includes(t.id)), state) : tales.filter((t) => !not.includes(t.id))[Math.floor(Math.random() * tales.length)])?.id,
+    heard: f.heard, hear: f.hear,
+  });
 
   const send = async (raw: string) => {
     const text = raw.trim();
@@ -107,7 +110,7 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed }: {
       heard = await listen(spelled(text, names.him, her).replace(/ ?\?/g, '').trim());
       if (mine !== turn.current) return;
     }
-    const [t, r] = step(text, heard);
+    const [t, r] = talk(text, cur.current.t, room(heard));
     onClip(r.clip ?? 'tell', !!r.serious);
     if (r.unsure && her && f.fokus.ai && aiPossible()) {
       const got = await askAi(cur.current.msgs.map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text })));
@@ -124,6 +127,18 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, closed }: {
     speak(r.text.map((text) => ({ text })), !!r.serious);
     if (r.story) onTale(r.story);
   };
+
+  useEffect(() => {
+    if (!tapped || !ear || answered.has(tapped)) return;
+    answered.add(tapped);
+    // nobody walks into a story after a sentence like that
+    if (cur.current.t.care?.left) return;
+    turn.current++;
+    finish();
+    onClip('tell', false);
+    say(...begin(tapped.id, cur.current.t, room()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tapped, ear]);
 
   // she comes back from one of the big stories, and he is still sitting there
   const done = useRef(closed?.n);

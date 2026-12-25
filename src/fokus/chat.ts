@@ -18,7 +18,7 @@ export interface Answer {
 
 const has = (t: string, ...r: RegExp[]) => r.some((x) => x.test(t));
 
-/** Arabic (standard, Levantine, Libyan) and Turkish, only words that are never said as a joke */
+/** Arabic (more than one kind) and Turkish, only words that are never said as a joke */
 const FOREIGN = [/انتحار|انتحر|(اقتل|أقتل|نقتل) (نفسي|روحي)|(انهي|أنهي|ننهي) حياتي|(نبي|ابي|أبي|بدي|اريد|أريد|عايزة?|ودي) (ان |أن )?(اموت|أموت|نموت|موت)|(ما نبيش|ما ابي|لا اريد|لا أريد|ما بدي) (ان |أن )?(نعيش|اعيش|أعيش|عيش)/, /intihar|kendimi öldür|ölmek istiyorum|yaşamak istemiyorum/i];
 
 export function answer(raw: string, him: string): Answer {

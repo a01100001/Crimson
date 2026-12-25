@@ -29,7 +29,7 @@ for (const f of files('talk')) {
   for (const raw of f.split('\n')) {
     const l = raw.trim();
     if (!l || l.startsWith('#')) continue;
-    const m = l.match(/^(in|why|after|on|yes|no|any|chips|yarn|tale):\s*(.+)$/);
+    const m = l.match(/^(in|why|after|push|on|yes|no|any|chips|yarn|tale):\s*(.+)$/);
     const add = (k, t) => { (talk.lines[k] ??= []).push(t); node = talk.tree[t] ??= {}; };
     if (l.startsWith('=== ')) {
       const [id, title, words] = l.slice(4).split('|').map((x) => x.trim());
@@ -43,7 +43,10 @@ for (const f of files('talk')) {
     } else if (yarn) {
       if (l === '/') yarn.parts.push([]);
       else if (l.startsWith('- ')) yarn.parts.at(-1).push(l.slice(2));
-      else if (m && ['in', 'why', 'after'].includes(m[1])) yarn[m[1]] = m[2];
+      else if (m?.[1] === 'push') {
+        if (![...lines['push.hello'], ...lines['push.story']].includes(m[2])) errs.push(`no such notification: ${m[2]}`);
+        yarn.push = m[2];
+      } else if (m && ['in', 'why', 'after'].includes(m[1])) yarn[m[1]] = m[2];
       else errs.push(`what is this? ${l}`);
     } else if (!topic) errs.push(`what is this? ${l}`);
     else if (l.startsWith('~ ')) topic.ex.push(...l.slice(2).split(';').map((x) => x.trim()).filter(Boolean));

@@ -19,6 +19,11 @@ const withTalk = (lines: Lines, talk: TalkBook): Lines => {
   for (const [k, v] of Object.entries(talk.lines)) out[k] = [...(out[k] ?? []), ...v];
   return out;
 };
+/** Which notification starts which story: the one that it names, or else one that he picks. */
+export const pushStories = (f: FokusData): Record<string, string> => ({
+  ...Object.fromEntries((f.lines['push.story'] ?? []).map((l) => [l, 'any'])),
+  ...Object.fromEntries(f.talk.yarns.filter((y) => y.push).map((y) => [y.push!, y.id])),
+});
 let loading: Promise<FokusData> | undefined;
 /** His words are big, so they load when somebody first needs them. */
 export const loadFokus = () =>

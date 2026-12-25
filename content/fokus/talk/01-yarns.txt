@@ -4,6 +4,7 @@
 #   -      one bubble. A line with only / starts the next part.
 #   why:   what he says to "why?" or "really?" afterwards
 #   after: what he says to anything else about it
+#   push:  a line from push.hello or push.story, word for word. Tapping that notification starts this one.
 # Rules: the first part makes you ask a question, the last one answers it. End on a fact.
 
 === door | The Door | door, lost to a door, beaten by a door
@@ -18,6 +19,7 @@ in: The time I lost to a door, then. I don't come out of it well. Neither does t
 - Now there's a hole there, and everybody uses the hole. Nobody's touched that door in years. It thinks that it won. It's right.
 why: Pride. I'd already told the whole kitchen that I was coming in.
 after: The hole's got a curtain now. It's the nicest door in the house.
+push: Come and sit for a minute. You don't have to say anything. I'll tell you about the time I lost to a door.
 
 === scarecrow | The Scarecrow | scarecrow, lost an argument, straw
 in: I once lost an argument to a scarecrow. I'll tell you, but you have to be on my side.
@@ -44,6 +46,7 @@ in: There's a photo of me, and in it I'm wearing something on my head. I'd like 
 - The bride still sends me a new bulb every year.
 why: The colander let the rain in. I'm not an idiot.
 after: I turned all eleven down. One of them still flies past the window, looking fine without me.
+push: I found an old photo and I need to explain the hat.
 
 === soup | The Soup | soup, fell in a soup, soup's family
 in: You want the one where I fell in the soup. Nobody died. The soup might see it differently.
@@ -165,6 +168,7 @@ in: The goose, then. First, if you ever meet one with a briefcase, keep walking.
 - He comes by every autumn to ask how it's going. I've got a bucket and some drawings.
 why: Have you ever been looked at by a goose in a tie? You'd have signed as well.
 after: My lawyer says that it's watertight. That was the problem with the last pond.
+push: I saw a goose today. I'll say no more on an open line.
 
 === teacosy | The Tea Cosy | tea cosy, pom-pom
 in: I wore a tea cosy into battle. Hand-knitted. I'll tell you how that went.
@@ -188,3 +192,4 @@ in: There was a burglar in my house once. I dealt with him. Mostly.
 - We're working on it.
 why: It was dark, and he looked guilty. He still does, some mornings.
 after: I've put a scarf over him. We both sleep better.
+push: Something funny happened. I'll wait until you're sitting down.

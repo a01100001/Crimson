@@ -170,6 +170,14 @@ describe('the lock screen', () => {
     expect(await push(cfg, { k: 'fokus' })).toMatchObject({ title: 'Foküs', o: { body: 'Psst.', data: { url: '/?tab=fokus' } } });
     expect((await push({ ...cfg, storyUntil: Date.now() + 1000 }, { k: 'fokus' })).o.body).toBe('Got five minutes?');
   });
+  it('takes her to the story that the line promised', async () => {
+    const stories = { 'Psst.': 'any', 'The door.': 'door', 'Odd.': 'x&tab=us' };
+    const url = async (l: string) => (await push({ ...cfg, helloLines: [l], stories }, { k: 'fokus' })).o.data.url;
+    expect(await url('The door.')).toBe('/?tab=fokus&story=door');
+    expect(await url('Psst.')).toBe('/?tab=fokus&story=any');
+    expect(await url('Nothing.')).toBe('/?tab=fokus');
+    expect(await url('Odd.')).toBe('/?tab=fokus');
+  });
   it('plans about three hellos a week, in the daytime and away from the pill', () => {
     const t = helloTimes('2026-01-01', 364, '14:00');
     expect(t.length / 52).toBeGreaterThan(2);

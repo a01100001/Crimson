@@ -34,10 +34,15 @@ interface Ctx {
   pred: Prediction;
   tab: Tab;
   go: (t: Tab, opts?: { date?: ISODate }) => void;
+  /** the story from a notification that she has just tapped, until he starts it */
+  story?: string;
+  storyBegun: () => void;
   logDate: ISODate;
   toast: (msg: string) => void;
   version: number;
 }
+
+const storyIn = (url: string) => /[?&]story=([a-z]+)\b/.exec(url)?.[1];
 
 const C = createContext<Ctx | null>(null);
 
@@ -57,6 +62,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     if (t === 'us' || t === 'fokus' || t === 'games') return t;
     return 'today';
   });
+  const [story, setStory] = useState<string | undefined>(() => (typeof window !== 'undefined' ? storyIn(location.search) : undefined));
   const [logDate, setLogDate] = useState<ISODate>(() => todayLocal());
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -75,7 +81,10 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     const onMsg = (e: MessageEvent) => {
       if (e.data?.type !== 'open') return;
       if (String(e.data.url).includes('tab=us')) setTab('us');
-      if (String(e.data.url).includes('tab=fokus')) setTab('fokus');
+      if (String(e.data.url).includes('tab=fokus')) {
+        setTab('fokus');
+        setStory(storyIn(String(e.data.url)));
+      }
       if (String(e.data.url).includes('tab=games')) setTab('games');
     };
     navigator.serviceWorker?.addEventListener('message', onMsg);
@@ -107,6 +116,12 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     else if (t === 'log') setLogDate(todayLocal());
     setTab(t);
     window.scrollTo({ top: 0 });
+  }, []);
+
+  /** and it doesn't start again when she reloads the page */
+  const storyBegun = useCallback(() => {
+    setStory(undefined);
+    if (storyIn(location.search)) history.replaceState(history.state, '', '/?tab=fokus');
   }, []);
 
   const value = useMemo<Ctx>(() => {
@@ -145,13 +160,15 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       pred: predict(periods, logs, today, settings),
       tab,
       go,
+      story,
+      storyBegun,
       logDate,
       toast,
       version,
     };
     // version forces recompute when the vault changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vault, meta, prefsId, themeId, lang, today, tab, logDate, version, setTheme, setLang, go, toast]);
+  }, [vault, meta, prefsId, themeId, lang, today, tab, logDate, story, storyBegun, version, setTheme, setLang, go, toast]);
 
   return (
     <C.Provider value={value}>

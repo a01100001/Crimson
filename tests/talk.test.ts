@@ -8,7 +8,7 @@ import { answer, answerHim } from '@/fokus/chat';
 import { Ear } from '@/fokus/hear';
 import { Head, markOf, Model } from '@/fokus/model';
 import { parseTales } from '@/fokus/stories';
-import { docs, freshTalk, spelled, talk, type Room, type TalkBook } from '@/fokus/talk';
+import { begin, docs, freshTalk, spelled, talk, type Room, type TalkBook } from '@/fokus/talk';
 
 const book = talkJson as unknown as TalkBook;
 const lines: Lines = { ...(linesJson as unknown as Lines) };
@@ -50,7 +50,12 @@ function sit({ seed = 1, her = true, told = [] as string[], offer = undefined as
     t = next;
     return r;
   };
-  return { say, now: () => t };
+  const tap = (id: string) => {
+    const [next, r] = begin(id, t, room);
+    t = next;
+    return r;
+  };
+  return { say, tap, now: () => t };
 }
 const yarn = (id: string) => book.yarns.find((y) => y.id === id)!;
 
@@ -76,6 +81,24 @@ describe('the story that he announces', () => {
     expect(c.say('why?').text).toEqual([fill(y.why, 'Rima', 'Ata')]);
     c.say('another one');
     expect(c.now().open).not.toMatchObject({ id: 'door' });
+  });
+  it('starts from the notification that promised it', () => {
+    const pushes = [...lines['push.hello'], ...lines['push.story']];
+    expect(yarn('door').push).toMatch(/lost to a door/);
+    for (const y of book.yarns.filter((x) => x.push)) {
+      expect(pushes, y.id).toContain(y.push!);
+      const c = sit();
+      expect(c.tap(y.id).text, y.id).toEqual([y.in, ...y.parts[0]].map((x) => fill(x, 'Rima', 'Ata')));
+      expect(c.say('and then?').text, y.id).toEqual(y.parts[1].map((x) => fill(x, 'Rima', 'Ata')));
+    }
+    // a line that names no story: he offers one, and tells that one
+    const c = sit();
+    c.tap('any');
+    const o = c.now().open as { k: string; id: string };
+    expect(['yarn', 'tale']).toContain(o.k);
+    const r = c.say('yes');
+    if (o.k === 'yarn') expect(r.text[0]).toBe(fill(yarn(o.id).parts[0][0], 'Rima', 'Ata'));
+    else expect(r.story).toBe(o.id);
   });
   it('waits while something serious is answered', () => {
     const c = sit();

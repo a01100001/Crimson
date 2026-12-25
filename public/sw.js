@@ -52,6 +52,8 @@ const DEFAULT_CFG = {
   helloLines: [],
   storyLines: [],
   storyUntil: 0,
+  // line: the story that opens when she taps it
+  stories: {},
 };
 const oneOf = (a) => (Array.isArray(a) && a.length ? String(a[Math.floor(Math.random() * a.length)]).slice(0, 180) : '');
 
@@ -78,6 +80,7 @@ self.addEventListener('push', (event) => {
       const body = k === 'reminder' && typeof data.l === 'string' && data.l ? data.l.slice(0, 80) : cfg.texts[k] || DEFAULT_CFG.texts[k];
       let title = cfg.name;
       let text = body;
+      let story = '';
       if (k === 'reminder' && data.p) {
         // Her choice in Settings: he says plainly that it is pill time.
         const line = oneOf(data.p === 'nudge' ? cfg.nudgeLines : cfg.pillLines);
@@ -91,6 +94,8 @@ self.addEventListener('push', (event) => {
         if (line) {
           title = 'Foküs';
           text = line;
+          const id = (cfg.stories || {})[line];
+          if (typeof id === 'string' && /^[a-z]+$/.test(id)) story = `&story=${id}`;
         }
       }
       const opts = {
@@ -99,7 +104,7 @@ self.addEventListener('push', (event) => {
         badge: '/icons/badge-96.png',
         tag: data.p ? 'pill' : k,
         renotify: true,
-        data: { url: k === 'reminder' ? '/' : k === 'fokus' ? '/?tab=fokus' : '/?tab=us' },
+        data: { url: k === 'reminder' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },
       };
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];

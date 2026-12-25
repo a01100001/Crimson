@@ -82,7 +82,7 @@ export interface SwTexts {
   fokus?: string;
 }
 
-export async function writeSwConfig(cfg: { name: string; icon: string; texts: SwTexts; /** lines he may use; [] = keep the neutral text */ pillLines?: string[]; nudgeLines?: string[]; helloLines?: string[]; storyLines?: string[]; storyUntil?: number }) {
+export async function writeSwConfig(cfg: { name: string; icon: string; texts: SwTexts; /** lines he may use; [] = keep the neutral text */ pillLines?: string[]; nudgeLines?: string[]; helloLines?: string[]; storyLines?: string[]; storyUntil?: number; /** the story that a line starts when it is tapped */ stories?: Record<string, string> }) {
   try {
     const c = await caches.open('dongu-cfg');
     await c.put('/__sw-config', new Response(JSON.stringify(cfg), { headers: { 'Content-Type': 'application/json' } }));

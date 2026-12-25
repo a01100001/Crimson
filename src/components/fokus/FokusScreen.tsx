@@ -58,6 +58,8 @@ export function FokusScreen({ first }: { first?: string }) {
   /** the last tale that she has heard to the end, for the chat */
   const [closed, setClosed] = useState<{ id: string; n: number }>();
   const heardOut = useRef(false);
+  /** the story that belongs to the notification she came in through */
+  const [tapped, setTapped] = useState<{ id: string }>();
   const [sound, setSound] = useState<null | 'hum' | 'song'>(null);
   const stopSound = useRef<() => void>(() => undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -195,6 +197,17 @@ export function FokusScreen({ first }: { first?: string }) {
     begun.current = true;
     if (!state.told[t.id]) setTale(t);
   }, [first, data, ready, tales, state.told]);
+
+  // she tapped a notification that promised a story, so he sits down and tells it
+  const { story, storyBegun } = f;
+  useEffect(() => {
+    if (!story || !data || !ready) return;
+    storyBegun();
+    setSheet(null);
+    setTale(null);
+    setTapped({ id: story });
+    setTalking(true);
+  }, [story, storyBegun, data, ready]);
 
   // ---- hands on
   const react = (clip: Clip, key: string) => {
@@ -337,7 +350,8 @@ export function FokusScreen({ first }: { first?: string }) {
       {talking && (
         <Chat
           f={f}
-          opening={bubble}
+          opening={tapped ? '' : bubble}
+          tapped={tapped}
           doing={cur.key}
           closed={closed}
           onAct={(a) => void act(a)}

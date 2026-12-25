@@ -11,7 +11,7 @@ import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import { planCapsuleDay, planHellos, storyUntil } from '@/lib/fokusSync';
 import { nextOpening } from '@/lib/letters';
 import { FOKUS_PREFS, type ThemeId } from '@/lib/types';
-import { loadFokus, readState } from './fokus/useFokus';
+import { loadFokus, pushStories, readState } from './fokus/useFokus';
 import type { Vault } from '@/lib/vault';
 import { AppProvider, useApp } from './AppContext';
 import { Nav } from './Chrome';
@@ -59,7 +59,7 @@ function Screens() {
       if (dg !== 'none' || meta.role !== 'tracker' || (!hello && !pillVoice)) return void writeSwConfig(base);
       void loadFokus().then((f) => {
         const say = (k: string, on: boolean) => (on ? (f.lines[k] ?? []).filter((t) => !/\{/.test(t)) : []);
-        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil() });
+        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {} });
       }).catch(() => writeSwConfig(base));
     };
     update();

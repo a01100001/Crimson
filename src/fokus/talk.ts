@@ -11,7 +11,7 @@ import { Ear, keyword, mood, plain, stem, type Doc } from './hear';
 
 export interface After { yes?: string; no?: string; any?: string; why?: string }
 export interface Topic { key: string; ex: string[]; soft?: 1; chips?: string[]; yarn?: string; tale?: string }
-export interface Yarn { id: string; title: string; words: string[]; in: string; parts: string[][]; why: string; after: string }
+export interface Yarn { id: string; title: string; words: string[]; in: string; parts: string[][]; why: string; after: string; /** the notification that starts it */ push?: string }
 export interface TalkBook { lines: Record<string, string[]>; tree: Record<string, After>; topics: Topic[]; yarns: Yarn[] }
 /** what the chat needs to know about one of the big stories */
 export interface Told { id: string; title: string; ask: string; lead: string }
@@ -114,7 +114,10 @@ export function spelled(raw: string, him: string, her: boolean): string {
   return (name ? t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${name}s?(?![\\p{L}\\p{N}])`, 'gu'), her ? 'my husband' : 'me') : t).replace(/\bhusbands\b/g, 'husband');
 }
 
-export function talk(raw: string, was: Talk, r: Room): [Talk, Reply] {
+/** She tapped a notification of his: the story that it names, or one that he picks if it names none. */
+export const begin = (id: string, was: Talk, r: Room): [Talk, Reply] => talk('', was, r, id);
+
+export function talk(raw: string, was: Talk, r: Room, tapped?: string): [Talk, Reply] {
   const t: Talk = { ...was, named: [...was.named], quiet: was.quiet + 1 };
   const { book } = r;
   const rnd = r.rnd ?? Math.random;
@@ -251,6 +254,12 @@ export function talk(raw: string, was: Talk, r: Room): [Talk, Reply] {
     return bare.split(' ').some((x) => x.length > 3 && !COMMON.has(x) && !/^(what|when|then|that|this|with|your|have|does|were|from|about|because|just|like|really|there)$/.test(x) && all.has(stem(x)));
   };
 
+  if (tapped) {
+    const y = yarnOf(tapped);
+    if (!y) return next();
+    t.named.push(y.id);
+    return part(y.id, 0, [r.fill(y.in)]);
+  }
   if (OUT.test(bare)) return end({ text: [say('chat.time').replaceAll('{time}', `${String(r.now.getHours()).padStart(2, '0')}:${String(r.now.getMinutes()).padStart(2, '0')}`)], chips: [], clip: 'tell' });
   if (/^(what is|do you know|say) my name$|^who am i$|^do you know who i am$/.test(bare) && r.her) return end({ text: [say('chat.name')], chips: [], clip: 'hug' });
   if (bare && !/[\p{L}\p{N}]/u.test(bare.replace(/[^\u0000-\u024f]/g, '')) && /\p{L}/u.test(raw)) return end({ text: [say('chat.foreign')], chips: [], clip: 'think' });
