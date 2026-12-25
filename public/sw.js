@@ -34,7 +34,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok && url.pathname === '/') caches.open(SHELL).then((c) => c.put('/', res.clone()));
+          if (res.ok && url.pathname === '/') {
+            // copied before the page starts to read it; a moment later it can't be any more
+            const copy = res.clone();
+            event.waitUntil(caches.open(SHELL).then((c) => c.put('/', copy)).catch(() => {}));
+          }
           return res;
         })
         .catch(() => caches.match('/').then((r) => r || Response.error())),

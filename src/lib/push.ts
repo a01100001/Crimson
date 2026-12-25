@@ -85,7 +85,9 @@ export async function testPush(local: { title: string; body: string }, wait = 25
     const { data, error } = await sb().functions.invoke('send-push', { body: { test: sub.endpoint } });
     if (error) {
       // before it learnt about tests, the function answered 400: no signalId
-      if ((error as { context?: { status?: number } }).context?.status !== 400) throw new Error('err.pushServer');
+      const status = (error as { context?: { status?: number } }).context?.status;
+      if (status === 401) throw new Error('err.pushLogin');
+      if (status !== 400) throw new Error('err.pushServer');
       await reg.showNotification(local.title, { body: local.body, icon: '/icons/paw-192.png', badge: '/icons/badge-paw-96.png', tag: 'test' });
       return 'local';
     }

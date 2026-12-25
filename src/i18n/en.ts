@@ -859,6 +859,11 @@ export const en = {
     lowTitle: 'Foküs needs new material',
   },
 
+  fresh: {
+    line: 'There’s a newer Crimson.',
+    get: 'Get it',
+  },
+
   push: {
     signal: 'New sign',
     gift: 'Something is waiting for you',
@@ -889,6 +894,7 @@ export const en = {
     'err.pushNotReady': 'The notification server isn’t set up yet.',
     'err.pushDenied': 'Notification permission wasn’t given.',
     'err.pushOff': 'Notifications are off on this phone. Turn them on first.',
+    'err.pushLogin': 'The notification server didn’t accept this phone’s sign-in (401).',
     'err.pushServer': 'The notification server didn’t answer. Try again in a minute.',
     'err.pushRefused': 'The server has lost track of this phone. Turn notifications off and on again, then retry.',
     'err.pin': 'The PIN must be 4 to 8 digits.',

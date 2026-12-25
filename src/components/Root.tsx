@@ -21,6 +21,7 @@ import { Nav } from './Chrome';
 import { FilmStage } from './film/Film';
 import { LockScreen } from './LockScreen';
 import { Onboarding, type Initial } from './Onboarding';
+import { Fresh } from './Fresh';
 import { SignInAgain } from './SignInAgain';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { LogScreen } from './screens/LogScreen';
@@ -113,6 +114,7 @@ export function Screens() {
 
   return (
     <div className="app">
+      <Fresh />
       <SignInAgain />
       {/* keyed by tab so every screen change plays the enter animation */}
       <div key={tab} className="page-enter">

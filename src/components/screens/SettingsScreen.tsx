@@ -5,6 +5,7 @@ import { errorText, fmt, LANGS, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents, setCalShare, type CalShare } from '@/lib/calendarShare';
 import { DISGUISES, isDisguise, type DisguiseId } from '@/lib/content';
 import { bioAvailable, enrollBio, getLock, makePin, setLock, type LockConfig } from '@/lib/lock';
+import { BUILD } from '@/lib/fresh';
 import { currentPushState, disablePush, enablePush, needsInstallForPush, pushReady, testPush, type PushTest } from '@/lib/push';
 import { newInviteCode, resetThisDevice } from '@/lib/session';
 import { coupleInfo, sb, supabaseUrl, type CoupleInfo } from '@/lib/supabase';
@@ -643,7 +644,7 @@ export function SettingsScreen() {
 
       <p className="sub">{s.settings.privacy}</p>
       <p className="sub">{s.settings.medical}</p>
-      <p className="small">{fmt(s.settings.version, { v: VERSION })}</p>
+      <p className="small">{fmt(s.settings.version, { v: BUILD ? `${VERSION} (${BUILD})` : VERSION })}</p>
     </main>
   );
 }

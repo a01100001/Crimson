@@ -27,6 +27,8 @@ const securityHeaders = [
 ];
 export default {
   reactStrictMode: true,
+  // so that an open app can tell that a newer one is live (src/lib/fresh.ts)
+  env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) },
   poweredByHeader: false,
   // Put the title and the app tags in <head> before the page is sent. By default
   // Next may add them to the body, and there a phone doesn't take the page for
