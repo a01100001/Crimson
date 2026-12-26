@@ -6,7 +6,9 @@ import { FokusTools, parsePack } from '@/components/fokus/FokusTools';
 import { GamesScreen } from '@/components/games/GamesScreen';
 import { UsScreen } from '@/components/screens/UsScreen';
 import { think } from '@/games/cards/bot';
-import { movePair, readPair, readResults, startPair } from '@/lib/cards';
+import { countIn } from '@/games/cards/cards';
+import { AR, EN, say } from '@/games/cards/words';
+import { movePair, openBox, readPair, readResults, startPair } from '@/lib/cards';
 import { defaultPrefs } from '@/lib/content';
 import { todayLocal } from '@/lib/dates';
 import { freshFokus } from '@/fokus/brain';
@@ -36,6 +38,15 @@ describe('the games screen', () => {
     await click(screen.getByRole('button', { name: /The castle next door/ }));
     expect(await screen.findByRole('heading', { name: 'The castle next door' })).toBeTruthy();
     expect(within(screen.getByRole('navigation')).getAllByRole('button')).toHaveLength(role === 'tracker' ? 6 : 4);
+  });
+
+  for (const lang of ['en', 'ar'] as const) for (const role of ['tracker', 'partner'] as const) it(`leaves no gap in its own words (${lang}, for the ${role})`, async () => {
+    localStorage.setItem('dongu.lang', lang); const { her } = await pair(); await letIn(her); await show(her, role);
+    const w = lang === 'ar' ? AR : EN, whole = () => expect(document.body.textContent).not.toMatch(/\{\w*\}|undefined|NaN/), n = countIn(openBox(her, today));
+    expect(screen.getByText(say(w.sub, { n }))).toBeTruthy(); whole();
+    await click(screen.getByRole('button', { name: new RegExp(w.title) })); expect(screen.getAllByText(say(w.sub, { n }))).toHaveLength(2);
+    await click(screen.getByRole('button', { name: w.how })); whole();
+    await click(screen.getByRole('button', { name: w.album })); whole();
   });
 
   it('starts a match with the fox, and it’s still there afterwards', async () => {

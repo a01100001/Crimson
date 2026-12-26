@@ -244,6 +244,8 @@ export const EDITION = 5;
 export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && (c.since ?? 1) <= edition);
 export const DEALT = dealtIn(EDITION);
 export const FAVOURS = CARDS.filter((c) => c.favour);
+/** how many there are by now, the ones that a favour opens too */
+export const countIn = (edition: number) => dealtIn(edition).length + FAVOURS.length;
 
 export interface CardNames { queen?: string; lord?: string; squire?: string }
 /** What the family file may change about a card. */

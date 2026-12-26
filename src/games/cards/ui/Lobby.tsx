@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { dealtIn, FAVOURS } from '../cards';
+import { countIn } from '../cards';
 import { Stage } from '../stage/stage';
 import { WORLDS } from '../stage/worlds';
 import { say } from '../words';
@@ -31,7 +31,7 @@ export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot
   const s = uiWords(look.lang), [how, setHow] = useState(false);
   return (
     <div className="kg kg-page" dir={look.lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="kg-head">{onBack && <button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button>}<div><h1>{s.title}</h1><p>{say(s.sub, { n: dealtIn(box).length + FAVOURS.length })}</p></div></header>
+      <header className="kg-head">{onBack && <button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button>}<div><h1>{s.title}</h1><p>{say(s.sub, { n: countIn(box) })}</p></div></header>
       <Window />
       <div className="kg-list">
         {onPair && <button type="button" className={`kg-tile${pair === 'moved' || pair === 'mine' ? ' kg-hot' : ''}`} onClick={onPair}><Portrait id={face} tint="tower" live className="kg-tilepic" /><span><b>{say(s.playThem, { name: them })}</b><small>{pair === 'moved' ? say(s.theyMoved, { name: them }) : pair === 'mine' ? s.yourTurn : pair === 'theirs' ? say(s.theirTurn, { name: them }) : ''}</small></span></button>}
