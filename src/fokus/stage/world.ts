@@ -7,11 +7,12 @@ import { PEOPLE, type Arm, type Face, type Mood } from './people';
 // The cast of his memories and what they can do. People reach for things the
 // way he does: an act names the spot a hand should be at.
 
+import { hair } from './props-hair';
 export { makeProp, PROP_NAMES, isProp } from './props';
 export { makeSet, SET_NAMES, type SetInfo } from './sets';
 export const disposeWorld = disposePaint;
 
-export const ACTS = ['idle', 'walk', 'run', 'fall', 'jump', 'shake', 'sleep', 'cheer', 'bow', 'spin', 'fly', 'hide', 'cry', 'laugh', 'push', 'dizzy', 'point', 'sit', 'eat', 'sneak', 'charge', 'brag', 'read', 'knit', 'guard', 'wave', 'shout', 'shrug', 'hug', 'startle', 'listen', 'swing', 'offer', 'dance', 'peek', 'think', 'talk', 'phone', 'taste'] as const;
+export const ACTS = ['idle', 'walk', 'run', 'fall', 'jump', 'shake', 'sleep', 'cheer', 'bow', 'spin', 'fly', 'hide', 'cry', 'laugh', 'push', 'dizzy', 'point', 'sit', 'eat', 'sneak', 'charge', 'brag', 'read', 'knit', 'guard', 'wave', 'shout', 'shrug', 'hug', 'startle', 'listen', 'swing', 'offer', 'dance', 'peek', 'think', 'talk', 'phone', 'taste', 'nibble'] as const;
 export type Act = (typeof ACTS)[number];
 
 export interface Actor {
@@ -58,7 +59,7 @@ export function makeActor(kind: string, i = 0): Actor {
 
 const MOODS: Partial<Record<Act, Mood>> = {
   run: 'scared', fall: 'scared', shake: 'scared', startle: 'scared', hide: 'scared', sleep: 'sleep', cheer: 'happy', dance: 'happy', jump: 'happy', laugh: 'laugh', cry: 'cry', push: 'cross', point: 'shout', charge: 'shout', shout: 'shout',
-  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'tender', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug',
+  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'tender', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug', nibble: 'smug',
 };
 
 /** what somebody needs in their hands to read, knit or eat */
@@ -87,6 +88,8 @@ function handy(act: Act): THREE.Object3D | null {
     put(g, CYL(), paint('#cfd5dd', 'metal', 0.2), [0, 0.02, 0], [0.014, 0.26, 0.014], [0, 0, 0.5]);
     put(g, SPH(), paint('#cfd5dd', 'metal', 0.2), [-0.09, 0.15, 0], [0.065, 0.03, 0.05]);
     put(g, SPH(), paint('#1c1f4d', 'glaze', 0.08), [-0.09, 0.175, 0], [0.05, 0.035, 0.04]);
+  } else if (act === 'nibble') {
+    hair(g, [0, 0.05, 0.02], 0.3, [0, 0, 0.5]);
   } else if (act === 'phone') {
     put(g, RBOX(0.13, 0.25, 0.03, 0.02), paint('#1f2230', 'plain', 0.3), [0, 0, 0]);
     put(g, RBOX(0.105, 0.215, 0.01, 0.008), glow('#bfe6ff'), [0, 0, -0.016]);
@@ -205,7 +208,7 @@ function people(a: Actor, t: number, breath: number, stride: (f: number, big: nu
     case 'point': { reach(L, 0.22, 1.3 * k + 0.02 * s(t * 4), 0.95, 0.6); top.rotation.set(0.05, -0.12, 0); break; }
     case 'shout': { reach(L, 0.26, 1.52 * k, 0.55); H.rotation.x = -0.1; top.rotation.x = 0.06; break; }
     case 'sit': { b.position.y = a.gown ? -0.3 * k : -0.42 * k; a.legs.forEach((l, i) => l.rotation.set(-1.42, (i ? -1 : 1) * 0.16, 0)); reach(L, 0.3, 0.66 * k, belly + 0.1); if (!armed) reach(R, 0.3, 0.66 * k, belly + 0.1); H.rotation.y = 0.12 * s(t * 0.7 + p); break; }
-    case 'eat': case 'taste': { const h = Math.max(0, s(t * 3.4 + p)); reach(L, 0.13, (1.02 + 0.46 * h) * k, belly + 0.12); reach(R, 0.18, 0.98 * k, belly + 0.12); armed = false; H.rotation.x = 0.1; a.face?.set(h > 0.7 && act === 'eat' ? 'happy' : 'smug'); break; }
+    case 'eat': case 'taste': case 'nibble': { const h = Math.max(0, s(t * 3.4 + p)); reach(L, 0.13, (1.02 + 0.46 * h) * k, belly + 0.12); reach(R, 0.18, 0.98 * k, belly + 0.12); armed = false; H.rotation.x = 0.1; a.face?.set(h > 0.7 && act !== 'taste' ? 'happy' : 'smug'); break; }
     case 'read': { both(0.2, 1.04, belly + 0.14); armed = false; H.rotation.set(0.2, 0.08 * s(t), 0); break; }
     case 'knit': { reach(L, 0.12, (1.0 + 0.02 * s(t * 8)) * k, belly + 0.12); reach(R, 0.12, (1.0 - 0.02 * s(t * 8)) * k, belly + 0.12); armed = false; H.rotation.x = 0.16; break; }
     case 'guard': { reach(L, 0.3, 1.05 * k, belly + 0.16); if (!armed) reach(R, 0.3, 1.16 * k, belly + 0.14); else { reach(R, 0.46 * w + 0.1, 1.04 * k, 0.48); blade = a.weapon!.kind === 'spear' ? [0.05, 1, 0.02] : [0.05, 1, 0.55]; } a.legs.forEach((l, i) => (l.rotation.x = i ? 0.2 : -0.2)); break; }
@@ -242,7 +245,7 @@ function people(a: Actor, t: number, breath: number, stride: (f: number, big: nu
     const y = W.y;
     const z = W.z;
     if (act === 'phone') a.held.position.copy(W).add(S.set(0.0, 0.1, 0.03));
-    else if (act === 'eat' || act === 'taste') a.held.position.copy(W).add(S.set(-0.05, 0.06, 0.08));
+    else if (act === 'eat' || act === 'taste' || act === 'nibble') a.held.position.copy(W).add(S.set(-0.05, 0.06, 0.08));
     else { hand(a, 1, W); a.held.position.set(0, (y + W.y) / 2 + (act === 'read' ? 0.08 : 0.04), (z + W.z) / 2 + 0.1); }
     if (a.off) a.off.o.visible = false;
   }

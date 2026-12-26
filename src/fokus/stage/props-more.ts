@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { letters } from './letters';
 import { DAYS, DAYS_WIDTH } from './props-days';
+import { HAIR, HAIR_WIDTH } from './props-hair';
 import { CAPS, CONE4, CYL, FLAME, HALF, LATHE, RBOX, SPH, TOR, TUBE, box, cyl, geo, glow, group, many, paint, put, rnd, sph, type G, type V } from './paint';
 
 // Things for the later tales, and signs that can say something.
@@ -173,8 +174,8 @@ export const MORE: Record<string, (g: G) => void> = {
   bill: (g) => { const p = paint('#fffaf0', 'plain'); const n = 26; for (let k = 0; k < n; k++) { const t = k / (n - 1); const y = 1.75 * (1 - t) ** 1.25 + 0.03; const z = 0.12 + 0.95 * t ** 1.6; put(g, RBOX(0.62, 0.11, 0.012, 0.004), p, [0.05 * Math.sin(k * 0.5), y, z], 1, [-0.15 - 1.35 * t, 0, 0]); if (k % 2 && k > 2) { box(g, '#8a7a68', [-0.08 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.3 - 0.06 * (k % 3), 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); box(g, '#a8323c', [0.22 + 0.05 * Math.sin(k * 0.5), y + 0.004, z + 0.012], [0.08, 0.018, 0.012], [-0.15 - 1.35 * t, 0, 0], 'plain', 0.003); } } sph(g, '#d9404f', [-0.05, 1.77, 0.15], 0.05, undefined, 'plain'); sph(g, '#d9404f', [0.045, 1.77, 0.15], 0.05, undefined, 'plain'); },
 };
 /** how wide the new things are, for the camera */
-Object.assign(MORE, DAYS);
-export const HALF_WIDTH: Record<string, number> = { ...DAYS_WIDTH, wire: 2.1, voidjar: 0.5, voidbride: 0.55, voidshow: 1.1, suitcase: 0.6, shutdoor: 1.35, peg: 0.35, staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
+Object.assign(MORE, DAYS, HAIR);
+export const HALF_WIDTH: Record<string, number> = { ...DAYS_WIDTH, ...HAIR_WIDTH, wire: 2.1, voidjar: 0.5, voidbride: 0.55, voidshow: 1.1, suitcase: 0.6, shutdoor: 1.35, peg: 0.35, staredown: 0.95, denttable: 1.0, dentchair: 0.6, fishdish: 0.95, menucard: 0.65, saltheap: 0.75, poster: 0.6, foxposter: 0.6, bill: 0.45 };
 
 /** "says=NIL_NIL" is a sign with that on it (an underscore starts a new line) */
 export function saying(g: G, text: string) {

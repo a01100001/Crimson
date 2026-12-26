@@ -22,6 +22,8 @@ export class FlashEngine {
   private flames: THREE.Object3D[] = [];
   private flakes: THREE.Object3D[] = [];
   private drift: THREE.Object3D[] = [];
+  /** something that moves once, halfway through what he's saying */
+  private brows: { rest: THREE.Object3D; up: THREE.Object3D } | null = null;
   private moteG = new THREE.SphereGeometry(1, 6, 5);
   private bg: THREE.Texture | null = null;
   private w = 0;
@@ -133,6 +135,9 @@ export class FlashEngine {
     this.flames = [];
     this.flakes = [];
     this.drift = [];
+    const rest = this.extras.getObjectByName('brow');
+    const up = this.extras.getObjectByName('browup');
+    this.brows = rest && up ? { rest, up } : null;
     scene.traverse((o) => {
       if (o.name === 'flame') this.flames.push(o);
       if (o.name === 'flake') this.flakes.push(o);
@@ -140,6 +145,7 @@ export class FlashEngine {
     });
     this.frame(s.cam, fx);
     this.pose(0.6, 0);
+    this.raise(1); // a picture that doesn't move shows how it ended
   }
 
   /** how high somebody hovers */
@@ -240,9 +246,19 @@ export class FlashEngine {
     if (this.shot?.cam === 'eyes') this.stare(this.shot.zoom ?? 'slow', k);
     else this.aim(0.1 * k, 0.12 * (k - 0.5));
   }
+  private raise(k: number) {
+    if (!this.brows) return;
+    const { rest, up } = this.brows;
+    rest.visible = k < 0.12;
+    up.visible = !rest.visible;
+    up.position.y = 0.42 + 0.1 * k;
+    up.scale.y = 0.35 + 0.65 * k;
+  }
   step(dt: number, t: number, k: number) {
     this.stage.anim.update(dt);
     this.pose(t, k);
+    const x = Math.min(1, Math.max(0, (k - 0.6) / 0.09));
+    this.raise(x * x * (3 - 2 * x));
     this.stage.draw();
   }
   still() {
