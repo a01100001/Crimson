@@ -6,6 +6,7 @@
 import { open, openBytes, randomId, seal, sealBytes, stableId, type Keys } from './crypto';
 import { todayLocal } from './dates';
 import { veil } from './letters';
+import { codeFor, hintOf } from './notices';
 import { asChoice, choiceOf, PRIVATE_KINDS, type Choice } from './sharing';
 import { LATER_KINDS, type RecordKind, type RecordMap } from './types';
 
@@ -33,7 +34,8 @@ export interface Remote {
   pullPhotos?(after: { at: string; id: string } | null): Promise<Row[]>;
   /** `onGap` when something changed but was too big to be sent along */
   subscribe?(onRow: (row: Row) => void, onGap?: () => void): () => void;
-  notifyPartner?(signalId: string, kind?: string): Promise<void>;
+  /** `h`: what happened, as a code that means nothing to the server */
+  notifyPartner?(signalId: string, kind?: string, h?: string): Promise<void>;
   /** Is this phone still signed in ('out' if not), and does the server still have
    * what this phone last got from it? 'back' = it was put back from a backup, or
    * it is another server altogether. */
@@ -539,7 +541,8 @@ export class Vault {
 
   async notifyPartner(signalId: string, kind = 'signal') {
     await this.sync();
-    await this.remote?.notifyPartner?.(signalId, kind);
+    const hint = hintOf(this.get('signal', signalId), kind);
+    await this.remote?.notifyPartner?.(signalId, kind, hint && (await codeFor(this, hint)));
   }
 
   /** Plain JSON export of the decrypted data, for her own backup. */

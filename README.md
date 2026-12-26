@@ -20,7 +20,8 @@ she tracks, he gets discreet signals. Next.js PWA + Supabase.
 Everything she logs is encrypted on the phone with AES-256-GCM. The key comes
 from a shared passphrase (PBKDF2-SHA256, 600k iterations) and never leaves
 the two phones. Supabase stores opaque ids and ciphertext only. Push messages
-carry no health data. The only plaintext dates on the server are the ones she
+carry no health data. What has just happened (a kiss, a turn in the card game)
+travels as an opaque code that only the two phones can read. The only plaintext dates on the server are the ones she
 chooses to share for the calendar feed and reminders.
 
 ## Develop

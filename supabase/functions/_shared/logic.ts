@@ -9,6 +9,13 @@ export interface PushPayload {
   l?: string; // neutral label chosen by the user, e.g. "Küçük bir hatırlatma"
   /** her own pill reminder: her phone may show that it is pill time, if she wants that */
   p?: 'pill' | 'nudge';
+  /** an opaque code that only the two phones can read; to the server it is noise */
+  h?: string;
+}
+
+/** What goes to the other phone. Anything that doesn't look like a code is left out. */
+export function partnerPayload(kind: PushKind, h: unknown): PushPayload {
+  return { k: kind, ...(typeof h === 'string' && /^[0-9a-f]{32}$/.test(h) ? { h } : {}) };
 }
 
 /** What a reminder carries. The heads-up to the partner stays unmarked. */

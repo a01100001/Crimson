@@ -119,6 +119,6 @@ describe('the important announcement', () => {
   it('can’t be mistaken for the pill or for a call for help', () => {
     expect(L['push.alarm']).toEqual(['Important announcement.']);
     const sw = readFileSync('public/sw.js', 'utf8');
-    expect(sw).toMatch(/&show=alarm'\) \{[^}]*brag\.webp[^}]*silent = true/);
+    expect(sw).toMatch(/&show=alarm'\) \{[^}]*face\('alarm'\)[^}]*silent = true/);
   });
 });

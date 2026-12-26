@@ -117,8 +117,8 @@ export function supabaseRemote(coupleId: string, userId: string): Remote {
       const { error } = await sb().storage.from(SONGS).remove([`${coupleId}/${id}`]);
       if (error) throw new Error(error.message);
     },
-    async notifyPartner(signalId, kind = 'signal') {
-      const { error } = await sb().functions.invoke('send-push', { body: { signalId, kind } });
+    async notifyPartner(signalId, kind = 'signal', h) {
+      const { error } = await sb().functions.invoke('send-push', { body: { signalId, kind, h } });
       if (error) throw new Error(error.message);
     },
   };

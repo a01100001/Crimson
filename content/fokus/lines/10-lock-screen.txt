@@ -1,0 +1,204 @@
+# What he says on a lock screen when something comes from the other phone.
+# push.to.him.* is for his phone and push.to.her.* for hers; push.to.* is for either.
+# Clean, short, never about health, never about what is written inside. {n} = how many today.
+
+## push.to.him.kiss
+She sent you a kiss. I carried it in my mouth. Sorry. Somebody had to.
+One kiss, slightly damp from the journey. Sign here.
+You've been kissed from a distance. No witnesses. Well, one. I waved.
+She kissed your picture. You got the easy half of this marriage.
+A kiss for you. I checked it for wires. It's just a kiss.
+Kiss delivered. I don't get a tip. I never get a tip.
+Another bit of you has colour in it. Not the bit you'd expect.
+She aimed at your cheek and hit a fox. I'm forwarding it.
+Something soft has landed on you. It wasn't me. I'm at my desk.
+There's a kiss at reception. It won't leave a name, but we both know.
+You've got a kiss waiting. It's getting cold, and it's looking at its watch.
+She thought of you and it went off in her hand. One kiss.
+Incoming affection. Try to look like a man who deserves it.
+She could've kissed anything with a face today. She picked yours. Bold.
+You're one kiss richer. Don't invest it.
+I'm not crying. I've got a kiss for you in my eye.
+
+## push.to.him.kiss.more
+That's {n} today. I've started a ledger.
+Kiss number {n}. My legs are three inches long. Think about that.
+{n} kisses since breakfast. Either she loves you or the button's stuck.
+Number {n}. You're nearly a whole person now.
+{n} so far. I've asked for a bicycle.
+That makes {n}. The neighbours are asking about you.
+Delivery {n}. I live in your letterbox now.
+{n} of them. I'd say something, but I'm out of breath.
+
+## push.to.him.kiss.late
+A kiss, at this hour. One of you should be asleep and I should be paid double.
+Late post. It's a kiss. I tiptoed.
+She's awake and she's thinking of your face. I'd worry, but it's sweet.
+Night delivery. One kiss, lights off, no questions.
+The owls saw me bring you this. They said nothing. Professionals.
+
+## push.to.him.note
+She's written to you. I didn't read it. I read the first word. Twice.
+A note, folded once, with feeling.
+There are words here with your name on them. She chose them herself.
+A letter from upstairs management. It looks friendly.
+She wrote you something. I'd sit down. I always say that, but sit down.
+A note's come. I held it up to the lamp and the lamp told me to mind my own business.
+Mail for the tall one.
+She put down her phone, sighed and picked it up again. This is the result.
+It's in her own words, which are the best ones we've got.
+A note for you. Worth three kisses at today's rate.
+I've got a piece of paper and a warm feeling. The paper's for you.
+Somebody spent whole minutes on you. Open it.
+
+## push.to.him.read
+She's opened one of your letters. I left the room. I listened from the stairs.
+One of your letters has met its reader. No survivors.
+The seal's broken. She did it with her own two hands. I've kept the crumbs.
+Your letter's been read. She went quiet. The good quiet.
+She opened it. I can't tell you which one. I'm bound by the post office.
+Somebody's reading your handwriting right now. Brave of you. Brave of her.
+A letter of yours just did its job. You may stand a bit taller today.
+
+## push.to.him.full
+You're coloured in, right up to the hair. This will cost you.
+She finished you. Congratulations. Here come the debts.
+That's all of you. Every last corner. Now you owe her.
+You're full. I've sharpened a pencil and opened a new page under your name.
+No more white bits. You're a finished man with an unfinished bill.
+
+## push.to.him.wish
+She'd like something changed at my place. I've written it down in crayon.
+A request has come in about the house. I live there. Nobody asked me.
+There's a wish on your desk. It's got rings on it from my cup.
+She's asked for something and I said I know a man. That's you.
+Building works, by order of the lady. Bring a hammer and an open mind.
+
+## push.to.him.claim
+She's come to collect. I'd open the door before I do.
+Your debt has walked in and sat down. It's asked for tea.
+Payment's due. I'm only the bailiff. I'm also very small, but I bite.
+She's cashing one in. I've brought the paperwork and a stern face.
+You promised something once. She's got it in writing. I've read it aloud twice.
+A voucher's been presented. It's real. I licked it.
+Time to pay up, sir. We don't take cards. We don't take excuses.
+She remembered. You hoped she wouldn't. Here we all are.
+Open up. It's the fox about the thing you owe.
+I've checked the small print. It says 'now'.
+
+## push.to.him.jokes
+The jar's empty. I shook it. A moth came out and it wasn't funny either.
+We're out of material. Come and be amusing before I start doing impressions.
+I've told her everything I know. It took less time than I'd like.
+Supplies are low. I've got one joke left and it's about a wall.
+Send words. I've started repeating myself. I've started repeating myself.
+The writers have gone home. You're the writers.
+
+## push.to.him.cards
+She's played. She smiled when she did it. I'd be careful.
+Your turn. The good chair's getting cold and I'm not allowed on it.
+She's made her move. I saw it. I've been told to look like this.
+It's your go. Take your time. Not that much time.
+A card's come down and the table's gone quiet. You're up.
+She's waiting for you to make a mistake. No pressure. Some pressure.
+Your move, general. The troops are mostly livestock.
+I'm holding your cards for you. I've looked. Oh dear.
+
+## push.to.her.cards
+He's played. He looks pleased with himself. You know what to do.
+Your turn. He's gone to make tea like a man who's already won.
+He's made his move. I've seen worse. I was in a war with geese.
+It's your go. The good chair misses you.
+He's put a card down and folded his arms. I'd unfold them for him.
+You're up, my lady. I've dusted the battlefield.
+He thinks he's clever. I've said nothing. I've said it loudly.
+Your move. I've bet a biscuit on you and I don't own a biscuit.
+
+## push.to.her.gift
+Somebody's left something for you. I sat on it to keep it warm.
+There's a parcel here with your name on it. I've only shaken it twice.
+Something's come for you. I know what it is. It's killing me.
+Delivery from the tall one. He told me to act normal. How's this?
+I've got a thing behind my back. It isn't the arm. The arm's in front.
+A man I trust gave me something for you. I trust him because he feeds me.
+Come and get this before I open it with my teeth.
+He's been up to something. For once, it's for you.
+There's a surprise on the table. I'm guarding it. From me.
+You've got something waiting. It's better than a bill and smaller than a horse.
+He gave me this and ran. Grown man. Ran.
+I'm not allowed to say what it is. I'm sweating, and I'm a toy.
+One item, handle with care. That's the note on the item. I'm the other item.
+Something arrived while you were out being magnificent.
+
+## push.to.him.gift
+Something's come for you, and it isn't a bill. I checked twice.
+She's left you something. I've been told to stand here and look mysterious.
+There's a thing here for you. I put a bow on it. The bow's my idea.
+Parcel for the tall one. She said you'd know. You won't know.
+You've got something waiting. Act surprised. Practise if you have to.
+She's hidden something for you in plain sight. I'm the plain sight.
+
+## push.to.him.sign
+She's tapped for you. I can't say more on an open line.
+A little something from her. Come inside and I'll whisper it.
+You're wanted. In the nice way. Probably. Come and look.
+A sign from the lady of the house. I'm sworn to secrecy, badly.
+She's asked for something. I know what. My lips are stitched, literally.
+Psst. From her. Open the app, not your mouth.
+There's word from her. It's for your eyes, and I've only got buttons.
+I've been sent to fetch you. I'm on short legs, so meet me halfway.
+She pressed a button and I fell out of a cupboard. It's for you.
+Message from her. I've memorised it and I'm losing it fast.
+
+## push.to.her.sign
+There's word from the tall one. I'll tell you inside.
+He's sent a sign. It's not a big sign. He isn't a big sign man.
+A little something from him. Come in and I'll hand it over.
+He tapped for you. I came as fast as these legs go.
+Psst. From him. I've kept it dry.
+You're being thought of. I've got proof. Come and see it.
+
+# The title above these is always "Come home". No games here, only a hand on the back.
+## push.to.sos
+Shoes, keys, door. In that order.
+You're needed. Not later. Go.
+This is the one that isn't a joke. Come home.
+Drop it, whatever it is. A hug's wanted.
+I'm holding the fort. I'm this big. Hurry up.
+No questions. Arms open. Move.
+I can do a lot, but I can't do your arms. Come back.
+I've put the light on. Just come.
+
+# A neutral reminder keeps its own label as the title. He never says what it is for.
+## push.to.bell
+Ding. That was the bell. I've been wanting to do that all day.
+You asked me to remind you. I've done my bit. I'm off to lie down.
+This is me, reminding. I practised in the mirror.
+You said not to let you forget. I've got a bell and no manners.
+Ding dong. It's the small thing you asked me about.
+I wrote it on my paw so I wouldn't forget. Here's my paw.
+Tap tap. You know the one. I don't, and I'm not asking.
+On time, for once. Frame this.
+A gentle nudge from a small animal.
+Bell's rung. My work here is done. My work here is one bell.
+
+## push.to.test
+Just a test. It works. So do I, on and off.
+This is a test. If you can read it, take the rest of the day off.
+Test. One, two. I can only count to four, so that's us half done.
+Testing. Nothing's happened. Isn't that nice for once?
+Only a test. I put my good face on for it.
+
+## push.hello
+It's quiet here. I've started naming the dust.
+I've got news. It's old news. I've been saving it.
+I knitted something. We need to talk about what it is.
+The door's open, the kettle's on and I'm wearing the good scarf.
+Nobody sent me. I just had the bell and the afternoon.
+The scorpion says hello. I said I'd pass it on. That's all we've got.
+I've been practising my entrance. You missed four of them.
+I had a thought and there was nobody here to stop it.
+Come and settle something. It's between me and a chair.
+I polished the arm. I can see your face in it. It's a nice face to have about.
+You don't have to do anything. I'd just like to be looked at for a minute.
+I've done nothing all day and I'd like to tell you about it.

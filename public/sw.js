@@ -60,8 +60,41 @@ const DEFAULT_CFG = {
   stories: {},
   // { from, to, line, show }: a note of his with its own words, for the hours in which it is due
   special: [],
+  // { lines, codes }: what he says when something comes from the other phone, and what the
+  // opaque codes that come with it stand for. Not there = the neutral texts and the plain icon.
+  voice: null,
 };
-const oneOf = (a) => (Array.isArray(a) && a.length ? String(a[Math.floor(Math.random() * a.length)]).slice(0, 180) : '');
+
+// His pictures. They are kept by address, so a redrawn one needs a new name.
+const face = (n) => `/fokus/notes/${n}-1.webp`;
+const FACES = { signal: 'sign', gift: 'gift', sos: 'sos', claim: 'claim', reminder: 'bell', jokes: 'jokes', test: 'test', kiss: 'kiss', note: 'note', read: 'read', full: 'claim', wish: 'note', cards: 'cards' };
+const WIDE = ['cards', 'claim', 'gift', 'hello', 'jokes', 'kiss', 'note', 'read', 'sos', 'story']; // also as a big picture, where the phone has room for one
+const TRY = ['test', 'hello', 'kiss', 'note', 'gift', 'cards', 'claim', 'jokes', 'story', 'read', 'sign', 'bell']; // a test shows the next one each time; never the one for help or for the pill
+const PLACES = { signal: ['kiss', 'note', 'read', 'cards'], gift: ['full', 'wish'] }; // which codes may come with what
+
+/** What he has already said on this phone, so that a line comes back only after all the others. */
+async function memory() {
+  try {
+    const r = await (await caches.open('dongu-cfg')).match('/__sw-said');
+    const m = r && (await r.json());
+    if (m && m.said) return m;
+  } catch (e) {}
+  return { said: {} };
+}
+async function remember(m) {
+  try {
+    await (await caches.open('dongu-cfg')).put('/__sw-said', new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) {}
+}
+function pick(m, pool, lines) {
+  if (!Array.isArray(lines) || !lines.length) return '';
+  let said = (m.said[pool] || []).filter((x) => lines.includes(x));
+  if (said.length >= lines.length) said = lines.length > 1 ? said.slice(-1) : [];
+  const left = lines.filter((x) => !said.includes(x));
+  const line = left[Math.floor(Math.random() * left.length)];
+  m.said[pool] = [...said, line];
+  return String(line).slice(0, 180);
+}
 
 async function config() {
   try {
@@ -85,6 +118,7 @@ self.addEventListener('push', (event) => {
         data = event.data ? event.data.json() : {};
       } catch (e) {}
       const cfg = await config();
+      const said = await memory();
       const kinds = ['signal', 'gift', 'sos', 'claim', 'reminder', 'jokes', 'fokus', 'test'];
       const k = kinds.includes(data.k) ? data.k : 'signal';
       // Body text is always neutral: no health words ever reach the lock screen.
@@ -92,46 +126,81 @@ self.addEventListener('push', (event) => {
       let title = cfg.name;
       let text = body;
       let story = '';
+      let pic = ''; // his picture; none = the app's own icon
+      let what = k; // what happened, as far as this phone can tell
       if (k === 'reminder' && data.p) {
         // Her choice in Settings: he says plainly that it is pill time.
-        const line = oneOf(data.p === 'nudge' ? cfg.nudgeLines : cfg.pillLines);
+        const nudge = data.p === 'nudge';
+        const line = pick(said, nudge ? 'nudge' : 'pill', nudge ? cfg.nudgeLines : cfg.pillLines);
         if (/pill/i.test(line)) {
           title = cfg.texts.pill || DEFAULT_CFG.texts.pill;
           text = line;
+          pic = 'pill';
+        }
+      } else if (k !== 'fokus' && cfg.voice) {
+        const { lines = {}, codes = {} } = cfg.voice;
+        const c = typeof data.h === 'string' ? codes[data.h] : '';
+        if ((PLACES[k] || []).includes(c)) what = c;
+        let pool = what;
+        const now = new Date();
+        if (what === 'kiss') {
+          const day = now.toDateString();
+          said.kisses = said.day === day ? (said.kisses || 0) + 1 : 1;
+          said.day = day;
+          if (said.kisses > 1) pool = 'kiss.more';
+          else if (now.getHours() >= 23 || now.getHours() < 5) pool = 'kiss.late';
+        }
+        const line = pick(said, pool, lines[pool]).replace('{n}', String(said.kisses));
+        if (line) {
+          // a call for help says so in its title, and a reminder keeps the label that was chosen for it
+          title = k === 'sos' || k === 'reminder' ? body : 'Foküs';
+          text = line;
+          pic = FACES[what];
+          if (k === 'test') {
+            said.test = ((said.test ?? -1) + 1) % TRY.length;
+            pic = TRY[said.test];
+          }
         }
       }
       if (k === 'fokus') {
         const own = (Array.isArray(cfg.special) ? cfg.special : []).find((x) => x && x.line && x.from <= Date.now() && Date.now() < x.to);
-        const line = own ? String(own.line).slice(0, 180) : oneOf(cfg.storyUntil > Date.now() ? cfg.storyLines : cfg.helloLines);
+        const tale = cfg.storyUntil > Date.now();
+        const line = own ? String(own.line).slice(0, 180) : pick(said, tale ? 'story' : 'hello', tale ? cfg.storyLines : cfg.helloLines);
         if (own && /^[a-z]+$/.test(own.show)) {
           title = 'Foküs';
           text = line;
           story = `&show=${own.show}`;
+          pic = 'hello';
         } else if (line) {
           title = 'Foküs';
           text = line;
+          pic = tale ? 'story' : 'hello';
           const id = (cfg.stories || {})[line];
           if (typeof id === 'string' && /^[a-z]+$/.test(id)) story = `&story=${id}`;
+        } else if (cfg.voice) {
+          title = 'Foküs';
+          pic = 'hello';
         }
       }
       const opts = {
         body: text,
-        icon: cfg.icon,
+        icon: pic ? face(pic) : cfg.icon,
         badge: '/icons/badge-paw-96.png',
-        tag: data.p ? 'pill' : k,
+        tag: data.p ? 'pill' : what,
         renotify: true,
-        data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : '/?tab=us' },
+        data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : what === 'cards' ? '/?tab=games' : '/?tab=us' },
       };
       if (story === '&show=alarm') {
-        // His face, his name and no sound: at a glance it is never her pill, and never a call for help.
-        opts.icon = '/fokus/faces/brag.webp';
+        // In a suit, his name and no sound: at a glance it is never her pill, and never a call for help.
+        opts.icon = face('alarm');
         opts.silent = true;
-      }
+      } else if (WIDE.includes(pic)) opts.image = `/fokus/notes/${pic}-1w.webp`;
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];
         opts.requireInteraction = true;
       }
       await self.registration.showNotification(title, opts);
+      await remember(said);
       if (k === 'test') {
         // the button in Settings is waiting to hear that it came through
         const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

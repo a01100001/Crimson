@@ -432,7 +432,7 @@ export const en = {
 
     // partner side
     pTitle: 'From her',
-    pSub: 'Her taps and notes land here. Push shows only a neutral line.',
+    pSub: 'Her taps and notes land here. Foküs only announces them, he never reads them out.',
     pNone: 'Nothing yet. Enjoy the silence while it lasts.',
     pMarkSeen: 'On it',
     pOpen: 'Open',
@@ -660,7 +660,7 @@ export const en = {
       late: 'The server sent it, but nothing has shown up here yet. Check that your phone lets this app send notifications, and that Do Not Disturb and battery saver are off.',
       local: 'This phone can show notifications. The server hasn’t learnt how to send a test yet, so that half is still unproven.',
     },
-    notifTest: 'They always show a neutral line, never health words.',
+    notifTest: 'They say that something came, never what’s written in it. No health words, unless you want to hear when it’s pill time.',
     remindersTitle: 'Reminders',
     remPeriod: 'Before my period',
     remPms: 'Before PMS',
@@ -849,7 +849,7 @@ export const en = {
     setPeek: 'How often he sticks his head in',
     peek: { off: 'Only at home', calm: 'Now and then', chatty: 'Often' },
     setHello: 'He may say hello on the lock screen',
-    setHelloSub: 'A few times a week, and after a rough day. Never a word about health.',
+    setHelloSub: 'A few times a week, after a rough day, and when something comes from the other phone. Never a word about health.',
     setPillVoice: 'He says when it’s pill time',
     setPillVoiceSub: 'The lock screen then says that it’s pill time. Turn it off for the neutral text.',
     setShareHot: '{him} can see it in the calendar when I log “Hot”',

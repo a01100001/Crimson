@@ -180,7 +180,7 @@ describe('the lock screen', () => {
   it('uses the words that belong to the hour, and only then', async () => {
     const own = (from: number, show = 'alarm') => ({ ...cfg, special: [{ from: Date.now() + from, to: Date.now() + from + 7.2e6, line: 'Important announcement.', show }] });
     const x = await push(own(-60000), { k: 'fokus' }) as unknown as { title: string; o: Record<string, unknown> };
-    expect(x).toMatchObject({ title: 'Foküs', o: { body: 'Important announcement.', tag: 'fokus', silent: true, icon: '/fokus/faces/brag.webp', data: { url: '/?tab=fokus&show=alarm' } } });
+    expect(x).toMatchObject({ title: 'Foküs', o: { body: 'Important announcement.', tag: 'fokus', silent: true, icon: '/fokus/notes/alarm-1.webp', data: { url: '/?tab=fokus&show=alarm' } } });
     expect((await push(own(3.6e6), { k: 'fokus' })).o.body).toBe('Psst.');
     expect((await push(own(-8e6), { k: 'fokus' })).o.body).toBe('Psst.');
     expect((await push(own(-60000, 'x&tab=us'), { k: 'fokus' })).o.data.url).toBe('/?tab=fokus');

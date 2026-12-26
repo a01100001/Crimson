@@ -8,6 +8,7 @@ import { chooseSees, settleSees } from '@/lib/sharingSync';
 import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
+import { voiceFor } from '@/lib/notices';
 import { registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
@@ -49,7 +50,8 @@ export function Screens() {
   // a stranger doesn't write to her: his voice starts once she has let him in
   const him = meta.role === 'tracker' ? readState(vault) : undefined;
   const known = !him || !!(him.arrived ?? him.met);
-  const hello = known && fokus.hello;
+  // her switches are about her own phone
+  const hello = meta.role === 'partner' || (known && fokus.hello);
   const pillVoice = known && fokus.pillVoice;
   // Pill reminders: refresh the server's pill-free days once a day.
   useEffect(() => {
@@ -65,10 +67,12 @@ export function Screens() {
       const base = { name: d.name, icon: `/icons/${d.icon}-192.png`, texts: s.push };
       // His lines reach the lock screen only if she wants them there, and never
       // while the app is dressed up as something else.
-      if (dg !== 'none' || meta.role !== 'tracker' || (!hello && !pillVoice)) return void writeSwConfig(base);
-      void loadFokus().then((f) => {
+      if (dg !== 'none' || (!hello && !pillVoice)) return void writeSwConfig(base);
+      void loadFokus().then(async (f) => {
+        const voice = hello ? await voiceFor(vault, meta.role, f.lines) : undefined;
+        if (meta.role !== 'tracker') return writeSwConfig({ ...base, voice }); // on his phone he only announces what comes from hers
         const say = (k: string, on: boolean) => (on ? (f.lines[k] ?? []).filter((t) => !/\{/.test(t)) : []);
-        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {}, special: hello ? readSpecials() : [] });
+        return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {}, special: hello ? readSpecials() : [], voice });
       }).catch(() => writeSwConfig(base));
     };
     update();
@@ -78,7 +82,7 @@ export function Screens() {
       window.removeEventListener('dongu:disguise', update);
       window.removeEventListener('fokus:sw', update);
     };
-  }, [lang, s.push, meta.role, hello, pillVoice]);
+  }, [lang, s.push, vault, meta.role, hello, pillVoice]);
 
   useEffect(() => {
     if (meta.mode !== 'cloud') return;

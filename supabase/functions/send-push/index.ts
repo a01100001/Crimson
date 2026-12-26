@@ -1,10 +1,10 @@
-// POST { signalId, kind? } with the user's session. Sends a discreet push to the
+// POST { signalId, kind?, h? } with the user's session. Sends a discreet push to the
 // OTHER member of the couple. The push carries no health data at all; the
-// phone shows a neutral line and the real content is read from the
+// phone picks a line of its own (h is a code that means nothing here) and the real content is read from the
 // encrypted record when the app is opened.
 // POST { test: endpoint } sends one to the caller's own phone, and only there.
 import { adminClient, cors, json, sendAll, userClient } from '../_shared/env.ts';
-import { PARTNER_PUSH_KINDS, withinRate, type PushKind } from '../_shared/logic.ts';
+import { PARTNER_PUSH_KINDS, partnerPayload, withinRate, type PushKind } from '../_shared/logic.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   const { data: auth } = await user.auth.getUser();
   if (!auth?.user) return json({ error: 'auth' }, 401);
 
-  let body: { signalId?: string; kind?: PushKind; test?: string };
+  let body: { signalId?: string; kind?: PushKind; h?: string; test?: string };
   try {
     body = await req.json();
   } catch {
@@ -51,6 +51,6 @@ Deno.serve(async (req) => {
   const ids = (others ?? []).map((m) => m.user_id);
   if (!ids.length) return json({ sent: 0 });
   const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').in('user_id', ids);
-  const sent = await sendAll(admin, subs ?? [], { k: kind });
+  const sent = await sendAll(admin, subs ?? [], partnerPayload(kind, body.h));
   return json({ sent });
 });
