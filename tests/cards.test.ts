@@ -47,7 +47,7 @@ async function finish(her: Vault, him: Vault, day: string, r = rand(5)) {
   let rang = 0;
   for (let i = 0; i < 400; i++) {
     await her.sync(); await him.sync();
-    const role: Role = roleOf(readPair(her)!.table.turn), v = role === 'tracker' ? her : him, p = readPair(v)!; if (p.table.over !== undefined) return { p, rang };
+    const role: Role = roleOf(readPair(her)!.table.turn), v = role === 'tracker' ? her : him, p = readPair(v)!; if (p.table.over !== undefined) { await her.sync(); await him.sync(); return { p, rang }; } // the last move can get there a moment before the result does
     if (await movePair(v, role, p.moves.length, think(p.table, { care: 0.8, rand: r }), day)) rang++;
   }
   throw new Error('the match never ended');
