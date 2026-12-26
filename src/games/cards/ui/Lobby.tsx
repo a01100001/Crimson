@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { dealtIn, FAVOURS } from '../cards';
 import { Stage } from '../stage/stage';
 import { WORLDS } from '../stage/worlds';
 import { say } from '../words';
@@ -7,7 +8,7 @@ import { uiWords, type Look } from './CardFace';
 import { Portrait } from './Portrait';
 
 export interface LobbyProps {
-  look: Look; them: string; /** the card that stands for them */ face?: string; onBack?: () => void;
+  look: Look; /** the newest edition that's out */ box: number; them: string; /** the card that stands for them */ face?: string; onBack?: () => void;
   /** a match that's already going, and whose turn it is */
   bot?: boolean; pair?: 'mine' | 'theirs' | 'moved';
   onBot?: () => void; onPair?: () => void; onAlbum: () => void; children?: React.ReactNode;
@@ -26,11 +27,11 @@ function Window() {
   return <div className="kg-stagebox"><canvas ref={cv} aria-hidden="true" /></div>;
 }
 
-export function Lobby({ look, them, face = 'mage', onBack, bot, pair, onBot, onPair, onAlbum, children }: LobbyProps) {
+export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot, onPair, onAlbum, children }: LobbyProps) {
   const s = uiWords(look.lang), [how, setHow] = useState(false);
   return (
     <div className="kg kg-page" dir={look.lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="kg-head">{onBack && <button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button>}<div><h1>{s.title}</h1><p>{s.sub}</p></div></header>
+      <header className="kg-head">{onBack && <button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button>}<div><h1>{s.title}</h1><p>{say(s.sub, { n: dealtIn(box).length + FAVOURS.length })}</p></div></header>
       <Window />
       <div className="kg-list">
         {onPair && <button type="button" className={`kg-tile${pair === 'moved' || pair === 'mine' ? ' kg-hot' : ''}`} onClick={onPair}><Portrait id={face} tint="tower" live className="kg-tilepic" /><span><b>{say(s.playThem, { name: them })}</b><small>{pair === 'moved' ? say(s.theyMoved, { name: them }) : pair === 'mine' ? s.yourTurn : pair === 'theirs' ? say(s.theirTurn, { name: them }) : ''}</small></span></button>}

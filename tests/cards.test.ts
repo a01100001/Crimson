@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { think } from '@/games/cards/bot';
-import { CARD, CARDS, FAVOURS } from '@/games/cards/cards';
-import { apply, deal, legal, replay, type Move, type Side } from '@/games/cards/engine';
+import { CARD, CARDS, dealtIn, EDITION, FAVOURS } from '@/games/cards/cards';
+import { apply, deal, legal, needs, plays, power, replay, stuck, sum, type Move, type Side, type Table } from '@/games/cards/engine';
 import { SKILLS } from '@/games/cards/skills';
-import { dropPair, movePair, openFavours, readCup, readPair, readResults, roleOf, setSeenMoves, startPair, waiting } from '@/lib/cards';
+import { dropPair, movePair, openBox, openFavours, readCup, readPair, readResults, roleOf, setSeenMoves, startPair, waiting } from '@/lib/cards';
 import { CATEGORIES } from '@/data/rewards';
 import type { Role } from '@/lib/types';
 import type { Vault } from '@/lib/vault';
@@ -119,4 +119,64 @@ describe('the cup', () => {
     expect(cup).toMatchObject({ days: 0, played: true, score: { tracker: 0, partner: 0 }, names: [{ year: 2030, won: b === 'draw' ? 'draw' : roleOf(b as Side) }] });
     await startPair(her, 'tracker', '2030-05-20', US, 13); expect(readPair(her)!.final).toBeUndefined();
   }, 30_000);
+});
+
+/** a table with only these cards on it and in these hands; it's always side 0's turn */
+function lay(mine: string[], theirs: string[], on: [string, Side][] = []): Table {
+  const t = deal(1, 0); t.ready = [true, true]; t.hands = [[...mine], [...theirs]]; t.deck = t.deck.filter((c) => ![...mine, ...theirs, ...on.map((x) => x[0])].includes(c));
+  for (const [c, side] of on) { const uid = t.uid++; t.field.push({ uid, card: c, side, owner: side, row: CARD[c].row === 'any' ? 'mud' : CARD[c].row as 'mud', base: CARD[c].power, mod: 0, round: 1 }); t.last[side] = uid; } return t;
+}
+const on = (t: Table, c: string) => t.field.find((u) => u.card === c)!;
+const put = (t: Table, card: string, more: Partial<Extract<Move, { t: 'play' }>> = {}) => { const m: Move = { t: 'play', card, row: CARD[card].row === 'any' ? 'mud' : CARD[card].row as 'mud', ...more }; expect(legal(t, m)).toBe(true); return apply(t, m).table; };
+
+const OLD: [number, Side, number, string][] = [[11,0,1,'27 46-63 5-5'],[12,1,2,'24 38-52 3-3'],[13,0,2,'29 30-70 6-11']];
+describe('the ones who came later', () => {
+  it('leaves the box of an older match alone', () => {
+    expect(dealtIn(1)).toHaveLength(50); expect(dealtIn(2)).toHaveLength(51); expect(dealtIn(EDITION)).toHaveLength(56); expect(EDITION).toBe(Math.max(...CARDS.map((c) => c.since ?? 1)));
+    // these matches were played by the version before this one, and they have to end the same way for ever
+    for (const [seed, first, ed, want] of OLD) { const r = rand(seed); let t = deal(seed, first, ed), n = 0; while (t.over === undefined) { t = apply(t, plays(t).length && t.ready[t.turn] ? plays(t)[Math.floor(r() * plays(t).length)] : t.ready[t.turn] ? { t: 'leave' } : { t: 'ready', swap: [] }).table; n++; } expect(`${n} ${t.rounds.map((x) => x.sums.join('-')).join(' ')}`).toBe(want); }
+  });
+  it('has a sock who’s gone before anybody strong has landed, and finds somewhere dry', () => {
+    let t = put(lay(['bear', 'pfft', 'moon'], ['goat', 'dog'], [['sock', 1]]), 'pfft'); expect(on(t, 'sock')).toMatchObject({ row: 'mud', mod: 0 });
+    t = put(t, 'bear'); expect(on(t, 'sock')).toMatchObject({ row: 'tower', mod: 2 }); t.weather = ['gas'];
+    expect(on(put(t, 'moon'), 'sock')).toMatchObject({ row: 'mud', mod: 4 });
+  });
+  it('has an uncle and a father-in-law who fight over the bill, whichever side they’re on', () => {
+    for (const side of [0, 1] as Side[]) { const t = put(lay(['uncle', 'bear'], ['dog'], [['father', side]]), 'uncle'); expect(power(t, on(t, 'uncle'))).toBe(11); expect(power(t, on(t, 'father'))).toBe(6 + 3 + 4); }
+    const r = apply(lay(['father', 'bear'], ['dog'], [['uncle', 1]]), { t: 'play', card: 'father', row: 'court' }); expect(r.events.some((e) => e.e === 'skill' && e.skill === 'bickers')).toBe(true);
+    const alone = put(lay(['uncle', 'bear'], ['dog']), 'uncle'); expect(power(alone, on(alone, 'uncle'))).toBe(7);
+  });
+  it('has a shield that nothing of theirs gets past, for as long as she’s there', () => {
+    let t = lay(['starknight', 'bear'], ['bird', 'dragon', 'cloud', 'sun'], [['knight', 0]]); t = put(t, 'starknight', { unit: on(t, 'knight').uid }); t = apply(t, { t: 'end' }).table;
+    expect(on(put(t, 'bird'), 'knight')).toMatchObject({ mod: 0 }); expect(on(put(t, 'bird'), 'starknight').mute).toBe(true); expect(on(put(t, 'dragon'), 'knight')).toBeTruthy();
+    const wet = put(t, 'cloud'); expect(power(wet, on(wet, 'knight'))).toBe(6); expect(power(wet, on(wet, 'starknight'))).toBe(CARD.starknight.power - 2);
+    const self = put(lay(['starknight', 'bear'], ['sun']), 'starknight'); expect(on(self, 'starknight').ward).toBe(on(self, 'starknight').uid);
+  });
+  it('shuts a row for one turn, and never leaves anybody with nothing to do', () => {
+    let t = put(lay(['lovers', 'bear', 'dog'], ['pfft', 'knight', 'goat']), 'lovers', { on: 'mud' }); t = apply(t, { t: 'end' }).table;
+    expect(plays(t).map((m) => m.card + m.row).sort()).toEqual(['goatcourt', 'goattower']); expect(legal(t, { t: 'end' })).toBe(false);
+    t.hands[1] = ['pfft', 'knight']; expect(stuck(t, 1)).toBe(true); expect(plays(t)).toHaveLength(0); expect(think(t)).toEqual({ t: 'end' }); t = apply(t, { t: 'end' }).table; expect(t.turn).toBe(0); expect(t.shut[1]).toBeUndefined(); t = apply(put(t, 'bear'), { t: 'end' }).table; expect(plays(t).length).toBeGreaterThan(0);
+    // somebody who has already gone home can't keep a row shut from there
+    let g = put(lay(['lovers', 'bear', 'dog'], ['pfft', 'knight']), 'lovers', { on: 'mud' }); g = apply(g, { t: 'leave' }).table; expect(plays(g).length).toBeGreaterThan(0);
+  });
+  it('has a star that sleeps through the day, and in the night does the last thing again', () => {
+    const t = lay(['purplestar', 'bear'], ['dog'], [['bird', 0], ['treaty', 1], ['moon', 1]]), day = put(t, 'purplestar'); expect(on(day, 'purplestar')).toMatchObject({ shape: 'starbud', base: 6 }); expect(sum(day, 1)).toBe(16);
+    const night = put(t, 'purplestar', { night: true }); expect(on(night, 'moon')).toMatchObject({ mute: true, mod: -2 }); expect(on(night, 'purplestar').shape).toBeUndefined();
+    // it asks what the last one asked, and it can't be told to do nothing to nobody
+    const v = lay(['purplestar', 'bear'], ['dog'], [['volcano', 0], ['bear', 1], ['moon', 1]]); expect(needs(v, 0, 'purplestar')).toBeUndefined(); expect(needs(v, 0, 'purplestar', true)).toEqual({ kind: 'row', rows: ['mud', 'tower'] }); expect(on(put(v, 'purplestar', { night: true, on: 'tower' }), 'moon').mod).toBe(-2);
+    const plain = put(lay(['purplestar', 'goat'], ['dog'], [['bear', 0]]), 'purplestar', { night: true }); expect(on(plain, 'bear').mod).toBe(3); expect(on(put(lay(['purplestar', 'goat'], ['dog']), 'purplestar', { night: true }), 'purplestar').mod).toBe(3);
+  });
+  it('ends every match with every box, by day and by night, and tells it the same way twice', () => {
+    for (let i = 0; i < 80; i++) {
+      const r = rand(i + 900), seed = Math.floor(r() * 2 ** 31), first = (i % 2) as Side, ed = 3 + (i % 3), moves: Move[] = []; let t = deal(seed, first, ed);
+      while (t.over === undefined) { const m = think(t, { care: i % 4 ? 0.8 : 0, rand: r, night: r() > 0.5 }); expect(legal(t, m)).toBe(true); moves.push(m); t = apply(t, m).table; expect(moves.length).toBeLessThan(400); }
+      expect(replay(seed, first, JSON.parse(JSON.stringify(moves)), ed)).toEqual(t);
+    }
+  });
+  it('comes out of the box a bit at a time, and never before its story', async () => {
+    const { her, him } = await pair(), say = async (told: Record<string, unknown>) => { await her.put('fokusState', { seen: [], after: [], arrived: '2026-03-08T18:00:00Z', told } as never, { naturalKey: 'state' }); await her.sync(); await him.sync(); };
+    expect(openBox(her, '2026-08-01')).toBe(2); await say({}); expect(openBox(her, '2026-03-21')).toBe(2); expect(openBox(her, '2026-03-22')).toBe(3); expect(openBox(him, '2026-03-22')).toBe(3);
+    await say({ 'left-sock-8': { c: 0, at: '' } }); expect(openBox(her, '2026-08-01')).toBe(3); await say({ 'left-sock-5': { c: 0, at: '' } }); expect(openBox(her, '2026-04-01')).toBe(4); await say({ 'left-sock-5': { c: 0, at: '' }, 'left-sock-12': { c: 0, at: '' } }); expect(openBox(him, '2026-05-05')).toBe(5);
+    await startPair(him, 'partner', '2026-03-15'); expect(readPair(him)!.ed).toBe(2);
+  });
 });

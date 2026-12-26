@@ -1,13 +1,18 @@
 // What a card can do, in words. What it really does is in engine.ts, under the
 // same name. {n} is the number from NUM, so the words can't drift from the rules.
 export const NUM = {
-  cardigan: 3, cheeks: 2, drop: 1, solo: 5, brother: 2, doner: 5, himself: 3, osban: 5, listen: 2, bracelets: 4, habits: 3, tomorrow: 1, allofus: 1, eats: 3, hug: 4, spoonful: 5, constantly: 1, crumbs: 2, rain: 2, damp: 2, gas: 2, rentday: 1, chair: 2, cup: 1, otherhand: 3, countten: 2, anyminute: 10, newhead: 3, overtime: 1, decree: 1, scissors: 3, sulking: 5, myturn: 7, taxes: 1, warmhands: 3, twoseats: 4, rightthere: 2,
+  cardigan: 3, cheeks: 2, drop: 1, solo: 5, brother: 2, doner: 5, himself: 3, osban: 5, listen: 2, bracelets: 4, habits: 3, tomorrow: 1, allofus: 1, eats: 3, hug: 4, spoonful: 5, constantly: 1, crumbs: 2, rain: 2, damp: 2, gas: 2, rentday: 1, chair: 2, cup: 1, otherhand: 3, countten: 2, anyminute: 10, newhead: 3, overtime: 1, decree: 1, scissors: 3, sulking: 5, myturn: 7, taxes: 1, warmhands: 3, twoseats: 4, rightthere: 2, bolts: 2, scare: 6, bickers: 4, oncemore: 3, asleep: 6,
 } as const;
 
 export type SkillId = keyof typeof SKILLS;
 interface Words { name: string; text: string }
 /** en, then ar */
 export const SKILLS = {
+  bolts: [{ name: 'Sorry, Bye', text: 'Whenever somebody of 6 or more arrives, on either side, she’s in another row before they’ve landed. She gets +{n} from the fright, and she looks for somewhere dry.' }, { name: 'سامحوني، باي', text: 'كل ما يوصل حد قوته 6 أو أكثر، من أي جهة، تلقيها في صف ثاني قبل ما يحط رجليه. تاخذ +{n} من الخوف، وتدوّر على مكان ناشف.' }],
+  bickers: [{ name: 'I’m Paying', text: 'If the one with the döner is anywhere on the table, even on the other side, they fight over the bill. They both get +{n}, and nobody pays.' }, { name: 'الحساب عليّ', text: 'لو بتاع الدونر على الطاولة، حتى في الجهة الأخرى، يتعاركوا على الحساب. ياخذوا +{n} الاثنين، وما حد يدفع.' }],
+  shield: [{ name: 'Behind Me', text: 'Pick one of yours. While she’s on the table, their skills and the weather can’t touch it. If nobody’s there, she keeps the shield for herself.' }, { name: 'وراي', text: 'اختاري ورقة من أوراقك. طول ما هي على الطاولة، لا مهاراتهم ولا الطقس يمسّوها. لو ما فيه حد، تخلي الدرع ليها.' }],
+  occupied: [{ name: 'Occupied', text: 'Pick a row of theirs. That’s where they are. On their next turn, the other side can’t put anybody in it, and nobody wants to say why.' }, { name: 'مشغول', text: 'اختاري صف من صفوفهم. هما غادي. في الدور الجاي، الجهة الثانية ما تقدرش تحط فيه حد، وما حد يبي يقول علاش.' }],
+  oncemore: [{ name: 'Again', text: 'From 8 in the evening until 6, the last card that you played does its skill once more. If it can’t, it gets +{n}. In the daytime the star’s asleep, and it counts for 6. Everybody’s heavier when they’re asleep.' }, { name: 'مرة ثانية', text: 'من 8 في الليل لين 6، آخر ورقة لعبتيها تعاود مهارتها. لو ما تقدرش، تاخذ +{n}. وفي النهار النجمة راقدة، وتتحسب 6. الكل يثقل وهو راقد.' }],
   stubborn: [{ name: 'Stubborn', text: 'Nothing can change him. Not rain, not magic, not you.' }, { name: 'راسه يابس', text: 'ما فيه شي يغيّره. لا المطر، ولا السحر، ولا إنتِ.' }],
   cardigan: [{ name: 'Take a Cardigan', text: 'While she’s at the table, no weather can touch your side. Your weakest card gets a cardigan, and +{n}.' }, { name: 'البسي حاجة', text: 'طول ما هي على الطاولة، ما فيه طقس يمسّ جهتك. وأضعف ورقة عندك تلبس قولف وتاخذ +{n}.' }],
   offyougo: [{ name: 'Fuck Off', text: 'Says it to their strongest card, and it goes back to its owner’s hand. He’s rich, so you draw a card as well.' }, { name: 'Fuck Off', text: 'يقولها لأقوى ورقة عندهم، وترجع ليد مولاها. وهو غني، تسحبي ورقة حتى إنتِ.' }],

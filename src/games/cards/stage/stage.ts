@@ -11,7 +11,7 @@ export interface Actor {
   jump?: { x0: number; y0: number; t0: number; dur: number; h: number };
   act: Act; t0: number; dur: number; power: number; base: number; was: number; bump: number; seed: number; born: number; gone?: number; size: number;
   /** lost its skill; has to dance; can be picked right now */
-  mute?: boolean; dance?: boolean; pick?: boolean;
+  mute?: boolean; dance?: boolean; pick?: boolean; /** somebody's holding a shield over it */ ward?: boolean;
 }
 /** rows further away are a bit smaller */
 export const DEEP = [0.86, 0.91, 0.96, 1.02, 1.08, 1.14];
@@ -158,6 +158,8 @@ export class Stage {
   }
   /** rain, damp and gas stay on a row until the round's over */
   weather: { kind: 'rain' | 'damp' | 'gas'; t0: number; out?: number }[] = []; picking = false; rate = 1; hot: number[] = [];
+  /** rows that somebody's in, and what it says on the door */
+  shut: number[] = []; sign = 'OCCUPIED';
   setWeather(k: ('rain' | 'damp' | 'gas')[]) { for (const w of this.weather) if (!k.includes(w.kind) && w.out === undefined) w.out = this.now; for (const x of k) if (!this.weather.some((w) => w.kind === x && w.out === undefined)) this.weather.push({ kind: x, t0: this.now }); }
   private sky2() {
     const p = this.p, c = p.c, L = this.land, t = this.calm ? 1 : this.now; this.weather = this.weather.filter((w) => w.out === undefined || this.now - w.out < 0.8);
@@ -211,6 +213,7 @@ export class Stage {
     const img = () => c.setTransform(z, 0, 0, z, (vx + sx) * d, (vy + sy) * d), pen = () => c.setTransform(d * z, 0, 0, d * z, (vx + sx) * d, (vy + sy) * d);
     img(); c.drawImage(this.sky, 0, 0); pen(); this.world.live(p, L, t); img(); c.drawImage(this.ground, 0, 0); pen();
     for (const row of this.hot) { const r = L.rows[row]; if (r) { c.globalAlpha = 0.28 + (this.calm ? 0 : Math.sin(this.now * 5) * 0.12); c.fillStyle = '#fff3a8'; c.fillRect(0, r.y0 + 6, L.W, r.y1 - r.y0 - 2); c.globalAlpha = 1; } }
+    for (const row of this.shut) this.rope(row);
     this.fx = this.fx.filter((f) => this.now - f.t0 < f.dur); for (const f of this.fx) if (!f.front) f.draw(p, (this.now - f.t0) / f.dur, this.now);
     // strips of light that run along the edge of every layer
     if (!this.calm) L.rows.forEach((r, i) => { const [col] = LAYER[KIND[i]], y = r.y1 - 10, dir = i > 2 ? 1 : -1; for (let j = 0; j < 3; j++) { const x = (((t * 88 * dir + j * (L.W + 160) / 3 + i * 97) % (L.W + 160)) + L.W + 160) % (L.W + 160) - 80; p.neon(() => { c.moveTo(x - 34, y); c.lineTo(x + 34, y); }, col, 2.6, 0.85); } });
@@ -233,13 +236,24 @@ export class Stage {
       if (a.pick) { const b = this.calm ? 0 : Math.sin(this.now * 7) * 4; p.at(a.x, a.y - CAST[a.id].h * s - 14 + b, 0, 1, 1, () => p.s('M0 9L-10 -5H-4V-16H4V-5H10Z', '#ffd24a', 2.6)); }
     }
     if (!down) lights(); this.sky2(); this.actors = this.actors.filter((a) => a.gone === undefined || this.now - a.gone < 1.5);
-    for (const a of this.actors) if (a.gone === undefined) this.badge(a);
+    for (const a of this.actors) if (a.gone === undefined) this.badge(a); for (const row of this.shut) this.hanger(row, t);
     for (const f of this.fx) if (f.front) f.draw(p, (this.now - f.t0) / f.dur, this.now);
     if (!this.calm) this.world.front(p, L, t, this.specks);
     c.setTransform(d, 0, 0, d, 0, 0); if (this.wipe) this.iris();
   }
+  /** a rope across the row */
+  private rope(row: number) {
+    const L = this.land, r = L.rows[row], p = this.p, c = p.c; if (!r) return; const h = r.y1 - r.y0, y = r.y0 + h * 0.4, x0 = L.x0 + 4, x1 = L.x0 + L.w - 4, mx = (x0 + x1) / 2; c.fillStyle = 'rgba(38,14,52,.34)'; c.fillRect(0, r.y0 + 2, L.W, h - 14);
+    for (const [w, col] of [[9, INK], [4.6, '#e2445c']] as const) { c.beginPath(); c.moveTo(x0, y - 12); c.quadraticCurveTo(mx, y + 24, x1, y - 12); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+  }
+  /** the sign hangs in the corner, in front of everybody */
+  private hanger(row: number, t: number) {
+    const L = this.land, r = L.rows[row], p = this.p, c = p.c; if (!r) return; const sw = Math.sin(t * 1.7) * 0.05;
+    c.font = '700 16px Fredoka, system-ui, sans-serif'; const w = c.measureText(this.sign).width / 2 + 26; p.at(L.x0 + L.w - w - 12, r.y0 + 2, sw, 1, 1, () => { p.l(`M${-w * 0.6} 2v12M${w * 0.6} 2v12`, 2.4); c.beginPath(); c.roundRect(-w, 13, w * 2, 30, 9); c.fillStyle = '#fff5dc'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.8; c.stroke(); for (const s of [-1, 1]) p.at(s * (w - 13), 28 + Math.sin(t * 5 + s) * 1.5, 0, 0.66, 0.66, () => THING.heart(p, 0)); c.fillStyle = '#c2374e'; c.textAlign = 'center'; c.fillText(this.sign, 0, 33.5); });
+  }
   private badge(a: Actor) {
     const p = this.p, c = p.c, s = this.sc(a), b = this.now - a.bump, z = (1 + (b < 0.5 ? Math.sin((b / 0.5) * Math.PI) * 0.5 : 0)) * lerp(1.2, 1.55, this.fitK), x = a.x + CAST[a.id].wide * s * 0.4, y = a.y - 3;
+    if (a.ward) { const h = CAST[a.id].h * s, w = CAST[a.id].wide * s * 0.56, q = this.calm ? 0.5 : 0.5 + Math.sin(this.now * 3 + a.seed) * 0.2; p.neon(() => c.ellipse(a.x, a.y - h * 0.5, w, h * 0.6, 0, 0, TAU), '#b18cff', 2.2, q); p.at(a.x - CAST[a.id].wide * s * 0.4, y, 0, z * 0.95, z * 0.95, () => { p.s('M-10 -11Q0 -15 10 -11V2Q8 11 0 15Q-8 11 -10 2Z', '#cdbcf7', 2.4); p.at(0, 0, 0, 0.62, 0.62, () => p.s('M0 -10l3 7l7 1l-5 5l1 7l-6 -4l-6 4l1 -7l-5 -5l7 -1Z', '#8a5cf0', 2)); }); }
     p.at(x, y, 0, z, z, () => { p.s('M-11 -10H11V3Q9 10 0 13Q-9 10 -11 3Z', a.power > a.base ? '#4fc07a' : a.power < a.base ? '#ee5a6d' : '#fffdf4', 2.4); c.font = '700 15px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = a.power === a.base ? INK : '#fff'; c.fillText(String(a.power), 0, 6); if (a.mute) p.at(-15, -12, 0, 0.8, 0.8, () => { p.l('M-4 -2v-5q0 -5 4 -5t4 5v5', 3); p.s('M-7 -3H7V8H-7Z', '#ffd24a', 2); }); });
   }
   /** what every row adds up to, from the top of the map to the bottom */

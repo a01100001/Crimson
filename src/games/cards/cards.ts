@@ -80,6 +80,13 @@ export const CARDS: Card[] = [
     quote: '“Where are you? No. Where are you REALLY?”',
     story: 'He irons his shirt before a battle, and he irons it after one. I’ve never seen him hurry. If things go badly, he makes one phone call, and he says, “Come.” He doesn’t say where. With brothers, you don’t have to.' },
 
+  { id: 'starknight', name: 'The Lady of the Purple Star', row: 'mud', power: 7, skill: 'shield', since: 3,
+    quote: 'Stand behind her. No. Closer.',
+    story: 'She comes from a very small country, and it’s on a star. The armour’s forty kilos, and she does the stairs in it. I asked her what she was protecting. She moved the shield a bit to the left, and the wind stopped. I was behind it. I hadn’t even said that I was cold.' },
+  { id: 'sock', name: 'The Sock Who Said Sorry', row: 'any', power: 3, skill: 'bolts', since: 5,
+    quote: '“Hello. Sorry. Goodb”',
+    story: 'She’s frightened of thunder, scissors, feet, and the word “pair”. I’ve been trying to have one look inside her since the autumn. I’ve got a net, I’ve got a torch, and I’ve got a very relaxed face. Last night she let me get as far as “hel”.' },
+
   // -------------------------------------------------------------- the Tower
   { id: 'mage', name: 'The Mage of the Last Word', row: 'tower', power: 6, skill: 'bracelets',
     quote: 'She’s not arguing. She’s explaining why she’s won.',
@@ -128,12 +135,16 @@ export const CARDS: Card[] = [
     quote: 'He’s nodding. It isn’t at you.',
     story: 'We shouted that the castle was on fire. He lifted one side of his headphones, and he said, “What?” Then he put it back, and he nodded. The dragon started nodding as well. I don’t know what was playing. The fire was in time with it.' },
   { id: 'bird', name: 'The Bird Who’s Had Enough', row: 'tower', power: 5, skill: 'listen',
-    quote: '“Right. Listen here, you.”',
+    quote: '“Listen here, you little shit.”',
     story: 'He was a calm bird for years. Then somebody asked him if he could “just quickly” do something. One of his eyes went that way, and the other one went this way, and they’ve never met since. He’s got a list of who’s next. It’s alphabetical.' },
 
   { id: 'mum', name: 'The Mother Who Says It’s Cold', row: 'tower', power: 5, skill: 'cardigan',
     quote: 'It’s August. Take it anyway.',
     story: 'A wizard called down a blizzard on us once. It was his life’s work. She looked at it, and she went inside, and she came back with nine cardigans. He stood there for a while. Then she gave him one as well, and he said thank you.' },
+
+  { id: 'purplestar', name: 'The Star Who Only Works Nights', row: 'tower', power: 4, skill: 'oncemore', since: 3,
+    quote: 'Somebody’s got it in writing that this one’s hers.',
+    story: 'There are more stars than there’s sand, and most of them never get a birthday present to be. This one did. It sleeps all day, with its mouth open. At eight in the evening it gets up, it finds the best thing that happened, and it says, “Again.”' },
 
   // -------------------------------------------------------------- the Court
   { id: 'butler', name: 'Poopy Butt-ler', row: 'court', power: 1, skill: 'clears',
@@ -190,6 +201,13 @@ export const CARDS: Card[] = [
     quote: 'She said “a little something”. It’s got its own chair.',
     story: 'The enemy had us surrounded for a month. She took the lid off the pot. By the evening they’d put their swords in a pile, and they’d washed their hands. One of her osbans stood up and thanked everybody for coming. It was a very good year.' },
 
+  { id: 'uncle', name: 'The Uncle', row: 'court', power: 7, skill: 'bickers', since: 3,
+    quote: '“Put your money away. I’ll be offended.”',
+    story: 'He’s as big as a barn, and he’s never once let anybody else pay. I saw him and the one with the döner fight over a bill until the restaurant closed, and then until it opened. The waiter had to go home and get married. Neither of them had looked at the bill. It was for a glass of water.' },
+  { id: 'lovers', name: 'The Two Who Were Looking for the Towels', row: 'court', power: 7, skill: 'occupied', since: 4,
+    quote: '“We were discussing the shelves.”',
+    story: 'They’re both single. I checked, because I wanted to be shocked. They could have a table, and a candle, and a violin. They want a cupboard. I’ve found them in a tuba, behind a bishop, and once in my own hat. I was wearing it. I said “good evening”. What else can you say?' },
+
   // ------------------------------------------------------------ the favours
   { id: 'chocolate', name: 'Sir Hot Chocolate', row: 'tower', power: 9, skill: 'warmhands', favour: 'snacks',
     quote: 'Knighted at midnight, in slippers.',
@@ -219,8 +237,10 @@ export const CARDS: Card[] = [
 
 export const CARD: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 /** Goes up by one whenever new cards are added. A match is dealt again from its
- * seed on every phone, so it has to keep the deck that it began with. */
-export const EDITION = 2;
+ * seed on every phone, so it has to keep the deck that it began with. Which
+ * editions are out of the box yet is in lib/cards.ts: some of them wait for
+ * a day, and some of them for a story. */
+export const EDITION = 5;
 export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && (c.since ?? 1) <= edition);
 export const DEALT = dealtIn(EDITION);
 export const FAVOURS = CARDS.filter((c) => c.favour);

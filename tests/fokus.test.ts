@@ -14,7 +14,7 @@ import { addDays } from '@/lib/dates';
 import { comfortTime, helloTimes } from '@/lib/fokusSync';
 import { MemoryKV, Vault, type Remote, type Row } from '@/lib/vault';
 import { deriveKeys, newSalt } from '@/lib/crypto';
-import { parsePack } from '@/components/fokus/FokusTools';
+import { parsePack, withPack } from '@/components/fokus/FokusTools';
 import { cleanTurns, PERSONA, readAnswer } from '@shared/fokus';
 import { reminderPayload } from '@shared/logic';
 
@@ -140,6 +140,9 @@ describe('tales', () => {
     expect(p.lines).toEqual({ any: ['Hi.'] });
     expect(parseTales(p.tales!)[0].shots[0].cap).toBe('c');
     for (const bad of ['[]', '{}', 'null', 'nope']) expect(() => parsePack(bad)).toThrow();
+    // a small file goes on top; a whole one takes the place of what's there
+    const more = parsePack(JSON.stringify({ add: true, cards: { sock: { name: 'S' }, dad: { quote: 'q' } } })), old = { ...p, cards: { dad: { name: 'D' } } };
+    expect(withPack(old, more)).toEqual({ ...old, cards: { dad: { name: 'D', quote: 'q' }, sock: { name: 'S' } } }); expect(withPack(old, p)).toEqual(p); expect(withPack(undefined, more).cards).toEqual(more.cards);
   });
 });
 

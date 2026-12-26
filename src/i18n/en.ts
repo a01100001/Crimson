@@ -871,6 +871,7 @@ export const en = {
     packSub: 'Names, family stories and private lines. It stays encrypted between your two phones and never goes near the public code.',
     packLoad: 'Load a family file',
     packOk: 'Loaded: {lines} lines and {tales} stories.',
+    packCards: 'Added to what’s there: words for {n} cards.',
     packFilms: 'Films: {n}.',
     packPictures: 'Pictures for the blanket: {n}.',
     packShut: 'Your phone wouldn’t open that file for me ({why}).',

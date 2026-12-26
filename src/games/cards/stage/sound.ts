@@ -26,7 +26,7 @@ function fart(size: number, at = 0) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.1 + size * 0.22, t0 + 0.02); g.gain.setValueAtTime(0.1 + size * 0.2, t0 + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.08);
   s.connect(f).connect(v).connect(g).connect(out!); s.start(t0); am.start(t0); s.stop(t0 + dur + 0.1); am.stop(t0 + dur + 0.1);
 }
-export type Fx = 'oh' | 'off' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
+export type Fx = 'eep' | 'oh' | 'off' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
 export function sfx(k: Fx) {
   if (!on || !ctx) return;
   try {
@@ -35,6 +35,7 @@ export function sfx(k: Fx) {
     else if (k === 'slam') { hush(); N(0.14, 900, { q: 0.7, vol: 1.1 }); T(420, 0.2, { to: 130, type: 'triangle', vol: 0.4 }); T(1480, 0.8, { vol: 0.09, at: 0.03 }); }
     else if (k === 'inflate') { T(180, 0.9, { to: 520, type: 'triangle', vol: 0.07, atk: 0.2, vib: 9 }); N(0.9, 700, { to: 1800, vol: 0.05 }); }
     else if (k === 'whistle') [880, 988, 1175, 988].forEach((f, i) => T(f, 0.22, { at: i * 0.18, vol: 0.05, vib: 6 }));
+    else if (k === 'eep') { T(1150, 0.09, { to: 1900, type: 'triangle', vol: 0.09 }); T(1700, 0.16, { to: 1250, type: 'triangle', vol: 0.06, at: 0.1, vib: 22 }); }
     else if (k === 'swing') N(0.5, 400, { to: 2400, q: 0.8, vol: 0.3 });
     else if (k === 'clang') { [523, 784, 1307, 1863].forEach((f, i) => T(f, 0.9 - i * 0.12, { type: 'triangle', vol: 0.09 })); N(0.08, 3000, { vol: 0.3 }); T(80, 0.3, { to: 45, vol: 0.3 }); }
     else if (k === 'beat') { [0, 0.24, 0.48, 0.6, 0.72].forEach((q) => T(130, 0.2, { to: 42, type: 'sine', vol: 0.3, at: q })); [0.12, 0.36, 0.66].forEach((q) => T(900, 0.05, { to: 500, type: 'square', vol: 0.05, at: q })); }

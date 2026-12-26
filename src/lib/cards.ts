@@ -5,7 +5,7 @@
 import { EDITION, FAVOURS } from '@/games/cards/cards';
 import { apply, legal, replay, type Move, type Side, type Table } from '@/games/cards/engine';
 import { entries, latest, load, save } from './cardsTurn';
-import { diffDays, type ISODate } from './dates';
+import { diffDays, todayLocal, type ISODate } from './dates';
 import type { Role } from './types';
 import type { Vault } from './vault';
 
@@ -20,6 +20,17 @@ export const SIDE: Record<Role, Side> = { tracker: 0, partner: 1 };
 export const roleOf = (s: Side): Role => (s === 0 ? 'tracker' : 'partner');
 export interface Pair { id: string; no: number; seed: number; first: Side; world: number; final?: number; ed?: number; moves: Move[]; table: Table; result?: Winner }
 export interface Result { no: number; won: Winner; day: ISODate; final?: number }
+
+/** What has to happen before an edition comes out of the box. The first two are
+ * there from the start. After that she gets a fortnight to learn the game, and
+ * then two of them wait until Foküs has told the story that they're from: a card
+ * must never be the one to give it away. An edition also waits for the one before it. */
+export const COMES: { ed: number; days?: number; tales?: string[] }[] = [{ ed: 3, days: 14 }, { ed: 4, tales: ['left-sock-5'] }, { ed: 5, tales: ['left-sock-8', 'left-sock-12'] }];
+export function openBox(vault: Vault, today: ISODate): number {
+  const st = vault.list('fokusState')[0]?.data, came = st?.arrived ?? st?.met; let ed = 2;
+  for (const c of COMES) { if ((c.days !== undefined && !(came && diffDays(todayLocal(new Date(came)), today) >= c.days)) || (c.tales && !c.tales.some((id) => st?.told?.[id]))) break; ed = c.ed; }
+  return Math.min(ed, EDITION);
+}
 
 const now = () => new Date().toISOString();
 
@@ -43,7 +54,7 @@ export const startPair = (vault: Vault, by: Role, today: ISODate, us?: string, s
   const final = us && today.slice(5) === us && !results.some((r) => r.final === year) ? year : undefined;
   // the last match has been told; only who won it is kept
   for (const x of entries(vault)) if (x.c.k === 'move' || (x.c.k === 'match' && x.c.no < no)) await vault.remove('fokusGift', x.id);
-  await put(vault, `match:${no}`, { k: 'match', no, seed, first: (no % 2 ? 0 : 1) as Side, world: no % 3, by, ed: EDITION, ...(final ? { final } : {}) });
+  await put(vault, `match:${no}`, { k: 'match', no, seed, first: (no % 2 ? 0 : 1) as Side, world: no % 3, by, ed: openBox(vault, today), ...(final ? { final } : {}) });
 });
 
 /** One move of mine. Answers true when it's the other one's turn to look. */

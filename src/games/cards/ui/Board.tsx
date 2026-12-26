@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CARD, FAVOURS, ROWS, type Row } from '../cards';
 import { think } from '../bot';
-import { apply, deal, legal, MAX_PLAYS, needs, other, sum, swaps, type Ev, type Move, type Side, type Table } from '../engine';
+import { apply, deal, legal, MAX_PLAYS, needs, other, stuck, sum, swaps, type Ev, type Move, type Side, type Table } from '../engine';
 import { Director, rowAt } from '../director';
 import { sfx, setSound, setTune } from '../stage/sound';
 import { Stage } from '../stage/stage';
 import { WORLDS } from '../stage/worlds';
 import { FOX, say } from '../words';
+import { isNight } from '../night';
 import { BigCard, RowMark, SmallCard, uiWords, type Look } from './CardFace';
 import { Deck } from './Deck';
 import { Portrait } from './Portrait';
@@ -27,7 +28,7 @@ const Candle = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 28" className={
 export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, onOver, favours, sound, onSound }: BoardProps) {
   const s = uiWords(look.lang), them = other(me), foe = names[them];
   const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first, match.ed ?? 1)), running = useRef(false), live = useRef(true);
-  const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row } | null>(null), [asking, setAsking] = useState(false);
+  const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row; night?: true } | null>(null), [asking, setAsking] = useState(false);
   const [banner, setBanner] = useState<{ a: string; b?: string; k?: number } | null>(null), [bubble, setBubble] = useState(''), [info, setInfo] = useState<string | null>(null), [ended, setEnded] = useState(false), [swap, setSwap] = useState<string[]>([]), [fav, setFav] = useState<string | undefined>(), [recap, setRecap] = useState(false);
   const [seenRows, setSeenRows] = useState<[number, number]>([2, 5]), [whole, setWhole] = useState(false), drag = useRef<{ y: number; x: number; far: boolean } | null>(null);
   const world = WORLDS[match.world % WORLDS.length], moves = match.moves;
@@ -44,7 +45,7 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
   // the stage
   useEffect(() => {
     live.current = true; const el = cv.current; if (!el?.getContext?.('2d') || typeof Path2D === 'undefined') { return () => { live.current = false; }; }
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, st = new Stage(el, { calm }); st.world = world; st.names = s.layers; stage.current = st; dir.current = new Director(st, (t) => live.current && setView(t), (e) => live.current && onEvent.current(e)); dir.current.me = me;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, st = new Stage(el, { calm }); st.world = world; st.names = s.layers; st.sign = s.busyRow.toUpperCase(); stage.current = st; dir.current = new Director(st, (t) => live.current && setView(t), (e) => live.current && onEvent.current(e)); dir.current.me = me;
     const ro = new ResizeObserver(() => st.resize()); ro.observe(el); st.resize(); st.start(); void document.fonts?.ready.then(() => live.current && st.resize()); setTune(world);
     const eye = setInterval(() => setSeenRows((o) => { const n = st.seen; return o[0] === n[0] && o[1] === n[1] ? o : n; }), 180);
     return () => { live.current = false; clearInterval(eye); ro.disconnect(); st.stop(); stage.current = null; dir.current = null; };
@@ -67,26 +68,27 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
       if (!latest.current.length) { dir.current?.reset(table.current); if (match.bot) chat('start'); }
     } finally { running.current = false; }
     setRecap(false); if (!live.current) return; setBusy(false);
-    const t = table.current; if (match.bot && t.over === undefined && t.turn === them) { const m = think(t, { care: 0.8, rand: Math.random }); setTimeout(() => live.current && onMove(m, done.current), t.ready[them] ? 650 : 200); }
+    const t = table.current; if (match.bot && t.over === undefined && t.turn === them) { const m = think(t, { care: 0.8, rand: Math.random, night: isNight() }); setTimeout(() => live.current && onMove(m, done.current), t.ready[them] ? 650 : 200); }
   }, [chat, match.bot, me, onMove, onSeen, seen, them]);
   useEffect(() => { void pump(); }, [moves.length, pump]);
 
-  const t = view, mine = t.turn === me && !busy && t.over === undefined, free = t.left[them], canPlay = mine && t.ready[me] && (t.plays < MAX_PLAYS || free), need = useMemo(() => (aim ? needs(t, me, aim.card) : undefined), [aim, t, me]);
+  const t = view, mine = t.turn === me && !busy && t.over === undefined, free = t.left[them], canPlay = mine && t.ready[me] && (t.plays < MAX_PLAYS || free), need = useMemo(() => (aim ? needs(t, me, aim.card, aim.night) : undefined), [aim, t, me]), openRows = (c: string) => (CARD[c].row === 'any' ? ROWS : [CARD[c].row as Row]).filter((r) => r !== t.shut[me]);
   const move = (m: Move) => { if (!legal(table.current, m, me)) return; setSel(null); setAim(null); setInfo(null); setAsking(false); setBusy(true); onMove(m, done.current); };
-  const put = (card: string, row: Row) => { if (needs(t, me, card)) { setAim({ card, row }); setSel(null); } else move({ t: 'play', card, row }); };
+  // the clock on the wall is read once, when the card's picked up, and then it's written down with the move
+  const put = (card: string, row: Row) => { const dark = CARD[card].skill === 'oncemore' && isNight() ? { night: true as const } : {}; if (needs(t, me, card, !!dark.night)) { setAim({ card, row, ...dark }); setSel(null); } else move({ t: 'play', card, row, ...dark }); };
 
   // what can be picked, and which rows are lit
   useEffect(() => {
     const st = stage.current; if (!st) return; st.picking = !!need?.units; for (const a of st.actors) a.pick = !!need?.units?.includes(Number(a.uid));
-    const c = sel ? CARD[sel] : null; st.hot = need?.rows ? need.rows.map((r) => rowAt(r, false)) : c ? (c.row === 'any' ? ROWS : [c.row]).map((r) => rowAt(r, c.skill !== 'guest')) : [];
+    const c = sel ? CARD[sel] : null; st.hot = need?.rows ? need.rows.map((r) => rowAt(r, false)) : c ? (c.row === 'any' ? ROWS : [c.row]).filter((r) => r !== t.shut[me]).map((r) => rowAt(r, c.skill !== 'guest')) : [];
     st.fit = whole || !!need;
     if (c && !need) st.home();
-  }, [sel, need, t, whole]);
+  }, [sel, need, t, whole, me]);
   const tap = (ev: React.PointerEvent) => {
     const st = stage.current, r = cv.current!.getBoundingClientRect(); if (!st) return; if (busy) { st.rate = 3; return; }
     const [x, y] = st.toMap(ev.clientX - r.left, ev.clientY - r.top), a = st.at(x, y), row = st.land.rows.findIndex((q) => y >= q.y0 && y < q.y1);
     if (aim && need) { if (need.units && a?.pick) move({ t: 'play', ...aim, unit: Number(a.uid) }); else if (need.rows) { const k = need.rows.find((q) => rowAt(q, false) === row); if (k) move({ t: 'play', ...aim, on: k }); } return; }
-    if (sel && canPlay) { const c = CARD[sel], k = (c.row === 'any' ? ROWS : [c.row]).find((q) => rowAt(q, c.skill !== 'guest') === row); if (k) return put(sel, k); }
+    if (sel && canPlay) { const c = CARD[sel], k = openRows(sel).find((q) => rowAt(q, c.skill !== 'guest') === row); if (k) return put(sel, k); }
     if (a) { const u = t.field.find((q) => String(q.uid) === a.uid); if (u) setInfo(u.card); } else if (whole && row >= 0) { setWhole(false); st.focus(row); } else setSel(null);
   };
   // a finger that moves is looking round the map; one that doesn't is choosing something
@@ -105,7 +107,7 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
     </div>
   );
   const hand = t.hands[me], toSwap = swaps(t, me), openFav = FAVOURS.filter((c) => favours.includes(c.id));
-  const status = t.over !== undefined ? '' : busy ? (recap ? s.away : ' ') : t.turn !== me ? (match.bot ? say(s.theirTurn, { name: foe }) : say(s.waiting, { name: foe })) : aim ? (need?.rows ? s.aimRow : CARD[aim.card].skill === 'otherhand' ? s.aimAny : ['spoonful', 'clears'].includes(CARD[aim.card].skill!) ? s.aimMine : s.aimTheirs) : free ? say(s.hintFree, { name: foe }) : s.hint;
+  const status = t.over !== undefined ? '' : busy ? (recap ? s.away : ' ') : t.turn !== me ? (match.bot ? say(s.theirTurn, { name: foe }) : say(s.waiting, { name: foe })) : aim ? (need?.rows ? s.aimRow : CARD[aim.card].skill === 'otherhand' ? s.aimAny : need?.units?.every((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimMine : need?.units?.some((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimAny : s.aimTheirs) : free ? say(s.hintFree, { name: foe }) : stuck(t, me) ? s.busyAll : t.shut[me] ? say(s.busyNote, { row: s.rows[t.shut[me]!] }) : s.hint;
 
   return (
     <div className="kg kg-play" style={{ '--kg-bg': world.ui.bg, '--kg-panel': world.ui.panel, '--kg-text': world.ui.text, '--kg-accent': world.ui.accent } as React.CSSProperties}>
@@ -131,15 +133,15 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
         <div className="kg-line"><span aria-live="polite">{status}</span>
           {busy && t.over === undefined && t.field.length > 0 && <button type="button" className="kg-btn kg-thin" onClick={() => { if (stage.current) stage.current.rate = 3; }}>{s.skip}</button>}
           {aim && <button type="button" className="kg-btn kg-thin" onClick={() => setAim(null)}>{s.cancel}</button>}
-          {mine && t.ready[me] && !aim && (<>{t.plays > 0 && !free && <button type="button" className="kg-btn" onClick={() => move({ t: 'end' })}>{s.end}</button>}<button type="button" className="kg-btn kg-thin" onClick={() => setAsking(true)}>{s.leave}</button></>)}
+          {mine && t.ready[me] && !aim && (<>{legal(t, { t: 'end' }, me) && <button type="button" className="kg-btn" onClick={() => move({ t: 'end' })}>{s.end}</button>}<button type="button" className="kg-btn kg-thin" onClick={() => setAsking(true)}>{s.leave}</button></>)}
         </div>
         <div className={`kg-hand${canPlay ? '' : ' kg-off'}`} style={{ '--n': hand.length } as React.CSSProperties}>{t.ready[me] && hand.map((c, i) => <SmallCard key={c} id={c} look={look} i={i} state={sel === c ? 'up' : undefined} onPick={() => { sfx('tap'); setAim(null); setSel(sel === c ? null : c); }} onHold={() => setInfo(c)} />)}</div>
       </footer>
 
       {sel && (
         <div className="kg-tray"><button type="button" className="kg-x" aria-label={s.close} onClick={() => setSel(null)}>×</button>
-          <BigCard id={sel} look={look} onOpen={() => { setInfo(sel); setSel(null); }} note={CARD[sel].skill === 'guest' ? s.guestNote : undefined}>
-            {canPlay && <div className="kg-btns">{(CARD[sel].row === 'any' ? ROWS : [CARD[sel].row as Row]).map((r) => <button key={r} type="button" className="kg-btn" onClick={() => put(sel, r)}>{say(s.put, { row: s.rows[r] })}</button>)}</div>}
+          <BigCard id={sel} look={look} onOpen={() => { setInfo(sel); setSel(null); }} note={CARD[sel].skill === 'guest' ? s.guestNote : !openRows(sel).length ? say(s.busyNote, { row: s.rows[t.shut[me]!] }) : CARD[sel].skill === 'oncemore' ? (isNight() ? s.awake : s.asleep) : undefined}>
+            {canPlay && <div className="kg-btns">{openRows(sel).map((r) => <button key={r} type="button" className="kg-btn" onClick={() => put(sel, r)}>{say(s.put, { row: s.rows[r] })}</button>)}</div>}
           </BigCard>
         </div>
       )}
