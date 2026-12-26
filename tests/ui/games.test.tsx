@@ -6,9 +6,9 @@ import { FokusTools, parsePack } from '@/components/fokus/FokusTools';
 import { GamesScreen } from '@/components/games/GamesScreen';
 import { UsScreen } from '@/components/screens/UsScreen';
 import { think } from '@/games/cards/bot';
-import { countIn } from '@/games/cards/cards';
+import { CARDS, countIn, EDITION } from '@/games/cards/cards';
 import { AR, EN, say } from '@/games/cards/words';
-import { movePair, openBox, readPair, readResults, startPair } from '@/lib/cards';
+import { boxFor, movePair, openBox, readBot, readPair, readResults, startPair } from '@/lib/cards';
 import { defaultPrefs } from '@/lib/content';
 import { todayLocal } from '@/lib/dates';
 import { freshFokus } from '@/fokus/brain';
@@ -42,11 +42,23 @@ describe('the games screen', () => {
 
   for (const lang of ['en', 'ar'] as const) for (const role of ['tracker', 'partner'] as const) it(`leaves no gap in its own words (${lang}, for the ${role})`, async () => {
     localStorage.setItem('dongu.lang', lang); const { her } = await pair(); await letIn(her); await show(her, role);
-    const w = lang === 'ar' ? AR : EN, whole = () => expect(document.body.textContent).not.toMatch(/\{\w*\}|undefined|NaN/), n = countIn(openBox(her, today));
+    const w = lang === 'ar' ? AR : EN, whole = () => expect(document.body.textContent).not.toMatch(/\{\w*\}|undefined|NaN/), n = countIn(boxFor(her, role, today));
     expect(screen.getByText(say(w.sub, { n }))).toBeTruthy(); whole();
     await click(screen.getByRole('button', { name: new RegExp(w.title) })); expect(screen.getAllByText(say(w.sub, { n }))).toHaveLength(2);
     await click(screen.getByRole('button', { name: w.how })); whole();
     await click(screen.getByRole('button', { name: w.album })); whole();
+  });
+
+  it('shows him the cards that are still in the box, and never her', async () => {
+    const { her, him } = await pair(); await letIn(her); await her.sync(); await him.sync(); const late = CARDS.filter((c) => (c.since ?? 1) > 2).map((c) => c.name); expect(late).toHaveLength(5);
+    for (const [v, role] of [[him, 'partner'], [her, 'tracker']] as const) {
+      localStorage.clear(); await show(v, role); await click(screen.getByRole('button', { name: /The War/ }));
+      await click(screen.getByRole('button', { name: /Play against Foküs/ })); expect(readBot()!.ed).toBe(role === 'partner' ? EDITION : 2);
+      await click(screen.getAllByRole('button', { name: 'Back' }).at(-1)!); await click(screen.getByRole('button', { name: EN.album }));
+      const page = document.body.innerHTML; for (const name of late) expect(page.includes(name)).toBe(role === 'partner'); cleanup();
+    }
+    // a table for two is dealt from what's out of the box, whoever lays it
+    await startPair(him, 'partner', today); expect(readPair(him)!.ed).toBe(openBox(him, today)); expect(readPair(him)!.ed).toBe(2);
   });
 
   it('starts a match with the fox, and it’s still there afterwards', async () => {

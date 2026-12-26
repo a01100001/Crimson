@@ -10,7 +10,7 @@ import { Board, type Match } from '@/games/cards/ui/Board';
 import { uiWords, type Look } from '@/games/cards/ui/CardFace';
 import { Cup } from '@/games/cards/ui/Cup';
 import { Lobby } from '@/games/cards/ui/Lobby';
-import { dropPair, movePair, openBox, openFavours, readBot, readCup, readPair, saveBot, seenMoves, setSeenMoves, SIDE, startPair, waiting, type BotMatch } from '@/lib/cards';
+import { boxFor, dropPair, movePair, openFavours, readBot, readCup, readPair, saveBot, seenMoves, setSeenMoves, SIDE, startPair, waiting, type BotMatch } from '@/lib/cards';
 import { setSound, soundOn } from '@/lib/sound';
 import { warmVoice } from '@/lib/voice';
 import { findFilm } from '@/lib/films';
@@ -29,7 +29,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
   const pack = useMemo(() => vault.list('fokusPack')[0]?.data, [vault, version]);
   const look = useMemo<Look>(() => ({ lang, names: pack?.names, words: pack?.cards }), [lang, pack]);
   const pair = useMemo(() => readPair(vault), [vault, version]), favours = useMemo(() => openFavours(vault), [vault, version]);
-  const us = pack?.days?.us, cup = useMemo(() => readCup(vault, today, us), [vault, version, today, us]), box = useMemo(() => openBox(vault, today), [vault, version, today]);
+  const us = pack?.days?.us, cup = useMemo(() => readCup(vault, today, us), [vault, version, today, us]), box = useMemo(() => boxFor(vault, meta.role, today), [vault, version, meta.role, today]);
   /* eslint-enable react-hooks/exhaustive-deps */
   const [page, setPage] = useState<Page>('lobby'), [bot, setBot] = useState<BotMatch | undefined>(readBot), [botSeen, setBotSeen] = useState(0), [seen, setSeen] = useState(0), [sound, setOn] = useState(soundOn), [clear, setClear] = useState(false);
 

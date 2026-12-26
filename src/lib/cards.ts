@@ -31,6 +31,10 @@ export function openBox(vault: Vault, today: ISODate): number {
   for (const c of COMES) { if ((c.days !== undefined && !(came && diffDays(todayLocal(new Date(came)), today) >= c.days)) || (c.tales && !c.tales.some((id) => st?.told?.[id]))) break; ed = c.ed; }
   return Math.min(ed, EDITION);
 }
+/** What one phone may look at, in the album and against the fox. He helped to
+ * make them, so he has them all. She waits for the box, and so does every
+ * match between the two of them. */
+export const boxFor = (vault: Vault, role: Role, today: ISODate): number => (role === 'partner' ? EDITION : openBox(vault, today));
 
 const now = () => new Date().toISOString();
 

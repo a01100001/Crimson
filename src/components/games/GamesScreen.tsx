@@ -8,7 +8,7 @@ import { countIn } from '@/games/cards/cards';
 import { Portrait } from '@/games/cards/ui/Portrait';
 import { AR, EN, say } from '@/games/cards/words';
 import { readProgress } from '@/lib/castle';
-import { openBox, waiting } from '@/lib/cards';
+import { boxFor, waiting } from '@/lib/cards';
 import { useApp } from '../AppContext';
 import { Castle, warmCastle } from '../castle';
 import { TopBar } from '../Chrome';
@@ -31,7 +31,7 @@ export function GamesScreen() {
       <div><h1 className="games-title">{w.games}</h1><p className="sub">{w.gamesSub}</p></div>
       <button type="button" className={`card games-tile${stir.includes('cards') ? ' fk-glint' : ''}`} onClick={() => start('cards')}>
         <span className="games-pic games-cards" aria-hidden="true"><Portrait id="fokus" tint="tower" live every={5} className="games-in" /></span>
-        <span className="grow"><b>{w.title}</b><span className="sub">{say(w.sub, { n: countIn(openBox(vault, today)) })}</span>{news && <span className={`games-news${turn === 'theirs' ? '' : ' games-hot'}`}>{news}</span>}</span>
+        <span className="grow"><b>{w.title}</b><span className="sub">{say(w.sub, { n: countIn(boxFor(vault, meta.role, today)) })}</span>{news && <span className={`games-news${turn === 'theirs' ? '' : ' games-hot'}`}>{news}</span>}</span>
       </button>
       <button type="button" className={`card games-tile${stir.includes('castle') ? ' fk-glint' : ''}`} onClick={() => start('castle')}>
         <span className="games-pic games-castle" aria-hidden="true"><img src="/fokus/faces/brag.webp" alt="" className="games-in" /></span>
