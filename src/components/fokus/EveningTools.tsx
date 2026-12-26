@@ -31,12 +31,14 @@ export function EveningTools() {
   // two quick taps must not overwrite each other
   const mine = useRef<EveningEntry>(undefined);
   const [, draw] = useState(0);
+  /** one at a time, in the order of the taps: a slow save must not land on top of a later one */
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const now = () => mine.current ?? eveningsOf(vault);
   const e = mine.current ?? saved, next = nextEvening(e, today);
   const save = (x: EveningEntry) => {
     mine.current = x;
     draw((n) => n + 1);
-    void saveEvenings(vault, x, today).then(() => { if (mine.current === x) mine.current = undefined; });
+    queue.current = queue.current.then(() => saveEvenings(vault, x, today)).catch(() => undefined).then(() => { if (mine.current === x) mine.current = undefined; });
   };
   return (
     <div className="card fk-evenings">

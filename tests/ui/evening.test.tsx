@@ -77,8 +77,21 @@ it('on his phone: a day of the week, and single dates on top of it', async () =>
   const [week, dates] = screen.getAllByRole('group').map((g) => within(g).getAllByRole('button'));
   await act(async () => { fireEvent.click(week[(weekdayMon0(D) + 1) % 7]); });
   await act(async () => { fireEvent.click(dates[1]); fireEvent.click(dates[3]); });
-  await waitFor(() => expect(him.list('fokusGift')).toHaveLength(1));
-  const e = eveningsOf(him);
-  expect([1, 3, 8].map((n) => isEvening(e, addDays(D, n)))).toEqual([false, true, true]);
+  await waitFor(() => expect([1, 3, 8].map((n) => isEvening(eveningsOf(him), addDays(D, n)))).toEqual([false, true, true]));
+  expect(him.list('fokusGift')).toHaveLength(1);
   expect(dates.map((b) => b.getAttribute('aria-pressed') === 'true')).toEqual([3, 8].reduce((a, i) => ((a[i] = true), a), Array(14).fill(false)));
+});
+
+it('a save that takes its time never comes out on top of a later one', async () => {
+  vi.setSystemTime(new Date(`${D}T12:00:00`));
+  const { him } = await pair(), put = him.put.bind(him) as (...a: unknown[]) => Promise<string>;
+  const waits = [120, 60, 0]; // the first tap is the slowest
+  him.put = (async (...a: unknown[]) => { const ms = waits.shift() ?? 0; await new Promise((r) => setTimeout(r, ms)); return put(...a); }) as never;
+  await show(him, 'partner', <EveningTools />);
+  const dates = within(screen.getAllByRole('group')[1]).getAllByRole('button'), lit = () => dates.map((b, i) => (b.getAttribute('aria-pressed') === 'true' ? i : -1)).filter((i) => i >= 0);
+  await act(async () => { for (const i of [1, 3, 5]) fireEvent.click(dates[i]); });
+  expect(lit()).toEqual([1, 3, 5]);
+  await act(async () => new Promise((r) => setTimeout(r, 500)));
+  expect(eveningsOf(him).dates).toEqual(Object.fromEntries([1, 3, 5].map((n) => [addDays(D, n), true])));
+  expect(lit()).toEqual([1, 3, 5]);
 });
