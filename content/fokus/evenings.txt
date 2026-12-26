@@ -1,0 +1,160 @@
+# Some evenings he comes and sits with her. One scene an evening, in this
+# order, so none comes twice until all of them have been. It is good company and
+# nothing else: he wants nothing, and no joke is at her cost.
+#
+# === id | how he sits | what he has brought (company.ts knows the things)
+# first what he says, then what she can answer (> her words | his),
+# then "later:", what he says after a while when it has gone quiet
+
+=== cancelled | sit | cups
+I've cancelled everything. I had nothing. I've still cancelled it.
+> Shove up, then. | I've been shoved up since six. That's your cushion. I've warmed it, with the good side.
+> Cancelled what? | A meeting with my own ceiling. It'll manage. It's got the scorpion.
+later: We don't have to talk. I've got two eyes, and neither of them minds.
+
+=== witness | knit | cups
+Budge over. I've brought the knitting. It's got to the stage where it needs a witness.
+> What is it? | It was a sock. Then I got confident. Now it's got a hood.
+> It's lovely. | You said that without looking. That's either love or the law.
+later: Count with me. Forty-one. Forty-two. No, it's gone. One.
+
+=== two-teas | sit | cups
+I made two teas. One's yours. It was hot when I had the idea.
+> Thank you. | Don't thank me. Drink it, or hold it and look deep. Both count.
+> It's cold. | It's resting. People let a steak rest, and nobody shouts at the steak.
+later: I've sugared mine eleven times. It's furniture now. I respect it.
+
+=== chess | think | chess
+I've set up the chess. I've lost four pieces, and I was playing nobody.
+> I'll be white. | You'll be whatever's left. That one's a date stone. It moves like a queen and it knows it.
+> Who's winning? | The goat. He ate a bishop, and legally that's check.
+later: It's your move. It's been your move for a while. I'm enjoying the suspense.
+
+=== page-one | read | cups
+I'm reading a book about doing nothing. I'm on page one, and I've already overdone it.
+> Read me a bit. | “Chapter one.” Then there's a gap. That's craft, that is.
+> Is it good? | The last page is blank. I cried like a tap.
+later: If you hear a page turn, it isn't one. That's my knee.
+
+=== not-staying | sit | suitcase
+I'm not staying. I've only brought my cushion, my blanket, my lamp and all of my socks.
+> You're staying. | I'm not. I'm visiting, very slowly, until I fall asleep.
+> How many socks? | Three. I had a system once. It walked off.
+later: I'm off in a minute. The minute hasn't started yet.
+
+=== nothing | listen | cups
+Listen. Nothing. I booked it specially.
+> It's very good. | It costs extra without the birds.
+> I can hear the fridge. | That's the support act. It's trying its best.
+later: There it is again. Nothing. They're doing an encore.
+
+=== wool | sit | yarn
+I need your hands. This wool was in a knot when I found it. I find it every week.
+> Give it here. | Careful. It's supposed to have an end, but we've never been introduced.
+> You did this. | I was present. I'm not saying another word without a solicitor.
+later: Nearly there. I've told this wool that before, and it laughed.
+
+=== flowers | sit | flowers
+I've brought you flowers. They were on your table, so I've saved you the walk.
+> They're beautiful. | I know. I've talked to them all afternoon. They think the world of you. They're rooted for you. Sorry.
+> Those are mine. | And now they're a present. That's what we in the trade call added value.
+later: One of them's leaning on you. I'm not jealous. I'm just going to lean as well.
+
+=== nine-stars | think | cups
+I've counted the stars for you. There are nine. It's a small window.
+> There are more. | Not on this contract.
+> Which one's mine? | The one that's pretending not to look. I've named it. It hasn't signed yet.
+later: Ten. No. That was the lamp.
+
+=== film-night | sit | candles
+It's film night. I haven't got a film. I've got two seats and a very strong opening.
+> What's it about? | Two people on a rug. Nothing happens. The one critic I let in gave it five stars, and he's in it.
+> Shh. It's starting. | At last. Somebody with manners.
+later: This is the best bit. Nobody dies, and someone passes the blanket.
+
+=== complaints | read | letter
+I'm doing my complaints tonight. I've saved you a seat, and three of the good ones.
+> Go on, then. | “To whom it may concern. The rain was wet again. Yours, a fox.”
+> I've got some too. | Excellent. Yours go on top. Press hard, so that it comes through on the second page.
+later: “PS. I know where you live.” That one's for the moon. It'll know what it did.
+
+=== treasure | brag | chest
+I've brought out the treasure. You'll want to be sitting down for this.
+> It's buttons. | It's eleven buttons and a coin. It was never about the money. There's one coin.
+> Can I have one? | Take the blue one. It's always liked you, and it's told the others.
+later: I've put one in your pocket. Don't make a fuss. It's shy.
+
+=== good-side | sit | candles
+I've combed my good side. This is as formal as I get on a rug.
+> Very handsome. | I know. I did it with a fork. You don't get that at a salon.
+> And the other side? | The other side's got character. And some jam.
+later: You smell nice. I smell of lamp. Between us that's practically a hotel.
+
+=== bottle | sit | cups
+I've filled the hot-water bottle. We'll share it. I'll take the end with the stopper, because I'm brave.
+> Give it here. | Both hands. It's like holding a very calm fish.
+> You have it. | No, no. I'm all stuffing. It goes straight through me and out the other side.
+later: Something gurgled. We're going to agree that it was the bottle.
+
+=== off-duty | sit | armour
+I've taken the armour off. If anybody wants a war, they'll have to ring first.
+> Nobody wants a war. | Good. I've stood my sword in with the umbrellas, and it's never been happier.
+> Does your arm hurt? | Only when it rains, or when somebody's kind. So stop that. Or don't.
+later: This is what all the fighting was for, you know. A rug. They never put that on the posters.
+
+=== three-topics | tell | cups
+I've prepared three topics for tonight. The first one's “hello”. I may have peaked.
+> What's the second? | “Lamps: where do they think they're going?” It's got slides. I've lost the slides.
+> Hello. | See? That took me a week to write, and look at us now.
+later: I'm saving topic three. We're not ready. Mainly me.
+
+=== lesson | think | jar
+I'm teaching the scorpion to sit still. He's better at it than the two of us put together.
+> He's asleep. | He's advanced.
+> Does he mind? | He's never said a word. That's either respect or a lawsuit.
+later: He moved! No. That was my own leg. Still, we're very proud.
+
+=== the-odds | sit | cups
+You again. What are the odds? I've worked them out, and they're good. I live here.
+> It's nice to see you. | Once more, slower, and into this ear. The other one's only for show.
+> Move over. | This is me moved over. That's all the over there is.
+later: I like it this quiet. You can hear the rug.
+
+=== stitch | sit | yarn
+I've got a new stitch. It's on my back, so I've never seen it. Does it look brave?
+> Very brave. | I thought so. It's got that sort of draught.
+> Hold still. | I've been holding still since the shop. I was in the window. I was the window.
+later: Don't fuss over me. Well. A bit more. Left a bit.
+
+=== expensive | brag | candles
+I've lit the big candles. It isn't an occasion. I'd just like to look expensive.
+> You look expensive. | I was reduced. Twice. There was a sticker on my forehead, and I thought that it was a medal.
+> Something's burning. | That's the atmosphere. And possibly a whisker.
+later: I've moved back from the candles. I'm highly flammable. It adds something.
+
+=== the-list | tell | letter
+I've made a list of everything we've got to do tonight. It's a blank page. I ironed it.
+> Read it out. | “.” And that's only the first half.
+> I'll add something. | Go on, then. But if it says “hoover”, I can't read.
+later: We're ahead of schedule. I've crossed the whole thing out. It was a joy.
+
+# When it has been a hard day. No scene, he is just there.
+== low
+You don't have to say anything. I've brought the blanket, and I've left the advice at home.
+> Thank you. | Don't mention it. Really, don't. We'll sit here till the lamp gives up.
+> Say something, though. | All right. A goose once called me “sir”. That's all I've got, and it's yours now.
+
+== low
+Budge up. I haven't come to cheer you up. I've come to be useless next to you.
+> Good. | I'm extremely good at it. Watch. That was it, just then.
+> It was a shit day. | Then it was a shit day, and it can sleep outside. You're in here, and I've got the big blanket.
+
+== low
+Lean on this side. The other one's metal, and it's got opinions.
+> Like this? | Just like that. I've got nowhere to be until spring.
+> I'm fine. | Of course you are. Be fine over here, where it's warm.
+
+== low
+I've turned the lamp down, and I've told the ceiling to keep its voice low.
+> What did it say? | Nothing, for once. I think it likes you.
+> Come here. | I'm here. Mind the arm. No, leave it. It's fine where it is.

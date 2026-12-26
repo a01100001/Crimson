@@ -1,0 +1,29 @@
+# He has come to sit with her for the evening. The scenes themselves are in
+# content/fokus/evenings.txt; this is what is said around them.
+
+# on another page, once: the cushions are out
+## evening.peek
+I've put two cushions down next door. One of them's mine, and I'm already on it.
+Are you coming through? I've sat down, and I can't do that twice.
+The lamp's on at mine. It isn't for anything. It's just on, and so am I.
+I've got a blanket in here that's far too big for one fox. I've measured. I'm one fox.
+Next door, when you're ready. No hurry. I've brought my own knees.
+I've saved you the comfy half. I tested both halves. It took all afternoon.
+
+# she comes back on the same evening
+## evening.again
+You came back. I haven't moved, and I'd like that written down somewhere.
+I kept your place. A cushion tried to have it. It's been dealt with.
+Still here. I've been practising being furniture, and I've had a callback.
+There you are. The lamp said you'd be ages. The lamp owes me a coin.
+You've missed nothing. I've had it recorded, just in case.
+Your half's still warm. That was me. I lay on it, for science.
+Sit, sit. I've told the rug you're with me.
+Oh good. I was about to start a conversation with the soup.
+
+# it is late, and he has nodded off where he sat
+## evening.asleep
+(He's asleep on your half. He'd call it guarding.)
+(He's asleep. One paw's still holding your cup. It isn't a very good grip.)
+(He said that he was only resting one eye. The other one's joined in.)
+(He's asleep, with his nose in your blanket. He'll say that it was the blanket's idea.)

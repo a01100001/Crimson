@@ -45,6 +45,8 @@ export interface Room {
   invite(on: boolean, now?: boolean): void;
   /** what she hasn't touched yet, and would like to be */
   glow(list: Thing[]): void;
+  /** he comes in and sits down next to her, with whatever he has brought; `here`: he has been sitting there all along */
+  settle(on: boolean, clip: Clip, things?: string[], here?: boolean): void;
   pause(on: boolean): void;
   dispose(): void;
 }
@@ -80,6 +82,15 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   hang(theme);
   let lit: Thing[] = [];
   let calling = false;
+  let sits: string[] | null = null;
+  let moved = false; // she has seen him somewhere
+  let laid = false; // the cushions are out
+  /** wherever he was sent in between, they come out when he gets there */
+  const lay = () => {
+    if (!sits || laid) return;
+    laid = true;
+    den.settle(true, sits);
+  };
   let plain = bg;
   const NIGHT = new THREE.Color('#0f0b18');
   const back = () => (st.scene.background as InstanceType<typeof THREE.Color>).set(plain).lerp(NIGHT, den.dusky);
@@ -111,8 +122,10 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   };
   return {
     go(spot, clip, then) {
+      moved = true;
       den.goTo(spot, () => {
         st.play(clip);
+        if (spot === 'near' || spot === 'doze') lay();
         then?.();
         if (reduced) redraw();
       }, reduced);
@@ -145,6 +158,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
         hang(id);
         den.glow(lit);
         den.invite(calling, true);
+        if (sits && laid) den.settle(true, sits, true);
       }
       plain = color;
       back();
@@ -190,6 +204,26 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     glow(list) {
       lit = list;
       den.glow(list);
+    },
+    settle(on, clip, things = [], here = false) {
+      sits = on ? things : null;
+      laid = here || reduced;
+      if (!on) den.settle(false);
+      else if (here || reduced) {
+        den.settle(true, things, true);
+        den.place(clip === 'sleep' ? 'doze' : 'near');
+        st.anim.hold(clip, 1); // no falling asleep in front of her
+        st.anim.base = clip;
+      } else {
+        // through the door, with his arms full, unless she can see him already
+        if (!moved) den.place('door');
+        den.goTo('near', () => {
+          st.play(clip);
+          lay();
+        });
+      }
+      moved = true;
+      if (reduced) redraw();
     },
     pause(on) {
       if (on) st.stop();

@@ -7,11 +7,12 @@ import type { Clip } from './anim';
 import { PAPERS, type PaperId } from './papers';
 import { SHADES, drawShades } from './shades';
 import { THINGS, type Thing } from './poke';
+import { Company, HIS } from './company';
 
 // His home: one warm little room under the stairs of the app. Everything is
 // simple shapes in code, coloured to match the theme she picked.
 
-export type Spot = 'rug' | 'bed' | 'bowl' | 'bench' | 'window' | 'door' | 'out';
+export type Spot = 'rug' | 'bed' | 'bowl' | 'bench' | 'window' | 'door' | 'out' | 'near' | 'doze';
 export type FoodId = 'ramen' | 'sushi' | 'dumplings' | 'mochi' | 'date' | 'chocolate' | 'cheese' | 'cookie' | 'tea' | 'wrap' | 'berries' | 'cereal';
 
 const SPOTS: Record<Spot, { at: [number, number]; face: number }> = {
@@ -22,6 +23,8 @@ const SPOTS: Record<Spot, { at: [number, number]; face: number }> = {
   window: { at: [0.02, -0.72], face: 2.9 },
   door: { at: [1.62, -0.95], face: 0 },
   out: { at: [1.7, -2.4], face: 0 },
+  near: { at: HIS, face: 0.34 },
+  doze: { at: [0.12, 1.42], face: 0.02 }, // most of it on her side
 };
 
 const PALETTE: Record<ThemeId, { wall: string; wall2: string; floor: string; rug: string; rug2: string; wood: string; bed: string; pillow: string; accent: string }> = {
@@ -41,6 +44,8 @@ const PASS = 5.2;
 
 /** as many stripes as fit between the foot of the bed and the pillow */
 export const WOOL_MAX = 14;
+
+const NEARER = new THREE.Vector3(), BESIDE = new THREE.Vector3(0.04, 1.36, 1.2);
 
 export class Den {
   readonly group = new THREE.Group();
@@ -80,7 +85,12 @@ export class Den {
   private halo!: THREE.Mesh;
   private lit: Thing[] = [];
 
-  constructor(private stage: Stage, theme: ThemeId) {
+  private company?: Company;
+  private wool: string[] = [];
+  private close = 0;
+  private closer = 0;
+
+  constructor(private stage: Stage, private theme: ThemeId) {
     this.build(theme);
     stage.scene.add(this.group);
     this.place('rug');
@@ -502,6 +512,20 @@ export class Den {
     this.dim();
   }
 
+  /** The evening that he sits with her: out come the cushions, and the room comes closer. */
+  settle(on: boolean, things: string[] = [], now = false) {
+    this.closer = on ? 1 : 0;
+    if (now) this.close = this.closer;
+    if (!on) return this.company?.set(false, now);
+    if (!this.company) {
+      const c = PALETTE[this.theme];
+      this.company = new Company({ his: c.rug, hers: c.bed, cup: c.accent, wool: this.wool });
+      this.group.add(this.company.group);
+    }
+    this.company.bring(things);
+    this.company.set(true, now);
+  }
+
   /** Camera that keeps the whole room in view on any phone. */
   frame() {
     const cam = this.stage.camera;
@@ -514,6 +538,11 @@ export class Den {
     // the top, where his words are. A flat window (the chat) looks at his face.
     const down = Math.atan(y / (d - 1.5)) - Math.atan(0.8 * half);
     this.aim.set(0, Math.max(1.3, y - Math.tan(down) * (d + 0.4)), -0.2);
+    const k = this.close * this.close * (3 - 2 * this.close);
+    if (k) {
+      cam.position.lerp(NEARER.set(0.06, 1.7, 1.2 + d * 0.72), k);
+      this.aim.lerp(BESIDE, k);
+    }
     cam.lookAt(this.aim);
   }
   /** what the camera looks at when nothing else is going on */
@@ -524,7 +553,7 @@ export class Den {
     this.spot = s;
     const p = SPOTS[s];
     this.face = p.face;
-    this.stage.fox.position.set(p.at[0], s === 'bed' ? 0.26 : 0, p.at[1]);
+    this.stage.fox.position.set(p.at[0], s === 'bed' ? 0.26 : s === 'doze' ? 0.1 : 0, p.at[1]);
     this.stage.fox.rotation.y = p.face;
     this.stage.fox.visible = s !== 'out';
     this.note.visible = s === 'out';
@@ -543,7 +572,7 @@ export class Den {
       return;
     }
     fox.visible = true;
-    const to = new THREE.Vector3(SPOTS[s].at[0], s === 'bed' ? 0.26 : 0, SPOTS[s].at[1]);
+    const to = new THREE.Vector3(SPOTS[s].at[0], s === 'bed' ? 0.26 : s === 'doze' ? 0.1 : 0, SPOTS[s].at[1]);
     const from = fox.position.clone();
     const d = Math.hypot(to.x - from.x, to.z - from.z);
     this.doorWant = s === 'out' || this.spot === 'out' || s === 'door' ? 1 : 0;
@@ -560,6 +589,8 @@ export class Den {
 
   /** The blanket on his bed: her latest days, a stripe each. It creeps up towards the pillow. */
   setWool(colors: string[]) {
+    this.wool = colors;
+    this.company?.wool(colors);
     this.blanket.clear();
     colors.slice(-WOOL_MAX).reverse().forEach((c, i) => this.add(new THREE.TorusGeometry(0.5, 0.045, 8, 28, Math.PI), this.std(c, 1), [0.87 - i * 0.075, 0.2, 0], this.blanket, [0, Math.PI / 2, 0]).scale.set(1.22, 0.42, 1));
   }
@@ -581,6 +612,9 @@ export class Den {
 
   update(dt: number) {
     this.time += dt;
+    this.close += (this.closer - this.close) * (1 - Math.exp(-dt * 1.8));
+    if (Math.abs(this.closer - this.close) < 0.001) this.close = this.closer;
+    this.company?.update(dt);
     this.call(dt);
     this.hint();
     this.flames.forEach((f, i) => f.scale.set(1, 1.7 + 0.45 * Math.sin(this.time * 9 + i * 2), 1));
@@ -719,6 +753,7 @@ export class Den {
 
   dispose() {
     this.stage.anim.kit.setFood(null);
+    this.company?.dispose();
     this.trash.forEach((t) => t.dispose());
   }
 }

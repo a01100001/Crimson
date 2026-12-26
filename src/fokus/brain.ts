@@ -28,6 +28,8 @@ export interface FokusState {
   /** the last month that had an important announcement */
   alarm?: string;
   visit?: string;
+  /** the last evening on which he came to sit with her, and how many scenes she has had */
+  sat?: { on: string; n: number };
   fed?: { at: string; food: string };
   meals?: number;
   /** last day he shared a show reference */

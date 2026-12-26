@@ -75,11 +75,27 @@ const facts = list('facts.txt').map((l) => { const [topic, flags, text, source] 
 const yard = files('yard').join('\n').split('\n').filter((l) => !/^#/.test(l));
 const garden = yard.filter((l) => /^([>!] |[>?]\w)/.test(l)).map((l) => l.replace(/^([>!]|[>?]\w+) /, ''));
 
+// the evenings on which he sits with her; the format is at the top of the file
+const evenings = { all: [], low: [] };
+let scene;
+for (const l of list('evenings.txt').filter((x) => !x.startsWith('#'))) {
+  const chip = l.match(/^> (.+?) \| (.+)$/);
+  if (l.startsWith('=== ')) {
+    const [id, clip, things] = l.slice(4).split('|').map((x) => x.trim());
+    evenings.all.push((scene = { id, clip, things: things.split(' '), say: '', chips: [], later: '' }));
+  } else if (l === '== low') evenings.low.push((scene = { id: `low${evenings.low.length}`, clip: 'sit', things: ['cups'], say: '', chips: [], later: '' }));
+  else if (chip) scene.chips.push({ t: chip[1], then: chip[2] });
+  else if (l.startsWith('later: ')) scene.later = l.slice(7);
+  else if (!scene.say) scene.say = l;
+  else errs.push(`what is this? ${l}`);
+}
+const nights = [...evenings.all, ...evenings.low].flatMap((x) => { if (!x.say || x.chips.length !== 2) errs.push(`an evening is missing something: ${x.id}`); return [x.say, ...x.chips.map((c) => c.then), ...(x.later ? [x.later] : [])]; });
+
 // near-duplicates: two lines that share most of their words
 const STOP = new Set('a an the i you it is are was to of and in on for me my your that this at with be have has do not no so but if or as its'.split(' '));
 const words = (s) => new Set(s.toLowerCase().replace(/\{\w+\}/g, '').replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w)));
 const spoken = [...Object.entries(talk.lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...Object.values(talk.tree).flatMap((n) => Object.values(n).map((t) => ['after', t])), ...talk.yarns.flatMap((y) => [y.in, ...y.parts.flat(), y.why, y.after].map((t) => [`yarn ${y.id}`, t]))].filter(([, t]) => !t.startsWith('!'));
-const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...spoken, ...hot.map((t) => ['hot', t]), ...garden.map((t) => ['yard', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
+const all = [...Object.entries(lines).flatMap(([k, v]) => v.map((t) => [k, t])), ...spoken, ...hot.map((t) => ['hot', t]), ...garden.map((t) => ['yard', t]), ...nights.map((t) => ['evening', t]), ...facts.map((f) => ['fact', f.text])].map(([k, t]) => ({ k, t, w: words(t) }));
 for (let i = 0; i < all.length; i++)
   for (let j = i + 1; j < all.length; j++) {
     const [a, b] = [all[i], all[j]];
@@ -101,4 +117,5 @@ writeFileSync(`${out}hot.json`, JSON.stringify(hot));
 writeFileSync(`${out}facts.json`, JSON.stringify(facts));
 writeFileSync(`${out}tales.json`, JSON.stringify({ src: files('tales').join('\n').split('\n').filter((l) => !/^#/.test(l)).join('\n') }));
 writeFileSync(`${out}yard.json`, JSON.stringify({ src: yard.join('\n') }));
-console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts, ${spoken.length} for the chat in ${talk.topics.length} subjects and ${talk.yarns.length} short stories, ${yard.filter((l) => l.startsWith('== ')).length} things to do in the garden`);
+writeFileSync(`${out}evenings.json`, JSON.stringify(evenings));
+console.log(`${Object.values(lines).flat().length} lines under ${Object.keys(lines).length} keys, ${hot.length} hot, ${facts.length} facts, ${spoken.length} for the chat in ${talk.topics.length} subjects and ${talk.yarns.length} short stories, ${yard.filter((l) => l.startsWith('== ')).length} things to do in the garden, ${evenings.all.length} evenings`);

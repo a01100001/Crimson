@@ -219,7 +219,8 @@ export const elapsed = (c: Pick<Capsule, 'starts' | 'opens'>, today: ISODate) =>
 // ---------------------------------------------------------------- the plain copy in Settings
 
 /** Her backup file holds everything in plain words. These stay in it, so nothing is lost, but not readable at a glance. */
-export function veil(data: { text: string; letter?: LetterEntry }, vault: Vault, today: ISODate): object {
+export function veil(data: { text: string; letter?: LetterEntry; evening?: object }, vault: Vault, today: ISODate): object {
+  if (data.evening) return { sealedTextBase64: btoa(JSON.stringify(data.evening)) };
   const e = data.letter;
   if (!e || (e.k !== 'letter' && e.k !== 'note')) return data;
   if (e.k === 'note' && capsules(vault).some((c) => c.id === e.capsule && isReady(c, today))) return data;

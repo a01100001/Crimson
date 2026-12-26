@@ -7,6 +7,7 @@ import { NAV_ICONS } from '@/lib/content';
 import type { Tab } from '../AppContext';
 import { Icon } from '../Icon';
 import { hintsFor, introFor, wordsFor } from '@/fokus/week';
+import { eveningNow } from './useEvening';
 import { foundIn, mayFind } from './found';
 import { useFokus, type Cue } from './useFokus';
 
@@ -27,7 +28,7 @@ function readLog(day: string): Log {
   }
 }
 
-interface Visit { text: string; face: string; side: 'l' | 'r'; story?: boolean; sweet?: boolean; /** her day's introduction waits in his room */ come?: boolean; /** something she hasn't found */ find?: string }
+interface Visit { text: string; face: string; side: 'l' | 'r'; story?: boolean; sweet?: boolean; /** something waits in his room */ come?: boolean; /** and which, so that he says it once */ mark?: string; /** something she hasn't found */ find?: string }
 
 export function FokusPeek() {
   const f = useFokus();
@@ -50,7 +51,7 @@ export function FokusPeek() {
     hide.current = setTimeout(() => setVisit(null), stay);
     try {
       const l = readLog(latest.current.today);
-      localStorage.setItem(KEY, JSON.stringify({ ...l, n: l.n + 1, last: Date.now(), ...(v.come ? { w: l.day } : {}) }));
+      localStorage.setItem(KEY, JSON.stringify({ ...l, n: l.n + 1, last: Date.now(), ...(v.mark ? { w: v.mark } : {}) }));
     } catch {
       /* private mode */
     }
@@ -66,11 +67,19 @@ export function FokusPeek() {
       const c = latest.current;
       if (shown.current || document.hidden || !c.data) return;
       const m = c.moment(), low = m.moods.some((k) => LOW.includes(k)), found = foundIn(vault, c.state);
-      const next = introFor(c.state, c.today, low, found);
+      const sits = eveningNow(vault, true, c.state);
+      if (sits.evening && !sits.dozing) {
+        const mark = `sat${sits.evening}`;
+        if (c.state.sat?.on === sits.evening || readLog(c.today).w === mark) return;
+        const x = c.say([['evening.peek', 1]]);
+        if (x) come({ text: x.text, face: 'peek', side: 'r', come: true, mark }, 16_000);
+        return;
+      }
+      const next = introFor(c.state, c.today, low, found, sits.stays);
       if (next) {
         if (next === 'home' || readLog(c.today).w === c.today) return;
         const x = c.say([[next === 'garden' ? 'week.peek.garden' : 'week.peek', 1]]);
-        if (x) come({ text: x.text, face: 'peek', side: 'r', come: true }, 16_000);
+        if (x) come({ text: x.text, face: 'peek', side: 'r', come: true, mark: c.today }, 16_000);
         return;
       }
       if (low) return;
@@ -140,7 +149,7 @@ export function FokusPeek() {
           <Icon d={NAV_ICONS.close} size={16} />
         </button>
         <p lang="en" dir="ltr" role="status">{visit.text}</p>
-        {visit.come && <div className="wrap"><button type="button" className="fk-peek-b" lang="en" onClick={() => go('fokus')}>What is it?</button></div>}
+        {visit.come && <div className="wrap"><button type="button" className="fk-peek-b" lang="en" onClick={() => go('fokus')}>{visit.mark?.startsWith('sat') ? 'I’m coming' : 'What is it?'}</button></div>}
         {visit.find && <div className="wrap"><button type="button" className="fk-peek-b" lang="en" onClick={() => f.visit(visit.find!)}>Show me</button></div>}
         {(visit.story || visit.sweet) && (
           <div className="wrap">

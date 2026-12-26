@@ -13,15 +13,16 @@ export type Intro = (typeof WEEK)[number];
 export type Find = 'things' | 'talk' | 'kiss' | 'garden' | 'cards' | 'blanket' | 'castle' | 'letters';
 export type Found = Partial<Record<Find, ISODate>>;
 
-/** The day's introduction, if there is one left and she hasn't had one today. On a hard day it waits. */
-export function introFor(st: FokusState, today: ISODate, low = false, found: Found = {}): Intro | undefined {
+/** The day's introduction, if there is one left and she hasn't had one today. On a hard day it waits, and so it
+ * does while he sits with her (`stays`: 'now'); on the day of such an evening ('day') he doesn't call her outside. */
+export function introFor(st: FokusState, today: ISODate, low = false, found: Found = {}, stays?: 'day' | 'now'): Intro | undefined {
   if (!(st.arrived ?? st.met)) return undefined;
   const seen = { ...(st.intro ? { chat: todayLocal(new Date(st.intro)) } : {}), ...st.week };
   if (Object.values(seen).some((d) => d >= today)) return undefined;
   // what she has found by herself needs no introduction; the garden's evening and the wool are worth it anyway
   const next = WEEK.find((k) => !seen[k] && !(k === 'us' && found.kiss) && !(k === 'cards' && found.cards));
   // the week begins at the door. Anybody who came in before there was a week has seen the house
-  return low && next !== 'home' ? undefined : next;
+  return (low || stays === 'now' || (stays && next === 'garden')) && next !== 'home' ? undefined : next;
 }
 /** The garden goes on calling for the rest of that day, until she has been out there. */
 export const calling = (st: FokusState, today: ISODate, found: Found) => st.week?.garden === today && found.garden !== today;
@@ -29,7 +30,7 @@ export const calling = (st: FokusState, today: ISODate, found: Found) => st.week
 // ------------------------------------------------------------ what he says
 
 /** One thing that he says, and what she can say to it. */
-export interface Turn { say: string; clip?: Clip; chips: { t: string; to?: string; find?: Find; go?: 'today'; /** ask the phone for notifications, then go on */ ring?: 'yes' | 'no' }[] }
+export interface Turn { say: string; clip?: Clip; chips: { t: string; to?: string; /** or simply what he says to that */ then?: string; find?: Find; go?: 'today'; /** ask the phone for notifications, then go on */ ring?: 'yes' | 'no' }[] }
 export const LATER = 'Later';
 const TURNS: Record<string, Turn> = {
   home: { say: 'week.home', clip: 'think', chips: [{ t: 'Growing up. It took ages.', to: 'home.grew' }, { t: 'Looking for you.', to: 'home.looked' }, { t: 'Me? YOU were the one who left.', to: 'home.left' }] },
