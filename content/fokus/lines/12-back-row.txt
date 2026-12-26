@@ -1,0 +1,11 @@
+# He tells her once that Ata can see how far she has got. After her second tale
+# or so, when nothing else is waiting. The buttons are in src/fokus/week.ts.
+
+## row
+One more thing. {him}'s got a seat in the back row. He can see which of my stories and films you've opened, and which ending you went for.
+
+## row.corn
+Loudly. I've asked him to stop and he offered me some.
+
+## row.talk
+Not a word. What you say to me stays in my good ear. He's tried bribing it. With cheese.

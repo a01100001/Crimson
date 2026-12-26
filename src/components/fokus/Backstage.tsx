@@ -1,0 +1,102 @@
+'use client';
+// His side only: the programme (lib/backstage.ts), and a way to watch each
+// scene. Everything here plays the same thing as her phone, on his own.
+import { dateShort, fmt, monthTitle, type Strings } from '@/i18n';
+import { EXCUSES } from '@/data/excuses';
+import { fill } from '@/fokus/brain';
+import { place, programme, type Act, type Scene } from '@/lib/backstage';
+import { findFilm, type FilmName } from '@/lib/films';
+import { watched } from '@/lib/filmWeek';
+import { startFilm } from '../film/play';
+import { useState } from 'react';
+import { Sheet } from './Sheet';
+import type { useFokus } from './useFokus';
+
+type F = ReturnType<typeof useFokus>;
+/** this many of what's still to come are there without asking */
+const AHEAD = 2;
+
+function titleOf(s: Strings, x: Scene, him: string): string {
+  const b = s.backstage;
+  switch (x.play) {
+    case 'door': return b.door;
+    case 'intro': return (b.week as Record<string, string>)[x.of!];
+    case 'film': return fmt((s.film.titles as Record<string, string>)[x.of!], { him });
+    case 'excuses': return b.excuses;
+    case 'alarm': return b.alarm;
+    default: return x.title ?? '';
+  }
+}
+const month = (s: Strings, m: string) => { const [y, n] = m.split('-').map(Number); return monthTitle(s, y, n - 1); };
+
+function lineOf(s: Strings, x: Scene): string {
+  const b = s.backstage;
+  if (x.count && x.count[0]) return fmt(b.heard, { n: x.count[0], all: x.count[1] });
+  if (x.mark === 'seen') {
+    const at = x.day ? dateShort(s, x.day) : x.about ? (x.about.part === undefined ? month(s, x.about.month) : fmt(b.parts[x.about.part], { month: month(s, x.about.month) })) : '';
+    return [at ? fmt(b.seen, { date: at }) : b.seenOnly, x.chose && fmt(b.chose, { what: x.chose })].filter(Boolean).join('. ');
+  }
+  if (x.mark === 'open') return b.open;
+  if (x.mark === 'hidden') return fmt(b.hidden, { how: (b.how as Record<string, string>)[x.of ?? x.id] });
+  if (x.mark === 'next') return x.play === 'door' ? b.first : x.day ? fmt(b.from, { date: dateShort(s, x.day) }) : b.soon;
+  return x.on ? b.on[x.on] : b.later;
+}
+
+export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) => void; onClose: () => void }) {
+  const { s, vault, tales, state, names, today, sees } = f, b = s.backstage;
+  const [excuses, setExcuses] = useState(false);
+  const acts = programme({ state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), sees });
+  const { last, next } = place(acts, state);
+
+  const pick = (x: Scene) => {
+    if (x.play === 'film') return void startFilm(vault, x.of as FilmName, 'stage', { whole: true });
+    if (x.play === 'excuses') return setExcuses(true);
+    onScene(x);
+  };
+  const row = (x: Scene) => {
+    const title = titleOf(s, x, names.him), gone = x.play === 'film' && !findFilm(vault, x.of as FilmName);
+    return (
+      <button key={x.id} type="button" className={`bs-row bs-${x.mark}`} disabled={gone} aria-label={`${fmt(b.watch, { title })}. ${lineOf(s, x)}`} onClick={() => pick(x)}>
+        <i aria-hidden="true" />
+        <span><b dir="auto">{title}</b><span className="small" dir="auto">{gone ? b.missing : lineOf(s, x)}</span></span>
+      </button>
+    );
+  };
+  const act = (a: Act) => {
+    const seen = a.scenes.filter((x) => x.mark === 'seen').length;
+    // where she is now stays in sight: the last thing that she has seen, and of his stories only the next few
+    const old = a.id === 'tales' || a.id === 'start' ? a.scenes.filter((x) => x.mark === 'seen').slice(0, -1) : [];
+    const rest = a.scenes.filter((x) => !old.includes(x)), shown = a.id === 'tales' ? rest.slice(0, (seen ? 1 : 0) + AHEAD) : rest, more = rest.slice(shown.length);
+    return (
+      <section key={a.id} className="bs-act" aria-label={b.acts[a.id]}>
+        <div className="row between"><h3>{b.acts[a.id]}</h3>{a.id !== 'alarm' && <span className="small">{fmt(b.count, { n: seen, all: a.scenes.length })}</span>}</div>
+        {a.id !== 'alarm' && <span className="bs-bar" aria-hidden="true"><i style={{ inlineSize: `${(100 * seen) / a.scenes.length}%` }} /></span>}
+        {old.length > 0 && <details><summary>{fmt(b.before, { n: old.length })}</summary>{old.map(row)}</details>}
+        {shown.map(row)}
+        {more.length > 0 && <details><summary>{fmt(b.more, { n: more.length })}</summary>{more.map(row)}</details>}
+      </section>
+    );
+  };
+
+  const said = new Set(watched(vault, today).said);
+  if (excuses) return (
+    <Sheet key="excuses" title={b.excuses} onClose={() => setExcuses(false)}>
+      <div className="bs-act" lang="en" dir="ltr">
+        {EXCUSES.map((x, i) => <p key={i} className={`bs-row bs-${said.has(i) ? 'seen' : 'later'}`}><i aria-hidden="true" /><span>{fill(x, names.her, names.him)}{said.has(i) && <span className="small">{b.seenOnly}</span>}</span></p>)}
+      </div>
+    </Sheet>
+  );
+  return (
+    <Sheet title={b.title} onClose={onClose}>
+      <p className="sub">{b.sub}</p>
+      {(last || next) && (
+        <div className="card bs-place">
+          {last && <span className="card-body" dir="auto">{fmt(b.last, { title: titleOf(s, last, names.him) })} <span className="small">{lineOf(s, last)}</span></span>}
+          {next && <span className="card-title" dir="auto">{fmt(b.next, { title: titleOf(s, next, names.him) })} <span className="small">{lineOf(s, next)}</span></span>}
+        </div>
+      )}
+      {acts.map(act)}
+      <span className="small">{b.knows}</span>
+    </Sheet>
+  );
+}

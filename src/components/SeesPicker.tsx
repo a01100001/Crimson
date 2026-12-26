@@ -15,6 +15,7 @@ export function SeesPicker({ s, value, onPick, busy }: { s: Strings; value?: See
           <span>{s.sees[`${k}Sub`]}</span>
         </button>
       ))}
+      <span className="small">{s.sees.stories}</span>
     </div>
   );
 }

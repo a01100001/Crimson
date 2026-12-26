@@ -51,6 +51,9 @@ const TURNS: Record<string, Turn> = {
   garden: { say: 'week.garden', chips: [{ t: 'Follow the light', find: 'garden' }, { t: LATER }] },
   'garden.known': { say: 'week.garden.known', chips: [{ t: 'Follow the light', find: 'garden' }, { t: LATER }] },
   cards: { say: 'week.cards', clip: 'brag', chips: [{ t: 'Deal', find: 'cards' }, { t: LATER }] },
+  row: { say: 'row', clip: 'tell', chips: [{ t: 'Is he eating popcorn?', to: 'row.corn' }, { t: 'Can he hear us?', to: 'row.talk' }] },
+  'row.corn': { say: 'row.corn', clip: 'shrug', chips: [{ t: 'And can he hear us?', to: 'row.talk' }] },
+  'row.talk': { say: 'row.talk', clip: 'laugh', chips: [] },
   blanket: { say: 'week.blanket', clip: 'knit', chips: [{ t: 'Show me', find: 'blanket' }, { t: LATER }] },
 };
 export const turnOf = (id: string): Turn | undefined => TURNS[id];

@@ -90,7 +90,7 @@ export function FokusTab() {
         onLater={() => f.go('today')}
         onIn={(tell) => {
           setFirst(tell);
-          void f.update((x) => ({ ...x, arrived: new Date().toISOString(), offer: { date: todayLocal(), id: FIRST_TALE } }));
+          void f.update((x) => ({ ...x, arrived: new Date().toISOString(), offer: { date: todayLocal(), id: FIRST_TALE }, ...(tell ? { begun: { id: FIRST_TALE, at: new Date().toISOString() } } : {}) }));
         }}
       />
     </main>

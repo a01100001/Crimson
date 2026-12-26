@@ -10,6 +10,10 @@ export interface FokusState {
   seen: string[];
   /** tales told: what she chose, when, and whether it is a favourite */
   told: Record<string, { c: number; at: string; fav?: boolean }>;
+  /** the new one that she has opened and not finished */
+  begun?: { id: string; at: string };
+  /** the day he told her that Ata can see how far she has got */
+  row?: string;
   /** follow-up remarks about her choices that he has already made */
   after: string[];
   /** the tale on offer today */

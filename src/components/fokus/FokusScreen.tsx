@@ -3,9 +3,10 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import '@/fokus/teller.css';
 import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
+import type { Scene as Listed } from '@/lib/backstage';
 import { factFor, fill, lineId, LOW, subjects } from '@/fokus/brain';
 import type { Act } from '@/fokus/chat';
-import { oldTale } from '@/fokus/pace';
+import { FIRST_TALE, oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, staysUp, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
 import type { Clip } from '@/fokus/stage/anim';
@@ -35,6 +36,7 @@ import { FokusTools } from './FokusTools';
 import { BookPrompt, BookSheet } from './Book';
 import { Chat } from './Chat';
 import { DentAtTheDoor } from './Dent';
+import { Backstage } from './Backstage';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
 import { Paper } from './Paper';
@@ -49,6 +51,7 @@ import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
 import { useRing } from './Ring';
 
+const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
 const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
 const Announcement = lazy(() => import('./Announcement').then((m) => ({ default: m.Announcement })));
 const BlanketSheet = lazy(() => import('../blanket/BlanketSheet').then((m) => ({ default: m.BlanketSheet })));
@@ -72,7 +75,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films' | 'records'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films' | 'records' | 'backstage'>(null);
   const hasFilms = usePremieres().length > 0 || shelf(vault, her).found.length > 0;
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
@@ -87,6 +90,12 @@ export function FokusScreen({ first }: { first?: string }) {
   const introOver = useRef(false);
   /** he is showing her something, and she can answer */
   const [turn, setTurn] = useState<Turn | null>(null);
+  /** his phone: one of her first days, played again for him. Nothing is written down. */
+  const [replay, setReplay] = useState<{ of: Intro; n: number } | null>(null);
+  const [door, setDoor] = useState(false);
+  const fromList = useRef(false);
+  /** he came from the list, so that's where he goes back to */
+  const backToList = () => { if (fromList.current) setSheet('backstage'); fromList.current = false; };
   const [press, setPress] = useState<{ month: string; after: string } | null>(null);
   const [hello, setHello] = useState<string | undefined>();
   const low = her && moment().moods.some((k) => LOW.includes(k));
@@ -100,7 +109,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const mounted = useRef(true);
   const rain = useRef(false);
 
-  const call = her && calling(state, today, found);
+  const call = her ? calling(state, today, found) : replay?.of === 'garden';
   // some evenings he comes and sits with her
   const sits = eveningNow(vault, her, state);
   const evening = call ? undefined : sits.evening;
@@ -193,14 +202,14 @@ export function FokusScreen({ first }: { first?: string }) {
     }, 30_000);
     return () => clearInterval(id);
   }, [dress, state.arrived]);
-  useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!press || !!paper), [tale, sheet, yard, press, paper]);
+  useEffect(() => room.current?.pause(!!tale || !!sheet || yard || !!press || !!paper || door), [tale, sheet, yard, press, paper, door]);
   const called = useRef(false);
   useEffect(() => {
     if (!ready) return;
     room.current?.invite(call && !awake, call && !called.current && !turn);
     called.current = true;
   }, [ready, call, awake, turn]);
-  const lampDay = her && state.week?.lamp === today && !found.things;
+  const lampDay = her ? state.week?.lamp === today && !found.things : replay?.of === 'lamp';
   const stirring = [...new Set([...(lampDay ? ['lamp' as const] : []), ...hints.stir.flatMap((x) => HIDDEN.find((h) => h.id === x)?.thing ?? [])])].join();
   useEffect(() => {
     if (ready) room.current?.glow(stirring ? (stirring.split(',') as NonNullable<(typeof HIDDEN)[number]['thing']>[]) : []);
@@ -252,6 +261,8 @@ export function FokusScreen({ first }: { first?: string }) {
     const next = t ?? offer ?? (her ? oldTale(tales, state, lastTold.current) : undefined) ?? tales[her ? 0 : Math.floor(Math.random() * tales.length)];
     if (!next) return;
     lastTold.current = next.id;
+    // one entry, not two: they would get in each other's way
+    if (her && !state.told[next.id]) void update((x) => ({ ...x, ...(next.id === offer?.id ? { offer: { date: today, id: next.id } } : {}), begun: x.begun?.id === next.id ? x.begun : { id: next.id, at: new Date().toISOString() } }));
     setSheet(null);
     setTale(next);
   };
@@ -286,7 +297,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const rung = useRef(false);
   const take = (to: string, wait = 0) => {
     // the house comes last: first whether he may knock, and no word about a pill she doesn't take
-    const id = to !== 'home.house' ? to : ring.ask && !rung.current ? 'home.ring' : f.prefs.pill?.enabled ? to : 'home.log';
+    const id = to !== 'home.house' ? to : (ring.ask || !her) && !rung.current ? 'home.ring' : f.prefs.pill?.enabled || !her ? to : 'home.log';
     if (id === 'home.ring') rung.current = true;
     const x = turnOf(id);
     if (!x) return;
@@ -319,6 +330,7 @@ export function FokusScreen({ first }: { first?: string }) {
   };
   const reply = (c: Turn['chips'][number]) => {
     haptic('soft');
+    if (c.ring && !her) return take(c.ring === 'yes' ? 'home.rang' : 'home.unrung');
     if (c.ring) return void ring.answer(c.ring === 'yes').then((on) => mounted.current && take(on ? 'home.rang' : 'home.unrung'));
     if (c.to) return take(c.to);
     if (c.then) {
@@ -326,6 +338,8 @@ export function FokusScreen({ first }: { first?: string }) {
       setQuietly(scene?.later ?? '');
       return setBubble(fill(c.then, names.her, names.him));
     }
+    if (!her && c.find !== 'garden' && (c.find || c.go)) { setTurn(null); setBubble(''); return toast(s.backstage.takes); }
+    if (!her && !c.find) setReplay(null); // the garden doesn't call for ever
     if (c.find) return openFind(c.find);
     setTurn(null);
     if (c.go) return go(c.go);
@@ -507,7 +521,7 @@ export function FokusScreen({ first }: { first?: string }) {
       if (thing && thing !== 'door') {
         const said = lampDay && thing === 'lamp';
         markFound(vault, meta.role, 'things');
-        if (said) { haptic('pop'); return take('lamp.did'); }
+        if (said) { haptic('pop'); setReplay(null); return take('lamp.did'); }
         setTurn(null);
         return rage.touch(thing);
       }
@@ -574,6 +588,33 @@ export function FokusScreen({ first }: { first?: string }) {
     const id = await vault.put('signal', { code: 'wish', text, at: new Date().toISOString(), from: 'tracker' });
     if (vault.online) await vault.notifyPartner(id, 'gift').catch(() => undefined); // it is saved either way
   };
+  /** once, after a tale, when nothing else is waiting: she ought to know who's in the back row */
+  const backRow = () => {
+    if (!her || state.row || !heardOut.current || Object.keys(state.told).length < 2 || low || next || evening || talking || turn) return;
+    void update((x) => ({ ...x, row: today }));
+    take('row', 1200);
+  };
+  /** From his list: the scene as it is on her phone, on his. */
+  const watch = (x: Listed) => {
+    fromList.current = x.play !== 'intro'; // those play in the room, so he stays there
+    setSheet(null);
+    setTurn(null);
+    setTalking(false);
+    setIntro(false);
+    setReplay(null);
+    if (x.play === 'door') return setDoor(true);
+    if (x.play === 'alarm') return announce(x.of!);
+    if (x.play === 'tale') return tell(tales.find((t) => t.id === x.of));
+    const of = x.of as Intro;
+    rung.current = false;
+    setSent(0);
+    setReplay({ of, n: Date.now() });
+    document.querySelector('.fk-room')?.scrollIntoView?.({ block: 'center' });
+    if (of === 'chat') { setIntro(true); return setTalking(true); }
+    if (of === 'garden') { setAwake(false); return take('garden', 3000); }
+    if (cur.asleep || cur.spot === 'out') setAwake(true);
+    take(of);
+  };
   const told = tales.filter((t) => state.told[t.id]);
   const gift = her ? gifts[0] : undefined;
 
@@ -606,7 +647,7 @@ export function FokusScreen({ first }: { first?: string }) {
           </span>
         </div>
       )}
-      {yard && <Suspense fallback={null}><Yard hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); }} onCall={() => { setYard(false); callBack(); }} /></Suspense>}
+      {yard && <Suspense fallback={null}><Yard hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (
@@ -637,16 +678,17 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => announce(alarmed)}>{wordsFor(lines, 'alarm.ask')}</button>
       )}
       {paper && <Paper id={paper} says={talking || cur.spot === 'out' ? '' : bubble} onClose={() => setPaper(null)} onFollow={paper === 'note' ? () => { setPaper(null); openYard(); } : undefined} />}
-      {press && <Suspense fallback={null}><Announcement month={press.month} line={wordsFor(lines, 'alarm.say')} after={press.after} onClose={() => setPress(null)} /></Suspense>}
+      {press && <Suspense fallback={null}><Announcement month={press.month} line={wordsFor(lines, 'alarm.say')} after={press.after} onClose={() => { setPress(null); backToList(); }} /></Suspense>}
 
       {offer && !talking && !turn && (
-        <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => { void update((x) => ({ ...x, offer: { date: today, id: offer.id } })); tell(offer); }}>
+        <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => tell(offer)}>
           {offer.ask}
         </button>
       )}
 
       {talking && (
         <Chat
+          key={replay?.n}
           f={f}
           opening={tapped ? '' : bubble}
           tapped={tapped}
@@ -665,8 +707,9 @@ export function FokusScreen({ first }: { first?: string }) {
       )}
 
       <div className="fk-actions">
+        {!her && <button type="button" className="chip" onClick={() => setSheet('backstage')}>{s.backstage.title}</button>}
         <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
-        <button type="button" className={`chip${hints.stir.includes('talk') ? ' fk-glint' : ''}`} aria-pressed={talking} onClick={() => { setTurn(null); setTalking(!talking); }}>{s.fokus.talk}</button>
+        <button type="button" className={`chip${hints.stir.includes('talk') ? ' fk-glint' : ''}`} aria-pressed={talking} onClick={() => { setTurn(null); if (!her) { setIntro(false); setReplay(null); } setTalking(!talking); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
         {(f.sees !== 'none' || pictureFor(f.vault, 1)) && <button type="button" className={`chip${isNews(blanket) ? ' bl-news' : ''}${hints.stir.includes('blanket') ? ' fk-glint' : ''}`} onClick={() => openFind('blanket')}>{WOOL[f.lang].open}{isNews(blanket) && <span className="sr-only">. {WOOL[f.lang].news}</span>}</button>}
@@ -686,6 +729,7 @@ export function FokusScreen({ first }: { first?: string }) {
       {sheet === 'memories' && (
         <Sheet title={s.fokus.memories} onClose={() => setSheet(null)}>
           <p className="sub">{told.length ? s.fokus.memoriesSub : s.fokus.memoriesEmpty}</p>
+          {her && told.length > 0 && <span className="small">{fmt(s.fokus.memoriesHim, names)}</span>}
           <div className="stack" lang="en" dir="ltr">
             {told.sort((a, b) => Number(!!state.told[b.id].fav) - Number(!!state.told[a.id].fav)).map((t) => (
               <div key={t.id} className="list-item">
@@ -711,8 +755,10 @@ export function FokusScreen({ first }: { first?: string }) {
       {sheet === 'book' && <BookSheet first={page} onClose={() => setSheet(null)} />}
       {sheet === 'blanket' && <Suspense fallback={null}><BlanketSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'films' && <FilmsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'backstage' && <Backstage f={f} onScene={watch} onClose={() => setSheet(null)} />}
+      {door && <Suspense fallback={null}><Doorstep onLater={() => { setDoor(false); backToList(); }} onIn={(on) => { setDoor(false); const t = on && tales.find((x) => x.id === FIRST_TALE); if (t) tell(t); else backToList(); }} /></Suspense>}
       {sheet === 'hot' && <HotSheet onClose={() => setSheet(null)} />}
-      {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => { if (heardOut.current) setClosed((x) => ({ id: tale.id, n: (x?.n ?? 0) + 1 })); heardOut.current = false; setTale(null); }} onDone={(i) => { heardOut.current = true; finished(i); }} />}
+      {tale && <TaleSheet key={tale.id} tale={tale} onClose={() => { if (heardOut.current) setClosed((x) => ({ id: tale.id, n: (x?.n ?? 0) + 1 })); setTale(null); backToList(); backRow(); heardOut.current = false; }} onDone={(i) => { heardOut.current = true; finished(i); }} />}
     </main>
   );
 }
