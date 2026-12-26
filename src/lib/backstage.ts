@@ -13,18 +13,20 @@ import { EXCUSES } from '@/data/excuses';
 import type { FokusState } from '@/fokus/brain';
 import { FIRST_TALE, newTale, supply, type Days } from '@/fokus/pace';
 import type { Occasion, Tale } from '@/fokus/stories';
+import { FROM, type Scenes } from '@/fokus/evening';
 import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
+import { nextEvening, type EveningEntry } from './evenings';
 import { FILMS } from './films';
 import type { Watched } from './filmWeek';
 import type { Sees } from './sharing';
 
-/** seen; open = begun and not finished; next = the one that's coming; later; hidden = she has to stumble on it */
-export type Mark = 'seen' | 'open' | 'next' | 'later' | 'hidden';
+/** seen; open = begun and not finished; next = the one that's coming; later; hidden = she has to stumble on it; quiet = kept for a hard day, and he doesn't say whether there has been one */
+export type Mark = 'seen' | 'open' | 'next' | 'later' | 'hidden' | 'quiet';
 export interface Scene {
   id: string;
   /** what plays, and which one of its kind */
-  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm';
+  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening';
   of?: string;
   /** a title of its own; without one the words come from the app */
   title?: string;
@@ -39,7 +41,7 @@ export interface Scene {
   on?: Occasion;
   count?: [number, number];
 }
-export interface Act { id: 'start' | 'tales' | 'films' | 'alarm'; scenes: Scene[] }
+export interface Act { id: 'start' | 'tales' | 'films' | 'alarm' | 'evenings'; scenes: Scene[] }
 
 export interface Now {
   state: FokusState;
@@ -50,6 +52,8 @@ export interface Now {
   today: ISODate;
   hour?: number;
   sees: Sees;
+  /** the evenings on which he comes and sits with her: the scenes, and the days that were picked */
+  evenings?: { scenes: Scenes; days: EveningEntry };
 }
 
 /**
@@ -90,15 +94,17 @@ function stories(n: Now): Act {
   const known = tales.filter((t) => state.told[t.id]).sort((a, b) => state.told[a.id].at.localeCompare(state.told[b.id].at));
   const next = home ? nextTale(n) : undefined, plain = supply(tales, state, n.days);
   const left = tales.filter((t) => !state.told[t.id]);
-  // the next one, then the rest in his order, then the ones that wait for a day of their own
-  const order = [...left.filter((t) => t.id === next?.id), ...plain.filter((t) => t.id !== next?.id), ...left.filter((t) => t.id !== next?.id && !plain.includes(t))];
+  const waits = (t: Tale) => !!t.from && t.from > n.today;
+  // the next one, then the rest in his order, the ones that can't come yet, and those with a day of their own
+  const rest = plain.filter((t) => t.id !== next?.id);
+  const order = [...left.filter((t) => t.id === next?.id), ...rest.filter((t) => !waits(t)), ...rest.filter(waits), ...left.filter((t) => t.id !== next?.id && !plain.includes(t))];
   return {
     id: 'tales',
     scenes: [
       ...known.map((t) => scene(t, { mark: 'seen', chose: t.question ? t.choices[state.told[t.id].c]?.label : undefined, ...when(dayOf(state.told[t.id].at), sees) })),
       ...order.map((t) => scene(t, {
         mark: state.begun?.id === t.id ? 'open' : t.id === next?.id || (!home && t.id === FIRST_TALE) ? 'next' : 'later',
-        ...(t.id === next?.id ? { day: next.day } : {}),
+        ...(t.id === next?.id ? { day: next.day } : waits(t) && plain.includes(t) ? { day: t.from } : {}),
         ...(plain.includes(t) ? {} : { on: t.on }),
       })),
     ],
@@ -127,8 +133,25 @@ function alarm({ state, today, days }: Now): Act {
   };
 }
 
-const PROGRAMME: ((n: Now) => Act)[] = [start, stories, films, alarm];
-export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n));
+/** what he says first is what an evening is called */
+const opening = (say: string) => say.match(/^.*?[.?!”](?=\s|$)/)?.[0] ?? say;
+function evenings({ state, today, hour = 0, evenings: e }: Now): Act {
+  if (!e) return { id: 'evenings', scenes: [] };
+  // A hard evening leaves the count alone but moves `sat.on`. A date that he has been, or a next one
+  // that depends on it, would tell; the next one goes by the clock instead.
+  const n = state.sat?.n ?? 0, home = state.arrived ?? state.met;
+  const day = home ? nextEvening(e.days, hour < FROM ? today : addDays(today, 1)) : undefined;
+  return {
+    id: 'evenings',
+    scenes: [
+      ...e.scenes.all.map((x, i): Scene => ({ id: `evening.${x.id}`, play: 'evening', of: x.id, title: opening(x.say), ...(i < n ? { mark: 'seen' } : i === n && day ? { mark: 'next', day } : { mark: 'later' }) })),
+      ...e.scenes.low.map((x): Scene => ({ id: `evening.${x.id}`, play: 'evening', of: x.id, title: opening(x.say), mark: 'quiet' })),
+    ],
+  };
+}
+
+const PROGRAMME: ((n: Now) => Act)[] = [start, stories, evenings, films, alarm];
+export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n)).filter((a) => a.scenes.length);
 
 /** The line at the top: what she had last, and what he has for her next. */
 export function place(acts: Act[], state: FokusState): { last?: Scene; next?: Scene } {

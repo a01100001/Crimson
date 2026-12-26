@@ -112,8 +112,9 @@ export function FokusScreen({ first }: { first?: string }) {
   const call = her ? calling(state, today, found) : replay?.of === 'garden';
   // some evenings he comes and sits with her
   const sits = eveningNow(vault, her, state);
-  const evening = call ? undefined : sits.evening;
   const [scene, setScene] = useState<Scene | null>(null);
+  /** on his phone only while he watches one from the list */
+  const evening = call ? undefined : her ? sits.evening : scene ? today : undefined;
   const cur: Doing = !awake && (sent || call) ? { spot: 'out', clip: 'idle', key: 'life.note' }
     : evening ? { spot: sits.dozing && !awake ? 'doze' : 'near', clip: sits.dozing && !awake ? 'sleep' : !scene ? 'sit' : turn?.say === scene.id ? scene.clip : quietClip(scene.clip), key: 'life.idle', asleep: sits.dozing && !awake }
       : (awake && (now.asleep || now.spot === 'out')) || (sits.stays && now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
@@ -181,10 +182,11 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     if (!ready || !!scene === settled.current) return;
     settled.current = !!scene;
-    room.current?.settle(!!scene, clip.current, scene?.things, state.sat?.on === evening || sits.dozing);
+    room.current?.settle(!!scene, clip.current, scene?.things, (her && state.sat?.on === evening) || sits.dozing);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, scene]);
   useEffect(() => {
+    if (!her) return;
     if (!evening) return setScene(null);
     let on = true;
     void loadScenes().then((x) => on && setScene(sceneFor(x, state, evening, low).scene)).catch(() => undefined);
@@ -391,7 +393,7 @@ export function FokusScreen({ first }: { first?: string }) {
   }, [next, talking, story, tapped, show, tale, sheet, yard, press, paper, taleComing, sent, awake, update]);
 
   // the evening's scene, once; then he keeps quiet, and later says one thing more
-  const speaks = data && ready && evening && scene && !sits.dozing && state.sat?.on !== evening ? scene : undefined;
+  const speaks = her && data && ready && evening && scene && !sits.dozing && state.sat?.on !== evening ? scene : undefined;
   useEffect(() => {
     if (!speaks || !evening || introOver.current) return;
     if (story || tapped || show || tale || sheet || yard || press || paper || taleComing || talking || turn || (sent && !awake)) return;
@@ -594,20 +596,38 @@ export function FokusScreen({ first }: { first?: string }) {
     void update((x) => ({ ...x, row: today }));
     take('row', 1200);
   };
+  const soon = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** From his list: the scene as it is on her phone, on his. */
   const watch = (x: Listed) => {
-    fromList.current = x.play !== 'intro'; // those play in the room, so he stays there
+    fromList.current = x.play !== 'intro' && x.play !== 'evening'; // those play in the room, so he stays there
     setSheet(null);
     setTurn(null);
     setTalking(false);
     setIntro(false);
     setReplay(null);
+    setQuietly('');
+    setScene(null);
+    clearTimeout(soon.current);
     if (x.play === 'door') return setDoor(true);
     if (x.play === 'alarm') return announce(x.of!);
     if (x.play === 'tale') return tell(tales.find((t) => t.id === x.of));
+    setSent(0);
+    if (x.play === 'evening') {
+      setBubble('');
+      setAwake(true);
+      document.querySelector('.fk-room')?.scrollIntoView?.({ block: 'center' });
+      // the one before has to be cleared away first
+      soon.current = setTimeout(() => void loadScenes().then((all) => {
+        const e = [...all.all, ...all.low].find((y) => y.id === x.of);
+        if (!e || !mounted.current) return;
+        setScene(e);
+        busy(180_000);
+        soon.current = setTimeout(() => { if (!mounted.current) return; setTurn({ say: e.id, chips: e.chips }); setBubble(e.say); }, 4200);
+      }).catch(() => undefined), 80);
+      return;
+    }
     const of = x.of as Intro;
     rung.current = false;
-    setSent(0);
     setReplay({ of, n: Date.now() });
     document.querySelector('.fk-room')?.scrollIntoView?.({ block: 'center' });
     if (of === 'chat') { setIntro(true); return setTalking(true); }

@@ -8,7 +8,10 @@ import { place, programme, type Act, type Scene } from '@/lib/backstage';
 import { findFilm, type FilmName } from '@/lib/films';
 import { watched } from '@/lib/filmWeek';
 import { startFilm } from '../film/play';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Scenes } from '@/fokus/evening';
+import { eveningsOf } from '@/lib/evenings';
+import { loadScenes } from './useEvening';
 import { Sheet } from './Sheet';
 import type { useFokus } from './useFokus';
 
@@ -37,15 +40,18 @@ function lineOf(s: Strings, x: Scene): string {
     return [at ? fmt(b.seen, { date: at }) : b.seenOnly, x.chose && fmt(b.chose, { what: x.chose })].filter(Boolean).join('. ');
   }
   if (x.mark === 'open') return b.open;
+  if (x.mark === 'quiet') return b.quiet;
   if (x.mark === 'hidden') return fmt(b.hidden, { how: (b.how as Record<string, string>)[x.of ?? x.id] });
   if (x.mark === 'next') return x.play === 'door' ? b.first : x.day ? fmt(b.from, { date: dateShort(s, x.day) }) : b.soon;
-  return x.on ? b.on[x.on] : b.later;
+  return x.on ? b.on[x.on] : x.day ? fmt(b.from, { date: dateShort(s, x.day) }) : b.later;
 }
 
 export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) => void; onClose: () => void }) {
   const { s, vault, tales, state, names, today, sees } = f, b = s.backstage;
   const [excuses, setExcuses] = useState(false);
-  const acts = programme({ state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), sees });
+  const [scenes, setScenes] = useState<Scenes | null>(null);
+  useEffect(() => { let on = true; void loadScenes().then((x) => on && setScenes(x)).catch(() => undefined); return () => { on = false; }; }, []);
+  const acts = programme({ state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
 
   const pick = (x: Scene) => {
@@ -63,14 +69,14 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
     );
   };
   const act = (a: Act) => {
-    const seen = a.scenes.filter((x) => x.mark === 'seen').length;
+    const seen = a.scenes.filter((x) => x.mark === 'seen').length, of = a.scenes.filter((x) => x.mark !== 'quiet').length, long = a.id === 'tales' || a.id === 'evenings';
     // where she is now stays in sight: the last thing that she has seen, and of his stories only the next few
-    const old = a.id === 'tales' || a.id === 'start' ? a.scenes.filter((x) => x.mark === 'seen').slice(0, -1) : [];
-    const rest = a.scenes.filter((x) => !old.includes(x)), shown = a.id === 'tales' ? rest.slice(0, (seen ? 1 : 0) + AHEAD) : rest, more = rest.slice(shown.length);
+    const old = long || a.id === 'start' ? a.scenes.filter((x) => x.mark === 'seen').slice(0, -1) : [];
+    const rest = a.scenes.filter((x) => !old.includes(x)), shown = long ? rest.slice(0, (seen ? 1 : 0) + AHEAD) : rest, more = rest.slice(shown.length);
     return (
       <section key={a.id} className="bs-act" aria-label={b.acts[a.id]}>
-        <div className="row between"><h3>{b.acts[a.id]}</h3>{a.id !== 'alarm' && <span className="small">{fmt(b.count, { n: seen, all: a.scenes.length })}</span>}</div>
-        {a.id !== 'alarm' && <span className="bs-bar" aria-hidden="true"><i style={{ inlineSize: `${(100 * seen) / a.scenes.length}%` }} /></span>}
+        <div className="row between"><h3>{b.acts[a.id]}</h3>{a.id !== 'alarm' && <span className="small">{fmt(b.count, { n: seen, all: of })}</span>}</div>
+        {a.id !== 'alarm' && <span className="bs-bar" aria-hidden="true"><i style={{ inlineSize: `${(100 * seen) / of}%` }} /></span>}
         {old.length > 0 && <details><summary>{fmt(b.before, { n: old.length })}</summary>{old.map(row)}</details>}
         {shown.map(row)}
         {more.length > 0 && <details><summary>{fmt(b.more, { n: more.length })}</summary>{more.map(row)}</details>}

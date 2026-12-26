@@ -48,6 +48,21 @@ describe('what he can look at behind the scenes', () => {
     expect(find(n, 'film.full').mark).toBe('hidden');
     expect(find(n, 'excuses').count?.[0]).toBe(2);
   });
+  it('has the evenings, and keeps quiet about the hard ones', () => {
+    const s = (id: string) => ({ id, clip: 'sit' as const, things: [], say: `${id} here. More.`, chips: [], later: '' }), scenes = { all: [s('a'), s('b'), s('c')], low: [s('z')] };
+    const on = (sat: FokusState['sat'], today = '2030-03-09', hour = 12) => programme(now({ arrived: '2030-03-02T18:00:00', sat }, { today, hour, evenings: { scenes, days: { dates: { '2030-03-09': true, '2030-03-12': true } } } })).find((a) => a.id === 'evenings')!.scenes;
+    expect(on(undefined).map((x) => [x.title, x.mark, x.day])).toEqual([['a here.', 'next', '2030-03-09'], ['b here.', 'later', undefined], ['c here.', 'later', undefined], ['z here.', 'quiet', undefined]]);
+    expect(on({ on: '2030-03-09', n: 1 }, '2030-03-09', 21)[1]).toMatchObject({ mark: 'next', day: '2030-03-12' });
+    // a hard evening moves the date and not the count: nothing in his list may move with it, not even that night
+    for (const h of [12, 21]) for (const d of ['2030-03-07', '2030-03-09']) expect(on({ on: d, n: 1 }, '2030-03-09', h)).toEqual(on({ on: '2030-03-05', n: 1 }, '2030-03-09', h));
+    for (const x of on({ on: '2030-03-05', n: 1 }).filter((y) => y.mark === 'seen')) expect(x.day ?? x.about).toBeUndefined();
+    expect(programme(now({})).some((a) => a.id === 'evenings')).toBe(false);
+  });
+  it('says from when a tale can come that waits for its day', () => {
+    const list = all.map((t, i) => (i === 3 ? { ...t, from: '2030-05-01' } : t)), at = (st: Partial<FokusState>, today: string) => find(now({ arrived: '2030-03-02T18:00:00', ...st }, { tales: list, today }), `tale.${list[3].id}`);
+    expect(at({ told: told('2030-03-02') }, '2030-03-09')).toMatchObject({ mark: 'later', day: '2030-05-01' });
+    expect(at({ told: told('2030-03-02') }, '2030-05-02')).toMatchObject({ mark: 'next', day: '2030-05-02' });
+  });
   it('is about the show and nothing else', () => {
     const st: Partial<FokusState> = { arrived: '2030-03-02T18:00:00', seen: ['secret'], fed: { at: '2030-03-08T03:00:00', food: 'ramen' }, visit: '2030-03-08', hints: { kiss: { n: 1 } }, found: { talk: '2030-03-08' }, gifts: ['g'] };
     expect(programme(now(st))).toEqual(programme(now({ arrived: st.arrived })));

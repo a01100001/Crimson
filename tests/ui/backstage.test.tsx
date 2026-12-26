@@ -3,12 +3,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ thing: null as string | null, called: [] as boolean[], lit: [] as string[][] }));
+const h = vi.hoisted(() => ({ thing: null as string | null, called: [] as boolean[], lit: [] as string[][], sat: [] as boolean[] }));
 vi.mock('@/fokus/life', async (real) => ({ ...(await real<object>()), doing: () => ({ spot: 'rug', clip: 'sit', key: 'life.idle' }) }));
 vi.mock('@/components/fokus/room', () => ({
   webgl: () => !!h.lit,
   loadModel: async () => { throw new Error('no 3D in a test'); },
-  openRoom: async () => ({ go() {}, play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => false, invite: (on: boolean) => h.called.push(on), glow: (l: string[]) => h.lit.push(l), hit: () => null, spot: () => 'rug', poke: () => h.thing, paper: () => null, rage() {}, calm() {}, pause() {}, dispose() {} }),
+  openRoom: async () => ({ go() {}, play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => false, invite: (on: boolean) => h.called.push(on), glow: (l: string[]) => h.lit.push(l), settle: (on: boolean) => h.sat.push(on), hit: () => null, spot: () => 'rug', poke: () => h.thing, paper: () => null, rage() {}, calm() {}, pause() {}, dispose() {} }),
 }));
 import { AppProvider } from '@/components/AppContext';
 import { FokusScreen } from '@/components/fokus/FokusScreen';
@@ -20,7 +20,7 @@ import { addDays, todayLocal } from '@/lib/dates';
 import type { Vault } from '@/lib/vault';
 import { pair } from '../fake-server';
 
-afterEach(() => { cleanup(); h.thing = null; h.called = []; h.lit = []; });
+afterEach(() => { cleanup(); h.thing = null; h.called = []; h.lit = []; h.sat = []; });
 const ago = (n: number) => addDays(todayLocal(), -n);
 const show = async (v: Vault, role: 'tracker' | 'partner', what = <FokusScreen />) => render(<AppProvider vault={v} prefsId={await v.idFor('prefs', 'shared')} meta={{ v: 1, role, mode: 'cloud', salt: '', check: { iv: '', ct: '' } } as never}>{what}</AppProvider>);
 const click = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getAllByRole('button', { name })[0]));
@@ -87,6 +87,23 @@ it('lets the garden call him too, and then it stops', async () => {
   expect(h.called).toContain(true);
   await click('Back inside');
   await waitFor(() => expect(h.called.at(-1)).toBe(false));
+  await same();
+}, 30000);
+
+it('sits with him for an evening from the list, and clears up before the next one', async () => {
+  const { same } = await his({ arrived: `${ago(3)}T10:00:00`, sat: { on: todayLocal(), n: 1 } });
+  await click('Backstage');
+  await waitFor(() => expect(screen.getByText('Evenings with her')).toBeTruthy(), T);
+  expect(screen.getAllByText(/For a hard day/).length).toBeGreaterThan(0);
+  await click(/Watch I've cancelled everything/);
+  await click(await screen.findByRole('button', { name: 'Shove up, then.' }, T).then(() => 'Shove up, then.'));
+  expect(screen.getByText(/shoved up since six/)).toBeTruthy();
+  expect(h.sat).toEqual([true]);
+  await click('Backstage');
+  await waitFor(() => expect(screen.getAllByRole('button', { name: /Watch Budge over/ }).length).toBe(1), T);
+  await click(/Watch Budge over/);
+  await screen.findByRole('button', { name: 'What is it?' }, T);
+  expect(h.sat).toEqual([true, false, true]);
   await same();
 }, 30000);
 
