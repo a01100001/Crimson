@@ -7,6 +7,7 @@ import { FAVOUR } from './cast-favour';
 import { FAMILY } from './cast-family';
 import { tortoise } from './cast-old';
 import { LATE } from './cast-late';
+import { neighbour } from './cast-window';
 import { clamp, during, INK, key, mix, TAU, type Eyes, type Mouth, type Pen } from './pen';
 import type { Doing, Figure } from './rig';
 export type { Act, Doing, Figure } from './rig';
@@ -205,5 +206,5 @@ const radishes: Figure = {
   },
 };
 
-export const CAST: Record<string, Figure> = { pfft, fokus, dent, cloud, bear, radishes, ...MUD, ...TOWER, ...COURT, ...FAVOUR, ...FAMILY, tortoise, ...LATE };
+export const CAST: Record<string, Figure> = { neighbour, pfft, fokus, dent, cloud, bear, radishes, ...MUD, ...TOWER, ...COURT, ...FAVOUR, ...FAMILY, tortoise, ...LATE };
 export { clamp };

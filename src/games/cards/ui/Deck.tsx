@@ -37,16 +37,16 @@ function Spotlight({ id, act }: { id: string; act: number }) {
   return <><canvas ref={back} aria-hidden="true" /><canvas ref={front} className="kg-figure" aria-hidden="true" /></>;
 }
 
-export interface DeckProps { ids: string[]; at: string; look: Look; favours?: string[]; onClose: () => void; children?: (id: string) => React.ReactNode }
+export interface DeckProps { ids: string[]; at: string; look: Look; favours?: string[]; met?: string[]; onClose: () => void; children?: (id: string) => React.ReactNode }
 
 /** a pile of cards, held up one at a time. Each one takes the whole screen. */
-export function Deck({ ids, at, look, favours, onClose, children }: DeckProps) {
+export function Deck({ ids, at, look, favours, met, onClose, children }: DeckProps) {
   const s = uiWords(look.lang), [i, setI] = useState(Math.max(0, ids.indexOf(at))), [fly, setFly] = useState<{ id: string; dir: number } | null>(null), [act, setAct] = useState(0), [story, setStory] = useState(false), [dx, setDx] = useState(0), from = useRef<{ x: number; y: number } | null>(null), box = useRef<HTMLDivElement>(null);
   const id = ids[i], c = CARD[id], w = wordsOf(id, look.names, look.words), k = c.skill && skillWords(c.skill, look.lang), [c1, c2] = neonOf(id), many = ids.length > 1;
   const go = (dir: number) => { if (!many) return; setFly({ id, dir }); setI((i + dir + ids.length) % ids.length); setStory(false); setDx(0); setAct((n) => n + 1); sfx('card'); setTimeout(() => setFly(null), 380); };
   useEffect(() => { box.current?.focus(); }, []);
   const key = (e: React.KeyboardEvent) => { if (e.key === 'Escape') onClose(); else if (e.key === 'ArrowRight') go(look.lang === 'ar' ? -1 : 1); else if (e.key === 'ArrowLeft') go(look.lang === 'ar' ? 1 : -1); };
-  const note = favours && lockedNote(id, favours.includes(id), look.lang);
+  const note = (favours && lockedNote(id, favours.includes(id), look.lang)) ?? (met && !CARD[id].favour && !met.includes(id) ? s.notMet : undefined);
   return (
     <div className="kg kg-deck" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={w.name} onKeyDown={key} style={{ '--n1': c1, '--n2': c2 } as React.CSSProperties}>
       {many && <><i className="kg-under kg-u2" /><i className="kg-under kg-u1" /></>}

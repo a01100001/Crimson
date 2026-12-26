@@ -11,7 +11,7 @@ export interface LobbyProps {
   look: Look; /** the newest edition that's out */ box: number; them: string; /** the card that stands for them */ face?: string; onBack?: () => void;
   /** a match that's already going, and whose turn it is */
   bot?: boolean; pair?: 'mine' | 'theirs' | 'moved';
-  onBot?: () => void; onPair?: () => void; onAlbum: () => void; children?: React.ReactNode;
+  onBot?: () => void; onPair?: () => void; onAlbum: () => void; /** your twenty, and what there is to say about whoever isn't at home */ onDeck?: () => void; about?: string; children?: React.ReactNode;
 }
 
 /** a bit of the war that you can watch before you join it */
@@ -27,7 +27,7 @@ function Window() {
   return <div className="kg-stagebox"><canvas ref={cv} aria-hidden="true" /></div>;
 }
 
-export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot, onPair, onAlbum, children }: LobbyProps) {
+export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot, onPair, onAlbum, onDeck, about, children }: LobbyProps) {
   const s = uiWords(look.lang), [how, setHow] = useState(false);
   return (
     <div className="kg kg-page" dir={look.lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -36,6 +36,7 @@ export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot
       <div className="kg-list">
         {onPair && <button type="button" className={`kg-tile${pair === 'moved' || pair === 'mine' ? ' kg-hot' : ''}`} onClick={onPair}><Portrait id={face} tint="tower" live className="kg-tilepic" /><span><b>{say(s.playThem, { name: them })}</b><small>{pair === 'moved' ? say(s.theyMoved, { name: them }) : pair === 'mine' ? s.yourTurn : pair === 'theirs' ? say(s.theirTurn, { name: them }) : ''}</small></span></button>}
         {onBot && <button type="button" className="kg-tile" onClick={onBot}><Portrait id="fokus" tint="mud" live className="kg-tilepic" /><span><b>{s.playFokus}</b><small>{bot ? s.goOn : ''}</small></span></button>}
+        {onDeck && <button type="button" className="kg-tile" onClick={onDeck}><Portrait id="dent" tint="mud" live className="kg-tilepic" /><span><b>{s.deck}</b><small>{about}</small></span></button>}
         <button type="button" className="kg-tile" onClick={onAlbum}><Portrait id="mother" tint="court" live className="kg-tilepic" /><span><b>{s.album}</b></span></button>
         <button type="button" className="kg-tile" aria-expanded={how} onClick={() => setHow(!how)}><Portrait id="bird" tint="any" live className="kg-tilepic" /><span><b>{s.how}</b></span></button>
         {how && <ol className="kg-rules">{s.rules.map((r) => <li key={r}>{r}</li>)}</ol>}

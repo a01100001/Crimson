@@ -2,15 +2,25 @@
 // play the same list and always arrive at the same table. That's why a turn
 // can wait for a day, and why nothing is ever overwritten.
 import { CARD, dealtIn, EDITION, ROWS, type Row } from './cards';
+import { within } from './decks';
+import { duoOf } from './duos';
 import { NUM, type SkillId } from './skills';
 
 export type Side = 0 | 1;
 export type Weather = 'rain' | 'damp' | 'gas';
 export const WEATHER_ROW: Record<Weather, Row> = { rain: 'mud', damp: 'tower', gas: 'court' };
-export const HAND = 10, CANDLES = 2, MAX_PLAYS = 3;
+export const HAND = 10, CANDLES = 2, MAX_PLAYS = 3, SWAPS = 3;
+/** Two decks in the order that they'll be dealt in: ten for the hand, and the rest to draw from. */
+export type Piles = [string[], string[]];
+/** What it's like outside, where the match was started. It's written down with the match, so it's the same day on both phones. */
+export type Sky = 'sun' | 'cloud' | 'rain' | 'snow' | 'storm' | 'cold';
+/** what they brought: their decks, the sky, and how many each of them may throw back */
+export interface War { piles: Piles; sky?: Sky; swaps?: [number, number] }
+/** the row that likes a sky, and by how much; the small ones have snowballs, and in the cold three's a fire */
+export const SKY = { row: { rain: 'mud', cloud: 'tower', sun: 'court' } as Partial<Record<Sky, Row>>, plus: 1, small: 4, ball: 2, fire: 3 };
 
 /** going first is a bit harder, so whoever does may swap one more */
-export const swaps = (t: Table, side: Side) => (t.first === side ? 3 : 2);
+export const swaps = (t: Table, side: Side) => (t.own ? t.own.swaps[side] : t.first === side ? 3 : 2);
 
 export interface Unit {
   uid: number; card: string;
@@ -24,7 +34,15 @@ export type Move =
   | { t: 'ready'; swap: string[]; favour?: string }
   | { t: 'play'; card: string; row: Row; unit?: number; on?: Row; /** it was dark outside, where it was played */ night?: true }
   | { t: 'end' }
-  | { t: 'leave' };
+  | { t: 'leave' }
+  /** a card goes under their feet, face down */
+  | { t: 'trap'; card: string; row: Row }
+  /** throws some back before a turn, with whatever's left of the three */
+  | { t: 'swap'; cards: string[] };
+
+/** Only when each of them has brought a deck. A match without one is played the way it always was. */
+export interface Own { piles: Piles; swaps: [number, number]; /** lying in one of the other one's rows. They're told that it's there, and not where */ traps: [Trap?, Trap?]; laid: [number, number]; sky?: Sky; /** the ones who've had their moment */ duos: string[]; /** what a side has seen in the other one's hand */ seen: Piles }
+export interface Trap { card: string; row: Row }
 
 export interface Table {
   rng: number; deck: string[]; hands: [string[], string[]]; gone: [string[], string[]]; field: Unit[];
@@ -32,6 +50,7 @@ export interface Table {
   candles: [number, number]; round: number; first: Side; uid: number;
   /** a row that a side can't use on its next turn, and the last card that it put down in this round */
   shut: [Row?, Row?]; last: [number?, number?]; over?: Side | 'draw'; rounds: { sums: [number, number]; won: Side | 'draw' }[];
+  own?: Own;
 }
 /** Something for the eyes. `after` is the table once it has happened. */
 export type Ev = { after: Table } & (
@@ -39,11 +58,13 @@ export type Ev = { after: Table } & (
   | { e: 'play'; side: Side; uid: number; card: string }
   | { e: 'skill'; uid: number; skill: SkillId; hits: number[]; row?: Row; note?: string }
   | { e: 'home'; uids: number[]; by?: number } | { e: 'back'; uid: number } | { e: 'draw'; side: Side; n: number }
+  | { e: 'trap'; side: Side } | { e: 'sprung'; uid: number; card: string; row: Row; by: Side } | { e: 'peek'; side: Side; cards: string[] } | { e: 'duo'; side: Side; duo: string; uids: [number, number]; hits: number[] }
   | { e: 'muted'; uid: number } | { e: 'leave'; side: Side }
   | { e: 'round'; won: Side | 'draw'; sums: [number, number] } | { e: 'hatch'; uid: number } | { e: 'over'; won: Side | 'draw' });
 
+const two = (p: Piles): Piles => [[...p[0]], [...p[1]]];
 export const other = (s: Side): Side => (s ? 0 : 1);
-export const clone = (t: Table): Table => ({ ...t, deck: [...t.deck], hands: [[...t.hands[0]], [...t.hands[1]]], gone: [[...t.gone[0]], [...t.gone[1]]], field: t.field.map((u) => ({ ...u })), weather: [...t.weather], ready: [...t.ready], left: [...t.left], locked: [...t.locked], candles: [...t.candles], rounds: [...t.rounds], shut: [...t.shut], last: [...t.last] });
+export const clone = (t: Table): Table => ({ ...t, deck: [...t.deck], hands: [[...t.hands[0]], [...t.hands[1]]], gone: [[...t.gone[0]], [...t.gone[1]]], field: t.field.map((u) => ({ ...u })), weather: [...t.weather], ready: [...t.ready], left: [...t.left], locked: [...t.locked], candles: [...t.candles], rounds: [...t.rounds], shut: [...t.shut], last: [...t.last], ...(t.own ? { own: { piles: two(t.own.piles), swaps: [...t.own.swaps], traps: [...t.own.traps], laid: [...t.own.laid], sky: t.own.sky, duos: [...t.own.duos], seen: two(t.own.seen) } } : {}) });
 
 function rand(t: Table): number { // mulberry32
   t.rng = (t.rng + 0x6d2b79f5) | 0;
@@ -52,8 +73,11 @@ function rand(t: Table): number { // mulberry32
   return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
 }
 
-export function deal(seed: number, first: Side = 0, edition = EDITION): Table {
-  const t: Table = { rng: seed | 0, deck: dealtIn(edition).map((c) => c.id), hands: [[], []], gone: [[], []], field: [], weather: [], turn: first, plays: 0, ready: [false, false], left: [false, false], locked: [false, false], candles: [CANDLES, CANDLES], round: 1, first, uid: 1, rounds: [], shut: [undefined, undefined], last: [undefined, undefined] };
+export function deal(seed: number, first: Side = 0, edition = EDITION, war?: War): Table {
+  const piles = war?.piles, t: Table = { rng: seed | 0, deck: piles ? [] : dealtIn(edition).map((c) => c.id), hands: [[], []], gone: [[], []], field: [], weather: [], turn: first, plays: 0, ready: [false, false], left: [false, false], locked: [false, false], candles: [CANDLES, CANDLES], round: 1, first, uid: 1, rounds: [], shut: [undefined, undefined], last: [undefined, undefined] };
+  if (piles) { // the top of a pile is at its end
+    t.hands = [piles[0].slice(0, HAND), piles[1].slice(0, HAND)]; t.own = { piles: [piles[0].slice(HAND).reverse(), piles[1].slice(HAND).reverse()], swaps: [...(war!.swaps ?? [SWAPS, SWAPS])], traps: [undefined, undefined], laid: [0, 0], sky: war!.sky, duos: [], seen: [[], []] }; return t;
+  }
   for (let i = t.deck.length - 1; i > 0; i--) { const j = Math.floor(rand(t) * (i + 1)); [t.deck[i], t.deck[j]] = [t.deck[j], t.deck[i]]; }
   for (let i = 0; i < HAND; i++) for (const s of [0, 1] as Side[]) t.hands[s].push(t.deck.pop()!);
   return t;
@@ -81,6 +105,8 @@ export function raw(t: Table, u: Unit): number {
   if (k === 'doner' && !t.field.some((x) => x.side === u.side && son(x))) p += NUM.himself;
   if ((k === 'bickers' && t.field.some(baba)) || (baba(u) && t.field.some((x) => skillOf(x) === 'bickers'))) p += NUM.bickers;
   if (k === 'allofus') p += NUM.allofus * (t.field.filter((x) => x.side === u.side).length - 1);
+  const sky = t.own?.sky;
+  if (sky) { if (SKY.row[sky] === u.row) p += SKY.plus; else if (sky === 'snow' && CARD[u.card].power <= SKY.small && !u.shape) p += SKY.ball; else if (sky === 'cold' && t.field.filter((x) => x.side === u.side && x.row === u.row).length >= SKY.fire) p += SKY.plus; }
   for (const x of t.field) {
     if (x === u || x.side !== u.side) continue; const s = skillOf(x);
     if (s === 'doner' && son(u)) p += NUM.doner; else if (s === 'cup' && u.row === 'tower') p += NUM.cup; else if (s === 'warmhands' && u.row === 'tower') p += NUM.warmhands; else if (s === 'decree' && u.row === 'court') p += NUM.decree;
@@ -122,10 +148,15 @@ export function needs(t: Table, side: Side, card: string, night = false): Need |
 /** everybody in your hand wants the one row that's occupied: then you may just wait */
 export const stuck = (t: Table, side: Side) => !!t.shut[side] && t.hands[side].every((c) => CARD[c].row === t.shut[side]);
 
+/** once in a match; twice when there's a storm, and nobody can find the candles */
+export const canTrap = (t: Table, side: Side) => !!t.own && !t.own.traps[side] && t.own.laid[side] < (t.own.sky === 'storm' ? 2 : 1);
+
 export function legal(t: Table, m: Move, side: Side = t.turn): boolean {
   if (t.over !== undefined || side !== t.turn) return false;
-  if (m.t === 'ready') return !t.ready[side] && m.swap.length <= swaps(t, side) && new Set(m.swap).size === m.swap.length && m.swap.every((c) => t.hands[side].includes(c)) && (m.favour === undefined || !!CARD[m.favour]?.favour);
+  if (m.t === 'ready') return !t.ready[side] && m.swap.length <= swaps(t, side) && within(t.hands[side], m.swap) && (m.favour === undefined || !!CARD[m.favour]?.favour);
   if (!t.ready[side]) return false;
+  if (m.t === 'swap') return !!t.own && t.plays === 0 && m.cards.length > 0 && m.cards.length <= Math.min(swaps(t, side), t.own.piles[side].length) && within(t.hands[side], m.cards);
+  if (m.t === 'trap') return !!t.own && canTrap(t, side) && !t.left[other(side)] && t.plays < MAX_PLAYS && t.hands[side].length > 1 && t.hands[side].includes(m.card) && ROWS.includes(m.row);
   if (m.t === 'leave') return true;
   if (m.t === 'end') return !t.left[other(side)] && (t.plays > 0 || stuck(t, side));
   if (!t.hands[side].includes(m.card) || (t.plays >= MAX_PLAYS && !t.left[other(side)])) return false;
@@ -140,7 +171,8 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
   const say = (x: any) => void events.push({ ...x, after: clone(t) });
   if (!legal(before, m)) return { table: before, events };
 
-  const drawCards = (s: Side, n: number) => { let k = 0; while (k < n && t.deck.length) { t.hands[s].push(t.deck.pop()!); k++; } if (k) say({ e: 'draw', side: s, n: k }); };
+  const pile = (s: Side) => t.own?.piles[s] ?? t.deck;
+  const drawCards = (s: Side, n: number) => { let k = 0; const d = pile(s); while (k < n && d.length) { t.hands[s].push(d.pop()!); k++; } if (k) say({ e: 'draw', side: s, n: k }); };
   /** what somebody cooked isn't a card, and nobody can bring it back */
   const goes = (u: Unit) => { if (u.shape !== 'osban') t.gone[u.owner].push(u.card); };
   const send = (list: Unit[], by?: number) => {
@@ -170,20 +202,24 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
     t.rounds.push({ sums, won }); say({ e: 'round', won, sums });
     if (!t.candles[0] || !t.candles[1]) { t.over = !t.candles[0] && !t.candles[1] ? 'draw' : t.candles[0] ? 0 : 1; say({ e: 'over', won: t.over }); return; }
     const stay = t.field.filter((u) => !u.mute && !u.shape && u.round === t.round && (skillOf(u) === 'dayoff' || skillOf(u) === 'anyminute')), out = t.field.filter((u) => !stay.includes(u));
-    t.field = stay; out.forEach(goes); t.weather = []; t.left = [false, false]; t.locked = [false, false]; t.shut = [undefined, undefined]; t.last = [undefined, undefined]; t.round++;
+    t.field = stay; out.forEach(goes); if (t.own) { t.own.traps.forEach((x, s) => { if (x) t.gone[s as Side].push(x.card); }); t.own.traps = [undefined, undefined]; } t.weather = []; t.left = [false, false]; t.locked = [false, false]; t.shut = [undefined, undefined]; t.last = [undefined, undefined]; t.round++;
     say({ e: 'home', uids: out.map((u) => u.uid) });
     for (const u of stay) if (skillOf(u) === 'anyminute') { u.shape = 'chick'; u.base = NUM.anyminute; u.mod = 0; say({ e: 'hatch', uid: u.uid }); }
     for (const s of [0, 1] as Side[]) drawCards(s, 1);
-    t.first = other(t.first); startTurn(t.first); // they take turns at going first
+    if (!t.own || t.round < 3) t.first = other(t.first); startTurn(t.first); // they take turns at going first; with decks, whoever began does it only once
   };
   const leave = (s: Side) => { t.left[s] = true; t.shut[other(s)] = undefined; say({ e: 'leave', side: s }); if (t.left[0] && t.left[1]) endRound(); else startTurn(other(s)); };
 
+  const throwBack = (cards: string[]) => { const h = t.hands[me], d = pile(me); for (const c of cards) { h.splice(h.indexOf(c), 1); } for (const _ of cards) if (d.length) h.push(d.pop()!); for (const c of cards) d.unshift(c); if (t.own) t.own.swaps[me] -= cards.length; };
   if (m.t === 'ready') {
-    const h = t.hands[me]; for (const c of m.swap) { h.splice(h.indexOf(c), 1); } for (const _ of m.swap) if (t.deck.length) h.push(t.deck.pop()!); for (const c of m.swap) t.deck.unshift(c);
-    if (m.favour) h.push(m.favour); t.ready[me] = true; say({ e: 'swap', side: me, n: m.swap.length }); return { table: t, events };
+    throwBack(m.swap);
+    if (m.favour) t.hands[me].push(m.favour); t.ready[me] = true; say({ e: 'swap', side: me, n: m.swap.length }); return { table: t, events };
   }
   if (m.t === 'leave') { leave(me); return { table: t, events }; }
   if (m.t === 'end') { startTurn(them); return { table: t, events }; }
+
+  if (m.t === 'swap') { throwBack(m.cards); say({ e: 'swap', side: me, n: m.cards.length }); return { table: t, events }; }
+  if (m.t === 'trap') { const h = t.hands[me]; h.splice(h.indexOf(m.card), 1); t.own!.traps[me] = { card: m.card, row: m.row }; t.own!.laid[me]++; t.plays++; say({ e: 'trap', side: me }); if (t.plays >= MAX_PLAYS) startTurn(them); return { table: t, events }; }
 
   // ---- a card goes down
   const c = CARD[m.card], hand = t.hands[me], behind = sum(t, me) < sum(t, them); hand.splice(hand.indexOf(m.card), 1);
@@ -191,15 +227,22 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
   const mute = t.locked[me] && !!c.skill && c.skill !== 'stubborn'; t.locked[me] = false; if (mute) u.mute = true;
   if (c.skill === 'oncemore' && !m.night && !mute) { u.shape = 'starbud'; u.base = NUM.asleep; }
   t.field.push(u); t.plays++; say({ e: 'play', side: me, uid: u.uid, card: c.id }); if (mute) say({ e: 'muted', uid: u.uid });
+  // somebody left something here, and it's been waiting for a foot
+  const trap = u.side === me ? t.own?.traps[them] : undefined; let caught = false;
+  if (trap && trap.row === u.row) {
+    t.own!.traps[them] = undefined; t.gone[them].push(trap.card); caught = !stubborn(u);
+    if (caught) { if (c.skill) u.mute = true; u.shape = undefined; u.base = c.power; u.mod -= CARD[trap.card].power; }
+    say({ e: 'sprung', uid: u.uid, card: trap.card, row: u.row, by: them }); sweep();
+  }
   // whoever's easily frightened has gone before the newcomer has even looked round
-  if (u.base >= NUM.scare) for (const x of [...t.field]) if (x !== u && skillOf(x) === 'bolts') { const i = ROWS.indexOf(x.row), next = [ROWS[(i + 1) % 3], ROWS[(i + 2) % 3]]; x.row = next.find((r) => !t.weather.some((w) => WEATHER_ROW[w] === r)) ?? next[0]; x.mod += NUM.bolts; say({ e: 'skill', uid: x.uid, skill: 'bolts', hits: [x.uid], row: x.row }); }
+  if (t.field.includes(u) && u.base >= NUM.scare) for (const x of [...t.field]) if (x !== u && skillOf(x) === 'bolts') { const i = ROWS.indexOf(x.row), next = [ROWS[(i + 1) % 3], ROWS[(i + 2) % 3]]; x.row = next.find((r) => !t.weather.some((w) => WEATHER_ROW[w] === r)) ?? next[0]; x.mod += NUM.bolts; say({ e: 'skill', uid: x.uid, skill: 'bolts', hits: [x.uid], row: x.row }); }
   /** what a card does when it lands. The star has it done once more, by somebody who's landed already */
   const perform = (u: Unit, k: SkillId | undefined) => {
   const id = u.uid, at = t.field.find((x) => x.uid === m.unit), hit = (list: Unit[], row?: Row, note?: string) => say({ e: 'skill', uid: id, skill: k, hits: list.map((x) => x.uid), row, note });
   const theirs = () => foes(t, me), mine = () => t.field.filter((x) => x.side === me && x !== u && open(t, x, me)), strong = () => blamed(best(t, theirs(), 1), me);
   switch (k) {
     case 'cardigan': { const v = best(t, mine(), -1); if (v) { v.mod += NUM.cardigan; hit([v]); } else hit([]); break; }
-    case 'knows': { const top = t.deck.slice(-4); if (hand.length && top.length) { const a = hand.reduce((x, y) => (CARD[y].power < CARD[x].power ? y : x)), b = top.reduce((x, y) => (CARD[y].power > CARD[x].power ? y : x)); hand.splice(hand.indexOf(a), 1, b); t.deck.splice(t.deck.indexOf(b), 1); t.deck.unshift(a); } hit([]); break; }
+    case 'knows': { const deck = pile(me), top = deck.slice(-4); if (hand.length && top.length) { const a = hand.reduce((x, y) => (CARD[y].power < CARD[x].power ? y : x)), b = top.reduce((x, y) => (CARD[y].power > CARD[x].power ? y : x)); hand.splice(hand.indexOf(a), 1, b); deck.splice(deck.indexOf(b), 1); deck.unshift(a); } hit([]); break; }
     case 'offyougo': { // back where it came from, with nothing to show for it
       const v = strong(); if (v) {
         hit([v]); if (skillOf(v) === 'dead') { v.mod = 0; v.base = CARD[v.card].power; say({ e: 'back', uid: v.uid }); }
@@ -213,7 +256,7 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
       if (n === 0 && v.length) { v.forEach((x) => (x.mod -= NUM.drop)); hit(v, undefined, 'BASS!'); sweep(id); } else if (n === 1 && v.length) { v.forEach((x) => (x.mod += NUM.drop)); hit(v, undefined, 'ENCORE!'); } else if (n === 2) { hit([u], undefined, 'REMIX!'); drawCards(me, 1); } else { u.mod += NUM.solo; hit([u], undefined, 'SOLO!'); } break; }
     case 'doner': hit(mine().filter(son).concat(u)); break;
     case 'osban': { const b: Unit = { uid: t.uid++, card: u.card, side: me, owner: me, row: u.row, base: NUM.osban, mod: 0, round: t.round, shape: 'osban' }; t.field.push(b); hit([u, b]); break; }
-    case 'brother': { const j = t.deck.findIndex((x) => x === 'knight' || x === 'lord'); if (j >= 0) { t.deck.push(t.deck.splice(j, 1)[0]); hit([], undefined, 'COME HERE!'); drawCards(me, 1); } else { u.mod += NUM.brother; hit([u], undefined, 'NO ANSWER'); } break; }
+    case 'brother': { const deck = pile(me), j = deck.findIndex((x) => x === 'knight' || x === 'lord'); if (j >= 0) { deck.push(deck.splice(j, 1)[0]); hit([], undefined, 'COME HERE!'); drawCards(me, 1); } else { u.mod += NUM.brother; hit([u], undefined, 'NO ANSWER'); } break; }
     case 'listen': { const v = strong(); if (v) { v.mod -= NUM.listen; if (CARD[v.card].skill && !v.shape) v.mute = true; hit([v]); sweep(id); } break; }
     case 'guest': hit([u]); drawCards(me, 2); break;
     case 'habits': { const v = blamed(at, me); if (v) { const gone = raw(t, v) <= NUM.habits && skillOf(v) !== 'dead'; v.mod -= NUM.habits; hit([v]); sweep(id); if (gone) { u.mod += NUM.habits; hit([u]); } } break; }
@@ -250,6 +293,7 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
     case 'bracelets': if (t.field.some((x) => x !== u && skillOf(x) === 'bracelets')) hit(t.field.filter((x) => skillOf(x) === 'bracelets')); break;
     case 'cup': case 'warmhands': { const v = mine().filter((x) => x.row === 'tower'); if (v.length) hit(v); break; }
     case 'decree': { const v = mine().filter((x) => x.row === 'court'); if (v.length) hit(v); break; }
+    case 'peeks': { const v = [...t.hands[them]].sort((a, b) => CARD[b].power - CARD[a].power || (a < b ? -1 : 1)).slice(0, NUM.peeks); if (t.own) t.own.seen[me] = v; hit([]); if (v.length) say({ e: 'peek', side: me, cards: v }); break; }
     case 'bickers': { const v = t.field.find(baba); if (v) hit([u, v]); break; }
     case 'shield': { const v = at ?? u; v.ward = id; hit([v]); break; }
     case 'occupied': if (m.on && !t.left[them]) { t.shut[them] = m.on; hit([], m.on); } break;
@@ -260,14 +304,27 @@ export function apply(before: Table, m: Move): { table: Table; events: Ev[] } {
     default: break;
   }
   };
-  perform(u, mute ? undefined : c.skill); if (baba(u)) { const x = t.field.find((y) => skillOf(y) === 'bickers'); if (x) say({ e: 'skill', uid: x.uid, skill: 'bickers', hits: [x.uid, u.uid] }); }
+  perform(u, mute || caught ? undefined : c.skill); if (baba(u) && t.field.includes(u)) { const x = t.field.find((y) => skillOf(y) === 'bickers'); if (x) say({ e: 'skill', uid: x.uid, skill: 'bickers', hits: [x.uid, u.uid] }); }
+  if (t.own && !mute && !caught && t.field.includes(u) && !u.shape) for (const d of duoOf(u.card)) {
+    const w = t.field.find((x) => x.side === me && x !== u && !x.mute && !x.shape && x.card === (d.a === u.card ? d.b : d.a)); if (!w || t.own.duos.includes(d.id)) continue; t.own.duos.push(d.id);
+    const pair = [u, w], a = u.card === d.a ? u : w, b = a === u ? w : u, f = foes(t, me), rest = t.field.filter((x) => x.side === me && !pair.includes(x) && open(t, x, me)); let hits: Unit[] = [], out: Unit[] = [];
+    const by = (sign: 1 | -1, n: number) => [...f].sort((x, y) => (power(t, x) - power(t, y)) * sign || x.uid - y.uid).slice(0, n);
+    if (d.id === 'dinner') { rest.forEach((x) => (x.mod += 2)); hits = rest; }
+    else if (d.id === 'coats') { t.weather = []; hits = [...rest, ...pair]; hits.forEach((x) => (x.mod += 1)); }
+    else if (d.id === 'loud') { hits = by(-1, 3); hits.forEach((x) => (x.mod -= 3)); }
+    else if (d.id === 'eclipse' || d.id === 'spoons') { if (d.id === 'eclipse') t.weather = []; pair.forEach((x) => (x.mod += 7)); }
+    else if (d.id === 'confession') { b.mod += 8; hits = f; f.forEach((x) => (x.mod -= 1)); }
+    else if (d.id === 'therapy') out = by(-1, 1); else if (d.id === 'shift') out = by(1, 2);
+    else if (d.id === 'throne') { pair.forEach((x) => (x.mod += 4)); t.locked[them] = true; }
+    say({ e: 'duo', side: me, duo: d.id, uids: [a.uid, b.uid], hits: [...hits, ...out].map((x) => x.uid) }); if (out.length) send(out, u.uid); sweep(u.uid);
+  }
   if (t.field.includes(u)) t.last[me] = u.uid;
   if (!hand.length) leave(me); else if (t.plays >= MAX_PLAYS && !t.left[them]) startTurn(them);
   return { table: t, events };
 }
 
 /** the table after a list of moves; anything that isn't allowed is skipped */
-export function replay(seed: number, first: Side, moves: Move[], edition = EDITION): Table { return moves.reduce((t, m) => apply(t, m).table, deal(seed, first, edition)); }
+export function replay(seed: number, first: Side, moves: Move[], edition = EDITION, war?: War): Table { return moves.reduce((t, m) => apply(t, m).table, deal(seed, first, edition, war)); }
 
 /** every way to put a card down */
 export function plays(t: Table, side: Side = t.turn, night = false): Extract<Move, { t: 'play' }>[] {

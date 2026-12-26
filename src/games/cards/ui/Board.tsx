@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CARD, FAVOURS, ROWS, type Row } from '../cards';
 import { think } from '../bot';
-import { apply, deal, legal, MAX_PLAYS, needs, other, stuck, sum, swaps, type Ev, type Move, type Side, type Table } from '../engine';
-import { Director, rowAt } from '../director';
+import { apply, canTrap, deal, legal, MAX_PLAYS, needs, other, stuck, sum, SWAPS, swaps, type Ev, type Move, type Side, type Table, type War } from '../engine';
+import { Director, DUO_TIME, rowAt } from '../director';
 import { sfx, setSound, setTune } from '../stage/sound';
 import { Stage } from '../stage/stage';
 import { WORLDS } from '../stage/worlds';
@@ -11,25 +11,29 @@ import { FOX, say } from '../words';
 import { isNight } from '../night';
 import { BigCard, RowMark, SmallCard, uiWords, type Look } from './CardFace';
 import { Deck } from './Deck';
+import { DuoShow } from './DuoShow';
+import { SkyMark } from './SkyMark';
 import { Portrait } from './Portrait';
 
-export interface Match { id: string; seed: number; first: Side; world: number; at: string; bot?: boolean; final?: boolean; /** which cards were in the box when it began */ ed?: number; moves: Move[] }
+export interface Match { id: string; seed: number; first: Side; world: number; at: string; bot?: boolean; final?: boolean; /** which cards were in the box when it began */ ed?: number; /** what they both brought */ war?: War; moves: Move[] }
 export interface BoardProps {
   match: Match; me: Side; names: [string, string]; look: Look;
   /** how many moves this phone has already shown */
   seen: number; onSeen?: (n: number) => void; onMove: (m: Move, n: number) => void; onBack: () => void; onAgain?: () => void;
   /** a match that ended while this phone was looking */
   onOver?: (won: Side) => void;
+  /** two of them turned out to know each other */
+  onDuo?: (id: string) => void;
   favours: string[]; sound: boolean; onSound: (v: boolean) => void;
 }
 const pickOne = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 const Candle = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 28" className={`kg-candle${on ? ' kg-lit' : ''}`} aria-hidden="true">{on && <path className="kg-flame" d="M8 1Q13 7 8 11Q3 7 8 1Z" />}<path className="kg-wax" d="M4 13h8v13H4Z" /></svg>;
 
-export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, onOver, favours, sound, onSound }: BoardProps) {
+export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, onAgain, onOver, onDuo, favours, sound, onSound }: BoardProps) {
   const s = uiWords(look.lang), them = other(me), foe = names[them];
-  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first, match.ed ?? 1)), running = useRef(false), live = useRef(true);
+  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), dir = useRef<Director | null>(null), done = useRef(0), table = useRef<Table>(deal(match.seed, match.first, match.ed ?? 1, match.war)), running = useRef(false), live = useRef(true);
   const [view, setView] = useState<Table>(table.current), [busy, setBusy] = useState(true), [sel, setSel] = useState<string | null>(null), [aim, setAim] = useState<{ card: string; row: Row; night?: true } | null>(null), [asking, setAsking] = useState(false);
-  const [banner, setBanner] = useState<{ a: string; b?: string; k?: number } | null>(null), [bubble, setBubble] = useState(''), [info, setInfo] = useState<string | null>(null), [ended, setEnded] = useState(false), [swap, setSwap] = useState<string[]>([]), [fav, setFav] = useState<string | undefined>(), [recap, setRecap] = useState(false);
+  const [banner, setBanner] = useState<{ a: string; b?: string; k?: number } | null>(null), [bubble, setBubble] = useState(''), [info, setInfo] = useState<string | null>(null), [ended, setEnded] = useState(false), [swap, setSwap] = useState<number[]>([]), [again, setAgain] = useState(false), [hide, setHide] = useState<string | null>(null), [peek, setPeek] = useState<string[] | null>(null), [duo, setDuo] = useState<string | null>(null), [outside, setOutside] = useState(false), [fav, setFav] = useState<string | undefined>(), [recap, setRecap] = useState(false);
   const [seenRows, setSeenRows] = useState<[number, number]>([2, 5]), [whole, setWhole] = useState(false), drag = useRef<{ y: number; x: number; far: boolean } | null>(null);
   const world = WORLDS[match.world % WORLDS.length], moves = match.moves;
 
@@ -39,6 +43,8 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
     if (e.e === 'turn' && e.side === me && !e.after.left[them]) { setBanner({ a: s.yourTurn }); setTimeout(() => live.current && setBanner((b) => (b?.a === s.yourTurn ? null : b)), 1100); }
     if (e.e === 'round') { const mine = e.won === me; setBanner({ a: say(e.won === 'draw' ? s.roundDraw : mine ? s.roundWon : s.roundLost, { n: e.after.rounds.length }), b: `${e.sums[me]} : ${e.sums[them]}` }); setTimeout(() => live.current && setBanner(null), 2500); if (e.after.over === undefined) chat('round'); }
     if (e.e === 'play' && e.side === them && Math.random() < 0.28) chat('play'); if (e.e === 'leave' && e.side === them) chat('leave');
+    if (e.e === 'peek') { if (e.side === me) setPeek(e.cards); else { setBanner({ a: s.peeked }); setTimeout(() => live.current && setBanner(null), 2600); } }
+    if (e.e === 'duo') { setDuo(e.duo); onDuo?.(e.duo); setTimeout(() => live.current && setDuo(null), DUO_TIME * 1000); }
     if (e.e === 'over') { setEnded(true); if (e.won !== 'draw') { chat(e.won === me ? 'lost' : 'won'); onOver?.(e.won); } sfx(e.won === me ? 'yay' : 'trombone'); }
   };
 
@@ -73,7 +79,7 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
   useEffect(() => { void pump(); }, [moves.length, pump]);
 
   const t = view, mine = t.turn === me && !busy && t.over === undefined, free = t.left[them], canPlay = mine && t.ready[me] && (t.plays < MAX_PLAYS || free), need = useMemo(() => (aim ? needs(t, me, aim.card, aim.night) : undefined), [aim, t, me]), openRows = (c: string) => (CARD[c].row === 'any' ? ROWS : [CARD[c].row as Row]).filter((r) => r !== t.shut[me]);
-  const move = (m: Move) => { if (!legal(table.current, m, me)) return; setSel(null); setAim(null); setInfo(null); setAsking(false); setBusy(true); onMove(m, done.current); };
+  const move = (m: Move) => { if (!legal(table.current, m, me)) return; setSel(null); setAim(null); setInfo(null); setAsking(false); setHide(null); setAgain(false); setSwap([]); setBusy(true); onMove(m, done.current); };
   // the clock on the wall is read once, when the card's picked up, and then it's written down with the move
   const put = (card: string, row: Row) => { const dark = CARD[card].skill === 'oncemore' && isNight() ? { night: true as const } : {}; if (needs(t, me, card, !!dark.night)) { setAim({ card, row, ...dark }); setSel(null); } else move({ t: 'play', card, row, ...dark }); };
 
@@ -103,11 +109,14 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
       <span className="kg-candles" aria-label={say(s.candles, { n: t.candles[side] })}><Candle on={t.candles[side] > 0} /><Candle on={t.candles[side] > 1} /></span>
       {side !== me && <span className="kg-count" aria-label={say(s.hand, { n: t.hands[side].length })}><i />{t.hands[side].length}</span>}
       {t.left[side] && <span className="kg-left">{s.left}</span>}
+      {side === me && own?.traps[them] && <span className="kg-left kg-snared" title={s.trapTheirs}>{s.trapped}</span>}
+      {side !== me && !!own?.seen[me].length && t.over === undefined && <button type="button" className="kg-left kg-peeped" aria-label={s.peekTitle} onClick={() => setPeek(own.seen[me])}><svg viewBox="0 0 24 24"><path d="M2 12Q12 2 22 12Q12 22 2 12Z" /><circle cx="12" cy="12" r="3.500" /></svg></button>}
       <span className="kg-sum" key={sum(t, side)} aria-label={`${sum(t, side)} ${s.points}`}>{sum(t, side)}</span>
     </div>
   );
-  const hand = t.hands[me], toSwap = swaps(t, me), openFav = FAVOURS.filter((c) => favours.includes(c.id));
-  const status = t.over !== undefined ? '' : busy ? (recap ? s.away : ' ') : t.turn !== me ? (match.bot ? say(s.theirTurn, { name: foe }) : say(s.waiting, { name: foe })) : aim ? (need?.rows ? s.aimRow : CARD[aim.card].skill === 'otherhand' ? s.aimAny : need?.units?.every((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimMine : need?.units?.some((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimAny : s.aimTheirs) : free ? say(s.hintFree, { name: foe }) : stuck(t, me) ? s.busyAll : t.shut[me] ? say(s.busyNote, { row: s.rows[t.shut[me]!] }) : s.hint;
+  const toss = (n: number) => <div className="kg-grid">{hand.map((c, i) => <SmallCard key={`${c}${i}`} id={c} look={look} i={i} state={swap.includes(i) ? 'out' : undefined} onHold={() => setInfo(c)} onPick={() => { sfx('tap'); setSwap(swap.includes(i) ? swap.filter((x) => x !== i) : swap.length < n ? [...swap, i] : swap); }} />)}</div>;
+  const own = t.own, hand = t.hands[me], toSwap = swaps(t, me), late = own ? Math.min(toSwap, own.piles[me].length) : 0, canHide = (c: string) => canPlay && ROWS.some((row) => legal(t, { t: 'trap', card: c, row }, me)), openFav = FAVOURS.filter((c) => favours.includes(c.id));
+  const status = t.over !== undefined ? '' : busy ? (recap ? s.away : ' ') : t.turn !== me ? (match.bot ? say(s.theirTurn, { name: foe }) : say(s.waiting, { name: foe })) : aim ? (need?.rows ? s.aimRow : CARD[aim.card].skill === 'otherhand' ? s.aimAny : need?.units?.every((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimMine : need?.units?.some((x) => t.field.find((u) => u.uid === x)?.side === me) ? s.aimAny : s.aimTheirs) : free ? say(s.hintFree, { name: foe }) : stuck(t, me) ? s.busyAll : t.shut[me] ? say(s.busyNote, { row: s.rows[t.shut[me]!] }) : own?.traps[them] ? s.trapTheirs : own?.traps[me] ? say(s.trapMine, { row: s.rows[own.traps[me]!.row] }) : s.hint;
 
   return (
     <div className="kg kg-play" style={{ '--kg-bg': world.ui.bg, '--kg-panel': world.ui.panel, '--kg-text': world.ui.text, '--kg-accent': world.ui.accent } as React.CSSProperties}>
@@ -124,6 +133,7 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
         <div className="kg-view">
         <canvas ref={cv} onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="img" aria-label={`${names[me]} ${sum(t, me)}, ${foe} ${sum(t, them)}`} />
         {bubble && <div className="kg-bubble" role="status"><Portrait id="fokus" tint="tower" live className="kg-face" zoom={1.5} /><span>{bubble}</span></div>}
+        {own?.sky && <button type="button" className="kg-out-there" aria-label={`${s.skyTitle}: ${s.sky[own.sky]}`} onClick={() => setOutside(true)}><SkyMark sky={own.sky} /></button>}
         {match.final && <span className="kg-final">{s.finalNow}</span>}
         {banner && <div className="kg-banner" role="status" key={banner.a}><b>{banner.a}</b>{banner.b && <span dir="ltr">{banner.b}</span>}</div>}
         </div>
@@ -133,26 +143,31 @@ export function Board({ match, me, names, look, seen, onSeen, onMove, onBack, on
         <div className="kg-line"><span aria-live="polite">{status}</span>
           {busy && t.over === undefined && t.field.length > 0 && <button type="button" className="kg-btn kg-thin" onClick={() => { if (stage.current) stage.current.rate = 3; }}>{s.skip}</button>}
           {aim && <button type="button" className="kg-btn kg-thin" onClick={() => setAim(null)}>{s.cancel}</button>}
-          {mine && t.ready[me] && !aim && (<>{legal(t, { t: 'end' }, me) && <button type="button" className="kg-btn" onClick={() => move({ t: 'end' })}>{s.end}</button>}<button type="button" className="kg-btn kg-thin" onClick={() => setAsking(true)}>{s.leave}</button></>)}
+          {mine && t.ready[me] && !aim && (<>{legal(t, { t: 'end' }, me) && <button type="button" className="kg-btn" onClick={() => move({ t: 'end' })}>{s.end}</button>}{late > 0 && t.plays === 0 && <button type="button" className="kg-btn kg-thin" onClick={() => { setSel(null); setSwap([]); setAgain(true); }}>{say(s.swapLater, { n: late })}</button>}<button type="button" className="kg-btn kg-thin" onClick={() => setAsking(true)}>{s.leave}</button></>)}
         </div>
-        <div className={`kg-hand${canPlay ? '' : ' kg-off'}`} style={{ '--n': hand.length } as React.CSSProperties}>{t.ready[me] && hand.map((c, i) => <SmallCard key={c} id={c} look={look} i={i} state={sel === c ? 'up' : undefined} onPick={() => { sfx('tap'); setAim(null); setSel(sel === c ? null : c); }} onHold={() => setInfo(c)} />)}</div>
+        <div className={`kg-hand${canPlay ? '' : ' kg-off'}`} style={{ '--n': hand.length } as React.CSSProperties}>{t.ready[me] && hand.map((c, i) => <SmallCard key={`${c}${i}`} id={c} look={look} i={i} state={sel === c ? 'up' : undefined} onPick={() => { sfx('tap'); setAim(null); setSel(sel === c ? null : c); }} onHold={() => setInfo(c)} />)}</div>
       </footer>
 
       {sel && (
         <div className="kg-tray"><button type="button" className="kg-x" aria-label={s.close} onClick={() => setSel(null)}>×</button>
           <BigCard id={sel} look={look} onOpen={() => { setInfo(sel); setSel(null); }} note={CARD[sel].skill === 'guest' ? s.guestNote : !openRows(sel).length ? say(s.busyNote, { row: s.rows[t.shut[me]!] }) : CARD[sel].skill === 'oncemore' ? (isNight() ? s.awake : s.asleep) : undefined}>
-            {canPlay && <div className="kg-btns">{openRows(sel).map((r) => <button key={r} type="button" className="kg-btn" onClick={() => put(sel, r)}>{say(s.put, { row: s.rows[r] })}</button>)}</div>}
+            {canPlay && <div className="kg-btns">{openRows(sel).map((r) => <button key={r} type="button" className="kg-btn" onClick={() => put(sel, r)}>{say(s.put, { row: s.rows[r] })}</button>)}{canHide(sel) && <button type="button" className="kg-btn kg-thin" onClick={() => { setHide(sel); setSel(null); }}>{s.trap}</button>}</div>}
           </BigCard>
         </div>
       )}
       {info && <Deck ids={hand.includes(info) ? hand : t.field.some((u) => u.card === info) ? [...new Set(t.field.map((u) => u.card))] : [info]} at={info} look={look} onClose={() => setInfo(null)}>{(id) => canPlay && hand.includes(id) && <div className="kg-btns"><button type="button" className="kg-btn" onClick={() => { setInfo(null); setSel(id); }}>{s.play}</button></div>}</Deck>}
+      {duo && <DuoShow id={duo} look={look} onSkip={() => { setDuo(null); if (stage.current) stage.current.rate = 3; }} />}
+      {outside && own?.sky && <div className="kg-cover" onClick={() => setOutside(false)}><div className="kg-sheet kg-ask" role="dialog" aria-modal="true"><h2>{s.skyTitle}</h2><p>{s.sky[own.sky]}</p><p>{s.skyBoth}</p><button type="button" className="kg-btn kg-wide" onClick={() => setOutside(false)}>{s.close}</button></div></div>}
+      {peek && !busy && <div className="kg-cover"><div className="kg-sheet kg-swap" role="dialog" aria-modal="true" aria-label={s.peekTitle}><h2>{s.peekTitle}</h2><p>{s.peekBody}</p><div className="kg-grid">{peek.map((c, i) => <SmallCard key={c + i} id={c} look={look} i={i} onPick={() => setInfo(c)} onHold={() => setInfo(c)} />)}</div><button type="button" className="kg-btn kg-wide" onClick={() => setPeek(null)}>{s.close}</button></div></div>}
+      {hide && mine && <div className="kg-cover" onClick={() => setHide(null)}><div className="kg-sheet kg-swap" role="dialog" aria-modal="true" aria-label={s.trapTitle} onClick={(e) => e.stopPropagation()}><h2>{s.trapTitle}</h2><p>{say(s.trapBody, { n: CARD[hide].power })}</p><div className="kg-btns kg-rowpick">{ROWS.map((r) => <button key={r} type="button" className="kg-btn" onClick={() => move({ t: 'trap', card: hide, row: r })}><RowMark row={r} />{s.rows[r]}</button>)}</div><button type="button" className="kg-link" onClick={() => setHide(null)}>{s.cancel}</button></div></div>}
+      {again && mine && <div className="kg-cover"><div className="kg-sheet kg-swap" role="dialog" aria-modal="true" aria-label={s.swapLaterTitle}><h2>{s.swapLaterTitle}</h2><p>{say(s.swapLaterBody, { n: late })}</p>{toss(late)}<div className="kg-btns"><button type="button" className="kg-btn" disabled={!swap.length} onClick={() => move({ t: 'swap', cards: swap.map((i) => hand[i]) })}>{s.swapGo}</button><button type="button" className="kg-btn kg-thin" onClick={() => { setAgain(false); setSwap([]); }}>{s.swapNo}</button></div></div></div>}
       {asking && <div className="kg-cover" onClick={() => setAsking(false)}><div className="kg-sheet kg-ask" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}><p>{s.leaveSure}</p><div className="kg-btns"><button type="button" className="kg-btn" onClick={() => move({ t: 'leave' })}>{s.leaveYes}</button><button type="button" className="kg-btn kg-thin" onClick={() => setAsking(false)}>{s.stay}</button></div></div></div>}
       {mine && !t.ready[me] && (
         <div className="kg-cover"><div className="kg-sheet kg-swap" role="dialog" aria-modal="true" aria-label={s.swapTitle}>
-          <h2>{s.swapTitle}</h2><p>{say(s.swapBody, { n: toSwap })}</p>
-          <div className="kg-grid">{hand.map((c, i) => <SmallCard key={c} id={c} look={look} i={i} state={swap.includes(c) ? 'out' : undefined} onHold={() => setInfo(c)} onPick={() => { sfx('tap'); setSwap(swap.includes(c) ? swap.filter((x) => x !== c) : swap.length < toSwap ? [...swap, c] : swap); }} />)}</div>
+          <h2>{s.swapTitle}</h2>{own?.sky && <p className="kg-sky"><SkyMark sky={own.sky} /><span>{s.sky[own.sky]}</span></p>}<p>{say(own ? s.swapOwn : s.swapBody, { n: toSwap })}{own && toSwap > SWAPS ? ` ${s.swapSorry}` : ''}</p>
+          {toss(toSwap)}
           {openFav.length > 0 && <><h3>{s.favourTitle}</h3><p>{s.favourBody}</p><div className="kg-grid">{openFav.map((c, i) => <SmallCard key={c.id} id={c.id} look={look} i={i} state={fav === c.id ? 'up' : fav ? 'dim' : undefined} onHold={() => setInfo(c.id)} onPick={() => { sfx('tap'); setFav(fav === c.id ? undefined : c.id); }} />)}</div></>}
-          <button type="button" className="kg-btn kg-wide" onClick={() => move({ t: 'ready', swap, favour: fav })}>{s.start}</button>
+          <button type="button" className="kg-btn kg-wide" onClick={() => move({ t: 'ready', swap: swap.map((i) => hand[i]), favour: fav })}>{s.start}</button>
         </div></div>
       )}
       {ended && t.over !== undefined && (

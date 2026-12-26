@@ -160,6 +160,20 @@ export class Stage {
   weather: { kind: 'rain' | 'damp' | 'gas'; t0: number; out?: number }[] = []; picking = false; rate = 1; hot: number[] = [];
   /** rows that somebody's in, and what it says on the door */
   shut: number[] = []; sign = 'OCCUPIED';
+  /** what you've left lying under one of their rows. Only you can see it */
+  traps: number[] = [];
+  private snare(row: number, t: number) {
+    const L = this.land, r = L.rows[row], p = this.p, c = p.c; if (!r) return; const h = r.y1 - r.y0, z = Math.min(1.1, h / 96), x = L.x0 + 34 * z, y = r.y0 + h * 0.62;
+    p.at(x, y, -0.1 + Math.sin(t * 2.2) * 0.02, z, z, () => { p.e(0, 25, 30, 7, 'rgba(29,16,48,.3)'); c.beginPath(); c.roundRect(-20, -27, 40, 52, 7); c.fillStyle = '#5b35b8'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.beginPath(); c.roundRect(-14.5, -21.5, 29, 41, 4); c.strokeStyle = '#c9adff'; c.lineWidth = 2; c.stroke(); p.eyes(Math.sin(t * 0.7) > 0.9 ? 'shut' : 'dot', 0, -4, 6, 2.6, Math.sin(t * 0.9) * 2); c.fillStyle = '#fffdf4'; p.mouth('side', 0, 7, 5); });
+  }
+  /** and there it is: two rows of teeth, and whoever was lying under them */
+  spring(a: Actor, id: string, dur = 2.1) {
+    const x = a.x, y = a.y, s = this.sc(a); this.add2(dur, (p, k) => {
+      const shut = k < 0.1 ? 1 - ease(k / 0.1) : k > 0.86 ? ease((k - 0.86) / 0.14) : 0, up = during(k, 0.12, 0.24, 0.8, 0.92), c = p.c;
+      if (up > 0.01) p.at(x + 58 * s, y + 6, 0.06, s * 0.92 * up, s * 0.92 * up, () => { p.w = 2.8; CAST[id].draw(p, { t: this.now, act: 'cheer', k: 0.5, seed: 1, calm: this.calm }); });
+      c.globalAlpha = k > 0.86 ? 1 - ease((k - 0.86) / 0.14) : 1; for (const q of [-1, 1]) p.at(x, y + 4, q * (0.08 + shut * 1.25), s * 1.15 * q, s * 1.15, () => { p.s('M0 6Q34 8 42 -24L33 -18L31 -34L22 -22L17 -37L10 -22L4 -34L0 -20Z', '#b9c4d6', 3); }); p.at(x, y + 8, 0, s * 1.15, s * 1.15, () => p.s('M-14 -6H14V6H-14Z', '#8d9bb4', 3)); c.globalAlpha = 1;
+    });
+  }
   setWeather(k: ('rain' | 'damp' | 'gas')[]) { for (const w of this.weather) if (!k.includes(w.kind) && w.out === undefined) w.out = this.now; for (const x of k) if (!this.weather.some((w) => w.kind === x && w.out === undefined)) this.weather.push({ kind: x, t0: this.now }); }
   private sky2() {
     const p = this.p, c = p.c, L = this.land, t = this.calm ? 1 : this.now; this.weather = this.weather.filter((w) => w.out === undefined || this.now - w.out < 0.8);
@@ -213,7 +227,7 @@ export class Stage {
     const img = () => c.setTransform(z, 0, 0, z, (vx + sx) * d, (vy + sy) * d), pen = () => c.setTransform(d * z, 0, 0, d * z, (vx + sx) * d, (vy + sy) * d);
     img(); c.drawImage(this.sky, 0, 0); pen(); this.world.live(p, L, t); img(); c.drawImage(this.ground, 0, 0); pen();
     for (const row of this.hot) { const r = L.rows[row]; if (r) { c.globalAlpha = 0.28 + (this.calm ? 0 : Math.sin(this.now * 5) * 0.12); c.fillStyle = '#fff3a8'; c.fillRect(0, r.y0 + 6, L.W, r.y1 - r.y0 - 2); c.globalAlpha = 1; } }
-    for (const row of this.shut) this.rope(row);
+    for (const row of this.shut) this.rope(row); for (const row of this.traps) this.snare(row, t);
     this.fx = this.fx.filter((f) => this.now - f.t0 < f.dur); for (const f of this.fx) if (!f.front) f.draw(p, (this.now - f.t0) / f.dur, this.now);
     // strips of light that run along the edge of every layer
     if (!this.calm) L.rows.forEach((r, i) => { const [col] = LAYER[KIND[i]], y = r.y1 - 10, dir = i > 2 ? 1 : -1; for (let j = 0; j < 3; j++) { const x = (((t * 88 * dir + j * (L.W + 160) / 3 + i * 97) % (L.W + 160)) + L.W + 160) % (L.W + 160) - 80; p.neon(() => { c.moveTo(x - 34, y); c.lineTo(x + 34, y); }, col, 2.6, 0.85); } });

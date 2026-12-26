@@ -1,13 +1,14 @@
 // What a card can do, in words. What it really does is in engine.ts, under the
 // same name. {n} is the number from NUM, so the words can't drift from the rules.
 export const NUM = {
-  cardigan: 3, cheeks: 2, drop: 1, solo: 5, brother: 2, doner: 5, himself: 3, osban: 5, listen: 2, bracelets: 4, habits: 3, tomorrow: 1, allofus: 1, eats: 3, hug: 4, spoonful: 5, constantly: 1, crumbs: 2, rain: 2, damp: 2, gas: 2, rentday: 1, chair: 2, cup: 1, otherhand: 3, countten: 2, anyminute: 10, newhead: 3, overtime: 1, decree: 1, scissors: 3, sulking: 5, myturn: 7, taxes: 1, warmhands: 3, twoseats: 4, rightthere: 2, bolts: 2, scare: 6, bickers: 4, oncemore: 3, asleep: 6,
+  cardigan: 3, cheeks: 2, drop: 1, solo: 5, brother: 2, doner: 5, himself: 3, osban: 5, listen: 2, bracelets: 4, habits: 3, tomorrow: 1, allofus: 1, eats: 3, hug: 4, spoonful: 5, constantly: 1, crumbs: 2, rain: 2, damp: 2, gas: 2, rentday: 1, chair: 2, cup: 1, otherhand: 3, countten: 2, anyminute: 10, newhead: 3, overtime: 1, decree: 1, scissors: 3, sulking: 5, myturn: 7, taxes: 1, warmhands: 3, twoseats: 4, rightthere: 2, bolts: 2, scare: 6, bickers: 4, oncemore: 3, asleep: 6, peeks: 2,
 } as const;
 
 export type SkillId = keyof typeof SKILLS;
 interface Words { name: string; text: string }
 /** en, then ar */
 export const SKILLS = {
+  peeks: [{ name: 'Just Airing the Room', text: 'Look at the {n} strongest cards in their hand. You didn’t see anything.' }, { name: 'نهوّي في الدار بس', text: 'شوفي أقوى ورقتين في يدهم. إنتِ ما شفتي شي.' }],
   bolts: [{ name: 'Sorry, Bye', text: 'Whenever somebody of 6 or more arrives, on either side, she’s in another row before they’ve landed. She gets +{n} from the fright, and she looks for somewhere dry.' }, { name: 'سامحوني، باي', text: 'كل ما يوصل حد قوته 6 أو أكثر، من أي جهة، تلقيها في صف ثاني قبل ما يحط رجليه. تاخذ +{n} من الخوف، وتدوّر على مكان ناشف.' }],
   bickers: [{ name: 'I’m Paying', text: 'If the one with the döner is anywhere on the table, even on the other side, they fight over the bill. They both get +{n}, and nobody pays.' }, { name: 'الحساب عليّ', text: 'لو بتاع الدونر على الطاولة، حتى في الجهة الأخرى، يتعاركوا على الحساب. ياخذوا +{n} الاثنين، وما حد يدفع.' }],
   shield: [{ name: 'Behind Me', text: 'Pick one of yours. While she’s on the table, their skills and the weather can’t touch it. If nobody’s there, she keeps the shield for herself.' }, { name: 'وراي', text: 'اختاري ورقة من أوراقك. طول ما هي على الطاولة، لا مهاراتهم ولا الطقس يمسّوها. لو ما فيه حد، تخلي الدرع ليها.' }],

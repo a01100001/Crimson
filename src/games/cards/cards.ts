@@ -208,6 +208,10 @@ export const CARDS: Card[] = [
     quote: '“We were discussing the shelves.”',
     story: 'They’re both single. I checked, because I wanted to be shocked. They could have a table, and a candle, and a violin. They want a cupboard. I’ve found them in a tuba, behind a bishop, and once in my own hat. I was wearing it. I said “good evening”. What else can you say?' },
 
+  { id: 'neighbour', name: 'The Neighbour Behind the Curtain', row: 'court', power: 5, skill: 'peeks', since: 6,
+    quote: '“I’m not one to talk. Sit down.”',
+    story: 'I’ve never seen her. I’ve seen the curtain. It moved when I moved in, it moved when I bought a trombone, and it moved again when I took the trombone back. Once I was ill for a week, and I hadn’t told anybody. There was soup outside my door. The curtain was very still.' },
+
   // ------------------------------------------------------------ the favours
   { id: 'chocolate', name: 'Sir Hot Chocolate', row: 'tower', power: 9, skill: 'warmhands', favour: 'snacks',
     quote: 'Knighted at midnight, in slippers.',
@@ -240,7 +244,7 @@ export const CARD: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c
  * seed on every phone, so it has to keep the deck that it began with. Which
  * editions are out of the box yet is in lib/cards.ts: some of them wait for
  * a day, and some of them for a story. */
-export const EDITION = 5;
+export const EDITION = 6;
 export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && (c.since ?? 1) <= edition);
 export const DEALT = dealtIn(EDITION);
 export const FAVOURS = CARDS.filter((c) => c.favour);

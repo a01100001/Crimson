@@ -6,6 +6,7 @@ import type { Row } from './cards';
 import type { SkillId } from './skills';
 import { CAST } from './stage/cast';
 import { OLD } from './stage/cast-old';
+import { DUOS } from './duos';
 import { sfx, type Fx } from './stage/sound';
 import type { Actor, Stage, Thing } from './stage/stage';
 
@@ -13,8 +14,12 @@ import type { Actor, Stage, Thing } from './stage/stage';
 export const rowAt = (row: Row, mine: boolean) => (mine ? { mud: 3, tower: 4, court: 5 } : { mud: 2, tower: 1, court: 0 })[row];
 const look = (u: Unit) => u.shape ?? u.card;
 
+/** how long the two of them have the whole screen */
+export const DUO_TIME = 2.7;
+
 interface Show { word?: string; col?: string; snd?: Fx[]; dur?: number; at?: number; shot?: Thing; react?: 'hit' | 'sick' | 'glad' | 'wet'; close?: number; shake?: number }
 const SHOWS: Record<SkillId, Show> = {
+  peeks: { word: 'OH, HELLO', col: '#ffc98a', snd: ['tap', 'chime'], dur: 2.4, at: 1 },
   bolts: { word: 'SORRY!', col: '#ff8d92', snd: ['eep', 'hop'], dur: 1.5, at: 0.5 }, bickers: { word: 'I’M PAYING!', col: '#8fe0b8', snd: ['chair'], dur: 3, at: 0.55, react: 'glad', shake: 7 },
   shield: { word: 'BEHIND ME!', col: '#c9adff', snd: ['clang', 'chime'], dur: 2.3, at: 0.9, shot: 'star', react: 'glad', shake: 6 }, occupied: { word: 'OCCUPIED!', col: '#ff8fb0', snd: ['door', 'eep'], dur: 2.9, at: 0.95, shake: 4 }, oncemore: { word: 'AGAIN!', col: '#c9adff', snd: ['chime', 'spell'], dur: 2, at: 0.85, shot: 'star', react: 'glad' },
   stubborn: { word: 'NO.', col: '#fff', snd: ['clang'], dur: 2.2, at: 1.3, shake: 10 },
@@ -53,7 +58,7 @@ export class Director {
   /** puts the table up as it is, with no fuss */
   reset(t: Table) { this.st.home(); this.st.clear(); this.st.actors = []; this.doors(t); for (const u of t.field) this.add(u, t); this.st.weather = []; this.st.setWeather(t.weather); this.st.place(true); this.onTable(t); }
   /** a row with somebody in it that nobody's supposed to know about */
-  private doors(t: Table) { this.st.shut = ([0, 1] as Side[]).flatMap((s) => (t.shut[s] ? [rowAt(t.shut[s]!, s === this.me)] : [])); }
+  private doors(t: Table) { const mine = t.own?.traps[this.me]; this.st.traps = mine ? [rowAt(mine.row, false)] : []; this.st.shut = ([0, 1] as Side[]).flatMap((s) => (t.shut[s] ? [rowAt(t.shut[s]!, s === this.me)] : [])); }
   private add(u: Unit, t: Table) { const a = this.st.add(look(u), rowAt(u.row, u.side === this.me), power(t, u), String(u.uid)); this.dress(a, u, t); return a; }
   private dress(a: Actor, u: Unit, t: Table) { a.base = u.base; a.ward = warded(t, u); a.mute = u.mute && !u.shape; a.dance = u.dance; }
   /** numbers, places, chairs: whatever the table says now */
@@ -79,6 +84,18 @@ export class Director {
         const u = e.after.field.find((x) => x.uid === e.uid)!, mine = e.side === this.me; sfx('card'); st.focus(rowAt(u.row, u.side === this.me));
         const a = st.enter(look(u), rowAt(u.row, u.side === this.me), power(e.after, u), String(u.uid), !mine); this.dress(a, u, e.after); st.plan(0.62, () => { st.shake = 3; st.act(a, 'cheer', 0.7); }); this.onTable(e.after);
         await st.wait(mine ? 0.85 : 1.25); this.sync(e.after); return;
+      }
+      case 'trap': { this.doors(e.after); this.onTable(e.after); if (e.side === this.me) { const r = st.traps[0]; if (r !== undefined) st.focus(r); sfx('lock'); } else { st.focus(3); sfx('eep'); st.word(st.land.x0 + st.land.w / 2, (st.land.rows[3].y0 + st.land.rows[4].y1) / 2, 'CLICK…', '#c9adff', 34); } return st.wait(1.1); }
+      case 'sprung': {
+        const a = this.actor(e.uid); if (!a) { this.sync(e.after); return; } st.focus(a.row); st.spring(a, e.card); sfx('snap'); st.shake = 15; if (!st.calm) st.close(a, 2, 1.5); st.act(a, 'hit', 0.9); st.word(a.x, a.y - CAST[a.id].h * st.sc(a) - 18, 'SURPRISE!', '#c9adff', 36);
+        st.plan(0.5, () => { sfx('squawk'); st.burst(a.x, a.y - 30 * s, '#c9adff', 16, 80); }); await st.wait(1.1); this.sync(e.after); return st.wait(0.9);
+      }
+      case 'peek': this.onTable(e.after); return st.wait(0.4);
+      case 'duo': { // the big one. The page puts the two of them on the whole screen, and then the table finds out
+        const d = DUOS.find((x) => x.id === e.duo)!, two = e.uids.map((x) => this.actor(x)).filter(Boolean) as Actor[], hit = e.hits.map((x) => this.actor(x)).filter(Boolean) as Actor[]; sfx('duo'); await st.wait(DUO_TIME); st.stepBack(2.6);
+        if (two[0]) st.spot(two[0], [...two.slice(1), ...hit], d.col[0], 2.3); st.shake = 18; sfx('thunder'); st.fireworks(12); st.word(st.land.W / 2, st.land.mid, d.word, d.col[1], d.word.length > 14 ? 34 : 46);
+        for (const [i, a] of two.entries()) { st.act(a, 'skill', 2.2); st.ring(a.x, a.y, d.col[i]); st.burst(a.x, a.y - 50 * s, d.col[i], 20, 110); st.stars(a.x, a.y - 60 * s, 12, d.col[i]); } if (two[1]) st.beam(two[0].x, two[0].y - 60 * s, two[1].x, two[1].y - 60 * s, d.col[0], 'ribbon', 1.2);
+        st.plan(0.45, () => { sfx('yay'); hit.forEach((h) => { const foe = h.row < 3 === (two[0]?.row ?? 3) > 2; two.forEach((a, i) => st.beam(a.x, a.y - 50 * s, h.x, h.y - 40 * s, d.col[i], foe ? 'bolt' : 'ribbon', 0.8)); st.burst(h.x, h.y - 40 * s, d.col[1], 12, 60); st.act(h, foe ? 'hit' : 'glad', 1); }); st.shake = 14; }); await st.wait(1.1); this.sync(e.after); return st.wait(1.2);
       }
       case 'muted': { const a = this.actor(e.uid); if (a) { a.mute = true; sfx('lock'); st.word(a.x, a.y - 90 * s, 'SHH', '#ffd24a', 30); } return st.wait(0.8); }
       case 'skill': return this.skill(e);

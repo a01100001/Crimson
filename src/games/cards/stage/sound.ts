@@ -26,7 +26,7 @@ function fart(size: number, at = 0) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.1 + size * 0.22, t0 + 0.02); g.gain.setValueAtTime(0.1 + size * 0.2, t0 + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.08);
   s.connect(f).connect(v).connect(g).connect(out!); s.start(t0); am.start(t0); s.stop(t0 + dur + 0.1); am.stop(t0 + dur + 0.1);
 }
-export type Fx = 'eep' | 'oh' | 'off' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
+export type Fx = 'duo' | 'snap' | 'eep' | 'oh' | 'off' | 'slam' | 'beat' | 'squawk' | 'fart' | 'toot' | 'inflate' | 'whistle' | 'swing' | 'clang' | 'boing' | 'cry' | 'rain' | 'plop' | 'chair' | 'tink' | 'card' | 'hop' | 'spoons' | 'tap' | 'minus' | 'yay' | 'burp' | 'vacuum' | 'coin' | 'sneeze' | 'spell' | 'boilup' | 'owl' | 'boom' | 'echo' | 'snip' | 'thunder' | 'trombone' | 'lock' | 'crack' | 'whistle2' | 'kazoo' | 'door' | 'chime';
 export function sfx(k: Fx) {
   if (!on || !ctx) return;
   try {
@@ -36,6 +36,13 @@ export function sfx(k: Fx) {
     else if (k === 'inflate') { T(180, 0.9, { to: 520, type: 'triangle', vol: 0.07, atk: 0.2, vib: 9 }); N(0.9, 700, { to: 1800, vol: 0.05 }); }
     else if (k === 'whistle') [880, 988, 1175, 988].forEach((f, i) => T(f, 0.22, { at: i * 0.18, vol: 0.05, vib: 6 }));
     else if (k === 'eep') { T(1150, 0.09, { to: 1900, type: 'triangle', vol: 0.09 }); T(1700, 0.16, { to: 1250, type: 'triangle', vol: 0.06, at: 0.1, vib: 22 }); }
+    // two of them at once: a drum roll, a brass band that was waiting in the cupboard, and something falling down the stairs
+    else if (k === 'duo') {
+      for (let i = 0; i < 9; i++) N(0.07, 240 + i * 60, { q: 0.6, vol: 0.25 + i * 0.06, at: i * 0.06 }); N(1.3, 150, { q: 0.3, vol: 1.1, at: 0.6 }); T(110, 1.1, { to: 32, vol: 0.45, at: 0.6 }); N(1.6, 5200, { q: 0.4, vol: 0.35, at: 0.6 });
+      [[392, 0.66, 0.16], [392, 0.84, 0.1], [392, 0.96, 0.1], [523, 1.08, 0.34], [659, 1.42, 0.3], [784, 1.74, 0.9]].forEach(([f, at, dur]) => [1, 1.26, 1.5, 2].forEach((q) => T(f * q, dur, { type: 'sawtooth', vol: 0.045, at, atk: 0.02, vib: dur > 0.5 ? 6 : undefined })));
+      [1047, 1319, 1568, 2093, 2637].forEach((f, i) => T(f, 0.6, { type: 'triangle', vol: 0.06, at: 1.8 + i * 0.07 })); N(0.5, 180, { q: 0.4, vol: 0.9, at: 1.74 });
+    }
+    else if (k === 'snap') { N(0.05, 3600, { q: 1.4, vol: 1 }); T(190, 0.16, { to: 60, type: 'square', vol: 0.16 }); T(2300, 0.5, { type: 'triangle', vol: 0.06, at: 0.02, vib: 28 }); }
     else if (k === 'swing') N(0.5, 400, { to: 2400, q: 0.8, vol: 0.3 });
     else if (k === 'clang') { [523, 784, 1307, 1863].forEach((f, i) => T(f, 0.9 - i * 0.12, { type: 'triangle', vol: 0.09 })); N(0.08, 3000, { vol: 0.3 }); T(80, 0.3, { to: 45, vol: 0.3 }); }
     else if (k === 'beat') { [0, 0.24, 0.48, 0.6, 0.72].forEach((q) => T(130, 0.2, { to: 42, type: 'sine', vol: 0.3, at: q })); [0.12, 0.36, 0.66].forEach((q) => T(900, 0.05, { to: 500, type: 'square', vol: 0.05, at: q })); }

@@ -50,7 +50,7 @@ describe('the games screen', () => {
   });
 
   it('shows him the cards that are still in the box, and never her', async () => {
-    const { her, him } = await pair(); await letIn(her); await her.sync(); await him.sync(); const late = CARDS.filter((c) => (c.since ?? 1) > 2).map((c) => c.name); expect(late).toHaveLength(5);
+    const { her, him } = await pair(); await letIn(her); await her.sync(); await him.sync(); const late = CARDS.filter((c) => (c.since ?? 1) > 2).map((c) => c.name); expect(late).toHaveLength(6);
     for (const [v, role] of [[him, 'partner'], [her, 'tracker']] as const) {
       localStorage.clear(); await show(v, role); await click(screen.getByRole('button', { name: /The War/ }));
       await click(screen.getByRole('button', { name: /Play against Foküs/ })); expect(readBot()!.ed).toBe(role === 'partner' ? EDITION : 2);
@@ -90,7 +90,10 @@ describe('the games screen', () => {
     await him.sync(); await her.sync(); expect(readResults(her)).toHaveLength(1);
     await show(her, 'tracker'); await click(screen.getByRole('button', { name: /The War/ }));
     await click(screen.getByRole('button', { name: /Ata’s played/ }));
-    await click(await screen.findByRole('button', { name: 'Again' })); await waitFor(() => expect(readPair(her)!.no).toBe(2));
+    await click(await screen.findByRole('button', { name: 'Again' }));
+    // first there's somebody to keep, or somebody to meet, and only then another war
+    for (let q = 0; q < 2; q++) { const box = screen.queryByRole('dialog', { name: /You may keep one|Somebody would like to meet you/ }); if (!box) break; await click(within(box).getAllByRole('button')[0]); await click(within(box).getByRole('button', { name: /^(This one|Hello)$/ })); await waitFor(() => expect(box.isConnected).toBe(false)); }
+    await click(screen.getByRole('button', { name: /Play against Ata/ })); await waitFor(() => expect(readPair(her)!.no).toBe(2));
   });
 
   it('keeps the pill in front of every game, and never locks one', async () => {
