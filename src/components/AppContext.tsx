@@ -95,6 +95,7 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
     const onMsg = (e: MessageEvent) => {
       if (e.data?.type !== 'open') return;
       if (String(e.data.url).includes('tab=us')) setTab('us');
+      if (String(e.data.url).includes('tab=today')) setTab('today');
       if (String(e.data.url).includes('tab=fokus')) {
         setTab('fokus');
         setStory(storyIn(String(e.data.url)));

@@ -5,14 +5,15 @@ import { buildShareEvents, getCalShare, publishEvents } from '@/lib/calendarShar
 import { visible, startOf, yarnFor } from '@/lib/blanket';
 import { writeColours, writeOwn, splitPrefs } from '@/lib/sharing';
 import { chooseSees, settleSees } from '@/lib/sharingSync';
-import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
+import { DISGUISES, defaultPrefs, isDisguise, pickForDay } from '@/lib/content';
+import { checkOf, notesFor, things } from '@/lib/cupboard';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
 import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
-import { moment, planCapsuleDay, planHellos, readSpecials, storyUntil, type Plan } from '@/lib/fokusSync';
+import { moment, planHellos, planHis, readSpecials, storyUntil, type Plan } from '@/lib/fokusSync';
 import { nextOpening } from '@/lib/letters';
 import { alarmFor, hintsFor, type Find } from '@/fokus/week';
 import { LOW } from '@/fokus/brain';
@@ -54,6 +55,8 @@ export function Screens() {
   // her switches are about her own phone
   const hello = meta.role === 'partner' || (known && fokus.hello);
   const pillVoice = known && fokus.pillVoice;
+  // The shelf that has to be counted before her period; nobody lives here yet until she has given her first answer.
+  const shelf = meta.role === 'partner' && choice ? JSON.stringify(notesFor(things(vault), checkOf({ today, shares: sees === 'all', pred, pill: prefs.pill }))) : '';
   // Pill reminders: refresh the server's pill-free days once a day.
   useEffect(() => {
     if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
@@ -71,7 +74,7 @@ export function Screens() {
       if (dg !== 'none' || (!hello && !pillVoice)) return void writeSwConfig(base);
       void loadFokus().then(async (f) => {
         const voice = hello ? await voiceFor(vault, meta.role, f.lines) : undefined;
-        if (meta.role !== 'tracker') return writeSwConfig({ ...base, voice }); // on his phone he only announces what comes from hers
+        if (meta.role !== 'tracker') return writeSwConfig({ ...base, voice, special: readSpecials() }); // on his phone he only announces what comes from hers, and that shelf
         const say = (k: string, on: boolean) => (on ? (f.lines[k] ?? []).filter((t) => !/\{/.test(t)) : []);
         return writeSwConfig({ ...base, pillLines: say('pill.push', pillVoice), nudgeLines: say('pill.nudge', pillVoice), helloLines: say('push.hello', hello), storyLines: say('push.story', hello), storyUntil: storyUntil(), stories: hello ? pushStories(f) : {}, special: hello ? readSpecials() : [], voice });
       }).catch(() => writeSwConfig(base));
@@ -87,7 +90,13 @@ export function Screens() {
 
   useEffect(() => {
     if (meta.mode !== 'cloud') return;
-    if (meta.role === 'partner') return void planCapsuleDay(capsule).catch(() => undefined);
+    if (meta.role === 'partner') {
+      const his = async () => {
+        const { lines } = await loadFokus();
+        await planHis(capsule, shelf ? (JSON.parse(shelf) as ReturnType<typeof notesFor>).map((x) => ({ at: moment(x.date, 660), show: 'cupboard', line: pickForDay(lines[x.again ? 'push.stock.again' : 'push.stock'] ?? [], x.date) ?? '' })).filter((x) => x.line) : []);
+      };
+      return void his().catch(() => undefined);
+    }
     const pill = prefs.pill?.enabled ? prefs.pill.time : undefined;
     const go = async (force: boolean) => {
       const st = readState(vault), own: Plan['own'] = [];
@@ -112,7 +121,7 @@ export function Screens() {
     const again = () => void go(true).catch(() => undefined);
     window.addEventListener('fokus:plan', again);
     return () => window.removeEventListener('fokus:plan', again);
-  }, [meta, vault, hello, prefs.pill, capsule, today, logs, him?.hints, him?.found, him?.week, him?.alarm]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [meta, vault, hello, prefs.pill, capsule, shelf, today, logs, him?.hints, him?.found, him?.week, him?.alarm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { warmGames(); warmLetters(); }, []);
 

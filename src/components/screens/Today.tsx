@@ -13,6 +13,8 @@ import { pickForDay } from '@/lib/content';
 import { RingAsk } from '../fokus/Ring';
 import { SeesAsk } from '../SeesPicker';
 import { DailyJoke, JokesCard } from '../Jokes';
+import { ComfortCard, ComfortRow } from '../care/Comfort';
+import { CupboardCard, CupboardRow } from '../care/Cupboard';
 import { useState } from 'react';
 import { packDay, withdrawalDays } from '@/lib/pill';
 
@@ -23,7 +25,7 @@ export function greeting(hour: number) {
 /** What she has sent that he hasn't answered yet. */
 export function FromHer() {
   const { s, signals, go } = useApp();
-  const unseen = signals.filter((x) => x.data.from === 'tracker' && !x.data.seenAt).slice(0, 3);
+  const unseen = signals.filter((x) => x.data.from === 'tracker' && !x.data.seenAt && x.data.code !== 'stock').slice(0, 3);
   if (!unseen.length) return null;
   return (
     <div className="card">
@@ -126,6 +128,7 @@ export function Today() {
       {!isTracker && <JokesCard phase={key} />}
       <SeesAsk />
       <RingAsk />
+      <CupboardCard />
 
       {pill ? (
         <>
@@ -184,6 +187,8 @@ export function Today() {
         </p>
       )}
 
+      <ComfortCard when={special ?? undefined} />
+
       {loveNote && (
         <div className="note-card">
           <span className="note-from">{s.today.noteFrom}</span>
@@ -239,6 +244,9 @@ export function Today() {
         <div className="list-item"><span className="grow card-body"><b>{s.today.tipMove}.</b> {tips.move}</span></div>
         <div className="list-item"><span className="grow card-body"><b>{s.today.tipRest}.</b> {tips.rest}</span></div>
       </section>}
+
+      <ComfortRow when={special ?? undefined} />
+      <CupboardRow />
 
       {insights.length > 0 && (
         <section className="stack" aria-label={s.today.insightsTitle}>

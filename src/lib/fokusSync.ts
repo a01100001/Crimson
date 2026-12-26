@@ -37,6 +37,8 @@ export function ration(now: number, sent: number[], wants: Want[]): Want[] {
 /** Notes that have a sentence of their own; the service worker looks here first. */
 export interface Special { from: number; to: number; line: string; show: string }
 const SPECIAL = 'dongu.fokusSpecial';
+/** the clock on the server looks every quarter of an hour, and is late by two hours at most */
+const specialFor = (at: number, x: { line: string; show: string }): Special => ({ from: at - 60_000, to: at + 2.25 * 3_600_000, line: x.line, show: x.show });
 export const readSpecials = (): Special[] => {
   try {
     return (JSON.parse(localStorage.getItem(SPECIAL) ?? '[]') as Special[]).filter((x) => x.to > Date.now());
@@ -70,13 +72,28 @@ export function capsuleHello(day: ISODate | undefined, now: Date): Date | undefi
   const t = at(day, 600);
   return t > now ? t : undefined;
 }
-const CAPSULE = 'dongu.capsuleDay';
-/** His phone has no other hellos, so this one is planned by itself, once. */
-export async function planCapsuleDay(day: ISODate | undefined): Promise<void> {
-  const t = capsuleHello(day, new Date());
-  if (!t || localStorage.getItem(CAPSULE) === day) return;
-  const { error } = await sb().from('fokus_nudges').insert({ due_at: t.toISOString() });
-  if (!error || error.code === '23505') localStorage.setItem(CAPSULE, day!); // 23505: planned already
+const HIS = 'dongu.hisPlan';
+/** How far ahead his notes are left with the server. If she closes her calendar, nothing older than this is still on its way. */
+const HIS_DAYS = 10;
+/** His phone has no hellos. It gets the morning a capsule opens, and the shelf that has to be counted. */
+export async function planHis(capsule: ISODate | undefined, own: { at: Date; line: string; show: string }[]): Promise<void> {
+  const now = new Date(), day = capsuleHello(capsule, now);
+  const soon = own.filter((x) => x.at > now && x.at.getTime() - now.getTime() < HIS_DAYS * 864e5);
+  const due = [...new Set([...(day ? [day] : []), ...soon.map((x) => x.at)].map((x) => x.toISOString()))].sort(), key = due.join();
+  if ((localStorage.getItem(HIS) ?? '') !== key) {
+    const { error } = await sb().from('fokus_nudges').delete().gt('due_at', now.toISOString());
+    if (error) return;
+    if (due.length) {
+      const { error: no } = await sb().from('fokus_nudges').insert(due.map((d) => ({ due_at: d })));
+      if (no) return void localStorage.removeItem(HIS);
+    }
+    localStorage.setItem(HIS, key);
+  }
+  // one that has just gone out may still be on its way to this phone
+  const words = [...readSpecials().filter((x) => x.from <= now.getTime()), ...soon.map((x): Special => specialFor(x.at.getTime(), x))];
+  if (JSON.stringify(words) === localStorage.getItem(SPECIAL)) return;
+  localStorage.setItem(SPECIAL, JSON.stringify(words));
+  window.dispatchEvent(new Event('fokus:sw'));
 }
 
 export interface Plan {
@@ -120,8 +137,7 @@ async function plan({ on, pillTime, capsule, own = [] }: Plan, force: boolean): 
       if (no) return undefined;
     }
   }
-  // the clock on the server looks every quarter of an hour, and is late by two hours at most
-  localStorage.setItem(SPECIAL, JSON.stringify(kept.flatMap((k) => { const o = own.find((x) => x.show === k.show && k.why === x.why); return o ? [{ from: k.at - 60_000, to: k.at + 2.25 * 3_600_000, line: o.line, show: o.show }] : []; })));
+  localStorage.setItem(SPECIAL, JSON.stringify(kept.flatMap((k) => { const o = own.find((x) => x.show === k.show && k.why === x.why); return o ? [specialFor(k.at, o)] : []; })));
   localStorage.setItem(DONE, key);
   window.dispatchEvent(new Event('fokus:sw'));
   return kept;

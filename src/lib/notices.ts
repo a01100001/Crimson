@@ -3,9 +3,9 @@
 import type { Role, Signal } from './types';
 
 /** Whatever isn't here stays "a sign": her buttons, the hot one, letters and the capsule. */
-export const HINTS = ['kiss', 'note', 'read', 'cards', 'full', 'wish'] as const;
+export const HINTS = ['kiss', 'note', 'read', 'cards', 'full', 'wish', 'stock'] as const;
 export type Hint = (typeof HINTS)[number];
-const OF: Record<string, Hint> = { kiss: 'kiss', note: 'note', letter: 'read', cards: 'cards', wish: 'wish' };
+const OF: Record<string, Hint> = { kiss: 'kiss', note: 'note', letter: 'read', cards: 'cards', wish: 'wish', stock: 'stock' };
 
 export function hintOf(x: Pick<Signal, 'code'> | undefined, kind: string): Hint | undefined {
   if (!x) return undefined;

@@ -1,0 +1,13 @@
+.care-row { width: 100%; min-height: 56px; text-align: start; color: var(--text); font-size: 15px; }
+.care-row .grow { display: flex; flex-direction: column; gap: 2px; }
+[dir='rtl'] .care-row > svg { transform: scaleX(-1); }
+.care-thing { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; font-size: 14px; }
+.care-stocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.care-stocks .chip { min-height: 44px; padding: 0 6px; }
+.care-buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 14px; }
+.care-buy .btn { flex: none; min-height: 44px; }
+.care-drop { flex: none; border: 0; background: none; }
+.care-by { display: block; color: inherit; opacity: 0.8; margin-top: 2px; }
+.care-ours { border-color: var(--period); }
+.care-acts { margin-top: 4px; }
+.care-give { border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px; }

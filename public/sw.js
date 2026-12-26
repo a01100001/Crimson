@@ -67,13 +67,13 @@ const DEFAULT_CFG = {
 
 // His pictures. They are kept by address, so a redrawn one needs a new name.
 const face = (n) => `/fokus/notes/${n}-1.webp`;
-const FACES = { signal: 'sign', gift: 'gift', sos: 'sos', claim: 'claim', reminder: 'bell', jokes: 'jokes', test: 'test', kiss: 'kiss', note: 'note', read: 'read', full: 'claim', wish: 'note', cards: 'cards' };
+const FACES = { signal: 'sign', gift: 'gift', sos: 'sos', claim: 'claim', reminder: 'bell', jokes: 'jokes', test: 'test', kiss: 'kiss', note: 'note', read: 'read', full: 'claim', wish: 'note', cards: 'cards', stock: 'sign' };
 const WIDE = ['cards', 'claim', 'gift', 'hello', 'jokes', 'kiss', 'note', 'read', 'sos', 'story']; // also as a big picture, where the phone has room for one
 const TRY = ['test', 'hello', 'kiss', 'note', 'gift', 'cards', 'claim', 'jokes', 'story', 'read', 'sign', 'bell']; // a test shows the next one each time; never the one for help or for the pill
-const PLACES = { signal: ['kiss', 'note', 'read', 'cards'], gift: ['full', 'wish'] }; // which codes may come with what
+const PLACES = { signal: ['kiss', 'note', 'read', 'cards', 'stock'], gift: ['full', 'wish'] }; // which codes may come with what
 
 // An iPhone shows no picture but the app's own icon, so there the title gets a small one.
-const SIGNS = { signal: '🤫', gift: '🎁', sos: '🚨', claim: '🧾', reminder: '🔔', jokes: '🤡', test: '👋', kiss: '💋', note: '💌', read: '👀', full: '🧾', wish: '🔨', cards: '🃏', pill: '⏰', hello: '🦊', story: '📖', alarm: '🎙️' };
+const SIGNS = { signal: '🤫', gift: '🎁', sos: '🚨', claim: '🧾', reminder: '🔔', jokes: '🤡', test: '👋', kiss: '💋', note: '💌', read: '👀', full: '🧾', wish: '🔨', cards: '🃏', stock: '🧺', pill: '⏰', hello: '🦊', story: '📖', alarm: '🎙️' };
 const BIG = ['kiss', 'note', 'read', 'cards', 'sign', 'gift', 'claim', 'jokes', 'test']; // a tap on these opens on a big picture of him; never on the pill or a call for help
 /** Small things that this worker and the page tell each other. */
 async function leave(where, what) {
@@ -197,8 +197,9 @@ self.addEventListener('push', (event) => {
         badge: '/icons/badge-paw-96.png',
         tag: data.p ? 'pill' : what,
         renotify: true,
-        data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : what === 'cards' ? '/?tab=games' : '/?tab=us' },
+        data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : what === 'cards' ? '/?tab=games' : what === 'stock' ? '/?tab=today' : '/?tab=us' },
       };
+      if (story === '&show=cupboard') opts.data.url = '/?tab=today'; // the list is there, not at his place
       if (story === '&show=alarm') {
         // In a suit, his name and no sound: at a glance it is never her pill, and never a call for help.
         opts.icon = face('alarm');

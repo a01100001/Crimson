@@ -75,7 +75,7 @@ export interface MoodMessage {
 
 /**
  * Something one phone sends the other. `code` is a partner button code, or
- * one of: kiss, note (text = her note to him), sos, claim (rewardId set), wish
+ * one of: kiss, note (text = her note to him), stock (his shopping list has grown), sos, claim (rewardId set), wish
  * (text = what she would like changed in Foküs's house, sent after her yes).
  */
 export interface Signal {
@@ -170,7 +170,7 @@ export interface RecordMap {
   /** a line Ata wrote for him */
   fokusLine: { key: string; text: string; at: string };
   /** a note from Ata that Foküs finds and hands over */
-  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string }; castle?: CastleEntry; cards?: import('./cards').CardsEntry; letter?: import('./letters').LetterEntry; evening?: import('./evenings').EveningEntry };
+  fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string }; castle?: CastleEntry; cards?: import('./cards').CardsEntry; letter?: import('./letters').LetterEntry; evening?: import('./evenings').EveningEntry; /** what is in the bathroom cupboard, one thing at a time */ cupboard?: import('./cupboard').CupboardEntry; /** one line of the comfort guide */ comfort?: import('./comfort').ComfortEntry };
   /** names, family stories and lines that must never be in the public code */
   fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; cards?: import('@/games/cards/cards').CardWords; at: string };
   /** their own pictures for the hot button */

@@ -52,7 +52,7 @@ describe('what happened', () => {
 
 describe('on his phone', () => {
   it('shows the face and says the line that belong to it', async () => {
-    const push = phone({ ...base, voice: him }), h = async (x: 'kiss' | 'note' | 'read' | 'cards' | 'full' | 'wish') => codeFor(us, x);
+    const push = phone({ ...base, voice: him }), h = async (x: 'kiss' | 'note' | 'read' | 'cards' | 'full' | 'wish' | 'stock') => codeFor(us, x);
     clock = new Date(2027, 0, 9, 15);
     expect(await push({ k: 'signal', h: await h('note') })).toMatchObject({ title: 'Foküs', icon: '/fokus/notes/note-1.webp', image: '/fokus/notes/note-1w.webp', tag: 'note', data: { url: '/?tab=us' } });
     expect(L['push.to.him.note']).toContain((await push({ k: 'signal', h: await h('note') })).body);
@@ -80,6 +80,21 @@ describe('on his phone', () => {
     for (let i = 0; i < all.length; i++) seen.push((await phone({ ...base, voice: him })({ k: 'claim' })).body);
     expect(new Set(seen).size).toBe(all.length);
     expect((await phone({ ...base, voice: him })({ k: 'claim' })).body).not.toBe(seen.at(-1));
+  });
+});
+
+describe('the shelf that has to be counted', () => {
+  it('a list from her opens on his Today', async () => {
+    const n = await phone({ ...base, voice: him })({ k: 'signal', h: await codeFor(us, 'stock') });
+    expect(n).toMatchObject({ title: 'Foküs', icon: '/fokus/notes/sign-1.webp', tag: 'stock', data: { url: '/?tab=today' } });
+    expect(L['push.to.him.stock']).toContain(n.body);
+  });
+  it('so does the morning of the check, in the words that his phone has kept', async () => {
+    const at = Date.now() - 5 * 60_000, special = [{ from: at - 60_000, to: at + 8_100_000, line: L['push.stock'][0], show: 'cupboard' }];
+    const push = phone({ ...base, voice: him, special });
+    expect(await push({ k: 'fokus' })).toMatchObject({ title: 'Foküs', body: L['push.stock'][0], data: { url: '/?tab=today' } });
+    // anything else of his still opens at his place
+    expect((await phone({ ...base, voice: him, special: [{ ...special[0], show: 'talk' }] })({ k: 'fokus' })).data.url).toBe('/?tab=fokus&show=talk');
   });
 });
 

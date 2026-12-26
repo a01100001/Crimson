@@ -76,7 +76,7 @@ export function FokusTools() {
     return () => { on = false; clearTimeout(t); };
   }, [sending, vault]);
   const mine = vault.list('fokusLine').sort((a, b) => b.data.at.localeCompare(a.data.at));
-  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.evening && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
+  const gifts = vault.list('fokusGift').filter((g) => !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.cupboard && !g.data.comfort && !g.data.evening && !(g.data.dinner && g.data.dinner.date < today)).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const wishes = vault.list('signal').filter((x) => x.data.code === 'wish' && !x.data.doneAt).sort((a, b) => b.data.at.localeCompare(a.data.at));
   const seen = new Set(state.seen);
   const all = Object.values(lines).flat();

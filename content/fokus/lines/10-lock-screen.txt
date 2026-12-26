@@ -202,3 +202,20 @@ Come and settle something. It's between me and a chair.
 I polished the arm. I can see your face in it. It's a nice face to have about.
 You don't have to do anything. I'd just like to be looked at for a minute.
 I've done nothing all day and I'd like to tell you about it.
+
+# The bathroom shelf that is counted before her period. A stranger who reads this learns nothing.
+## push.to.him.stock
+She's written you a list. It's short. So am I. One of us has to go to the shop.
+There's an errand for you. I'd go myself, but they don't serve foxes.
+Something has to be bought. I wrote it on my paw. Come and read it before I wash.
+There's shopping to do. Bring a bag and no questions.
+You've been put in charge of a bag. Don't let it go to your head.
+
+## push.stock
+Stocktaking. You know which shelf. I'm not allowed to say it out loud.
+It's inventory day. Open the small door, count, look important.
+Count the shelf today. Not the one with the biscuits. The other one.
+
+## push.stock.again
+Second call about that shelf. If it's done, ignore me. Everybody does.
+The shelf again. I'll stop when somebody's been to the shop.
