@@ -21,6 +21,8 @@ export interface Tale {
   trophy: { prop: string; name: string };
   /** kept for a day of its own: her day, his, theirs, the one with the roses, or an evening at the restaurant */
   on?: Occasion;
+  /** not before this day, and then before the others: 'YYYY-MM-DD', only ever in the family file */
+  from?: string;
 }
 export const OCCASIONS = ['her', 'him', 'us', 'heart', 'dinner'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
@@ -38,12 +40,13 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
     const t: Tale = { id, format: format as Format, title, ask: '', lead: '', shots: [], choices: [], end: [], moral: '', zoom: 'slow', trophy: { prop: '', name: '' } };
     let into = t.shots;
     for (const l of lines) {
-      const m = l.match(/^(ask|lead|moral|trophy|on|a|b|\?)(?::\s*|\s+)(.*)$/);
+      const m = l.match(/^(ask|lead|moral|trophy|on|from|a|b|\?)(?::\s*|\s+)(.*)$/);
       if (l === '=') into = t.end;
       else if (!m) into.push(parseShot(l));
       else if (m[1] === 'ask') t.ask = m[2];
       else if (m[1] === 'lead') t.lead = m[2];
       else if (m[1] === 'on') t.on = m[2] as Occasion;
+      else if (m[1] === 'from') t.from = m[2].trim();
       else if (m[1] === '?') t.question = m[2];
       else if (m[1] === 'trophy') { const [prop, ...name] = m[2].split(','); t.trophy = { prop: prop.trim(), name: name.join(',').trim() }; }
       else if (m[1] === 'moral') { const [w, z] = m[2].split('|').map((x) => x.trim()); t.moral = w; t.zoom = (z as Zoom) || 'slow'; }

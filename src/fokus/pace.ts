@@ -63,7 +63,7 @@ export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefi
   if (day && told.length) return day.on === 'heart' && n.days?.heart === n.today.slice(5) && (n.hour ?? EVENING) < EVENING ? undefined : day;
   // a day of theirs has one tale, and nothing after it
   if (today.some((x) => x.t && kept(x.t, n.days))) return undefined;
-  const pool = supply(tales, state, n.days);
+  const pool = supply(tales, state, n.days).filter((t) => !t.from || t.from <= n.today);
   // when there is nothing else left, the ones about the restaurant are for any evening
   const list = pool.length ? pool : tales.filter((t) => !state.told[t.id] && t.on === 'dinner');
   if (!list.length) return undefined;
@@ -72,7 +72,8 @@ export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefi
   const last = Math.min(Infinity, ...plain.map((x) => x.ago));
   const due = n.low ? last >= 1 && week <= PER_WEEK : last >= GAP && week < PER_WEEK;
   if (!due) return undefined;
-  return list.find((t) => t.id === state.offer?.id) ?? list[0];
+  // one that has waited for its day goes first, but never before he has said where he's been
+  return list.find((t) => t.id === state.offer?.id) ?? (told.length ? list.find((t) => t.from) : undefined) ?? list[0];
 }
 
 /** One she knows. He'd rather tell a favourite, and not the one from last time. */

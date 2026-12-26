@@ -29,6 +29,22 @@ function live(n: number, more: (d: string) => Partial<Now> = () => ({}), list = 
   return { state, log };
 }
 
+describe('one that waits for its day', () => {
+  const list = lineUp(app, [...own, { ...fake('p7'), from: '2027-04-10' }]);
+  it('comes on the first turn after it, and not before', () => {
+    const { log } = live(60, undefined, list);
+    const at = log.findIndex((x) => x.id === 'p7');
+    expect(log[at].d >= '2027-04-10' && diffDays('2027-04-10', log[at].d) <= 7).toBe(true);
+    expect(log.slice(0, at).every((x) => x.id !== 'p7')).toBe(true);
+  });
+  it('is never the very first', () => {
+    expect(newTale(list, freshFokus(), { today: '2027-05-01', days })?.id).toBe(FIRST_TALE);
+  });
+  it('is read from the family file', () => {
+    expect(parseTales('=== x | film | X\nfrom: 2027-04-10\nask: q')[0].from).toBe('2027-04-10');
+  });
+});
+
 describe('the one with the roses', () => {
   const list = lineUp(app, [...own, fake('p6', 'heart')]);
   const ds = { ...days, heart: '03-20' };
