@@ -20,13 +20,14 @@ import { themeBootScript, THEMES } from '@/lib/themes';
 export async function generateMetadata(): Promise<Metadata> {
   const c = await cookies();
   const dg = c.get('dg')?.value;
-  const d = DISGUISES[isDisguise(dg) ? dg : 'none'];
+  const look = isDisguise(dg) ? dg : 'none', d = DISGUISES[look];
+  // An iPhone puts this icon on every notification and allows no other picture, so there it is him.
   return {
     title: d.name,
     description: 'A private, encrypted cycle calendar',
     robots: { index: false, follow: false },
     appleWebApp: { capable: true, title: d.short, statusBarStyle: 'default' },
-    icons: { icon: `/icons/${d.icon}-192.png`, apple: `/icons/${d.icon}-180.png` },
+    icons: { icon: `/icons/${d.icon}-192.png`, apple: `/icons/${look === 'none' ? 'fox' : d.icon}-180.png` },
     formatDetection: { telephone: false },
     other: { 'mobile-web-app-capable': 'yes' },
   };

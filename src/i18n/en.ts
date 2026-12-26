@@ -538,7 +538,7 @@ export const en = {
     sub: 'In here I’m just a tab, and tabs get closed. On your home screen I’m a proper app.',
     add: 'Put me on the home screen',
     android: ['Tap ⋮ in the corner of the browser.', 'Tap “Add to Home screen”, then “Install”.', 'Close this and open me from the paw.'],
-    ios: ['Tap Share, the square with an arrow climbing out of it. It may be hiding behind three dots.', 'Tap “Add to Home Screen”. If it asks, leave “Open as Web App” on.', 'Close this and open me from the paw.'],
+    ios: ['Tap Share, the square with an arrow climbing out of it. It may be hiding behind three dots.', 'Tap “Add to Home Screen”. If it asks, leave “Open as Web App” on.', 'Close this and open me from the fox.'],
     here: 'Carry on in the browser',
     doneTitle: 'There. I live here now.',
     doneSub: 'Close this and open me from the paw on your home screen. Give it a few seconds, I’m bringing furniture.',

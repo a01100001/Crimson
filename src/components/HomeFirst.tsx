@@ -23,7 +23,7 @@ export function HomeFirst({ s, onHere }: { s: Strings; onHere: () => void }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/paw-192.png" alt="" width={84} height={84} className="home-paw" />
+      <img src={ios ? '/icons/fox-180.png' : '/icons/paw-192.png'} alt="" width={84} height={84} className="home-paw" />
       <h1>{done ? h.doneTitle : h.title}</h1>
       <p className="sub">{done ? h.doneSub : h.sub}</p>
       {!done && can && (

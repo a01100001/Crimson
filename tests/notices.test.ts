@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import lines from '@/fokus/data/lines.json';
 import { codeFor, HINTS, hintOf, voiceFor, type Voice } from '@/lib/notices';
+import { BIG } from '@/lib/came';
 import { partnerPayload } from '../supabase/functions/_shared/logic';
 
 const L = lines as Record<string, string[]>;
@@ -130,4 +131,35 @@ it('there are enough lines for both of them, and they fit on a lock screen', () 
     expect(/\{/.test(t), t).toBe(k === 'push.to.him.kiss.more');
     expect(t).not.toMatch(/fuck|shit|arse|bastard|damn|hell\b/i);
   }
+});
+
+describe('on an iPhone', () => {
+  const tap = (n: Note) => n.data as unknown as { url: string; pic?: string; line?: string };
+  it('says in the title what Android shows in a picture; the pill and SOS each have a sign of their own', async () => {
+    const push = phone({ ...base, ios: true, voice: her, pillLines: ['Pill time, captain.'], helloLines: ['Psst.'] });
+    expect((await push({ k: 'gift' })).title).toBe('Foküs 🎁');
+    expect((await push({ k: 'signal', h: await codeFor(us, 'cards') })).title).toBe('Foküs 🃏');
+    expect((await push({ k: 'sos' })).title).toBe('Come home 🚨');
+    expect((await push({ k: 'reminder', l: 'x', p: 'pill' })).title).toBe('Pill time ⏰');
+    expect((await push({ k: 'fokus' })).title).toBe('Foküs 🦊');
+    expect((await phone({ ...base, ios: true })({ k: 'gift' })).title).toBe('Crimson');
+    expect((await phone({ ...base, voice: her })({ k: 'gift' })).title).toBe('Foküs');
+  });
+  it('a tap brings him in big with the same words, but never before the pill or a call for help', async () => {
+    const push = phone({ ...base, ios: true, voice: her, pillLines: ['Pill time, captain.'], helloLines: ['Psst.'] });
+    const g = await push({ k: 'gift' });
+    expect(tap(g)).toEqual({ url: '/?tab=us', pic: 'gift', line: g.body });
+    for (const d of [{ k: 'sos' }, { k: 'reminder', p: 'pill', l: 'x' }, { k: 'reminder', l: 'x' }, { k: 'fokus' }]) expect(tap(await push(d)).pic).toBeUndefined();
+  });
+  it('has him on the home screen in its own icon, except in the discreet look', async () => {
+    expect(readFileSync('src/app/layout.tsx', 'utf8')).toMatch(/look === 'none' \? 'fox' : d\.icon/);
+    expect(existsSync('public/icons/fox-180.png')).toBe(true);
+  });
+  it('the page and the worker mean the same big pictures, and all of them are there', () => {
+    const sw = readFileSync('public/sw.js', 'utf8').match(/const BIG = (\[[^\]]+\])/)![1].replace(/'/g, '"');
+    expect(JSON.parse(sw)).toEqual([...BIG]);
+    for (const f of BIG) expect(readFileSync(`public/fokus/notes/${f}-1b.webp`).length, f).toBeLessThan(90_000);
+    const css = readFileSync('src/app/globals.css', 'utf8');
+    for (const f of BIG) if (f !== 'sign') expect(css).toContain(`.came-${f} `);
+  });
 });

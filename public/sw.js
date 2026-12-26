@@ -72,19 +72,28 @@ const WIDE = ['cards', 'claim', 'gift', 'hello', 'jokes', 'kiss', 'note', 'read'
 const TRY = ['test', 'hello', 'kiss', 'note', 'gift', 'cards', 'claim', 'jokes', 'story', 'read', 'sign', 'bell']; // a test shows the next one each time; never the one for help or for the pill
 const PLACES = { signal: ['kiss', 'note', 'read', 'cards'], gift: ['full', 'wish'] }; // which codes may come with what
 
+// An iPhone shows no picture but the app's own icon, so there the title gets a small one.
+const SIGNS = { signal: '🤫', gift: '🎁', sos: '🚨', claim: '🧾', reminder: '🔔', jokes: '🤡', test: '👋', kiss: '💋', note: '💌', read: '👀', full: '🧾', wish: '🔨', cards: '🃏', pill: '⏰', hello: '🦊', story: '📖', alarm: '🎙️' };
+const BIG = ['kiss', 'note', 'read', 'cards', 'sign', 'gift', 'claim', 'jokes', 'test']; // a tap on these opens on a big picture of him; never on the pill or a call for help
+/** Small things that this worker and the page tell each other. */
+async function leave(where, what) {
+  try {
+    await (await caches.open('dongu-cfg')).put(where, new Response(JSON.stringify(what), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) {}
+}
+async function found(where) {
+  try {
+    const r = await (await caches.open('dongu-cfg')).match(where);
+    return r ? await r.json() : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 /** What he has already said on this phone, so that a line comes back only after all the others. */
 async function memory() {
-  try {
-    const r = await (await caches.open('dongu-cfg')).match('/__sw-said');
-    const m = r && (await r.json());
-    if (m && m.said) return m;
-  } catch (e) {}
-  return { said: {} };
-}
-async function remember(m) {
-  try {
-    await (await caches.open('dongu-cfg')).put('/__sw-said', new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } }));
-  } catch (e) {}
+  const m = await found('/__sw-said');
+  return m && m.said ? m : { said: {} };
 }
 function pick(m, pool, lines) {
   if (!Array.isArray(lines) || !lines.length) return '';
@@ -194,13 +203,22 @@ self.addEventListener('push', (event) => {
         // In a suit, his name and no sound: at a glance it is never her pill, and never a call for help.
         opts.icon = face('alarm');
         opts.silent = true;
+        pic = 'alarm';
       } else if (WIDE.includes(pic)) opts.image = `/fokus/notes/${pic}-1w.webp`;
       if (k === 'sos') {
         opts.vibrate = [400, 120, 400, 120, 800];
         opts.requireInteraction = true;
       }
+      if (pic && cfg.ios) title += ` ${SIGNS[pic === 'pill' || k === 'fokus' ? pic : what]}`;
+      if (pic && k !== 'sos' && BIG.includes(pic)) Object.assign(opts.data, { pic, line: text });
       await self.registration.showNotification(title, opts);
-      await remember(said);
+      await leave('/__sw-said', said);
+      // a number on the app's icon, where the phone has that; opening the app takes it off
+      if (self.navigator && self.navigator.setAppBadge) {
+        const n = ((await found('/__sw-unread')) || 0) + 1;
+        await leave('/__sw-unread', n);
+        await self.navigator.setAppBadge(n).catch(() => {});
+      }
       if (k === 'test') {
         // the button in Settings is waiting to hear that it came through
         const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -212,9 +230,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/';
+  const { url = '/', pic, line } = event.notification.data || {};
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    // left for the page as well: some iPhones open the app and forget the address
+    leave('/__sw-came', { url, pic, line, at: Date.now() }).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })).then((list) => {
       for (const c of list) {
         if ('focus' in c) {
           c.postMessage({ type: 'open', url });

@@ -121,7 +121,7 @@ export interface SwTexts {
   test?: string;
 }
 
-export async function writeSwConfig(cfg: { name: string; icon: string; texts: SwTexts; /** lines he may use; [] = keep the neutral text */ pillLines?: string[]; nudgeLines?: string[]; helloLines?: string[]; storyLines?: string[]; storyUntil?: number; /** the story that a line starts when it is tapped */ stories?: Record<string, string>; /** notes with words of their own, and the time that they are for */ special?: { from: number; to: number; line: string; show: string }[]; /** what he says when something comes from the other phone; none = the neutral texts */ voice?: Voice }) {
+export async function writeSwConfig(cfg: { name: string; icon: string; texts: SwTexts; /** no pictures there, so the titles get a small sign */ ios?: boolean; /** lines he may use; [] = keep the neutral text */ pillLines?: string[]; nudgeLines?: string[]; helloLines?: string[]; storyLines?: string[]; storyUntil?: number; /** the story that a line starts when it is tapped */ stories?: Record<string, string>; /** notes with words of their own, and the time that they are for */ special?: { from: number; to: number; line: string; show: string }[]; /** what he says when something comes from the other phone; none = the neutral texts */ voice?: Voice }) {
   try {
     const c = await caches.open('dongu-cfg');
     await c.put('/__sw-config', new Response(JSON.stringify(cfg), { headers: { 'Content-Type': 'application/json' } }));

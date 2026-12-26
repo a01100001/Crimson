@@ -1520,3 +1520,19 @@ body:has(.kg-due) .film-stage { top: calc(env(safe-area-inset-top) + 56px); padd
   gap: 12px;
   line-height: 1.45;
 }
+
+/* Tapped on a notification: he is there with the thing in his paws (components/fokus/Came.tsx). */
+.came { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0; padding-top: calc(env(safe-area-inset-top) + 24px); overflow: hidden; outline: 0; color: #fff; background: radial-gradient(circle at 50% 55%, var(--a), var(--b) 80%); --a: #b9a7ec; --b: #5d46a8; }
+.came-kiss { --a: #ff86a8; --b: #b3214f; } .came-note { --a: #43c0b4; --b: #0f5f5e; } .came-read { --a: #7fc4f2; --b: #1f649c; } .came-cards { --a: #6a58a6; --b: #1c1440; } .came-gift { --a: #8fce6a; --b: #2c6b29; } .came-claim { --a: #ffd062; --b: #a8650a; } .came-jokes { --a: #ffae5c; --b: #b84c0c; } .came-test { --a: #ffe07a; --b: #a86a14; }
+.came-says { margin: 0 24px 4px; max-width: 22em; padding: 16px 20px; border-radius: 24px; background: #fff; color: #2c0f19; font-size: 20px; font-weight: 700; line-height: 1.35; text-align: center; position: relative; }
+.came-says::after { content: ''; position: absolute; left: 50%; bottom: -13px; margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.came img { display: block; width: min(100%, 60vh); height: auto; min-height: 0; flex: 0 1 auto; object-fit: contain; object-position: bottom; }
+.came-go { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); min-height: 52px; padding: 0 34px; border: 0; border-radius: 26px; background: #fff; color: #2c0f19; font: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) .came { animation: came-in .25s ease-out; }
+  html:not(.calm) .came img { animation: came-up .7s cubic-bezier(.2, 1.35, .4, 1) both; }
+  html:not(.calm) .came-says { animation: came-say .45s .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+}
+@keyframes came-in { from { opacity: 0; } }
+@keyframes came-up { from { transform: translateY(75%) rotate(-6deg); } }
+@keyframes came-say { from { transform: scale(.4); opacity: 0; } }

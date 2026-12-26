@@ -9,7 +9,7 @@ import { DISGUISES, defaultPrefs, isDisguise } from '@/lib/content';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
-import { registerServiceWorker, writeSwConfig } from '@/lib/push';
+import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import { moment, planCapsuleDay, planHellos, readSpecials, storyUntil, type Plan } from '@/lib/fokusSync';
@@ -37,6 +37,7 @@ import { PillHistory } from './screens/PillHistory';
 import { ReportScreen } from './screens/ReportScreen';
 import { Games, warmGames } from './games';
 import { Letters, warmLetters } from './letters';
+import { Came } from './fokus/Came';
 import { FokusPeek } from './fokus/FokusPeek';
 import { FokusTab, Knock } from './fokus/Arrival';
 import { applyTheme, readTheme } from './theme';
@@ -64,7 +65,7 @@ export function Screens() {
       const m = document.cookie.match(/(?:^|; )dg=([^;]+)/);
       const dg = m && isDisguise(m[1]) ? m[1] : 'none';
       const d = DISGUISES[dg];
-      const base = { name: d.name, icon: `/icons/${d.icon}-192.png`, texts: s.push };
+      const base = { name: d.name, icon: `/icons/${d.icon}-192.png`, texts: s.push, ios: isIos() };
       // His lines reach the lock screen only if she wants them there, and never
       // while the app is dressed up as something else.
       if (dg !== 'none' || (!hello && !pillVoice)) return void writeSwConfig(base);
@@ -163,6 +164,7 @@ export function Screens() {
       <Knock />
       <Nav />
       <FilmStage />
+      <Came />
       <span className="sr-only" aria-live="polite">{vault.lastSyncError ?? ''}</span>
     </div>
   );
