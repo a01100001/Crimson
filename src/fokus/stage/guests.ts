@@ -7,6 +7,7 @@ import { household } from './household';
 import { laundryPeople, laundryStrays } from './laundry';
 import { queue, waiting } from './queue';
 import { SOCKS } from './left-sock';
+import { LATE_STRAYS, witness } from './guests-late';
 import { hairCap, helmet, person, plates, type Face, type Figure, type Mood } from './people';
 
 // People who turned up at the restaurant, and what Sir Dent wore to get in.
@@ -171,7 +172,7 @@ function lidlessFace(p: Figure): Face {
   const smile = put(h, TUBE('gsmile', [[-0.07, 0.02, -0.015], [0, -0.012, 0], [0.07, 0.02, -0.015]], 0.011), paint('#8a3f3f'), [0, 0.18, 0.345]);
   let base = 0.15;
   const f: Face = {
-    set: (m) => { base = m === 'sleep' ? 1 : m === 'cry' ? 0.6 : m === 'laugh' ? 0.7 : m === 'scared' ? 0 : 0.15; const sad = m === 'cry' || m === 'sad' || m === 'scared'; smile.scale.y = sad ? -1 : m === 'happy' || m === 'laugh' ? 1.8 : 0.7; brows.forEach((b, i) => { const s = i ? -1 : 1; b.rotation.z = Math.PI / 2 - s * (sad ? -0.35 : 0.1); }); f.blink(0); },
+    set: (m) => { base = m === 'sleep' ? 1.55 : m === 'cry' ? 0.6 : m === 'laugh' ? 0.7 : m === 'scared' ? 0 : 0.15; const sad = m === 'cry' || m === 'sad' || m === 'scared'; smile.scale.y = sad ? -1 : m === 'happy' || m === 'laugh' ? 1.8 : 0.7; brows.forEach((b, i) => { const s = i ? -1 : 1; b.rotation.z = Math.PI / 2 - s * (sad ? -0.35 : 0.1); }); f.blink(0); },
     blink: (k) => lids.forEach((l) => (l.rotation.x = -1.3 + Math.max(base, k) * 1.45)),
   };
   f.set('calm');
@@ -208,3 +209,5 @@ Object.assign(GUESTS, queue(lidded, () => GUESTS.robot(0)));
 Object.assign(STRAYS, DAY_STRAYS, SOCKS, waiting(lidded));
 Object.assign(GUESTS, laundryPeople(() => GUESTS.fishguest(0), () => GUESTS.oldtortoise(0)));
 Object.assign(STRAYS, laundryStrays(lidded, () => STRAYS.cardisock(0), () => STRAYS.goosewig(0)));
+Object.assign(STRAYS, LATE_STRAYS);
+GUESTS.witness = () => witness(GUESTS.smallgirl(0));

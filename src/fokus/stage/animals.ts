@@ -12,6 +12,7 @@ export interface Beast {
   wings: THREE.Group[];
   tail?: THREE.Group;
   face?: Face;
+  move?: (act: string, t: number, p: number) => void;
   h: number;
 }
 

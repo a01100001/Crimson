@@ -45,6 +45,8 @@ export interface Rig {
   mouthLine: THREE.Object3D;
   led: THREE.MeshStandardMaterial;
   whiskers: THREE.Object3D[];
+  /** all six of them, from before */
+  fresh: THREE.Group;
   fingers: THREE.Object3D[];
   fur: FurUniforms;
   body: THREE.SkinnedMesh;
@@ -218,6 +220,9 @@ export function buildRig(data: ModelData, shells = 14): Rig {
 
   // left/right, top to bottom. 1 = whole, below 1 = chewed that short, 0 = gone
   const whiskers: THREE.Object3D[] = [];
+  const fresh = new THREE.Group();
+  fresh.visible = false;
+  headG.add(fresh);
   const chewed = [0.42, 1, 0, 1, 0.55, 0.9];
   anchors.whiskers.forEach((w, i) => {
     const s = i < 3 ? -1 : 1;
@@ -227,6 +232,10 @@ export function buildRig(data: ModelData, shells = 14): Rig {
     dot.position.copy(p);
     headG.add(dot);
     const L = chewed[i];
+    const old = new THREE.Vector3(s, 0.26 - row * 0.26, 0.12).normalize();
+    const hair = tube([0, 0.4, 0.75, 1].map((t) => old.clone().multiplyScalar(0.5 * t).add(new THREE.Vector3(0, -0.07 * t * t, -0.1 * t * t))), 0.0068, 0.0016, M.whisker, 16, 5);
+    hair.position.copy(p);
+    fresh.add(hair);
     if (!L) return;
     const g = new THREE.Group();
     g.position.copy(p);
@@ -462,7 +471,7 @@ export function buildRig(data: ModelData, shells = 14): Rig {
 
   return {
     hatch, stretch,
-    root, bones, rest, eyes, mouth, mouthLine, led: M.led, whiskers, fingers, fur: u, body, grip, gripSoft,
+    root, bones, rest, eyes, mouth, mouthLine, led: M.led, whiskers, fresh, fingers, fur: u, body, grip, gripSoft,
     dispose: () => trash.forEach((t) => t.dispose()),
   };
 }

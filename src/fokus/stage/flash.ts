@@ -9,6 +9,7 @@ import { buildKnit } from './knit';
 import { buildTie } from './tie';
 import type { Cam, Placed, Shot } from './shots';
 import { Stage, DAY, DUSK, type Look } from './stage';
+import { buildBefore, coat, moveTail, type Before } from './keepsakes';
 import { glow } from './paint';
 import { disposeWorld, makeActor, makeProp, makeSet, moveActor, type Actor } from './world';
 
@@ -25,6 +26,7 @@ export class FlashEngine {
   private hat: ReturnType<typeof buildHat>;
   private knit: ReturnType<typeof buildKnit>;
   private tie: ReturnType<typeof buildTie>;
+  private before: Before;
   private set: THREE.Group | null = null;
   private setName = '';
   private extras = new THREE.Group();
@@ -55,6 +57,7 @@ export class FlashEngine {
     this.hat = buildHat(this.stage.rig);
     this.knit = buildKnit(this.stage.rig);
     this.tie = buildTie(this.stage.rig);
+    this.before = buildBefore(this.stage.rig);
     this.stage.anim.sword = this.armor.sword;
     this.stage.anim.shield = this.armor.shield;
     this.stage.rig.fur.uDensity.value = 70;
@@ -111,6 +114,10 @@ export class FlashEngine {
       fox.position.set(fx, f.y ?? 0, f.z ?? 0.25);
       fox.scale.setScalar(FOX * (f.s ?? 1));
       fox.rotation.y = s.cam === 'eyes' ? 0 : f.face ? { l: -1.0, r: 1.0, f: 0, b: Math.PI }[f.face] : crowd ? 0.62 : 0.15;
+      this.before.tail.visible = !!f.tail;
+      anim.shut = f.shut ?? 0;
+      this.stage.rig.fresh.visible = !!f.whole;
+      this.stage.rig.whiskers.forEach((q) => (q.visible = !f.whole));
       this.armor.show(f.armor);
       this.hat.show(!!f.hat);
       this.knit.show(!!f.knit);
@@ -162,6 +169,7 @@ export class FlashEngine {
       this.extras.add(g);
     }
     this.gust = !!this.extras.getObjectByName('gust');
+    coat(this.extras, this.stage.rig.body.material as THREE.Material);
     this.flames = [];
     this.flakes = [];
     this.drift = [];
@@ -307,6 +315,7 @@ export class FlashEngine {
     this.k = k;
     if (this.going.length) this.move(k);
     this.actors.forEach((a) => moveActor(a, t));
+    if (this.before.tail.visible) moveTail(this.before.joints, this.before.tail.children[0], this.shot?.fox?.clip === 'cry' ? 'cry' : 'idle', t, 0);
     this.flames.forEach((f, i) => (f.scale.y = Math.abs(f.userData.sy ?? (f.userData.sy = f.scale.y)) * (1 + 0.16 * Math.sin(t * 11 + i * 2))));
     this.flakes.forEach((f, i) => {
       f.userData.y ??= f.position.y;

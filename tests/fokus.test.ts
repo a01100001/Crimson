@@ -130,6 +130,12 @@ describe('tales', () => {
       expect(t.end.length).toBeGreaterThan(0);
     }
   });
+  it('can show him as he was: with his tail, all his whiskers, a hat, or an eye shut', () => {
+    const f = (l: string) => parseTales(`=== x | film | X\nden mid | ${l}@0 | tail:push@1 | tailjar@2 | c`)[0].shots[0].fox!;
+    expect(f('tw:idle')).toMatchObject({ tail: true, whole: true, hat: false, shut: 0, sword: false });
+    expect(f('hs:guard')).toMatchObject({ hat: true, sword: true, tail: false });
+    expect([f('o:stare').shut, f('z:hug').shut, f(':sit').shut]).toEqual([1, 2, 0]);
+  });
   it('take private names from the family file and never need them', () => {
     expect(tales.src).toMatch(/\{queen\}/);
     expect(JSON.stringify(parseTales(tales.src, { queen: 'Queen Test' }))).toContain('Queen Test');

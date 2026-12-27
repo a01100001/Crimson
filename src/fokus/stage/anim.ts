@@ -656,6 +656,8 @@ export class Animator {
   gaze = { x: 0, y: 0 };
   talking = false;
   /** 0..1: how much the extra layers move (0 when motion is reduced) */
+  /** eyes that stay shut whatever he's doing: 1 is his right, 2 is both */
+  shut: 0 | 1 | 2 = 0;
   life = 1;
   onEnd?: (c: Clip) => void;
   /** set when he is armed: they follow his paws or hang on his back */
@@ -787,11 +789,12 @@ export class Animator {
     // face
     if (time > this.blinkAt + 0.16) this.blinkAt = time + 1.8 + Math.random() * 4;
     const bl = time > this.blinkAt && L > 0 ? sin(((time - this.blinkAt) / 0.16) * Math.PI) : 0;
-    const lid = max(c[F.lid], bl);
+    const lids = max(c[F.lid], bl);
     const under = max(0, c[F.under]);
     const mood = c[F.mood];
     rig.eyes.forEach((eye, i) => {
       const s = i === 0 ? 1 : -1;
+      const lid = this.shut === 2 || (this.shut && i === 1) ? 1 : lids;
       // rim height: 1 = wide open, shut = a little below the middle
       const shut = -0.2 * lid;
       eye.upper.children[0].rotation.x = -(1.02 * (1 - lid) + shut);

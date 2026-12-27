@@ -13,7 +13,7 @@ export { makeProp, PROP_NAMES, isProp } from './props';
 export { makeSet, SET_NAMES, type SetInfo } from './sets';
 export const disposeWorld = disposePaint;
 
-export const ACTS = ['idle', 'walk', 'run', 'fall', 'jump', 'shake', 'sleep', 'cheer', 'bow', 'spin', 'fly', 'hide', 'cry', 'laugh', 'push', 'dizzy', 'point', 'sit', 'eat', 'sneak', 'charge', 'brag', 'read', 'knit', 'guard', 'wave', 'shout', 'shrug', 'hug', 'startle', 'listen', 'swing', 'offer', 'dance', 'peek', 'think', 'talk', 'phone', 'taste', 'nibble'] as const;
+export const ACTS = ['idle', 'walk', 'run', 'fall', 'jump', 'shake', 'sleep', 'cheer', 'bow', 'spin', 'fly', 'hide', 'cry', 'laugh', 'push', 'dizzy', 'point', 'sit', 'eat', 'sneak', 'charge', 'brag', 'read', 'knit', 'guard', 'wave', 'shout', 'shrug', 'hug', 'startle', 'listen', 'swing', 'offer', 'dance', 'peek', 'think', 'talk', 'phone', 'taste', 'nibble', 'hush', 'nap'] as const;
 export type Act = (typeof ACTS)[number];
 
 export interface Actor {
@@ -39,6 +39,8 @@ export interface Actor {
   h: number;
   held?: THREE.Object3D;
   heldFor?: Act;
+  /** somebody who isn't built like anybody else */
+  move?: (act: string, t: number, p: number) => void;
   /** keeps feet on the ground when this is false */
   flying?: boolean;
   /** grey, and very still; `now` until he has been put the way he was */
@@ -59,12 +61,12 @@ export function makeActor(kind: string, i = 0): Actor {
   const A = ANIMALS[kind] ?? STRAYS[kind];
   if (!A) throw new Error(`unknown actor ${kind}`);
   const r = A(i);
-  return { g: r.g, body: r.body, top: r.body, arms: [], legs: r.legs, wings: r.wings, head: r.head, tail: r.tail, face: r.face, person: false, tall: 1, wide: 1, gown: false, belly: 1, act: 'idle', phase: i * 1.7 + kind.length, h: r.h };
+  return { g: r.g, body: r.body, top: r.body, arms: [], legs: r.legs, wings: r.wings, head: r.head, tail: r.tail, move: r.move, face: r.face, person: false, tall: 1, wide: 1, gown: false, belly: 1, act: 'idle', phase: i * 1.7 + kind.length, h: r.h };
 }
 
 const MOODS: Partial<Record<Act, Mood>> = {
   run: 'scared', fall: 'scared', shake: 'scared', startle: 'scared', hide: 'scared', sleep: 'sleep', cheer: 'happy', dance: 'happy', jump: 'happy', laugh: 'laugh', cry: 'cry', push: 'cross', point: 'shout', charge: 'shout', shout: 'shout',
-  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'tender', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug', nibble: 'smug',
+  guard: 'cross', swing: 'cross', brag: 'smug', shrug: 'smug', dizzy: 'sad', bow: 'calm', wave: 'happy', eat: 'happy', hug: 'tender', offer: 'calm', read: 'smug', knit: 'calm', sneak: 'smug', listen: 'calm', think: 'smug', talk: 'calm', phone: 'happy', taste: 'smug', nibble: 'smug', hush: 'scared', nap: 'sleep',
 };
 
 /** what somebody needs in their hands to read, knit or eat */
@@ -157,7 +159,7 @@ export function moveActor(a: Actor, t: number) {
   a.head?.rotation.set(0, 0, 0);
   a.face?.set(a.mood ?? MOODS[act] ?? 'calm');
   const blink = (t + p * 1.3) % 3.7;
-  if (act !== 'sleep' && blink < 0.16) a.face?.blink(s((blink / 0.16) * Math.PI));
+  if (act !== 'sleep' && act !== 'nap' && blink < 0.16) a.face?.blink(s((blink / 0.16) * Math.PI));
   const breath = s(t * 2 + p);
   const stride = (f: number, big: number) => a.legs.forEach((l, i) => (l.rotation.x = big * s(t * f + p + ((a.legs.length === 4 ? (i === 0 || i === 3) : i === 0) ? 0 : Math.PI))));
   a.legs.forEach((l) => l.rotation.set(0, 0, 0));
@@ -165,7 +167,8 @@ export function moveActor(a: Actor, t: number) {
   a.wings.forEach((q, i) => q.rotation.set(0, a.h < 0.8 && a.legs.length === 0 ? 0 : q.rotation.y, 0 * i));
   const flap = (f: number, big: number, up = 0.5) => a.wings.forEach((q, i) => (q.rotation.z = (i ? -1 : 1) * (up + big * s(t * f + p))));
 
-  if (a.person) people(a, t, breath, stride);
+  if (a.move) a.move(act, t, p);
+  else if (a.person) people(a, t, breath, stride);
   else beasts(a, t, breath, stride, flap);
 
 }
@@ -188,6 +191,8 @@ function people(a: Actor, t: number, breath: number, stride: (f: number, big: nu
     case 'idle': case 'listen': H.rotation.set(0.02 * breath, 0.12 * s(t * 0.7 + p), act === 'listen' ? 0.16 : 0.03 * s(t * 0.9 + p)); top.rotation.z = 0.012 * s(t * 1.2 + p); break;
     case 'talk': { H.rotation.set(0.05 * s(t * 5 + p), 0.1 * s(t * 1.3), 0.05 * s(t * 2.1)); reach(L, 0.42, (1.0 + 0.1 * s(t * 3.1)) * k, belly + 0.12); a.face?.set(s(t * 9) > 0 ? 'happy' : 'calm'); break; }
     case 'phone': { reach(L, 0.47, 1.47 * k, 0.33, 1.4, 0.1); H.rotation.set(0.05 + 0.03 * s(t * 1.1 + p), 0.1 * s(t * 0.6 + p), -0.14); a.face?.set(s(t * 0.9 + p) > 0.2 ? 'laugh' : 'happy'); break; }
+    case 'hush': { both(0.05, 1.5, 0.45); armed = false; H.rotation.set(0.04, 0.16 * s(t * 5), 0); break; } // both hands over the mouth
+    case 'nap': { reach(R, 0.95, 1.2 * k, 0.42); reach(L, -0.5, 1.0 * k, belly + 0.16, 0.5); armed = false; H.rotation.set(0.1 + 0.015 * breath, -0.12, 0.3); break; } // asleep on one's feet, one arm round a neighbour
     case 'think': { reach(L, 0.09, 1.34 * k, belly + 0.02); H.rotation.set(-0.08, 0.15, 0.1); break; }
     case 'walk': { stride(6.5, 0.5); b.position.y = 0.03 * Math.abs(s(t * 6.5 + p)); top.rotation.set(0.04, 0.08 * s(t * 6.5 + p), 0.03 * s(t * 6.5 + p)); reach(L, 0.55 * w + 0.06, 0.74 * k, 0.12 - 0.24 * s(t * 6.5 + p)); if (!armed) reach(R, 0.55 * w + 0.06, 0.74 * k, 0.12 + 0.24 * s(t * 6.5 + p)); break; }
     case 'sneak': { stride(3, 0.32); top.rotation.x = 0.2; both(0.24, 1.08, 0.55); armed = false; H.rotation.set(-0.12, 0.3 * s(t * 1.4), 0); break; }
