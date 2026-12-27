@@ -1,0 +1,73 @@
+# Tournament days. These only come on a day that has been kept for one, and
+# the garden puts its flags out for them (the day before, only a poster).
+# Everybody is introduced by the judge as they come on, so somebody who has
+# never met any of them can follow it. How to write one: src/fokus/yard/script.ts
+
+== the-tournament | The Grand Tournament | fest | day
+cam 286,240
+start 246,262 r
+name bird The Bird Who's Had Enough
+name dent Sir Dent
+name goose The goose
+name tortoise The tortoise
+name d1 A duckling
+name d2 Another duckling
+2.8 | fox proud | hold helmet@head:0:2 | bird=judge 226,230 sit r | tortoise=tortoise 318,284 smug l | goose=goose 200,252 stand r | d1=duckling 268,284 peep r | d2=duckling 280,288 peep r | sfx tada
+> Tournament day. They've all come to watch me win.
+2.8 | bird toot r | sfx toot
+>bird I'm the judge. Nobody asked me. I asked to leave.
+4.0 | bird shout r | fox look
+>bird On the left: the fox. Says he has won every tournament there has ever been.
+2.0 | fox bow
+> All of them. Look it up.
+1.6 | dent=dent 400,232 walk l | fox look | sfx clatter
+1.6 | dent 336,232 walk l
+4.0 | dent wave l | bird shout r
+>bird On the right: Sir Dent, from the castle next door. Has never won anything.
+3.0 | dent face l
+>dent I came third in a raffle once. There were two tickets.
+3.8 | tortoise smug l | fox look
+>tortoise The field is mine. The tent is mine. As of this morning, so is the goose.
+1.8 | goose honk r | sfx honk
+>goose Allegedly.
+3.2 | bird glare r
+>bird The joust. One stick each. Whoever falls off his horse loses.
+1.6 | fox enguard 246,256 r | hold helmet@head:0:2 hobby@b:2:4 | dent sword l
+> It's a horse. Don't look at it like that.
+1.2 | bird toot r | sfx toot
+1.3 | fox charge 284,256 r | dent charge 300,234 l | sfx charge
+0.9 | dent sneeze l | sfx sneeze | shake 2 | fox freeze
+3.2 | dent face l | fox look
+>dent Sorry. Sorry. I've had this cold since the last tournament.
+2.0 | fox stand | emote ?
+> Did I win?
+2.8 | bird glare r
+>bird Nobody touched anybody. It's a draw.
+2.8 | fox point
+> Say it again. Louder. With my full title.
+2.4 | bird shout r
+>bird Fine. The fox wins. Happy?
+4.2 | fox proud
+> "Sir Foküs the Unbeaten, Keeper of the Garden, Friend of Queens." Now with the trumpet.
+1.4 | bird shake r | fox proud | sfx tense
+3.2 | bird shout r | shake 2 | zoom 2 | cam 236,214
+>bird Listen here, you little shit.
+1.8 | zoom 1 | fox shy
+> ...But with the trumpet, yes?
+~
+2.6 | fox bow | d1 peep | d2 peep | fx hearts 270,270
+2.6 | fox proud | dent sit l | bird sit r
+2.6 | fox wave | goose form r | fx stars 260,236
+2.4 | fox bow | tortoise smug l
+! Careful. Champions are fragile.
+! Wave at the crowd. You are the crowd. Wave back.
+! Tell everybody you saw that. Leave out the sneeze.
+?bird No autographs.
+?bird Whatever he told you, it was a draw.
+?bird I've been on a break since the day I hatched.
+?dent Next year I'm bringing tissues. And a better horse.
+?dent Is the lady in the stands with him? Lucky fox.
+?goose Your permit for pointy sticks ran out at noon.
+?tortoise Tickets were free. Leaving costs a pound.
+?d1 Peep.
+?d2 He fell off a stick horse last year. We were there.

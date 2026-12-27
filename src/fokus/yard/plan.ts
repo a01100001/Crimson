@@ -20,7 +20,10 @@ function round(list: Activity[], n: number): Activity[] {
   if (!o) orders.set(k, (o = [...list].sort((a, b) => hash(`${n}${a.id}`) - hash(`${n}${b.id}`))));
   return o;
 }
-export function outdoors(list: Activity[], date: string, minutes: number): Activity {
+/** `fest`: today is a tournament day, so he is at the tournament; on any other day he never is */
+export function outdoors(all: Activity[], date: string, minutes: number, fest?: 'eve' | 'day'): Activity {
+  const pick = all.filter((a) => (a.kind === 'fest') === (fest === 'day'));
+  const list = pick.length ? pick : all.filter((a) => a.kind !== 'fest');
   const day = Math.round(Date.parse(`${date}T00:00:00Z`) / 864e5);
   const g = day * PER_DAY + Math.floor(minutes / SLOT);
   const w = { season: seasonOf(Number(date.slice(5, 7))), night: isNight(minutes) };

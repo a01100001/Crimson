@@ -115,7 +115,7 @@ describe('the back garden', () => {
       expect(fits(a, { season: 'spring', night: isNight(m) })).toBe(true);
       seen.add(a.id);
     }
-    expect(seen.size).toBe(acts.filter((a) => fits(a, { season: 'spring', night: false }) || fits(a, { season: 'spring', night: true })).length);
+    expect(seen.size).toBe(acts.filter((a) => a.kind !== 'fest').filter((a) => fits(a, { season: 'spring', night: false }) || fits(a, { season: 'spring', night: true })).length);
   });
 });
 

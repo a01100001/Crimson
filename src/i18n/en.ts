@@ -813,6 +813,7 @@ export const en = {
     outNow: 'He’s out in the garden.',
     yard: 'His garden',
     yardIn: 'Back inside',
+    yardMore: 'Keep watching',
     yardCall: 'Call him in',
     yardNear: 'Closer',
     yardFar: 'Further away',

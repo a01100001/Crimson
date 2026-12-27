@@ -40,6 +40,10 @@ const KIT: Record<string, () => Px> = {
   form: () => { const p = new Px(18, 22).at(9, 11); p.box(2, 2, 13, 18, WHITE); for (let i = 0; i < 6; i++) p.line(4, 5 + i * 2, 12 - (i % 3) * 2, 5 + i * 2, C('#a99e8e')); p.oval(11, 17, 2, 2, RED); return p.outline(INK); },
   helmet: () => { const p = new Px(30, 24).at(14, 20); p.oval(14, 13, 11, 9, STEEL); p.box(3, 14, 22, 6, STEEL); p.oval(11, 10, 5, 4, C('#dfe3ea')); p.box(5, 13, 18, 2, INK); p.oval(20, 8, 3, 2.4, STEEL2); p.line(14, 4, 22, 0, RED, 3); return p.outline(INK); },
   spoon: () => { const p = new Px(8, 18).at(4, 14); p.box(3, 5, 2, 12, WOOD); p.oval(4, 3, 2.6, 2.6, WOOD); return p.outline(WOOD2); },
+  /** a horse on a stick: all the horse a tournament in a garden can afford */
+  hobby: () => { const p = new Px(34, 30).at(6, 26); p.line(4, 28, 24, 10, WOOD, 2); p.line(4, 28, 24, 10, CREAM); p.oval(26, 8, 5, 4, CREAM); p.poly([[27, 4], [33, 8], [30, 12]], CREAM); p.dot(26, 7, INK); p.line(21, 5, 24, 1, BROWN, 2); p.line(20, 8, 22, 4, BROWN, 2); p.line(24, 11, 28, 12, RED); p.dot(32, 9, PINK); return p.outline(INK); },
+  lance: () => { const p = new Px(46, 10).at(4, 5); for (let x = 6; x < 42; x++) p.box(x, 4 - Math.floor((x - 6) / 18), 1, 3 - Math.floor((x - 6) / 18), Math.floor(x / 5) % 2 ? RED : WHITE); p.poly([[2, 1], [8, 2], [8, 8], [2, 9]], STEEL); p.box(0, 4, 3, 2, WOOD2); return p.outline(INK); },
+  trumpet: () => { const p = new Px(20, 12).at(2, 6); p.box(2, 5, 12, 2, GOLD); p.poly([[13, 2], [19, 0], [19, 11], [13, 9]], GOLD); p.line(14, 3, 18, 2, C('#f6e08c')); p.box(6, 3, 2, 3, C('#b98a35')); return p.outline(C('#8a5a24')); },
   flag: () => { const p = new Px(22, 34).at(4, 26); p.box(3, 2, 2, 30, WOOD); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) p.box(5 + i * 4, 3 + j * 4, 4, 4, (i + j) % 2 ? INK : WHITE); return p.outline(EDGE); },
 };
 export const KIT_NAMES = Object.keys(KIT);
@@ -203,6 +207,33 @@ const CAST: Record<string, { fps: number; draw: Look }> = {
     p.line(hx - 1, hy - 4, hx - 4, hy - 10, C('#8a7a6a'), 2.6); p.line(hx - 4, hy - 10, hx - 9, hy - 11, C('#8a7a6a'), 2); p.line(hx + 2, hy - 4, hx, hy - 11, C('#a5937f'), 2.4); p.line(hx, hy - 11, hx - 4, hy - 13, C('#a5937f'), 1.8);
     if (s === 'chew') p.box(hx + 7, hy + 3, 5, 3, CREAM);
     return p.outline(C('#4a3a40'));
+  } },
+  /** The Bird Who's Had Enough: round, orange, out of patience before anyone arrived */
+  bird: { fps: 4, draw: (s, f) => {
+    const p = new Px(34, 32).at(17, 29), a = C('#e8823a'), b = C('#f6b25c'), d = C('#b5552c'), y = s === 'flap' ? (f % 2 ? -2 : 0) : s === 'shake' ? 0 : 0, sh = s === 'shake' ? (f % 2 ? 1 : -1) : 0;
+    p.line(13 + sh, 26, 13 + sh, 29, ORANGE); p.line(19 + sh, 26, 19 + sh, 29, ORANGE); p.box(11 + sh, 29, 4, 1, ORANGE); p.box(17 + sh, 29, 4, 1, ORANGE);
+    p.oval(16 + sh, 17 + y, 12, 10, d); p.oval(16 + sh, 16 + y, 11, 9, a); p.oval(17 + sh, 20 + y, 7, 5.4, b);
+    // the wings: folded, up in despair, or out
+    if (s === 'flap' || s === 'shout') { p.poly([[5 + sh, 14 + y], [-1 + sh, 6 + y + (f % 2) * 3], [7 + sh, 20 + y]], d); p.poly([[27 + sh, 14 + y], [33 + sh, 6 + y + ((f + 1) % 2) * 3], [25 + sh, 20 + y]], d); }
+    else { p.oval(6 + sh, 18 + y, 3, 5, d); p.oval(26 + sh, 18 + y, 3, 5, d); }
+    // eyebrows do all the work
+    const angry = s !== 'sit', ex = 11 + sh, ey = 12 + y;
+    for (const [x, q] of [[ex, 1], [ex + 10, -1]] as const) { p.oval(x, ey, 2.6, 2.4, WHITE); p.box(x - (s === 'side' ? 1 : 0), ey, 2, 2, INK); p.line(x - 3, ey - (angry ? 4 + q : 3), x + 2, ey - (angry ? 2 - q : 3), INK, 1.4); }
+    p.line(ex - 3, ey - 5, ex + 2, ey - 2, INK, 1.6); p.line(ex + 13, ey - 5, ex + 8, ey - 2, INK, 1.6);
+    if (s === 'shout') { p.poly([[14 + sh, 16 + y], [19 + sh, 16 + y], [16 + sh, 23 + y]], GOLD); p.box(15 + sh, 17 + y, 3, 3, C('#5a1f2b')); }
+    else p.poly([[14 + sh, 16 + y], [19 + sh, 16 + y], [16 + sh, 19 + y]], GOLD);
+    if (s === 'toot') p.blit(keep('trumpet', KIT.trumpet), 19 + sh, 17 + y);
+    p.box(11 + sh, 5 + y, 3, 3, d); p.box(15 + sh, 4 + y, 2, 3, d);
+    return p.outline(C('#5a2a20'));
+  } },
+  /** the same bird, up on the judge's chair, so everybody can see who's had enough */
+  judge: { fps: 4, draw: (s, f) => {
+    const p = new Px(36, 64).at(18, 61), seat = C('#c23a44');
+    for (const x of [7, 28]) p.line(x, 61, x + (x < 18 ? 3 : -3), 30, WOOD2, 2);
+    p.line(9, 48, 27, 48, WOOD); p.box(5, 28, 26, 4, C('#c9945f')); p.box(5, 31, 26, 1, WOOD2); p.box(6, 33, 24, 6, seat); p.box(15, 34, 6, 4, GOLD);
+    p.outline(INK);
+    p.blit(CAST.bird.draw(s, f), 18, 30);
+    return p;
   } },
   duckling: { fps: 6, draw: (s, f) => {
     const p = new Px(18, 18).at(8, 16), w = s === 'walk' ? f % 2 : 0, a = C('#f6d35c'), nap = s === 'nap', y = s === 'peep' ? f % 2 : 0;

@@ -16,7 +16,7 @@ export interface Place {
   id: string;
   box: { x0: number; y0: number; x1: number; y1: number };
   ground(season: Season): Px;
-  layout(season: Season): Thing[];
+  layout(season: Season, fest?: 'eve' | 'day'): Thing[];
   wet(x: number, y: number): boolean;
   door: { x: number; y: number };
   /** where light plays on the water: middle and size */
@@ -262,6 +262,42 @@ function make(n: string, season: Season, f: number): Px {
     case 'dock': { const p = new Px(26, 40).at(13, 8); for (let i = 0; i < 7; i++) { p.box(3, i * 5 + 1, 20, 4, i % 2 ? WOOD.a : WOOD.c); p.box(3, i * 5 + 4, 20, 1, WOOD.d); } p.box(1, 28, 3, 9, WOOD.b); p.box(22, 28, 3, 9, WOOD.b); return p.outline(WOOD.e); }
     case 'reeds': { const p = new Px(24, 32).at(12, 29), s = f % 2; for (let i = 0; i < 7; i++) { const x = 3 + i * 3, h = 14 + rnd(i, 7) * 12; p.line(x, 30, x + s + (i % 3) - 1, 30 - h, i % 2 ? c.leaf2 : c.fir); if (i % 2 === 0) { p.box(x - 1 + s, 28 - h, 2, 6, C('#7a4a32')); } } return p; }
     case 'lily': { const p = new Px(16, 10).at(8, 6); if (snow) { p.oval(8, 5, 6, 3, WHITE); return p; } p.oval(8, 5, 6.4, 3.4, c.leaf2); p.oval(7, 4.4, 5, 2.4, c.leaf); p.line(8, 5, 13, 3, c.water); if (arg) { p.oval(7, 2.6, 2.4, 1.8, PINK); p.dot(7, 2, WHITE); p.dot(6, 3, WHITE); } return p.outline(c.edge); }
+    // ---- a tournament day: flags, a tent, the lists, a chair for the judge, and the poster two days before
+    case 'bunting': { const p = new Px(42, 14).at(1, 19), cols = [RED, GOLD, BLUE, WHITE, LILA]; for (let x = 0; x <= 40; x++) p.dot(x, 2 + Math.round(Math.sin((x / 40) * Math.PI) * 4), WOOD.d); for (let i = 0; i < 6; i++) { const x = 2 + i * 7, y = 3 + Math.round(Math.sin(((x + 3) / 40) * Math.PI) * 4), sw = f % 2 && i % 2 ? 1 : 0; p.poly([[x, y], [x + 5, y], [x + 2 + sw, y + 6]], cols[(i + (arg ? 2 : 0)) % 5]); } return p; }
+    case 'pennant': { const p = new Px(22, 40).at(3, 37), sw = f % 2; p.box(2, 2, 2, 36, WOOD.b); p.dot(2, 1, GOLD); p.dot(3, 1, GOLD); p.poly([[4, 3], [19 + sw, 7], [4, 12]], arg ? BLUE : RED); p.line(6, 7, 14, 7, GOLD); return p.outline(WOOD.e); }
+    case 'pavilion': {
+      const p = new Px(64, 56).at(32, 52);
+      p.poly([[6, 22], [58, 22], [56, 51], [8, 51]], CREAM.c);
+      for (let i = 0; i < 6; i++) p.poly([[6 + i * 9, 22], [10 + i * 9, 22], [10 + i * 8.6, 51], [8 + i * 8.6, 51]], RED);
+      p.poly([[26, 51], [32, 30], [38, 51]], INK); p.poly([[27, 51], [32, 33], [32, 51]], tone(INK, 1.3));
+      p.poly([[2, 23], [32, 5], [62, 23]], RED); p.poly([[2, 23], [32, 5], [32, 23]], C('#d4535c'));
+      for (let i = 0; i < 7; i++) p.poly([[2 + i * 8.6, 23], [10 + i * 8.6, 23], [6 + i * 8.6, 28]], i % 2 ? GOLD : WHITE);
+      p.box(31, 0, 2, 6, WOOD.b); p.poly([[33, 0], [41 - (f % 2), 2], [33, 4]], GOLD);
+      if (snow) { p.line(4, 22, 32, 6, WHITE, 2); p.line(32, 6, 60, 22, WHITE, 2); }
+      return p.outline(C('#4a2036'));
+    }
+    case 'lists': {
+      const p = new Px(100, 22).at(50, 18);
+      for (let x = 2; x < 98; x += 2) p.box(x, 6, 2, 4, Math.floor(x / 8) % 2 ? WHITE : RED);
+      p.box(2, 5, 96, 1, INK); p.box(2, 10, 96, 1, INK);
+      for (const x of [2, 34, 66, 96]) { p.box(x, 5, 3, 13, WOOD.b); p.box(x, 5, 1, 13, WOOD.c); cap(p, x, 4, 3); }
+      cap(p, 4, 4, 92); return p.outline(WOOD.e);
+    }
+    case 'perch': {
+      const p = new Px(30, 52).at(15, 49);
+      for (const x of [5, 22]) p.line(x, 48, x + (x < 15 ? 3 : -3), 18, WOOD.b, 2);
+      p.line(7, 34, 22, 34, WOOD.a); p.box(4, 15, 22, 4, WOOD.c); p.box(4, 18, 22, 1, WOOD.d);
+      p.box(5, 2, 20, 13, tone(RED, 0.72)); p.box(7, 4, 16, 9, RED); p.box(12, 6, 6, 5, GOLD); p.dot(14, 7, WHITE);
+      cap(p, 4, 14, 22); return p.outline(C('#4a2036'));
+    }
+    case 'poster': {
+      const p = new Px(22, 26).at(11, 24);
+      p.box(9, 16, 3, 9, WOOD.b);
+      p.poly([[1, 1], [20, 0], [21, 18], [2, 19]], C('#fbf3dc')); p.box(3, 2, 16, 4, RED); p.line(4, 4, 17, 4, GOLD);
+      p.line(5, 9, 6, 15, INK); p.line(16, 9, 15, 15, INK); p.line(6, 15, 15, 10, C('#8a7a6a')); p.oval(11, 11, 2, 2, GOLD);
+      p.dot(10, 1, STONE.e); p.dot(10, 18, STONE.e); p.line(3, 17, 18, 17, C('#a99e8e'));
+      return p.outline(WOOD.e);
+    }
     case 'crop': return crop(arg, season, f);
     case 'bench': { const p = new Px(34, 22).at(17, 19); p.box(3, 4, 28, 3, WOOD.c); p.box(3, 9, 28, 4, WOOD.a); p.box(3, 12, 28, 1, WOOD.d); p.box(5, 4, 2, 16, WOOD.b); p.box(27, 4, 2, 16, WOOD.b); cap(p, 3, 7, 28); return p.outline(WOOD.e); }
     case 'compost': { const p = new Px(32, 26).at(16, 23); p.oval(16, 11, 12, 7, c.soil2); for (let i = 0; i < 22; i++) p.over(6 + rnd(i, 11) * 20, 5 + rnd(i, 12) * 9, [c.leaf, C('#e08a3c'), c.soil3, CREAM.a, c.leaf2][i % 5]); for (let i = 0; i < 3; i++) { p.box(3, 11 + i * 4, 26, 3, i % 2 ? WOOD.a : WOOD.b); } p.box(3, 9, 3, 15, WOOD.b); p.box(26, 9, 3, 15, WOOD.b); return p.outline(WOOD.e); }
@@ -286,7 +322,8 @@ function crop(n: string, season: Season, f: number): Px {
 }
 
 /** what stands where. Sorted by the feet when drawn. */
-export function layout(season: Season): Thing[] {
+/** `fest`: the eve of a tournament (a poster on the fence) or the day itself (everything) */
+export function layout(season: Season, fest?: 'eve' | 'day'): Thing[] {
   const out: Thing[] = [];
   const add = (n: string, x: number, y: number, sway = 0, low = false) => out.push({ n, x, y, sway, low });
   add('house', 86, 130);
@@ -309,10 +346,16 @@ export function layout(season: Season): Thing[] {
   for (const x of [30, 192]) add('crop:sunflower', x, 206, 1);
   add('crop:sunflower', 196, 252, 1); add('crop:sunflower', 28, 252, 1);
   // long grass to hunt in
-  for (let i = 0; i < 34; i++) { const x = 230 + rnd(i, 101) * 96, y = 206 + rnd(i, 102) * 62; if (Math.hypot(x - 334, y - 190) > 16) add(`grass:${i % 4}`, Math.round(x), Math.round(y), 1); }
+  if (fest !== 'day') for (let i = 0; i < 34; i++) { const x = 230 + rnd(i, 101) * 96, y = 206 + rnd(i, 102) * 62; if (Math.hypot(x - 334, y - 190) > 16) add(`grass:${i % 4}`, Math.round(x), Math.round(y), 1); }
   // the bush with a reputation
   add('bush', 74, 344, 1); add('bush:1', 34, 372, 1); add('bush', 190, 380, 1); add('bush:2', 336, 262, 1); add('bush', 140, 84, 1); add('bush:1', 226, 276, 1);
   for (let i = 0; i < 6; i++) add(`grass:${i % 4}`, 30 + i * 19, 390 - (i % 2) * 6, 1);
+  if (fest) add('poster', 232, 84);
+  if (fest === 'day') {
+    for (let i = 0; i < 5; i++) add(`bunting${i % 2 ? ':1' : ''}`, 156 + i * 40, 84, 1);
+    add('pennant', 60, 104, 1); add('pennant:1', 118, 104, 1);
+    add('pavilion', 266, 204); add('lists', 284, 244);
+  }
   // ---- beyond the hedge
   // the wood goes on and on
   for (let i = 0; i < 46; i++) { const x = WORLD.x0 + 10 + (i % 23) * 31 + rnd(i, 111) * 14, y = -38 + Math.floor(i / 23) * 42 + rnd(i, 112) * 16; if (y > 8 && x > 20 && x < 356) continue; add(rnd(i, 113) < 0.62 ? 'fir' : `tree:${i % 3}`, Math.round(x), Math.round(y), 1); }

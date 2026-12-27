@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import '@/fokus/yard/yard.css';
 import { NAV_ICONS } from '@/lib/content';
 import { haptic, reducedMotion } from '@/lib/fx';
+import { CURTAIN, nextAfter, POSTER } from '@/fokus/yard/curtain';
 import { outdoors, sceneAt } from '@/fokus/yard/plan';
 import { parseYard, type Activity } from '@/fokus/yard/script';
 import type { Yard as Garden, Scene } from '@/fokus/yard/yard';
@@ -28,14 +29,19 @@ interface Props {
   /** for the preview: this one, in this light */
   only?: string;
   scene?: Partial<Scene>;
+  /** for the preview: a new number skips to the end of the trip */
+  skip?: number;
 }
+
+/** how a trip ends: '' playing, 'close' the picture shuts on him, 'card' the black and the words, 'open' back to the garden */
+type Curtain = '' | 'close' | 'card' | 'open';
 
 /** how much garden she sees: the picture's own pixels, about as many each way */
 const SEEN = 360;
 const KEY = 'fk-yard-near';
 const readNear = () => { try { const n = Number(localStorage.getItem(KEY)); return n >= 0.4 && n <= 4 ? n : 1; } catch { return 1; } };
 
-export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }: Props) {
+export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, ...at }: Props) {
   const { s } = useApp();
   // as it was when she came out: the page behind may change its mind, the scene must not start again
   const [{ fresh, rain }] = useState(at);
@@ -58,6 +64,8 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
     try { localStorage.setItem(KEY, String(near.current)); } catch { /* private mode */ }
     fit.current();
   }, []);
+  const posterOpen = useRef(false);
+  const endRef = useRef<() => void>(() => undefined);
   const close = useRef(onClose);
   close.current = onClose;
   const tell = useCallback((t: string, who?: string) => {
@@ -66,6 +74,37 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
     hush.current = setTimeout(() => setText(null), 2600 + t.length * 62);
   }, []);
   const look = JSON.stringify(scene ?? {});
+  const fest = scene?.fest;
+  // once a visit: when he has done what he came out to do, the film ends
+  const [curtain, setCurtain] = useState<Curtain>('');
+  const [after, setAfter] = useState('');
+  const [poster, setPoster] = useState(false);
+  const ended = useRef(false);
+  const spot = useRef<[number, number]>([0.5, 0.5]);
+  const reducedNow = useRef(false);
+  const end = useCallback(() => {
+    if (ended.current) return;
+    ended.current = true;
+    spot.current = yard.current?.foxAt ?? [0.5, 0.5];
+    setText(null);
+    setAfter(nextAfter(fest));
+    setCurtain(reducedNow.current ? 'card' : 'close');
+  }, [fest]);
+  useEffect(() => {
+    if (curtain !== 'close') return;
+    const id = setTimeout(() => setCurtain('card'), 1500);
+    return () => clearTimeout(id);
+  }, [curtain]);
+  endRef.current = end;
+  posterOpen.current = poster;
+  // the preview may skip to the end
+  useEffect(() => { if (!skip) return; ended.current = false; end(); }, [skip, end]);
+  const again = () => { haptic('soft'); setCurtain(reducedNow.current ? '' : 'open'); };
+  useEffect(() => {
+    if (curtain !== 'open') return;
+    const id = setTimeout(() => setCurtain(''), 1000);
+    return () => clearTimeout(id);
+  }, [curtain]);
   const hold = useRef(0); // nobody talks over that
   useEffect(() => {
     if (!hello) return;
@@ -77,11 +116,12 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
     const el = canvas.current, root = box.current;
     if (!el || !root) return;
     const reduced = reducedMotion();
+    reducedNow.current = reduced;
     let gone = false, raf = 0, last = 0, owed = 0, img: ImageData | undefined, timer: ReturnType<typeof setInterval> | undefined;
     let list: Activity[] = [];
     let make: ((w: number, h: number) => Garden) | undefined, span: [number, number] = [368, 420];
     near.current = readNear();
-    const pick = () => { const at = sceneAt(new Date()); return (only && list.find((a) => a.id === only)) || outdoors(list, at.date, at.minutes); };
+    const pick = () => { const at = sceneAt(new Date()); return (only && list.find((a) => a.id === only)) || outdoors(list, at.date, at.minutes, fest); };
     const g = el.getContext?.('2d') ?? null;
     const paint = () => {
       const y = yard.current;
@@ -107,6 +147,8 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
       const y = make(w, h);
       yard.current = y;
       y.onSay = (l, who) => { if (Date.now() > hold.current) tell(l, who); };
+      // the last line has been said: give her time to read it, then the curtain
+      y.onLoop = () => { if (!ended.current) setTimeout(() => { if (!gone) endRef.current(); }, 3600); };
       y.start(pick(), fresh);
       if (!fresh && !reduced) y.cam = [86, 150];
       paint();
@@ -135,7 +177,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
     fit.current = size;
     window.addEventListener('resize', size);
     document.addEventListener('visibilitychange', wake);
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); else if (e.key === '+' || e.key === '=') zoom(1); else if (e.key === '-') zoom(-1); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (posterOpen.current) setPoster(false); else close.current(); } else if (e.key === '+' || e.key === '=') zoom(1); else if (e.key === '-') zoom(-1); };
     let turned = 0;
     const wheel = (e: WheelEvent) => { e.preventDefault(); turned += e.deltaY; if (Math.abs(turned) >= 60) { zoom(turned > 0 ? -1 : 1); turned = 0; } };
     root.addEventListener('wheel', wheel, { passive: false });
@@ -156,7 +198,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
       document.body.style.overflow = o;
       yard.current = null;
     };
-  }, [fresh, rain, only, look, tell, zoom]);
+  }, [fresh, rain, only, look, tell, zoom, fest]);
 
   // one finger drags the view, two fingers change how near it is, a tap touches something
   const fingers = useRef(new Map<number, { x: number; y: number }>());
@@ -188,7 +230,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
   const per = () => { const y = yard.current, el = canvas.current; return y && el ? el.getBoundingClientRect().width / y.w : 1; };
   const tap = (cx: number, cy: number) => {
     const y = yard.current, r = canvas.current?.getBoundingClientRect();
-    if (!y || !r) return;
+    if (!y || !r || curtain) return;
     const what = y.tap((cx - r.left) / per(), (cy - r.top) / per());
     if (what) haptic('soft');
     if (what === 'fox') {
@@ -199,6 +241,8 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
       const id = what.slice(4), l = y.activity?.replies[id] ?? [], n = turns.current[id] ?? 0;
       turns.current[id] = n + 1;
       if (l.length) tell(l[n % l.length], y.activity?.names[id] ?? id);
+    } else if (what === 'poster') {
+      setPoster(true);
     } else if (what) {
       const l = say([[`yard.${what}`, 1]]);
       if (l) tell(l.text);
@@ -206,7 +250,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
   };
 
   return createPortal(
-    <div ref={box} className="yd" role="dialog" aria-modal="true" aria-label={s.fokus.yard} tabIndex={-1}>
+    <div ref={box} className={`yd${curtain ? ` yd-c-${curtain}` : ''}`} style={{ '--cx': `${spot.current[0] * 100}%`, '--cy': `${spot.current[1] * 100}%` } as React.CSSProperties} role="dialog" aria-modal="true" aria-label={s.fokus.yard} tabIndex={-1}>
       <canvas
         ref={canvas}
         role="img"
@@ -224,7 +268,35 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }
         <button type="button" onClick={() => zoom(1)} disabled={edge === 'in'} aria-label={s.fokus.yardNear}><Icon d="M12 5v14M5 12h14" /></button>
         <button type="button" onClick={() => zoom(-1)} disabled={edge === 'out'} aria-label={s.fokus.yardFar}><Icon d="M5 12h14" /></button>
       </div>
-      {(onCall || onWalk) && (
+      {poster && (
+        <div className="yd-poster" role="dialog" aria-label={POSTER.head} lang="en" dir="ltr" onClick={() => setPoster(false)}>
+          <div className="yd-bill">
+            <b>{POSTER.head}</b>
+            <i>{fest === 'day' ? POSTER.day : POSTER.eve}</i>
+            <ul>{POSTER.rows.map((x) => <li key={x}>{x}</li>)}</ul>
+            <span>{POSTER.judge}</span>
+            <small>{POSTER.small}</small>
+          </div>
+        </div>
+      )}
+      {curtain && (
+        <div className="yd-end" aria-live="polite">
+          <i className="yd-bar" /><i className="yd-bar yd-bar2" />
+          {(curtain === 'card') && (
+            <div className="yd-card" lang="en" dir="ltr">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c-3 0-5 2.6-5 4.6 0 1.6 1.4 2.4 2.8 2.4 1 0 1.5-.5 2.2-.5s1.2.5 2.2.5c1.4 0 2.8-.8 2.8-2.4 0-2-2-4.6-5-4.6zM6.2 11.6a1.9 2.4 0 1 0 0-.1zM9.6 8a1.9 2.5 0 1 0 0-.1zM14.4 8a1.9 2.5 0 1 0 0-.1zM17.8 11.6a1.9 2.4 0 1 0 0-.1z" /></svg>
+              <h2>{CURTAIN.title}</h2>
+              <p>{CURTAIN.sub}</p>
+              <em>{after}</em>
+              <div className="yd-card-go">
+                <button type="button" onClick={again}>{s.fokus.yardMore}</button>
+                <button type="button" onClick={onClose}>{s.fokus.yardIn}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {(onCall || onWalk) && !curtain && (
         <div className="yd-foot">
           {onWalk && <button type="button" onClick={onWalk}>{s.fokus.yardWalk}</button>}
           {onCall && <button type="button" onClick={onCall}>{s.fokus.yardCall}</button>}

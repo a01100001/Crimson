@@ -820,6 +820,7 @@ export const ar: Strings = {
     outNow: 'طالع في الجنينة.',
     yard: 'جنينته',
     yardIn: 'ارجعي للحوش',
+    yardMore: 'كمّلي تفرّجي', // ?
     yardCall: 'ناديه يخش',
     yardNear: 'قرّب',
     yardFar: 'بعّد',

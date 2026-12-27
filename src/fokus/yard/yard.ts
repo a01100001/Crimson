@@ -10,10 +10,10 @@ import type { Activity, Beat, Held } from './script';
 // camera, and paints a picture a couple of hundred pixels wide. It knows
 // nothing about the page; the page asks for the picture.
 
-export interface Scene { season: Season; hour: number; rain: boolean; reduced?: boolean; /** the garden, unless somebody says so */ place?: Place }
+export interface Scene { season: Season; hour: number; rain: boolean; reduced?: boolean; /** the garden, unless somebody says so */ place?: Place; /** the eve of a tournament, or the day itself */ fest?: 'eve' | 'day' }
 /** how much there is to see at all */
 export const SPAN: [number, number] = [WORLD.x1 - WORLD.x0, WORLD.y1 - WORLD.y0];
-export type Tap = 'fox' | 'hen' | 'scarecrow' | 'veg' | 'pond' | 'house' | 'tree' | 'things' | `who:${string}` | null;
+export type Tap = 'fox' | 'hen' | 'scarecrow' | 'veg' | 'pond' | 'house' | 'tree' | 'things' | 'poster' | `who:${string}` | null;
 interface Who { kind: string; state: string; x: number; y: number; x0: number; y0: number; x1: number; y1: number; hop: number; face: 'r' | 'l'; z: number; since: number }
 interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; c: number; r: number; g: number; glyph?: string[] }
 
@@ -81,6 +81,7 @@ export class Yard {
   /** dark enough for a lamp */
   protected lamplit = false;
   protected free = false;
+  protected shown: [number, number, number, number] = [0, 0, 1, 1];
 
   constructor(public w: number, public h: number, readonly o: Scene) {
     const place = (this.place = o.place ?? GARDEN);
@@ -90,7 +91,7 @@ export class Yard {
     const hr = o.hour;
     this.night = hr < 5.5 || hr >= 21 ? 1 : hr < 7 ? (7 - hr) / 1.5 : hr >= 17.5 ? (hr - 17.5) / 3.5 : 0;
     const lit = this.night > 0.35 || o.rain;
-    this.things = place.layout(o.season).filter((x) => x.n !== 'sunpatch' || (this.night < 0.2 && !o.rain)).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : lit && x.n.startsWith('town:') ? { ...x, n: `${x.n}-lit` } : x)).sort((a, b) => a.y - b.y);
+    this.things = place.layout(o.season, o.fest).filter((x) => x.n !== 'sunpatch' || (this.night < 0.2 && !o.rain)).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : lit && x.n.startsWith('town:') ? { ...x, n: `${x.n}-lit` } : x)).sort((a, b) => a.y - b.y);
     this.lamplit = lit;
     if (lit) this.lights = this.things.flatMap((x) => (GLOWS[x.n] ?? GLOWS[x.n.replace(/:.*-lit$/, ':lit')] ?? []).map(([dx, dy, r]) => [x.x + dx, x.y + dy, r] as [number, number, number]));
     this.want = [...this.cam] as [number, number];
@@ -135,6 +136,11 @@ export class Yard {
     this.path = route(at, a.start);
   }
   get activity() { return this.act; }
+  /** where he is in the last picture, from 0 to 1 each way: the curtain closes on him */
+  get foxAt(): [number, number] {
+    const [ox, oy, vw, vh] = this.shown, f = this.fox, c = (n: number) => Math.max(0.08, Math.min(0.92, n));
+    return [c((f.x - ox) / vw), c((f.y - f.z - 18 - oy) / vh)];
+  }
   get beat() { return this.i; }
   get looping() { return !!this.act && this.i >= this.act.loop && this.act.loop > 0; }
 
@@ -294,7 +300,7 @@ export class Yard {
       const n = best.n.split(':')[0];
       if (n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush') this.burst('leaves', best.x, best.y - 18);
       hear('rustle');
-      return n === 'scarecrow' ? 'scarecrow' : n === 'crop' ? 'veg' : n === 'house' ? 'house' : n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush' || n === 'grass' ? 'tree' : 'things';
+      return n === 'poster' ? 'poster' : n === 'scarecrow' ? 'scarecrow' : n === 'crop' ? 'veg' : n === 'house' ? 'house' : n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush' || n === 'grass' ? 'tree' : 'things';
     }
     if (this.place.wet(x, y)) { this.burst('splash', x, y); hear('plop'); return 'pond'; }
     return null;
@@ -322,6 +328,7 @@ export class Yard {
     const v = z === 1 ? view : new Px(vw, vh);
     const sh = this.shake > 0 ? Math.round((Math.random() - 0.5) * this.shake * 2) : 0;
     const W = this.place.box, ox = Math.max(W.x0, Math.min(W.x1 - vw, Math.round(this.cam[0] - vw / 2) + sh)), oy = Math.max(W.y0, Math.min(W.y1 - vh, Math.round(this.cam[1] - vh / 2)));
+    this.shown = [ox, oy, vw, vh];
     const garden = this.place === GARDEN;
     const L = this.land;
     for (let y = 0; y < vh; y++) { const s = (y + oy + L.oy) * L.w + ox + L.ox; v.d.set(L.d.subarray(s, s + vw), y * vw); }
