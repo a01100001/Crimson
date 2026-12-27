@@ -8,6 +8,7 @@ import { PEOPLE, type Arm, type Face, type Mood } from './people';
 // way he does: an act names the spot a hand should be at.
 
 import { hair } from './props-hair';
+import { forgotten } from './props-spring';
 export { makeProp, PROP_NAMES, isProp } from './props';
 export { makeSet, SET_NAMES, type SetInfo } from './sets';
 export const disposeWorld = disposePaint;
@@ -40,10 +41,14 @@ export interface Actor {
   heldFor?: Act;
   /** keeps feet on the ground when this is false */
   flying?: boolean;
+  /** grey, and very still; `now` until he has been put the way he was */
+  grey?: 'now' | 'done';
 }
 export const CAST_NAMES = [...Object.keys(PEOPLE), ...Object.keys(GUESTS), ...Object.keys(ANIMALS), ...Object.keys(STRAYS)];
 
+export const isCast = (k: string) => CAST_NAMES.includes(k.replace(/^dusty=/, ''));
 export function makeActor(kind: string, i = 0): Actor {
+  if (kind.startsWith('dusty=')) return { ...makeActor(kind.slice(6), i), grey: 'now' };
   const P = PEOPLE[kind] ?? GUESTS[kind];
   if (P) {
     const r = P(i);
@@ -136,6 +141,14 @@ const Y = new THREE.Vector3(0, 1, 0);
 const W = new THREE.Vector3();
 
 export function moveActor(a: Actor, t: number) {
+  if (a.grey === 'done') return;
+  if (a.grey) {
+    a.grey = undefined;
+    moveActor(a, 0.9);
+    a.grey = 'done';
+    forgotten(a.g);
+    return;
+  }
   const { body: b, top, phase: p, act } = a;
   b.position.set(0, 0, 0);
   b.rotation.set(0, 0, 0);

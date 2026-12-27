@@ -48,11 +48,11 @@ const iso = (d: string) => new Date(`2030-03-${d}`).toISOString();
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); h.trace = h.paper = null; h.left = []; h.peeps = h.passes = 0; });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-async function home(now: string, told: Record<string, string>, more: Partial<FokusState> = {}, moods: string[] = []) {
+async function home(now: string, told: Record<string, string>, more: Partial<FokusState> = {}, moods: string[] = [], tales = STORY) {
   h.left = [];
   vi.setSystemTime(new Date(`2030-03-${now}`));
   const { her } = await pair();
-  await her.put('fokusPack', { tales: STORY, at: iso('01T09:00') }, { naturalKey: 'pack' });
+  await her.put('fokusPack', { tales, at: iso('01T09:00') }, { naturalKey: 'pack' });
   if (moods.length) await her.put('log', { date: `2030-03-${now.slice(0, 2)}`, moods }, { naturalKey: 'today' });
   const all = { [FIRST_TALE]: '01T12:00', ...told }, found = Object.fromEntries(['talk', 'things', 'kiss', 'garden', 'cards', 'castle', 'blanket', 'letters'].map((k) => [k, '2030-03-01']));
   await her.put('fokusState', { ...freshFokus(), arrived: iso('01T09:00'), met: iso('01T09:00'), row: '2030-03-01', intro: iso('01T09:00'), week: Object.fromEntries(WEEK.map((k) => [k, '2030-03-01'])), found, told: Object.fromEntries(Object.entries(all).map(([k, d]) => [k, { c: 0, at: iso(d) }])), after: Object.keys(all), ...more }, { naturalKey: 'state' });
@@ -119,3 +119,38 @@ it('says on a hard day that it can wait, and offers nothing', async () => {
   await waitFor(() => expect(document.querySelector('.fk-bubble')?.textContent).toBe('It can wait.'), { timeout: 11_000 });
   await waitFor(() => expect(st(v)?.low).toBe('2030-03-08'));
 }, 20_000);
+
+const GONE = `=== c1 | film | One
+part: late 1
+from: 2030-03-08
+after: parcel grey away
+touch: parcel | It's dark.
+ask: q
+lead: l
+
+=== c2 | film | Two
+part: late 2
+from: 2030-03-09
+hour: 21
+bell: Knock.
+due: parcel grey away
+after: -parcel -grey -away
+then: x
+ask: What was that?
+lead: l`;
+it('leaves the room empty while the story has him, except on a hard day, and offers the next one at its hour', async () => {
+  const told = { c1: '08T12:00' };
+  await home('09T12:00', told, {}, [], GONE);
+  expect(h.left.at(-1)).toEqual(['away', 'grey', 'parcel']);
+  expect(screen.queryByText('What was that?')).toBeNull();
+  h.trace = 'parcel';
+  await tap();
+  await screen.findByText("It's dark.");
+  expect((screen.getByText('Feed him') as HTMLButtonElement).disabled).toBe(true);
+  cleanup();
+  await home('09T12:00', told, {}, ['aglamakli'], GONE);
+  expect(h.left.at(-1)).toEqual(['grey', 'parcel']);
+  cleanup();
+  await home('09T21:05', told, {}, [], GONE);
+  await screen.findByText('What was that?', {}, { timeout: 9000 });
+}, 30_000);

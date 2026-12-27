@@ -10,6 +10,7 @@ import { checkOf, notesFor, things } from '@/lib/cupboard';
 import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
+import { isStopped } from '@/lib/stopped';
 import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
@@ -106,6 +107,13 @@ export function Screens() {
         // no jokes on a hard day
         const low = !!logs.find((l) => l.date === today)?.moods?.some((m) => LOW.includes(m));
         if (a && !(low && a.date === today)) own.push({ at: moment(a.date, a.minutes), why: 'alarm', line: line('push.alarm'), show: 'alarm' });
+        const words = vault.list('fokusPack')[0]?.data, book = words?.tales;
+        if (book?.includes('\nbell:')) {
+          const [{ parseTales }, { bell }] = await Promise.all([import('@/fokus/stories'), import('@/fokus/season')]);
+          const b = bell(parseTales(book, words?.names), st, { today, hour: new Date().getHours(), low, off: isStopped(vault) });
+          // the server keeps ten days
+          if (b && b.day <= addDays(today, 9)) own.push({ at: moment(b.day, b.hour * 60), why: 'story', line: b.line, show: 'chapter' });
+        }
         const h = hintsFor(st, foundIn(vault, st), today, Date.now(), (f) => mayFind(vault, today, f)).push;
         if (h) {
           const old = st.hints?.[h.id]?.push, d = h.from > today ? h.from : addDays(today, 1), t = old && Date.parse(old) > Date.now() ? new Date(old) : moment(d, pill && Math.abs(Number(pill.split(':')[0]) * 60 - 1020) < 90 ? 800 : 1020);
@@ -121,7 +129,7 @@ export function Screens() {
     const again = () => void go(true).catch(() => undefined);
     window.addEventListener('fokus:plan', again);
     return () => window.removeEventListener('fokus:plan', again);
-  }, [meta, vault, hello, prefs.pill, capsule, shelf, today, logs, him?.hints, him?.found, him?.week, him?.alarm]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [meta, vault, hello, prefs.pill, capsule, shelf, today, logs, him?.hints, him?.found, him?.week, him?.alarm, him?.told]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { warmGames(); warmLetters(); }, []);
 

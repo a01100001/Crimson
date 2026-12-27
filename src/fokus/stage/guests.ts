@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ANIMALS, type Beast } from './animals';
 import { CAPS, DRAPE, HALF, LATHE, SPH, TOR, TUBE, box, cone, cyl, geo, group, paint, put, sph, type G, type V } from './paint';
 import { DAY_STRAYS, dayGuests } from './guests-days';
+import { slowGuests } from './guests-slow';
 import { SOCKS } from './left-sock';
 import { hairCap, helmet, person, plates, type Face, type Figure, type Mood } from './people';
 
@@ -199,5 +200,5 @@ export const STRAYS: Record<string, (i: number) => Beast> = {
     return a;
   },
 };
-Object.assign(GUESTS, dayGuests(lidded));
+Object.assign(GUESTS, dayGuests(lidded), slowGuests(lidded));
 Object.assign(STRAYS, DAY_STRAYS, SOCKS);

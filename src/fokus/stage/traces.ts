@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { drawers } from './left-sock';
-import { makeProp } from './world';
+import { makeActor, makeProp, moveActor } from './world';
 import { PAPER } from './shades';
 
 // What a story leaves behind in his room: a suitcase by the door, a drawer
 // with somebody in it (or nobody), and whoever passes the window once.
 
-export type Trace = 'case' | 'drawer';
+export type Trace = 'case' | 'drawer' | 'parcel';
 export const TRACES: Record<Trace, { at: [number, number, number]; half: [number, number, number] }> = {
   case: { at: [1.13, 0.26, -0.72], half: [0.34, 0.28, 0.2] },
+  parcel: { at: [-0.62, 0.3, 0.86], half: [0.42, 0.32, 0.3] },
   drawer: { at: [1.98, 0.28, 0.2], half: [0.4, 0.3, 0.34] },
 };
 /** the drawer: all the way, an inch, or the way somebody leaves it who has gone */
@@ -32,10 +33,12 @@ export class Traces {
 
   constructor(private room: THREE.Object3D, private win: THREE.Object3D, private wood: string, private wood2: string) { room.add(this.group); }
 
-  has(t: Trace) { return t === 'case' ? this.on.has('case') : ['drawer', 'open', 'empty'].some((x) => this.on.has(x)); }
+  has(t: Trace) { return t !== 'drawer' ? this.on.has(t) : ['drawer', 'open', 'empty'].some((x) => this.on.has(x)); }
   set(list: string[]) {
+    const grey = this.on.has('grey');
     this.on = new Set(list);
-    for (const t of ['case', 'drawer'] as const) {
+    if (grey !== this.on.has('grey') && this.items.parcel) { this.items.parcel.removeFromParent(); delete this.items.parcel; }
+    for (const t of ['case', 'drawer', 'parcel'] as const) {
       if (this.has(t) && !this.items[t]) this.group.add((this.items[t] = this.build(t)));
       if (this.items[t]) this.items[t]!.visible = this.has(t);
     }
@@ -50,6 +53,20 @@ export class Traces {
       g.scale.setScalar(0.62);
       g.position.set(TRACES.case.at[0], 0, TRACES.case.at[2]);
       g.rotation.y = -0.28;
+    } else if (t === 'parcel') {
+      const grey = this.on.has('grey');
+      g.add(makeProp(grey ? 'dusty=parcel' : 'parcel'));
+      if (grey) { // and somebody has made himself comfortable on it
+        const a = makeActor('dust');
+        a.act = 'sleep';
+        moveActor(a, 0.4);
+        a.g.position.y = 0.92;
+        a.g.scale.multiplyScalar(1.25);
+        g.add(a.g);
+      }
+      g.scale.setScalar(0.48);
+      g.position.set(TRACES.parcel.at[0], 0, TRACES.parcel.at[2]);
+      g.rotation.y = 0.16;
     } else {
       this.slide = drawers(g, 0, this.wood, this.wood2);
       g.scale.setScalar(0.86);

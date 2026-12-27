@@ -55,8 +55,13 @@ export function TaleSheet({ tale, onClose, onDone }: { tale: Tale; onClose: () =
         <div className="stack" lang="en" dir="ltr">
           <p className="fk-her">{tale.ask}</p>
           <p className="card-body">{tale.lead}</p>
-          {tale.shots.map((x, i) => <p key={i} className="card-body">{x.cap}</p>)}
-          {pick === null ? (
+          {[...tale.shots, ...(tale.choices.length ? [] : tale.end)].map((x, i) => <p key={i} className="card-body">{x.cap} {x.wipe} {x.again}</p>)}
+          {!tale.choices.length ? (
+            <>
+              {tale.moral && <p className="note-text">{tale.moral}</p>}
+              <button type="button" className="btn btn-small" onClick={() => { done.current(0); close.current(); }}>{s.common.close}</button>
+            </>
+          ) : pick === null ? (
             <>
               <p className="card-title">{tale.question}</p>
               <div className="wrap">
@@ -69,9 +74,8 @@ export function TaleSheet({ tale, onClose, onDone }: { tale: Tale; onClose: () =
             </>
           ) : (
             <>
-              {[...(tale.choices[pick]?.shots ?? []), ...tale.end].map((x, i) => <p key={i} className="card-body">{x.cap}</p>)}
+              {[...(tale.choices[pick]?.shots ?? []), ...tale.end].map((x, i) => <p key={i} className="card-body">{x.cap} {x.wipe} {x.again}</p>)}
               <p className="note-text">{tale.moral}</p>
-              {!tale.question && <button type="button" className="btn btn-small" onClick={() => { done.current(0); close.current(); }}>{s.common.done}</button>}
             </>
           )}
         </div>

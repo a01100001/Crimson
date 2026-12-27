@@ -92,6 +92,8 @@ describe('three a week', () => {
   });
   it('gives the place of a hello to something with a reason', () => {
     const t = (n: number) => moment(D(n), 720).getTime(), hello = [1, 2, 3, 4].map((n): Want => ({ at: t(n), why: 'hello' }));
+    // a chapter with an hour of its own comes before the hellos of that week
+    expect(ration(t(0), [], [...hello, { at: t(3), why: 'story', show: 'chapter' }]).filter((x) => x.why === 'story')).toHaveLength(1);
     expect(ration(t(0), [], [...hello, { at: t(5), why: 'alarm' }, { at: t(6), why: 'capsule' }]).map((x) => x.why)).toEqual(['hello', 'alarm', 'capsule']);
     expect(ration(t(0), [], hello).map((x) => x.at)).toEqual([t(1), t(3)]); // room to breathe
     expect(ration(t(0), [t(-1), t(-2), t(-3)], hello).map((x) => x.at)).toEqual([t(4)]);

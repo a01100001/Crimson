@@ -5,8 +5,8 @@
 .fk-stage{position:relative;height:min(108vw,440px);border-radius:24px;overflow:hidden;background:#2b2440}
 .fk-stage canvas{display:block;width:100%;height:100%}
 .fk-talk{position:absolute;inset:14px 14px auto;display:grid;gap:8px}
-.fk-talk p,.fk-tale .fk-picked{margin:0;padding:10px 15px;border-radius:20px;font-size:17px;line-height:1.32;max-width:85%;text-wrap:pretty}
-.fk-tale .fk-her,.fk-tale .fk-picked{justify-self:end;margin-left:auto;width:fit-content;background:#ffcf5c;color:var(--ink);border-bottom-right-radius:6px}
+.fk-talk p,.fk-tale .fk-reelked{margin:0;padding:10px 15px;border-radius:20px;font-size:17px;line-height:1.32;max-width:85%;text-wrap:pretty}
+.fk-tale .fk-her,.fk-tale .fk-reelked{justify-self:end;margin-left:auto;width:fit-content;background:#ffcf5c;color:var(--ink);border-bottom-right-radius:6px}
 .fk-tale .fk-his{justify-self:start;background:#fffaf0;color:var(--ink);border-bottom-left-radius:6px;animation:fk-up .4s .9s both}
 .fk-open .fk-talk{inset:14px;align-content:space-between;pointer-events:none}
 .fk-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -16,7 +16,7 @@
 .fk-b:focus-visible{outline:3px solid #ffcf5c;outline-offset:3px}
 .fk-title{font-size:30px;line-height:1.08;font-weight:600;margin:0 0 14px;text-wrap:balance;scroll-margin-top:16px}
 .fk-ask{margin:18px 0;scroll-margin-block:20px}
-.fk-ask>p:first-child:not(.fk-picked){font-size:22px;line-height:1.25;font-weight:500;margin:0;text-wrap:balance}
+.fk-ask>p:first-child:not(.fk-reelked){font-size:22px;line-height:1.25;font-weight:500;margin:0;text-wrap:balance}
 /* comic */
 .fk-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fffaf0;border:4px solid var(--ink);padding:8px}
 .fk-page figure{position:relative;margin:0;border:3px solid var(--ink);background:#e9d9c2;height:292px;display:flex;flex-direction:column;overflow:hidden;opacity:0}
@@ -25,6 +25,14 @@
 .fk-page canvas{display:block;width:100%;flex:1;min-height:0;height:0}
 .fk-page figcaption{background:#fff6d8;color:var(--ink);border-top:3px solid var(--ink);padding:7px 10px 8px;font-size:15px;line-height:1.28;font-weight:500}
 @media(max-width:560px){.fk-page{grid-template-columns:repeat(2,minmax(0,1fr))}.fk-page figure{grid-column:span 2;height:308px}.fk-page figcaption{font-size:16px}}
+.fk-page .fk-quick{grid-column:span 1}.fk-page .fk-quick figcaption{font-size:14.5px;line-height:1.22;padding:6px 8px 7px;min-height:4.1em}
+
+@media(max-width:560px){.fk-page .fk-quick{grid-column:span 1}.fk-page .fk-quick figcaption{font-size:15px}}
+/* dust, until she wipes it off */
+.fk-tale .fk-dust{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+.fk-tale .fk-dust.fk-down{pointer-events:none;animation:fk-down 1.8s ease-in both}
+@keyframes fk-down{from{opacity:0}}
+.fk-tale .fk-blow{position:absolute;inset:auto 12px 12px auto;background:#fff6e2;color:var(--ink)}
 /* photographs */
 .fk-card{background:#fbf4e6;color:#3a2430;padding:12px 12px 16px;border-radius:5px;touch-action:pan-y;user-select:none}
 .fk-card.fk-old{display:none}
@@ -37,7 +45,10 @@
 .fk-count{font-variant-numeric:tabular-nums;opacity:.75}
 /* film */
 .fk-screen{background:#000;border-radius:12px;height:auto;padding:0 0 0}
-.fk-screen canvas{height:auto;aspect-ratio:4/3}
+.fk-reel{position:relative}
+.fk-screen .fk-reel>canvas{height:auto;aspect-ratio:4/3}
+.fk-hers{justify-content:center}
+.fk-hers .fk-b{animation:fk-up .5s both;font-size:19px;padding-inline:26px}
 .fk-sub{margin:0;padding:13px 16px 17px;min-height:6.6em;display:grid;place-items:center;text-align:center;font-size:18px;line-height:1.34;color:#fff6e2;text-wrap:balance}
 .fk-film .fk-screen+.fk-ask{margin-top:18px}
 /* the eyes */

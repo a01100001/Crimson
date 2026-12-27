@@ -544,6 +544,11 @@ export class Den {
   /** What a story has put in here (src/fokus/season.ts). */
   furnish(list: string[]) {
     this.traces.set(list);
+    if (list.includes('away')) {
+      // he hasn't gone out, so there's no note about it
+      this.place('out');
+      this.note.visible = false;
+    }
     for (const p of ['lost', 'slip'] as const) this.papers[p]!.visible = list.includes(p);
   }
 

@@ -49,6 +49,7 @@ import { eveningNow, loadScenes } from './useEvening';
 import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
 import { useSeason } from './useSeason';
+import { touched, traces } from '@/fokus/season';
 import { useRing } from './Ring';
 
 const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
@@ -114,8 +115,11 @@ export function FokusScreen({ first }: { first?: string }) {
   const sits = eveningNow(vault, her, state);
   const [scene, setScene] = useState<Scene | null>(null);
   /** on his phone only while he watches one from the list */
-  const evening = call ? undefined : her ? sits.evening : scene ? today : undefined;
-  const cur: Doing = !awake && (sent || call) ? { spot: 'out', clip: 'idle', key: 'life.note' }
+  /** the story has taken him somewhere; on a hard day he's here all the same */
+  const inside = !low && traces(tales, state, f.season).includes('away');
+  const evening = call || inside ? undefined : her ? sits.evening : scene ? today : undefined;
+  const cur: Doing = inside ? { spot: 'out', clip: 'idle', key: 'life.idle' }
+    : !awake && (sent || call) ? { spot: 'out', clip: 'idle', key: 'life.note' }
     : evening ? { spot: sits.dozing && !awake ? 'doze' : 'near', clip: sits.dozing && !awake ? 'sleep' : !scene ? 'sit' : turn?.say === scene.id ? scene.clip : quietClip(scene.clip), key: 'life.idle', asleep: sits.dozing && !awake }
       : (awake && (now.asleep || now.spot === 'out')) || (sits.stays && now.spot === 'out') ? { spot: 'rug', clip: 'sit', key: 'life.idle' } : now;
   const busy = (ms: number) => (busyUntil.current = Date.now() + ms);
@@ -238,6 +242,7 @@ export function FokusScreen({ first }: { first?: string }) {
     let text: string | undefined;
     let extra: Partial<typeof state> = {};
     if (evening && (sits.dozing || state.sat?.on === evening)) text = say([[sits.dozing ? 'evening.asleep' : 'evening.again', 1]])?.text;
+    else if (inside) text = fill(touched(tales, state, 'parcel') ?? '', names.her, names.him);
     else if (evening) text = ''; // he'll speak for himself, once he sits
     else if (cur.asleep || cur.spot === 'out') text = say([[cur.key, 1]])?.text;
     else if (!state.met) text = say([['hello.new', 1]])?.text;
@@ -507,6 +512,7 @@ export function FokusScreen({ first }: { first?: string }) {
       haptic('soft');
       return setSheet('records');
     }
+    if (inside) return;
     if (cur.spot === 'out') {
       const read = call ? null : (room.current?.paper(x, y) as PaperId | null | undefined);
       if (read) return setPaper(read);
@@ -680,7 +686,7 @@ export function FokusScreen({ first }: { first?: string }) {
       </section>
 
       <NowPlaying />
-      {cur.spot === 'out' && !turn && (
+      {cur.spot === 'out' && !inside && !turn && (
         <div className="row between">
           <span className="sub">{now.back ? fmt(s.fokus.out, { time: clock(now.back) }) : s.fokus.outNow}</span>
           <span className="row">
@@ -751,7 +757,7 @@ export function FokusScreen({ first }: { first?: string }) {
 
       <div className="fk-actions">
         {!her && <button type="button" className="chip" onClick={() => setSheet('backstage')}>{s.backstage.title}</button>}
-        <button type="button" className="chip" onClick={() => setSheet('food')}>{s.fokus.feed}</button>
+        <button type="button" className="chip" disabled={inside} onClick={() => setSheet('food')}>{s.fokus.feed}</button>
         <button type="button" className={`chip${hints.stir.includes('talk') ? ' fk-glint' : ''}`} aria-pressed={talking} onClick={() => { setTurn(null); if (!her) { setIntro(false); setReplay(null); } setTalking(!talking); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>

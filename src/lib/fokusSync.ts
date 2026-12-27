@@ -14,9 +14,9 @@ export const PER_WEEK = 3;
 const WEEK_MS = 7 * 864e5;
 const APART = 18 * 3_600_000;
 const HELLO_APART = 40 * 3_600_000;
-export type Why = 'capsule' | 'comfort' | 'alarm' | 'find' | 'hello';
+export type Why = 'capsule' | 'comfort' | 'story' | 'alarm' | 'find' | 'hello';
 export interface Want { at: number; why: Why; /** what a tap opens */ show?: string }
-const FIRST: Why[] = ['capsule', 'comfort', 'alarm', 'find', 'hello'];
+const FIRST: Why[] = ['capsule', 'comfort', 'story', 'alarm', 'find', 'hello'];
 
 /**
  * Which of them may go out. The ones that matter choose first, and a hello
@@ -100,8 +100,8 @@ export interface Plan {
   on: boolean;
   pillTime?: string;
   capsule?: ISODate;
-  /** the monthly one and a surprise that she hasn't found, each with its own words */
-  own?: { at: Date; why: 'alarm' | 'find'; line: string; show: string }[];
+  /** the monthly one, a chapter with an hour, and a surprise that she hasn't found, each with its own words */
+  own?: { at: Date; why: 'alarm' | 'find' | 'story'; line: string; show: string }[];
 }
 export const moment = at;
 let running: Promise<unknown> = Promise.resolve();

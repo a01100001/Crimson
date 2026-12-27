@@ -23,6 +23,14 @@ export interface Tale {
   on?: Occasion;
   /** not before this day, and then before the others: 'YYYY-MM-DD', only ever in the family file */
   from?: string;
+  /** a film without colours */
+  look?: 'grey';
+  /** what she sees before he begins, when he isn't just sitting there */
+  open?: Shot;
+  /** ... and what the button says then */
+  go?: string;
+  /** what's playing under a film */
+  tune?: 'cello';
   /** one chapter of a longer story: what it needs, and what it leaves behind (src/fokus/season.ts) */
   part?: Part;
 }
@@ -49,6 +57,8 @@ export interface Part {
   tonight?: { id: string; title: string };
   /** he leads over to the tale of a day of theirs */
   bridge?: string;
+  /** the words on her lock screen when its hour has come */
+  bell?: string;
   /** what he says on a hard day in its place */
   low?: string;
   touch: Record<string, string>;
@@ -62,7 +72,7 @@ export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', s
 export type Names = typeof PUBLIC_NAMES;
 
 const words = (s: string) => s.split(/[\s,]+/).filter(Boolean);
-const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|touch|sheet|says|turn|clue|hint|quick):\s*(.*)$/;
+const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|bell|touch|sheet|says|turn|clue|hint|quick):\s*(.*)$/;
 /** One line of a chapter's head. `sheet` starts a paper; the lines under it are about that one. */
 function chapter(t: Tale, k: string, v: string) {
   const p = (t.part ??= { of: '', n: 0, if: [], wait: [], due: [], after: [], touch: {}, sheets: [] });
@@ -73,7 +83,7 @@ function chapter(t: Tale, k: string, v: string) {
   else if (k === 'hour') p.hour = Number(v);
   else if (k === 'when') { const m = v.match(/^(wet|apart) until (\d{4}-\d\d-\d\d)$/); if (!m) throw new Error(`bad when "${v}"`); p.when = { sky: m[1] as 'wet', until: m[2] }; }
   else if (k === 'tonight') p.tonight = { id: bits[0], title: bits[1] ?? bits[0] };
-  else if (k === 'bridge' || k === 'low') p[k] = v;
+  else if (k === 'bridge' || k === 'low' || k === 'bell') p[k] = v;
   else if (k === 'touch') p.touch[bits[0]] = bits[1] ?? '';
   else if (k === 'sheet') p.sheets.push({ id: bits[0], front: (bits[1] ?? '').split(' / '), back: (bits[2] ?? '').split(' / '), says: [], turn: Infinity });
   else if (k === 'says' && sheet) sheet.says.push(v);
@@ -94,7 +104,7 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
     const t: Tale = { id, format: format as Format, title, ask: '', lead: '', shots: [], choices: [], end: [], moral: '', zoom: 'slow', trophy: { prop: '', name: '' } };
     let into = t.shots;
     for (const l of lines) {
-      const m = l.match(/^(ask|lead|moral|trophy|on|from|a|b|\?)(?::\s*|\s+)(.*)$/);
+      const m = l.match(/^(ask|lead|moral|trophy|on|from|look|tune|open|go|press|music|under|a|b|\?)(?::\s*|\s+)(.*)$/);
       const head = l.match(HEAD);
       if (l === '=') into = t.end;
       else if (head) chapter(t, head[1], head[2].trim());
@@ -103,6 +113,14 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
       else if (m[1] === 'lead') t.lead = m[2];
       else if (m[1] === 'on') t.on = m[2] as Occasion;
       else if (m[1] === 'from') t.from = m[2].trim();
+      else if (m[1] === 'look') t.look = m[2].trim() as Tale['look'];
+      else if (m[1] === 'tune') t.tune = m[2].trim() as Tale['tune'];
+      else if (m[1] === 'open') t.open = parseShot(m[2]);
+      else if (m[1] === 'go') t.go = m[2];
+      // these three belong to the picture above them
+      else if (m[1] === 'press') into[into.length - 1].press = m[2];
+      else if (m[1] === 'music') into[into.length - 1].music = m[2].trim() as Shot['music'];
+      else if (m[1] === 'under') into[into.length - 1].under = parseShot(m[2]);
       else if (m[1] === '?') t.question = m[2];
       else if (m[1] === 'trophy') { const [prop, ...name] = m[2].split(','); t.trophy = { prop: prop.trim(), name: name.join(',').trim() }; }
       else if (m[1] === 'moral') { const [w, z] = m[2].split('|').map((x) => x.trim()); t.moral = w; t.zoom = (z as Zoom) || 'slow'; }

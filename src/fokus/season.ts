@@ -8,7 +8,8 @@
 //   from:            the first day on which it can come
 //   when:            wet until D, apart until D: a rainy day, a day without him
 //   hour: jump:      not before that hour; its day counts for more than its turn
-//   wait: due: after: what stands in his room (den.ts, `furnish`)
+//   bell:            what her lock screen says when that hour has come
+//   wait: due: after: what stands in his room (den.ts, `furnish`); `away`: he isn't in it
 //   then: a, b       from here on the other tales may come again, these two first
 //
 // Chapters come in their order, one a day, between nine and ten at night, and
@@ -19,7 +20,7 @@
 // family file. Order, traces, clues and his list behind the scenes follow.
 import type { FokusState } from './brain';
 import type { Clue, Nudge, Part, Sheet, Tale } from './stories';
-import { diffDays, todayLocal, type ISODate } from '@/lib/dates';
+import { addDays, diffDays, todayLocal, type ISODate } from '@/lib/dates';
 
 export interface SeasonState {
   clues?: Record<string, { /** when she solved it */ at?: string; /** hints so far, and the day of the last one */ n?: number; last?: ISODate }>;
@@ -35,6 +36,8 @@ export type Chapter = Tale & { part: Part };
 
 export const FROM = 9;
 export const UNTIL = 22;
+/** one that begins late needs its evening */
+const LONG = 3;
 const isChapter = (t: Tale): t is Chapter => !!t.part;
 const day = (iso: string) => todayLocal(new Date(iso));
 
@@ -65,7 +68,7 @@ function dayHasCome(t: Chapter, n: SeasonNow): boolean {
   const w = t.part.when;
   return !w || (w.sky === 'wet' ? !!n.wet : !!n.apart) || n.today >= w.until;
 }
-const awake = (t: Chapter, n: SeasonNow) => n.hour === undefined || (n.hour >= Math.max(FROM, t.part.hour ?? 0) && n.hour < UNTIL);
+const awake = (t: Chapter, n: SeasonNow) => n.hour === undefined || (n.hour >= Math.max(FROM, t.part.hour ?? 0) && n.hour < Math.max(UNTIL, (t.part.hour ?? 0) + LONG));
 
 export interface Season {
   /** the chapter for today */
@@ -91,6 +94,24 @@ export function season(tales: Tale[], st: FokusState, n: SeasonNow): Season {
     else out.offer = t;
   }
   return out;
+}
+
+/**
+ * The next chapter that announces itself, and when. It is known some days
+ * ahead, so that nothing else takes its evening; every chapter before it needs
+ * a day of its own. A hard day has no announcements.
+ */
+export function bell(tales: Tale[], st: FokusState, n: SeasonNow): { id: string; line: string; day: ISODate; hour: number } | undefined {
+  if (n.off) return undefined;
+  const had = Object.entries(st.told).some(([id, x]) => day(x.at) >= n.today && tales.some((t) => t.id === id && t.part));
+  for (const s of stories(tales)) {
+    const turn = upNext(s, st, n.today)?.turn, ahead = turn ? s.slice(s.indexOf(turn)) : [];
+    const before = ahead.findIndex((x) => x.some((t) => t.part.bell && fits(t, st))), t = ahead[before]?.find((x) => x.part.bell && fits(x, st));
+    if (!t || t.part.when) continue;
+    const hour = t.part.hour ?? FROM, late = had || n.low || (!before && (n.hour ?? 0) >= hour);
+    const soon = addDays(n.today, before + (late ? 1 : 0));
+    return { id: t.id, line: t.part.bell!, day: t.from && t.from > soon ? t.from : soon, hour };
+  }
 }
 
 /** What his room looks like because of it. */

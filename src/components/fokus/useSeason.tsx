@@ -33,7 +33,8 @@ const STAY = 9000, SMALL = 2600;
 export function useSeason({ f, room, ready, free, begin, tell, start, busy, back }: Opts) {
   const { tales, state, today, her, names, update, offer } = f;
   const now: SeasonNow = f.season;
-  const list = useMemo(() => traces(tales, state, now).join(), [tales, state, now]);
+  // on a hard day he's at home, wherever the story has got to
+  const list = useMemo(() => traces(tales, state, now).filter((x) => !(now.low && x === 'away')).join(), [tales, state, now]);
   useEffect(() => { if (ready) room.current?.furnish(list ? list.split(',') : []); }, [ready, list, room]);
 
   const [guest, setGuest] = useState<Said | null>(null);

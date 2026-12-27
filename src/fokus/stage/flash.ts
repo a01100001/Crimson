@@ -1,8 +1,11 @@
 import { HALF_WIDTH } from './props-more';
+import { TALL as SLOW_TALL } from './props-slow';
+import { SMALL_TALL } from './props-small';
+import { SPRING_TALL } from './props-spring';
 import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
 import { buildHat } from './hat';
-import type { Cam, Shot } from './shots';
+import type { Cam, Placed, Shot } from './shots';
 import { Stage, DAY, DUSK, type Look } from './stage';
 import { glow } from './paint';
 import { disposeWorld, makeActor, makeProp, makeSet, moveActor, type Actor } from './world';
@@ -10,6 +13,7 @@ import { disposeWorld, makeActor, makeProp, makeSet, moveActor, type Actor } fro
 // Draws his memories. One hidden 3D canvas stages each scene; the result is
 // copied onto ordinary canvases, so a whole comic page costs one renderer.
 
+const TALL: Record<string, number> = { ...SLOW_TALL, ...SPRING_TALL, ...SMALL_TALL };
 const FOX = 0.66; // he is a small fox; everybody else is not
 
 export class FlashEngine {
@@ -26,11 +30,19 @@ export class FlashEngine {
   private drift: THREE.Object3D[] = [];
   /** something that moves once, halfway through what he's saying */
   private brows: { rest: THREE.Object3D; up: THREE.Object3D } | null = null;
+  /** a draught: every flame goes out a moment into the picture */
+  private gust = false;
+  /** how dark that leaves them, 0 to 1 */
+  dark = 0;
   private moteG = new THREE.SphereGeometry(1, 6, 5);
   private bg: THREE.Texture | null = null;
   private w = 0;
   private h = 0;
   private view = { pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0 };
+  /** where the camera is going, if it's going anywhere */
+  private view2: { pos: THREE.Vector3; look: THREE.Vector3; roll: number } | null = null;
+  /** whoever is on his way somewhere, or growing */
+  private going: { o: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; s: number; s2: number; hop: number }[] = [];
   shot: Shot | null = null;
 
   constructor(model: ArrayBuffer, shells = 9) {
@@ -54,8 +66,8 @@ export class FlashEngine {
     this.stage.camera.updateProjectionMatrix();
   }
 
-  /** Put a scene on. */
-  load(s: Shot) {
+  /** Put a scene on; `keep` leaves the camera where the last one had it. */
+  load(s: Shot, keep = false) {
     const { scene, fox, anim } = this.stage;
     this.shot = s;
     if (s.set !== this.setName) {
@@ -76,11 +88,12 @@ export class FlashEngine {
       scene.add(group);
       this.sky(info.sky, info.low);
       (scene.fog as THREE.Fog).color.set(info.low);
-      const look: Look = info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' || s.set === 'doorstep' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
+      const look: Look = info.black ? { key: '#aab4e0', keyPower: 0.05, sky: '#3a4270', ground: '#0a0810', rim: '#ffe7b8', rimPower: 0.5, env: 0.03 } : info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' || s.set === 'doorstep' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
       this.stage.setLook(look);
     }
     this.extras.clear();
     this.actors = [];
+    this.going = [];
     // him
     fox.visible = !!s.fox;
     const crowd = s.cast.some((c) => c.x === undefined);
@@ -103,6 +116,7 @@ export class FlashEngine {
       this.armor.setVisor(f.visor ? 1 : 0);
       anim.gaze.x = anim.gaze.y = 0;
       anim.hold(f.clip, 0.6);
+      this.send(fox, f, FOX);
     }
     // the others
     let x = s.fox ? 0.75 : -((s.cast.reduce((n, c) => n + (c.x === undefined ? c.n : 0), 0) - 1) * 0.62);
@@ -119,7 +133,9 @@ export class FlashEngine {
         const px = (c.x !== undefined ? c.x : x + w * 0.35) + (k % 4) * w * 0.95;
         a.g.position.set(px + row * 0.4, c.y ?? 0, (c.z ?? 0) - row * 1.15 - (k % 2) * 0.32);
         a.g.rotation.y = c.face ? { l: -1.05, r: 1.05, f: 0, b: Math.PI }[c.face] : s.fox ? (px >= fx ? -0.72 : 0.72) : 0.12 * (k % 2 ? 1 : -1);
+        const own = a.g.scale.x;
         if (c.s) a.g.scale.multiplyScalar(c.s);
+        if (c.to) this.send(a.g, c, own, (k % 4) * w * 0.95);
         this.extras.add(a.g);
         this.actors.push(a);
         if (c.x === undefined && k === c.n - 1) x += Math.min(4, c.n) * w * 0.95;
@@ -133,9 +149,11 @@ export class FlashEngine {
       const at = p.x === undefined ? free[q++ % free.length] : [p.x, p.z ?? -0.2];
       g.position.set(at[0], p.y ?? 0, at[1]);
       if (p.s) g.scale.setScalar(p.s);
+      if (p.to) this.send(g, p, 1);
       if (p.face) g.rotation.y = { l: -0.8, r: 0.8, f: 0, b: Math.PI }[p.face];
       this.extras.add(g);
     }
+    this.gust = !!this.extras.getObjectByName('gust');
     this.flames = [];
     this.flakes = [];
     this.drift = [];
@@ -147,11 +165,47 @@ export class FlashEngine {
       if (o.name === 'flake') this.flakes.push(o);
       if (o.name === 'mote') this.drift.push(o);
     });
-    this.frame(s.cam, fx);
+    if (!keep) {
+      this.move(1); // room for wherever they end up
+      this.view2 = null;
+      this.frame(s.cam, fx);
+      if (s.cam2) {
+        const v = this.view;
+        const from = { pos: v.pos.clone(), look: v.look.clone(), roll: v.roll };
+        this.frame(s.cam2, fx);
+        this.view2 = { pos: v.pos.clone(), look: v.look.clone(), roll: v.roll };
+        v.pos.copy(from.pos);
+        v.look.copy(from.look);
+        v.roll = from.roll;
+      }
+    }
     this.pose(0.6, 0);
+    this.move(1);
+    this.blow(1);
     this.raise(1); // a picture that doesn't move shows how it ended
   }
 
+  /** he's off: from where he was put to where he's going, over the edge if there is one */
+  private send(o: THREE.Object3D, p: Placed, own: number, dx = 0) {
+    const t = p.to;
+    if (!t) return;
+    const a = o.position.clone();
+    const b = new THREE.Vector3(t.x === undefined ? a.x : t.x + dx, t.y ?? (t.x === undefined ? a.y : 0), t.z ?? a.z);
+    this.going.push({ o, a, b, s: own * (p.s ?? 1), s2: own * (t.s ?? p.s ?? 1), hop: a.distanceTo(b) > 0.05 ? 0.22 + 0.5 * Math.abs(a.y - b.y) + (b.z - a.z > 0.9 ? 0.75 : 0) : 0 });
+  }
+  /** k through the picture; they don't all leave at once */
+  private move(k: number) {
+    this.going.forEach((g, i) => {
+      const wait = 0.08 + 0.05 * (i % 7);
+      const u = Math.min(1, Math.max(0, (k - wait) / 0.42));
+      const e = u * u * (3 - 2 * u);
+      g.o.position.lerpVectors(g.a, g.b, e);
+      g.o.position.y += g.hop * 4 * e * (1 - e);
+      // the light does it: a bit too big first, and then right
+      const z = u >= 1 ? 1 : e + 0.16 * Math.sin(u * Math.PI) * u;
+      g.o.scale.setScalar(Math.max(0.001, g.s + (g.s2 - g.s) * z));
+    });
+  }
   /** how high somebody hovers */
   private lift(a: Actor) {
     const floats = a.legs.length === 0 && a.wings.length === 2 && a.h < 1;
@@ -169,7 +223,7 @@ export class FlashEngine {
     };
     if (this.stage.fox.visible) see(fx, this.stage.fox.position.y + 1.65, 0.8);
     this.actors.forEach((a) => see(a.g.position.x, a.g.position.y + a.h * a.g.scale.y + this.lift(a), Math.max(0.4, a.h * 0.26)));
-    this.shot!.props.forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && see(p.x, 1, /^(says|slip)=/.test(p.name) ? 0.85 : (HALF_WIDTH[p.name] ?? 0.4) * (HALF_WIDTH[p.name] ? p.s ?? 1 : 1)));
+    this.shot!.props.map((p) => (p.to ? { ...p, x: p.to.x ?? p.x, s: p.to.s ?? p.s } : p)).forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && (p.s ?? 1) > 0.02 && see(p.x, (TALL[p.name] ?? 1) * (TALL[p.name] ? p.s ?? 1 : 1), /^(says|slip)=/.test(p.name) ? 0.85 : (HALF_WIDTH[p.name.replace('dusty=', '')] ?? 0.4) * (HALF_WIDTH[p.name.replace('dusty=', '')] ? p.s ?? 1 : 1)));
     if (lo > hi) { lo = -2; hi = 2; }
     const c = this.stage.camera;
     const cx = (lo + hi) / 2;
@@ -221,18 +275,29 @@ export class FlashEngine {
     this.stage.anim.gaze.x = this.stage.anim.gaze.y = 0;
   }
   private v1 = new THREE.Vector3();
+  private v2 = new THREE.Vector3();
+  private k = 0;
 
   private aim(push: number, sway: number) {
     const c = this.stage.camera;
     const v = this.view;
-    c.position.lerpVectors(v.pos, v.look, push);
+    const to = this.view2;
+    const u = to ? Math.min(1, Math.max(0, (this.k - 0.12) / 0.7)) : 0;
+    const e = u * u * (3 - 2 * u);
+    const look = this.v2.copy(v.look);
+    c.position.copy(v.pos);
+    if (to) { c.position.lerp(to.pos, e); look.lerp(to.look, e); }
+    c.position.lerp(look, push);
     c.position.x += sway;
-    c.up.set(Math.sin(v.roll), Math.cos(v.roll), 0);
-    c.lookAt(v.look);
+    const roll = v.roll + ((to?.roll ?? v.roll) - v.roll) * e;
+    c.up.set(Math.sin(roll), Math.cos(roll), 0);
+    c.lookAt(look);
   }
 
   /** t: seconds of movement, k: 0..1 through the shot (camera drift) */
   pose(t: number, k: number) {
+    this.k = k;
+    if (this.going.length) this.move(k);
     this.actors.forEach((a) => moveActor(a, t));
     this.flames.forEach((f, i) => (f.scale.y = Math.abs(f.userData.sy ?? (f.userData.sy = f.scale.y)) * (1 + 0.16 * Math.sin(t * 11 + i * 2))));
     this.flakes.forEach((f, i) => {
@@ -250,6 +315,10 @@ export class FlashEngine {
     if (this.shot?.cam === 'eyes') this.stare(this.shot.zoom ?? 'slow', k);
     else this.aim(0.1 * k, 0.12 * (k - 0.5));
   }
+  private blow(k: number) {
+    this.dark = this.gust ? Math.min(1, Math.max(0, (k - 0.16) / 0.05)) : 0;
+    this.flames.forEach((f) => (f.visible = this.dark < 0.4));
+  }
   private raise(k: number) {
     if (!this.brows) return;
     const { rest, up } = this.brows;
@@ -261,6 +330,7 @@ export class FlashEngine {
   step(dt: number, t: number, k: number) {
     this.stage.anim.update(dt);
     this.pose(t, k);
+    this.blow(k);
     const x = Math.min(1, Math.max(0, (k - 0.6) / 0.09));
     this.raise(x * x * (3 - 2 * x));
     this.stage.draw();

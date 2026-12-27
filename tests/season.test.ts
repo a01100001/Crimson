@@ -3,7 +3,7 @@ import { sideAt, startAt } from '@/components/fokus/Turning';
 import { freshFokus, type FokusState } from '@/fokus/brain';
 import src from '@/fokus/data/tales.json';
 import { FIRST_TALE, lineUp, newTale, supply, type Now } from '@/fokus/pace';
-import { bridge, nudge, nudged, openClue, passed, season, sheetOf, solved, tonight, touched, touchedSheet, traces } from '@/fokus/season';
+import { bell, bridge, nudge, nudged, openClue, passed, season, sheetOf, solved, tonight, touched, touchedSheet, traces } from '@/fokus/season';
 import { parseTales, type Tale } from '@/fokus/stories';
 import { place, programme } from '@/lib/backstage';
 import { addDays } from '@/lib/dates';
@@ -234,5 +234,45 @@ describe('behind the scenes', () => {
     // at the latest: it doesn't know about the weather
     expect(place(run(st, '2030-03-21'), st).next).toMatchObject({ id: 'tale.b4', day: '2030-03-26' });
     expect(place(run(st, '2030-03-21', true), st).next?.id).not.toBe('tale.b4');
+  });
+});
+
+describe('a chapter with an hour of its own', () => {
+  const T = parseTales(`=== c1 | film | One
+part: late 1
+from: 2030-05-01
+after: parcel grey away
+ask: q
+lead: l
+
+=== c2 | film | Two
+part: late 2
+from: 2030-05-02
+hour: 21
+bell: Knock.
+after: -parcel -grey -away
+then: x
+ask: q
+lead: l`);
+  const at = (told: Record<string, string>) => ({ ...freshFokus(), told: Object.fromEntries(Object.entries(told).map(([k, v]) => [k, { c: 0, at: new Date(v).toISOString() }])) }) as FokusState;
+  it('waits for its hour, and has the whole evening', () => {
+    const st = at({ c1: '2030-05-01T12:00' }), on = (hour: number, today = '2030-05-02') => season(T, st, { today, hour }).offer?.id;
+    expect([9, 20, 21, 23].map((h) => on(h))).toEqual([undefined, undefined, 'c2', 'c2']);
+    expect(on(21, '2030-05-01')).toBeUndefined();
+  });
+  it('is announced for the first evening that it can be told, and not on a hard day', () => {
+    expect(bell(T, at({}), { today: '2030-04-28', hour: 9 })?.day).toBe('2030-05-02');
+    expect(bell(T, at({}), { today: '2030-05-02', hour: 9 })?.day).toBe('2030-05-03'); // the one before it comes first
+    const st = at({ c1: '2030-05-01T12:00' });
+    expect(bell(T, st, { today: '2030-05-01', hour: 13 })).toEqual({ id: 'c2', line: 'Knock.', day: '2030-05-02', hour: 21 });
+    expect(bell(T, st, { today: '2030-05-02', hour: 9 })?.day).toBe('2030-05-02');
+    expect(bell(T, st, { today: '2030-05-02', hour: 9, low: true })?.day).toBe('2030-05-03');
+    expect(bell(T, st, { today: '2030-05-02', hour: 22 })?.day).toBe('2030-05-03');
+    expect(bell(T, st, { today: '2030-05-02', hour: 9, off: true })).toBeUndefined();
+    expect(bell(T, at({ c1: '2030-05-01T12:00', c2: '2030-05-02T21:10' }), { today: '2030-05-02', hour: 22 })).toBeUndefined();
+  });
+  it('takes him out of his room and brings him back', () => {
+    expect(traces(T, at({ c1: '2030-05-01T12:00' }), { today: '2030-05-02', hour: 9 })).toEqual(['away', 'grey', 'parcel']);
+    expect(traces(T, at({ c1: '2030-05-01T12:00', c2: '2030-05-02T21:10' }), { today: '2030-05-02', hour: 22 })).toEqual([]);
   });
 });

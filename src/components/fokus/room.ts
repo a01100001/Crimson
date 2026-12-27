@@ -90,6 +90,9 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   hang(theme);
   const { traceAt } = await import('@/fokus/stage/traces');
   let left: string[] = [];
+  /** he isn't here; what he was going to do waits until he is */
+  const absent = () => left.includes('away');
+  let later: [Spot, Clip] | undefined;
   let lit: Thing[] = [];
   let calling = false;
   let sits: string[] | null = null;
@@ -130,8 +133,9 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     den.frame();
     st.draw();
   };
-  return {
+  const api: Room = {
     go(spot, clip, then) {
+      if (absent()) { later = [spot, clip]; return then?.(); }
       moved = true;
       den.goTo(spot, () => {
         st.play(clip);
@@ -142,10 +146,12 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       if (reduced) redraw();
     },
     play(clip) {
+      if (absent()) return;
       st.play(clip);
       if (reduced) redraw();
     },
     feed(food) {
+      if (absent()) return;
       den.goTo('bowl', () => {
         den.setFood(food, true);
         st.play('eat');
@@ -217,8 +223,11 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       den.glow(list);
     },
     furnish(list) {
+      const was = absent();
+      if (!was && list.includes('away')) later = den.spot === 'out' ? ['rug', 'sit'] : [den.spot, st.anim.clip];
       left = list;
       den.furnish(list);
+      if (was && !absent()) api.go(...(later ?? ['rug', 'sit']));
       if (reduced) { den.update(0.016, true); redraw(); }
     },
     trace: (x, y) => traceAt(ray(x, y), (t) => den.traces.has(t)),
@@ -262,4 +271,5 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       st.dispose();
     },
   };
+  return api;
 }

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { written } from './props-small';
 import { CONE4, FLAME, HALF, RBOX, SPH, TOR, CYL, CONE, geo, paint, put, type G, type Stuff, type V } from './paint';
 
 import { MORE, saying, slip } from './props-more';
+import { forgotten } from './props-spring';
 
 // Things that lie around in his memories (and end up on his shelf).
 
@@ -197,11 +199,21 @@ const PROPS: Record<string, (g: THREE.Group) => void> = {
 };
 Object.assign(PROPS, MORE);
 export const PROP_NAMES = Object.keys(PROPS);
-export const isProp = (n: string) => PROP_NAMES.includes(n) || /^says=[A-Z0-9_!?-]{1,24}$/.test(n) || /^slip=\S{1,60}$/.test(n);
+export const isProp = (n: string) => PROP_NAMES.includes(n.replace(/^dusty=/, '')) || /^(says|written)=[A-Z0-9_!?-]{1,24}$/.test(n) || /^slip=\S{1,60}$/.test(n);
 export function makeProp(name: string): THREE.Group {
   if (name.startsWith('says=')) {
     const q = new THREE.Group();
     saying(q, name.slice(5));
+    return q;
+  }
+  if (name.startsWith('written=')) {
+    const q = new THREE.Group();
+    written(q, name.slice(8));
+    return q;
+  }
+  if (name.startsWith('dusty=')) {
+    const q = makeProp(name.slice(6));
+    forgotten(q, name.includes('parcel') ? 0.55 : 1); // on something flat it's finer
     return q;
   }
   if (name.startsWith('slip=')) {
