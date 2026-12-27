@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ArmSolver, type Hand } from './arms';
 import { Kit, type ItemPose } from './kit';
 import { BONES, type BoneName, type Rig } from './rig';
+import { GYM_CLIPS, GYM_LENGTH } from './gym';
 
 // Every movement is a small function of time that returns a pose. Poses are
 // mixed when he changes his mind; blinking, breathing, looking around and
@@ -13,7 +14,8 @@ export type Clip =
   | 'sniff' | 'flower' | 'pounce' | 'startle' | 'dance' | 'cheer' | 'point' | 'stretch' | 'shrug' | 'peek' | 'pet' | 'brag'
   | 'guard' | 'charge' | 'swing' | 'plant' | 'raise' | 'drag' | 'tumble' | 'fall' | 'kneel' | 'bow' | 'salute' | 'offer' | 'read' | 'climb' | 'sneak' | 'hide'
   | 'shake' | 'fly' | 'knit' | 'hatstuck' | 'tell' | 'talk' | 'shout' | 'listen' | 'stare' | 'holdup'
-  | 'arm' | 'aim' | 'jammed' | 'smother' | 'swoon' | 'announce';
+  | 'arm' | 'aim' | 'jammed' | 'smother' | 'swoon' | 'announce'
+  | keyof typeof GYM_CLIPS;
 
 type V3 = [number, number, number];
 export interface Reach { p: V3; w?: number; /** 0..1: measured from his mouth instead of from the floor */ mouth?: number; pole?: V3 }
@@ -64,6 +66,7 @@ export const CLIP_LENGTH: Record<Clip, number> = {
   guard: 0, charge: 0, swing: 0, plant: 0, raise: 0, drag: 0, tumble: 0, fall: 0, kneel: 0, bow: 0, salute: 0, offer: 0, read: 0, climb: 0, sneak: 0, hide: 0,
   shake: 0, fly: 0, knit: 0, hatstuck: 0, tell: 0, talk: 0, shout: 0, listen: 0, stare: 0, holdup: 0,
   arm: 0, aim: 0, jammed: 0, smother: 0, swoon: 0, announce: 0,
+  ...GYM_LENGTH,
 };
 export const CLIP_NAMES = Object.keys(CLIP_LENGTH) as Clip[];
 
@@ -258,6 +261,7 @@ const announcing: Move = (t) => {
 };
 
 export const CLIPS: Record<Clip, Move> = {
+  ...GYM_CLIPS,
   announce: announcing,
   eat: eating,
   tinker: fixing,

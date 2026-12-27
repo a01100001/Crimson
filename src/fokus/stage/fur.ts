@@ -19,6 +19,10 @@ export interface FurUniforms {
   uCheek: { value: THREE.Vector2 };
   /** 0 clean .. 1 just back from a very long walk */
   uDust: { value: number };
+  /** how he has grown (stage/body.ts): belly -1..1, muscle, bulk, unused; all 0 = as he came */
+  uShape: { value: THREE.Vector4 };
+  /** his coat: mess, wet, fluff after the rain, shine after the comb; all 0 = as he came */
+  uCoat: { value: THREE.Vector4 };
 }
 
 export function furUniforms(): FurUniforms {
@@ -36,6 +40,8 @@ export function furUniforms(): FurUniforms {
     uSway: { value: new THREE.Vector3() },
     uCheek: { value: new THREE.Vector2() },
     uDust: { value: 0 },
+    uShape: { value: new THREE.Vector4() },
+    uCoat: { value: new THREE.Vector4() },
   };
 }
 
@@ -48,19 +54,72 @@ attribute float shell;
 uniform float uLen;
 uniform vec3 uSway;
 uniform vec2 uCheek; // how stuffed each cheek is
+uniform vec4 uShape; // belly, muscle, bulk
+uniform vec4 uCoat; // mess, wet, fluff, shine
 varying vec3 vRest;
 varying vec3 vN;
 varying vec3 vV;
 varying vec4 vTone;
 varying float vH;
+float boneW(vec4 si, vec4 sw, float b) {
+  return (abs(si.x - b) < 0.5 ? sw.x : 0.0) + (abs(si.y - b) < 0.5 ? sw.y : 0.0);
+}
+float blob(vec3 p, vec3 c, vec3 r) { vec3 d = (p - c) / r; return exp(-dot(d, d)); }
+// belly, chest, shoulders, the soft arm and the thighs, moved in his rest pose
+// so the bones carry it wherever he goes (bones: rig.ts BONES)
+vec3 growth(vec3 p, vec3 n, vec4 si, vec4 sw) {
+  float fat = uShape.x, mus = uShape.y, bulk = uShape.z;
+  float torso = boneW(si, sw, 0.0) + boneW(si, sw, 1.0);
+  float arm = boneW(si, sw, 5.0) + boneW(si, sw, 6.0) * 0.6;
+  float leg = boneW(si, sw, 9.0) + boneW(si, sw, 10.0);
+  float head = boneW(si, sw, 2.0);
+  vec3 out3 = normalize(vec3(p.x, 0.0, p.z + 0.02) + vec3(0.0, 0.0, 0.001));
+  vec3 d = vec3(0.0);
+  float plump = max(fat, 0.0), thin = max(-fat, 0.0);
+  // the belly comes forward and a little down, the sides follow
+  float belly = blob(p, vec3(0.0, 0.53, 0.14), vec3(0.38, 0.26, 0.32));
+  d += normalize(out3 * 1.3 + vec3(0.0, -0.2, 0.7)) * plump * (0.38 * belly) * torso;
+  d += out3 * (plump * 0.17 - thin * 0.06) * torso * smoothstep(0.18, 0.4, p.y) * (1.0 - smoothstep(0.85, 1.0, p.y));
+  d += out3 * (plump * 0.07 - thin * 0.03) * leg;
+  // a chin, then a second one
+  d += vec3(0.0, -0.4, 1.0) * plump * 0.08 * head * blob(p, vec3(0.0, 1.0, 0.24), vec3(0.28, 0.12, 0.18));
+  d += out3 * plump * 0.05 * head * blob(p, vec3(0.0, 1.12, 0.1), vec3(0.4, 0.14, 0.3));
+  // muscle: chest and shoulders first, then the arm that is his own and the thighs
+  float pump = mus * (1.0 + 1.2 * bulk);
+  float pecs = blob(p, vec3(0.13, 0.84, 0.2), vec3(0.12, 0.09, 0.12)) + blob(p, vec3(-0.13, 0.84, 0.2), vec3(0.12, 0.09, 0.12));
+  d += n * pump * 0.14 * pecs * torso;
+  float traps = blob(p, vec3(0.16, 0.97, -0.02), vec3(0.12, 0.07, 0.12)) + blob(p, vec3(-0.16, 0.97, -0.02), vec3(0.12, 0.07, 0.12));
+  d += (n + vec3(0.0, 0.6, 0.0)) * pump * 0.12 * traps * (torso + head);
+  d += n * pump * 0.1 * arm * (0.5 + 1.5 * blob(p, vec3(-0.38, 0.82, 0.04), vec3(0.11, 0.09, 0.11)));
+  d += n * pump * 0.055 * leg;
+  // shoulders wider
+  d += out3 * pump * 0.08 * torso * blob(p, vec3(0.0, 0.9, 0.0), vec3(0.5, 0.12, 0.4));
+  // all muscle and no belly: the waist goes in
+  d -= out3 * mus * thin * 0.02 * torso * blob(p, vec3(0.0, 0.5, 0.0), vec3(0.4, 0.14, 0.4));
+  return d;
+}
 void main() {
   vH = shell;
   vTone = tone;
   vRest = position;
   float L = tone.z * 0.1 * uLen;
   vec3 lean = comb * 0.85;
+  vec3 transformed = position;
+  #ifdef USE_SKINNING
+  if (dot(uShape, uShape) + dot(uCoat, uCoat) > 0.0) {
+    // tufts: neighbouring strands share a direction, so it reads as bed hair and not as noise
+    vec3 n3 = sin(position.yzx * 23.0 + sin(position.zxy * 17.0) * 2.0);
+    lean = mix(lean, n3 * 1.8, uCoat.x);
+    L *= 1.0 + uCoat.x * 0.9 * (0.5 + 0.5 * n3.x);
+    // wet: flat, short, hanging; then straight out and twice as much
+    lean = mix(lean, vec3(0.0, -1.2, 0.2), uCoat.y);
+    L *= (1.0 - 0.5 * uCoat.y) * (1.0 + 0.6 * uCoat.z);
+    lean *= 1.0 - 0.75 * uCoat.z;
+    transformed += growth(position, normal, skinIndex, skinWeight);
+  }
+  #endif
   vec3 off = normalize(normal + lean * shell * 0.9) * L * shell;
-  vec3 transformed = position + off;
+  transformed += off;
   float side = position.x > 0.0 ? uCheek.x : uCheek.y;
   float puff = exp(-dot((position - vec3(sign(position.x) * 0.25, 1.23, 0.3)) / vec3(0.15, 0.12, 0.16), (position - vec3(sign(position.x) * 0.25, 1.23, 0.3)) / vec3(0.15, 0.12, 0.16)));
   transformed += normalize(vec3(sign(position.x) * 0.9, 0.05, 0.35)) * 0.075 * side * puff;
@@ -79,6 +138,7 @@ const frag = /* glsl */ `
 precision highp float;
 uniform vec3 uKey, uKeyCol, uSky, uGround, uRim, uWhite, uBlack, uInner;
 uniform float uDensity, uDust;
+uniform vec4 uCoat;
 varying vec3 vRest;
 varying vec3 vN;
 varying vec3 vV;
@@ -102,7 +162,7 @@ void main() {
   if (vH > 0.0) {
     float d = length(fract(g) - 0.5 - (r.xyz - 0.5) * 0.6);
     float h = vH / tall;
-    if (h > 1.0 || d > 0.7 * (1.0 - h * 0.9)) discard;
+    if (h > 1.0 || d > 0.7 * (1.0 - h * 0.9) * (1.0 - 0.45 * uCoat.y)) discard;
   }
   vec3 N = normalize(vN);
   vec3 V = normalize(vV);
@@ -120,7 +180,10 @@ void main() {
   vec3 amb = mix(uGround, uSky, N.y * 0.5 + 0.5);
   float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
   vec3 col = base * (uKeyCol * wrap * mix(ao, 1.0, 0.45) + amb * ao) * depth * 1.24;
-  col += uRim * fres * (0.35 + 0.65 * vH) * mix(1.0, 0.22, step(0.5, black)) * ao;
+  col += uRim * fres * (0.35 + 0.65 * vH) * mix(1.0, 0.22, step(0.5, black)) * ao * (1.0 + 0.6 * uCoat.w);
+  // wet: darker, with a wet shine on top
+  col *= 1.0 - 0.3 * uCoat.y;
+  col += uKeyCol * uCoat.y * 0.35 * pow(clamp(dot(reflect(-uKey, N), V), 0.0, 1.0), 18.0);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
