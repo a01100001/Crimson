@@ -14,7 +14,7 @@ export const TRACES: Record<Trace, { at: [number, number, number]; half: [number
 /** the drawer: all the way, an inch, or the way somebody leaves it who has gone */
 const WIDE = 0.8, INCH = 0.2, LEFT = 0.42;
 /** the first one is out of breath, the second one has time */
-const PASS = 10.5;
+const PASS = 11.1;
 
 /** a small sock with a heel, walking to the right; feet at 92 like the others */
 const SOCK = 'M44 50Q51 47 59 50L59 73Q70 74 75 80Q79 88 72 92L49 92Q40 91 41 82Q42 77 44 73Z';
@@ -91,19 +91,19 @@ export class Traces {
     g.globalAlpha = Math.min(1, light * 1.4);
     const figure = (d: string, x: number, y: number, turn: number, k: number, sq = 1) => { g.save(); g.translate(x, 268 + y); g.rotate(turn); g.scale(k, k * sq); g.translate(-52, -92); g.fill(new Path2D(d)); g.restore(); };
     // she's in a hurry: small quick hops, right across
-    if (t < 4) {
-      const p = (t - 0.7) / 2.5, hop = Math.abs(Math.sin(p * 15));
+    if (t < 4.6) {
+      const p = (t - 0.7) / 3.2, hop = Math.abs(Math.sin(p * 15));
       figure(SOCK, -40 + 380 * p, -hop * 20, 0.16 * Math.sin(p * 30), 2.15, 0.92 + hop * 0.14);
       // the loose thread comes a little later
       g.lineWidth = 3; g.strokeStyle = '#130c18'; g.lineCap = 'round';
       g.beginPath(); g.moveTo(-54 + 380 * p, 180 - hop * 20); g.quadraticCurveTo(-88 + 380 * p, 170 + 14 * Math.sin(t * 13), -104 + 380 * p, 206 + 8 * Math.sin(t * 11)); g.stroke();
     }
     // he takes his time, he stops, and he waves; the one inside has his back to all this
-    const x = -90 + 234 * ease(3.6, 5.3) + 260 * ease(8.2, 9.7), walks = t < 5.3 || t > 8.2, step = walks ? Math.abs(Math.sin(t * 7)) * 5 : 0;
+    const x = -90 + 234 * ease(4.2, 5.9) + 260 * ease(8.8, 10.3), walks = t < 5.9 || t > 8.8, step = walks ? Math.abs(Math.sin(t * 7)) * 5 : 0;
     figure(PAPER[4], x, -step, walks ? 0.05 * Math.sin(t * 7) : 0, 2.35);
-    const up = ease(5.4, 5.8) * (1 - ease(7.8, 8.2));
+    const up = ease(6, 6.4) * (1 - ease(8.4, 8.8));
     if (up > 0.01) {
-      g.save(); g.translate(x + 32, 268 - 96); g.rotate(1.1 - 2.2 * up + 0.34 * Math.sin(t * 9) * up);
+      g.save(); g.translate(x + 32, 268 - 96); g.rotate(1.1 - 1.8 * up + 0.34 * Math.sin(t * 9) * up);
       g.beginPath(); g.ellipse(34, 0, 38, 11, 0, 0, 7); g.fill(); g.beginPath(); g.arc(70, 0, 15, 0, 7); g.fill(); g.restore();
     }
     g.globalAlpha = 1;
@@ -119,7 +119,7 @@ export class Traces {
     }
     const w = this.glass;
     if (!w?.mesh.visible) return;
-    w.t = still ? 6.9 : w.t + dt;
+    w.t = still ? 7.4 : w.t + dt;
     this.paint(w.g, w.t);
     w.map.needsUpdate = true;
     if (still) return void setTimeout(() => { w.mesh.visible = false; w.then?.(); }, 4000);

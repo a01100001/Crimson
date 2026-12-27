@@ -17,7 +17,8 @@ export function TaleSheet({ tale, onClose, onDone }: { tale: Tale; onClose: () =
   done.current = onDone;
   close.current = onClose;
   const [plain, setPlain] = useState(false);
-  const [pick, setPick] = useState<number | null>(null);
+  // a tale without a question has only one way to go
+  const [pick, setPick] = useState<number | null>(tale.question ? null : 0);
 
   useEffect(() => {
     if (!webgl()) {
@@ -68,8 +69,9 @@ export function TaleSheet({ tale, onClose, onDone }: { tale: Tale; onClose: () =
             </>
           ) : (
             <>
-              {[...tale.choices[pick].shots, ...tale.end].map((x, i) => <p key={i} className="card-body">{x.cap}</p>)}
+              {[...(tale.choices[pick]?.shots ?? []), ...tale.end].map((x, i) => <p key={i} className="card-body">{x.cap}</p>)}
               <p className="note-text">{tale.moral}</p>
+              {!tale.question && <button type="button" className="btn btn-small" onClick={() => { done.current(0); close.current(); }}>{s.common.done}</button>}
             </>
           )}
         </div>

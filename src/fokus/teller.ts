@@ -128,7 +128,8 @@ export class Teller {
       if (!ok()) return;
       this.o.onChoice?.(this.tale, pick);
     }
-    await show.call(this, body, [...this.tale.choices[pick].shots, ...this.tale.end], ok);
+    const rest = [...(this.tale.choices[pick]?.shots ?? []), ...this.tale.end];
+    if (rest.length) await show.call(this, body, rest, ok);
     if (ok()) this.eyes(body, pick);
   }
 
