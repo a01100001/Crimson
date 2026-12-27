@@ -97,6 +97,14 @@ export class Director {
         for (const [i, a] of two.entries()) { st.act(a, 'skill', 2.2); st.ring(a.x, a.y, d.col[i]); st.burst(a.x, a.y - 50 * s, d.col[i], 20, 110); st.stars(a.x, a.y - 60 * s, 12, d.col[i]); } if (two[1]) st.beam(two[0].x, two[0].y - 60 * s, two[1].x, two[1].y - 60 * s, d.col[0], 'ribbon', 1.2);
         st.plan(0.45, () => { sfx('yay'); hit.forEach((h) => { const foe = h.row < 3 === (two[0]?.row ?? 3) > 2; two.forEach((a, i) => st.beam(a.x, a.y - 50 * s, h.x, h.y - 40 * s, d.col[i], foe ? 'bolt' : 'ribbon', 0.8)); st.burst(h.x, h.y - 40 * s, d.col[1], 12, 60); st.act(h, foe ? 'hit' : 'glad', 1); }); st.shake = 14; }); await st.wait(1.1); this.sync(e.after); return st.wait(1.2);
       }
+      case 'attack': { // the lanes: one goes for the other, and the other one answers if it can
+        const a = this.actor(e.uid), d = this.actor(e.target); if (!a || !d) { this.sync(e.after); return; }
+        st.focus(a.row); st.stepBack(1.6); st.act(a, 'skill', 0.9); sfx('swing'); st.plan(0.15, () => st.beam(a.x, a.y - CAST[a.id].h * st.sc(a) * 0.55, d.x, d.y - CAST[d.id].h * st.sc(d) * 0.5, '#ff8a7a', 'bolt', 0.5));
+        st.plan(0.4, () => { st.act(d, 'hit', 0.8); st.burst(d.x, d.y - 40 * s, '#ff8a7a', 12, 60); st.shake = 8; sfx('boom'); st.word(d.x, d.y - CAST[d.id].h * st.sc(d) - 18, `−${e.hurt[1]}`, '#ff8a7a', 34); });
+        if (e.hurt[0]) st.plan(0.8, () => { st.act(a, 'hit', 0.7); st.beam(d.x, d.y - 40 * s, a.x, a.y - 40 * s, '#ffd24a', 'bolt', 0.4); st.word(a.x, a.y - CAST[a.id].h * st.sc(a) - 18, `−${e.hurt[0]}`, '#ffd24a', 30); sfx('clang'); });
+        await st.wait(e.hurt[0] ? 1.3 : 1); this.sync(e.after); return st.wait(0.35);
+      }
+      case 'took': this.onTable(e.after); sfx('card'); return st.wait(0.6);
       case 'muted': { const a = this.actor(e.uid); if (a) { a.mute = true; sfx('lock'); st.word(a.x, a.y - 90 * s, 'SHH', '#ffd24a', 30); } return st.wait(0.8); }
       case 'skill': return this.skill(e);
       case 'back': { const a = this.actor(e.uid); if (a) { st.jumpInPlace(a, 60); st.word(a.x, a.y - 100 * s, 'STILL HERE', '#f1f4ff', 26); sfx('owl'); st.act(a, 'cheer', 0.9); } await st.wait(0.6); this.sync(e.after); return st.wait(0.4); }

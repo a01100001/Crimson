@@ -1,12 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { CARD, wordsOf } from '../cards';
-import { skillWords } from '../skills';
 import { CAST } from '../stage/cast';
 import { Pen, TAU } from '../stage/pen';
 import { Portrait } from './Portrait';
 import { sfx } from '../stage/sound';
-import { lockedNote, RowMark, uiWords, type Look } from './CardFace';
+import { faceOf, KindMark, lockedNote, RowMark, uiWords, type Look } from './CardFace';
 
 export const NEON: Record<string, [string, string]> = { mud: ['#ff8a3c', '#ffd24a'], tower: ['#a06bff', '#38e8ff'], court: ['#ff3f8e', '#ffc63d'], any: ['#4dff9a', '#38e8ff'], favour: ['#ffd24a', '#ff4fa3'] };
 export const neonOf = (id: string) => NEON[CARD[id].favour ? 'favour' : CARD[id].row];
@@ -42,7 +41,7 @@ export interface DeckProps { ids: string[]; at: string; look: Look; favours?: st
 /** a pile of cards, held up one at a time. Each one takes the whole screen. */
 export function Deck({ ids, at, look, favours, met, onClose, children }: DeckProps) {
   const s = uiWords(look.lang), [i, setI] = useState(Math.max(0, ids.indexOf(at))), [fly, setFly] = useState<{ id: string; dir: number } | null>(null), [act, setAct] = useState(0), [story, setStory] = useState(false), [dx, setDx] = useState(0), from = useRef<{ x: number; y: number } | null>(null), box = useRef<HTMLDivElement>(null);
-  const id = ids[i], c = CARD[id], w = wordsOf(id, look.names, look.words), k = c.skill && skillWords(c.skill, look.lang), [c1, c2] = neonOf(id), many = ids.length > 1;
+  const id = ids[i], c = CARD[id], w = wordsOf(id, look.names, look.words), f = faceOf(id, look), [c1, c2] = neonOf(id), many = ids.length > 1;
   const go = (dir: number) => { if (!many) return; setFly({ id, dir }); setI((i + dir + ids.length) % ids.length); setStory(false); setDx(0); setAct((n) => n + 1); sfx('card'); setTimeout(() => setFly(null), 380); };
   useEffect(() => { box.current?.focus(); }, []);
   const key = (e: React.KeyboardEvent) => { if (e.key === 'Escape') onClose(); else if (e.key === 'ArrowRight') go(look.lang === 'ar' ? -1 : 1); else if (e.key === 'ArrowLeft') go(look.lang === 'ar' ? 1 : -1); };
@@ -54,12 +53,12 @@ export function Deck({ ids, at, look, favours, met, onClose, children }: DeckPro
         <div className="kg-spot" onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture?.(e.pointerId); }} onPointerMove={(e) => { if (from.current && many) setDx(e.clientX - from.current.x); }} onPointerCancel={() => { from.current = null; setDx(0); }}
           onPointerUp={(e) => { const f = from.current; from.current = null; if (!f) return; const x = e.clientX - f.x; if (Math.abs(x) > 56) go(x < 0 ? 1 : -1); else { setDx(0); if (Math.abs(x) < 8) { setAct((n) => n + 1); sfx('tap'); } } }}>
           <Spotlight id={id} act={act} />
-          <span className="kg-pow">{c.skill === 'dontshake' ? '?' : c.power}</span>
+          <span className="kg-pow">{f.pow}</span>{f.kind && <KindMark kind={f.kind} className="kg-kind kg-kind-big" />}
           <span className="kg-where"><RowMark row={c.row} />{c.row === 'any' ? s.anywhere : s.layers[c.row]}</span>
         </div>
         <div className="kg-words">
           <h2 dir="auto">{w.name}</h2>
-          {story ? <p className="kg-story" dir="ltr">{w.story}</p> : <><p className="kg-skill">{k ? <><b>{k.name}.</b> {k.text}</> : <b>{s.noSkill}.</b>}</p><p className="kg-quote" dir="ltr">{w.quote}</p></>}
+          {story ? <p className="kg-story" dir="ltr">{w.story}</p> : <><p className="kg-skill">{f.name ? <><b>{f.name}.</b> {f.text}</> : <b>{s.noSkill}.</b>}</p><p className="kg-quote" dir="ltr">{w.quote}</p></>}
           {note && <p className="kg-note">{note}</p>}
           <button type="button" className="kg-link" onClick={() => setStory(!story)}>{story ? s.back : s.story}</button>
           {children?.(id)}

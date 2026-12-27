@@ -11,7 +11,7 @@ export { load };
 
 /** The match on the table, the newest one, with its moves up to the first that hasn't arrived yet. */
 export function latest(vault: Vault) {
-  const all = entries(vault), m = all.flatMap(({ c }) => (c.k === 'match' ? [c] : [])).sort((a, b) => b.no - a.no)[0]; if (!m) return undefined;
+  const all = entries(vault), m = all.flatMap(({ c }) => (c.k === 'match' || c.k === 'duel' ? [c] : [])).sort((a, b) => b.no - a.no)[0]; if (!m) return undefined;
   const id = `${m.no}.${m.seed}`, by = new Map<number, Extract<CardsEntry, { k: 'move' }>>();
   let won: Extract<CardsEntry, { k: 'result' }>['won'] | undefined;
   for (const { c } of all) { if (c.k === 'move' && c.match === id) by.set(c.n, c); if (c.k === 'result' && c.no === m.no) won = c.won; }

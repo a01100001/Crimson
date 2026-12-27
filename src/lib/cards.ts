@@ -2,7 +2,8 @@
 // more, and nothing is ever written over: two phones that haven't talked for a
 // day still end up at the same table. They travel as `fokusGift` records, so
 // the server needs nothing new, and they never hold back a pill entry.
-import { CARD, dealtIn, EDITION, FAVOURS } from '@/games/cards/cards';
+import { CARD, dealtIn, EDITION, FAVOURS, FOOT } from '@/games/cards/cards';
+import { READY_LANES, RULES, weighLanes } from '@/games/cards/lanes';
 import { dealDecks, dearest, dice, DECK, mend, pack, READY, START, threeOf, within } from '@/games/cards/decks';
 import { apply, legal, replay, SWAPS, type Move, type Side, type Sky, type Table, type War } from '@/games/cards/engine';
 import { entries, latest, load, save } from './cardsTurn';
@@ -13,7 +14,8 @@ import type { Vault } from './vault';
 export { seenMoves, setSeenMoves, waiting } from './cardsTurn';
 export type Winner = Role | 'draw' | 'none';
 export type CardsEntry =
-  | { k: 'match'; no: number; seed: number; first: Side; world: number; by: Role; final?: number; /** which cards were in the box; none means the first edition */ ed?: number; /** both decks, in the order they're dealt; none means one shared deck, the way it used to be */ war?: War }
+  // a match by the lanes is a 'duel', so that a phone that hasn't heard of them never plays it by the old rules
+  | { k: 'match' | 'duel'; no: number; seed: number; first: Side; world: number; by: Role; final?: number; /** which cards were in the box; none means the first edition */ ed?: number; /** both decks, in the order they're dealt; none means one shared deck, the way it used to be */ war?: War }
   | { k: 'move'; match: string; n: number; by: Role; m: Move; /** whose turn it is after this */ next: Role | 'over' }
   | { k: 'result'; no: number; won: Winner; day: ISODate; final?: number }
   // `no` is on every one of these, because older versions of the app look for the highest
@@ -40,6 +42,7 @@ export function openBox(vault: Vault, today: ISODate): number {
 /** What one phone may look at, in the album and against the fox. He helped to
  * make them, so he has them all. She waits for the box, and so does every
  * match between the two of them. */
+export { RULES };
 export const boxFor = (vault: Vault, role: Role, today: ISODate): number => (role === 'partner' ? EDITION : openBox(vault, today));
 
 const now = () => new Date().toISOString();
@@ -64,10 +67,10 @@ export const startPair = (vault: Vault, by: Role, today: ISODate, us?: string, s
   const final = us && today.slice(5) === us && !results.some((r) => r.final === year) ? year : undefined;
   // nobody has said which one they're keeping, so it's the one who'd be missed the most
   const claim = readClaim(vault); if (claim) await put(vault, `taken:${claim.no}`, { k: 'taken', no: claim.no, card: claim.from[0] });
-  const box = openBox(vault, today), first = (no % 2 ? 0 : 1) as Side, sore = sorry(vault), war: War = { piles: dealDecks(readDeck(vault, 'tracker', today).cards, readDeck(vault, 'partner', today).cards, seed), swaps: [SWAPS + (sore === 'tracker' ? 1 : 0), SWAPS + (sore === 'partner' ? 1 : 0)], ...(sky ? { sky } : {}) };
+  const box = openBox(vault, today), first = (no % 2 ? 0 : 1) as Side, sore = sorry(vault), war: War = { piles: dealDecks(readDeck(vault, 'tracker', today).cards, readDeck(vault, 'partner', today).cards, seed, RULES ? weighLanes : undefined), swaps: [SWAPS + (sore === 'tracker' ? 1 : 0), SWAPS + (sore === 'partner' ? 1 : 0)], ...(sky ? { sky } : {}), ...(RULES ? { rules: RULES } : {}) };
   // the last match has been told; only who won it is kept
-  for (const x of entries(vault)) if (x.c.k === 'move' || (x.c.k === 'match' && x.c.no < no)) await vault.remove('fokusGift', x.id);
-  await put(vault, `match:${no}`, { k: 'match', no, seed, first, world: no % 3, by, ed: box, war, ...(final ? { final } : {}) });
+  for (const x of entries(vault)) if (x.c.k === 'move' || ((x.c.k === 'match' || x.c.k === 'duel') && x.c.no < no)) await vault.remove('fokusGift', x.id);
+  await put(vault, `match:${no}`, { k: war.rules ? 'duel' : 'match', no, seed, first, world: no % 3, by, ed: box, war, ...(final ? { final } : {}) });
 });
 
 /** One move of mine. Answers true when it's the other one's turn to look. */
@@ -110,7 +113,7 @@ export const takeCard = (vault: Vault, by: Role, card: string) => inTurn(async (
 const mine = (vault: Vault, by: Role) => entries(vault).flatMap(({ c }) => (c.k === 'met' && c.by === by && CARD[c.card] && !CARD[c.card].favour ? [c] : [])).sort((a, b) => a.no - b.no);
 /** Everybody that somebody knows, without the hostage: the ones from the start, the ones from the boxes that have been opened since, and one for every match that was played to the end. */
 export function readMet(vault: Vault, by: Role, today: ISODate, box = openBox(vault, today)): string[] {
-  const later = dealtIn(box).filter((c) => (c.since ?? 1) > 2).map((c) => c.id); return [...new Set([...START, ...mine(vault, by).map((c) => c.card), ...later])].filter((c) => (CARD[c].since ?? 1) <= box);
+  const later = dealtIn(box).filter((c) => (c.since ?? 1) > 2).map((c) => c.id); return [...new Set([...START, ...FOOT, ...mine(vault, by).map((c) => c.card), ...later])].filter((c) => CARD[c].foot || (CARD[c].since ?? 1) <= box);
 }
 /** Everybody that somebody can really bring: a hostage counts for whoever's holding it. */
 export function readHave(vault: Vault, by: Role, today: ISODate, box = openBox(vault, today)): string[] {
@@ -125,11 +128,13 @@ export const meetCard = (vault: Vault, by: Role, card: string, today: ISODate) =
 
 /** The deck that somebody goes to war with. He can pack cards that are only out on his phone, for the fox; between the two of them, somebody else takes their places. `own` says that they packed it themselves. */
 export function readDeck(vault: Vault, by: Role, today: ISODate, box = openBox(vault, today)): { cards: string[]; own: boolean } {
-  const have = readHave(vault, by, today, box), d = entries(vault).flatMap(({ c }) => (c.k === 'deck' && c.by === by ? [c.cards] : []))[0]; return { cards: mend(d ?? READY, have), own: !!d };
+  const have = readHave(vault, by, today, box), d = entries(vault).flatMap(({ c }) => (c.k === 'deck' && c.by === by ? [c.cards] : []))[0]; return { cards: RULES ? mend(d ?? READY_LANES, have, READY_LANES, weighLanes) : mend(d ?? READY, have), own: !!d };
 }
 export const saveDeck = (vault: Vault, by: Role, cards: string[], today: ISODate) => inTurn(async () => { if (cards.length === DECK && within(readHave(vault, by, today, boxFor(vault, by, today)), cards)) await put(vault, `deck:${by}`, { k: 'deck', no: 0, by, cards }); });
 /** the fox brings whoever he runs into, as long as they're out of the box */
-export const foxWar = (vault: Vault, me: Role, today: ISODate, seed: number, sky?: Sky): War => { const box = boxFor(vault, me, today), his = pack(dealtIn(box).map((c) => c.id), dice(seed ^ 0xf0c5), 0.6), my = readDeck(vault, me, today, box).cards; return { piles: SIDE[me] === 0 ? dealDecks(my, his, seed) : dealDecks(his, my, seed), ...(sky ? { sky } : {}) }; };
+export const foxWar = (vault: Vault, me: Role, today: ISODate, seed: number, sky?: Sky): War => { const box = boxFor(vault, me, today), my = readDeck(vault, me, today, box).cards;
+  if (RULES) { const his = pack([...dealtIn(box).map((c) => c.id), ...FOOT], dice(seed ^ 0xf0c5), 0.6, weighLanes); return { piles: SIDE[me] === 0 ? dealDecks(my, his, seed, weighLanes) : dealDecks(his, my, seed, weighLanes), ...(sky ? { sky } : {}), rules: RULES }; }
+  const his = pack(dealtIn(box).map((c) => c.id), dice(seed ^ 0xf0c5), 0.6); return { piles: SIDE[me] === 0 ? dealDecks(my, his, seed) : dealDecks(his, my, seed), ...(sky ? { sky } : {}) }; };
 
 /** Two who turned out to know each other. Nothing says that there are any until it has happened. */
 export const readDuos = (vault: Vault): string[] => entries(vault).flatMap(({ c }) => (c.k === 'duo' ? [c.id] : []));

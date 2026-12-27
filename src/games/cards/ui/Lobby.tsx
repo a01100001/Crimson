@@ -4,7 +4,8 @@ import { countIn } from '../cards';
 import { Stage } from '../stage/stage';
 import { WORLDS } from '../stage/worlds';
 import { say } from '../words';
-import { uiWords, type Look } from './CardFace';
+import { KindMark, uiWords, type Look } from './CardFace';
+import { KIND_HOW, KIND_WORDS, KINDS, RULES } from '../lanes';
 import { Portrait } from './Portrait';
 
 export interface LobbyProps {
@@ -39,7 +40,7 @@ export function Lobby({ look, box, them, face = 'mage', onBack, bot, pair, onBot
         {onDeck && <button type="button" className="kg-tile" onClick={onDeck}><Portrait id="dent" tint="mud" live className="kg-tilepic" /><span><b>{s.deck}</b><small>{about}</small></span></button>}
         <button type="button" className="kg-tile" onClick={onAlbum}><Portrait id="mother" tint="court" live className="kg-tilepic" /><span><b>{s.album}</b></span></button>
         <button type="button" className="kg-tile" aria-expanded={how} onClick={() => setHow(!how)}><Portrait id="bird" tint="any" live className="kg-tilepic" /><span><b>{s.how}</b></span></button>
-        {how && <ol className="kg-rules">{s.rules.map((r) => <li key={r}>{r}</li>)}</ol>}
+        {how && <ol className="kg-rules">{(RULES ? s.rulesLanes : s.rules).map((r) => <li key={r}>{r}</li>)}</ol>}{how && RULES && <><h3>{s.kindsTitle}</h3><ul className="kg-kinds">{KINDS.map((k) => <li key={k}><KindMark kind={k} /><span><b>{KIND_WORDS[k][look.lang === 'ar' ? 1 : 0]}.</b> {KIND_HOW[k][look.lang === 'ar' ? 1 : 0]}</span></li>)}</ul></>}
       </div>
       {children}
     </div>

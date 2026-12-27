@@ -19,6 +19,8 @@ export interface Card {
   favour?: string;
   /** the edition it came in with; none means that it was there from the start */
   since?: number;
+  /** a footsoldier: no skill, never in the old shared deck, and everybody has one from the first day */
+  foot?: true;
   /** printed at the bottom of the card */
   quote: string;
   /** what Foküs remembers about them, on a long press */
@@ -212,6 +214,28 @@ export const CARDS: Card[] = [
     quote: '“I’m not one to talk. Sit down.”',
     story: 'I’ve never seen her. I’ve seen the curtain. It moved when I moved in, it moved when I bought a trombone, and it moved again when I took the trombone back. Once I was ill for a week, and I hadn’t told anybody. There was soup outside my door. The curtain was very still.' },
 
+  // ------------------------------------------------------- the footsoldiers
+  // Ordinary people with points and nothing else. They only come in your own
+  // deck, never in the old shared one, and the others' skills look after them.
+  { id: 'pikeman', name: 'The Pikeman Who Lent His Pike', row: 'mud', power: 4, foot: true,
+    quote: 'He’s sure it was a friend. He’s holding a stick with great confidence.',
+    story: 'He lent his pike to a man at a wedding, in 1419. The man said “two minutes”. He’s been holding a stick ever since, and he holds it beautifully. Nobody’s ever attacked him. They can see that he’s waiting for somebody.' },
+  { id: 'turnip', name: 'A Turnip Who Volunteered', row: 'mud', power: 5, foot: true,
+    quote: 'Nobody asked. He stepped forward anyway. The others stepped back.',
+    story: 'The sergeant asked for one brave volunteer, and everybody else took a step back at once. He didn’t hear it. He’d been pulled up that morning, and he still had soil in his ears. He’s been a hero since Tuesday. He thinks that it’s a queue.' },
+  { id: 'archer', name: 'The Archer Who Aims at Clouds', row: 'tower', power: 4, foot: true,
+    quote: 'He’s never missed a cloud.',
+    story: 'His teacher told him to aim high. He took it very seriously. He’s shot two thousand arrows, and every one of them hit a cloud. The clouds have complained. Somewhere above us there’s a cloud that looks like a hedgehog, and it’s his fault.' },
+  { id: 'ringer', name: 'The Bell-Ringer, Slightly Deaf', row: 'tower', power: 5, foot: true,
+    quote: '“WHAT?”',
+    story: 'He rings the bell for every battle, and for every wedding, and for every time that somebody says his name. He can’t hear any of them any more. So he rings it when he feels like it. The town’s started having weddings then, to be on the safe side.' },
+  { id: 'page', name: 'The Page Who Runs Everywhere', row: 'court', power: 3, foot: true,
+    quote: 'He’s got a message. He’s forgotten who it’s for. He’s still running.',
+    story: 'He was given one message, in the spring. He ran so fast that the words fell out on the way. He’s been running ever since, in case he catches up with them. He passes my window twice a day. Once he shouted “BUTTER”. I bought some. I don’t know if it was for me.' },
+  { id: 'tache', name: 'The Guard Who Is Mostly Moustache', row: 'court', power: 6, foot: true,
+    quote: 'Halt. Or don’t. He can’t see you.',
+    story: 'It started as a small moustache, to look serious at the gate. It’s been growing for eleven years. He can’t see past it now, but nobody’s ever got past it either. Birds live in the left side. He feeds them, and they pay rent in songs.' },
+
   // ------------------------------------------------------------ the favours
   { id: 'chocolate', name: 'Sir Hot Chocolate', row: 'tower', power: 9, skill: 'warmhands', favour: 'snacks',
     quote: 'Knighted at midnight, in slippers.',
@@ -245,11 +269,13 @@ export const CARD: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c
  * editions are out of the box yet is in lib/cards.ts: some of them wait for
  * a day, and some of them for a story. */
 export const EDITION = 6;
-export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && (c.since ?? 1) <= edition);
+export const dealtIn = (edition: number) => CARDS.filter((c) => !c.favour && !c.foot && (c.since ?? 1) <= edition);
+/** the footsoldiers, who are always there */
+export const FOOT = CARDS.filter((c) => c.foot).map((c) => c.id);
 export const DEALT = dealtIn(EDITION);
 export const FAVOURS = CARDS.filter((c) => c.favour);
 /** how many there are by now, the ones that a favour opens too */
-export const countIn = (edition: number) => dealtIn(edition).length + FAVOURS.length;
+export const countIn = (edition: number) => dealtIn(edition).length + FAVOURS.length + FOOT.length;
 
 export interface CardNames { queen?: string; lord?: string; squire?: string }
 /** What the family file may change about a card. */

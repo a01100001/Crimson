@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { think } from '@/games/cards/bot';
-import { CARD, CARDS, dealtIn, EDITION, FAVOURS } from '@/games/cards/cards';
+import { CARD, CARDS, dealtIn, EDITION, FAVOURS, FOOT } from '@/games/cards/cards';
+import { READY_LANES } from '@/games/cards/lanes';
 import { apply, deal, HAND, legal, needs, plays, power, replay, stuck, sum, swaps, type Move, type Side, type Sky, type Table, type War } from '@/games/cards/engine';
 import { dealDecks, DECK, dice, load, mend, pack, packed, READY, START, weigh, within } from '@/games/cards/decks';
 import { DUOS } from '@/games/cards/duos';
@@ -243,9 +244,9 @@ describe('who you know', () => {
   /** plays the match on the table, and says who won */
   async function play(her: Vault, him: Vault, n: number) { await startPair(her, 'tracker', D, undefined, n); const { p } = await finish(her, him, D, rand(n)); await her.sync(); await him.sync(); return p.table.over === 'draw' ? undefined : roleOf(p.table.over as Side); }
   it('starts them both with the same people, and a match brings both of them one more', async () => {
-    const { her, him } = await pair(); expect(readMet(her, 'tracker', D)).toEqual(START); expect(readMeet(her, 'tracker', D)).toBeUndefined(); expect(readDeck(her, 'tracker', D)).toEqual({ cards: READY, own: false });
+    const { her, him } = await pair(); expect(readMet(her, 'tracker', D)).toEqual([...START, ...FOOT]); expect(readMeet(her, 'tracker', D)).toBeUndefined(); expect(readDeck(her, 'tracker', D)).toEqual({ cards: READY_LANES, own: false });
     await play(her, him, 21); const m = readMeet(her, 'tracker', D)!; expect(m.from).toHaveLength(3); expect(m).toEqual(readMeet(him, 'tracker', D)); expect(readMeet(him, 'partner', D)!.from).toHaveLength(3); for (const c of m.from) expect(CARD[c].since ?? 1).toBeLessThanOrEqual(2);
-    await meetCard(her, 'tracker', 'fokus', D); expect(readMeet(her, 'tracker', D)).toBeTruthy(); await meetCard(her, 'tracker', m.from[1], D); expect(readMeet(her, 'tracker', D)).toBeUndefined(); expect(readMet(her, 'tracker', D)).toContain(m.from[1]); await her.sync(); await him.sync(); expect(readMet(him, 'partner', D)).toEqual(START);
+    await meetCard(her, 'tracker', 'fokus', D); expect(readMeet(her, 'tracker', D)).toBeTruthy(); await meetCard(her, 'tracker', m.from[1], D); expect(readMeet(her, 'tracker', D)).toBeUndefined(); expect(readMet(her, 'tracker', D)).toContain(m.from[1]); await her.sync(); await him.sync(); expect(readMet(him, 'partner', D)).toEqual([...START, ...FOOT]);
   }, 20_000);
   it('keeps a deck, and mends it when somebody isn’t there', async () => {
     const { her } = await pair(), mineToo = [...READY.slice(0, 19), 'vacuum']; await saveDeck(her, 'tracker', mineToo.slice(0, 5), D); expect(readDeck(her, 'tracker', D).own).toBe(false); await saveDeck(her, 'tracker', [...READY.slice(0, 19), 'moon'], D); expect(readDeck(her, 'tracker', D).own).toBe(false);

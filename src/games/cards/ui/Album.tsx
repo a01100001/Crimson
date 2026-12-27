@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CARD, dealtIn, FAVOURS, ROWS } from '../cards';
+import { CARD, CARDS, dealtIn, FAVOURS, ROWS } from '../cards';
 import { DUOS } from '../duos';
 import { SmallCard, uiWords, type Look } from './CardFace';
 import { nameOf } from './Pack';
@@ -9,7 +9,7 @@ import { Deck, NEON } from './Deck';
 /** everybody, in four piles. Pick one up, and it takes the whole screen. */
 export function Album({ look, box, favours, met, duos = [], onBack }: { look: Look; /** everybody that you know; none means everybody */ met?: string[]; /** pairs that have given themselves away */ duos?: string[]; /** the newest edition that's out */ box: number; favours: string[]; onBack: () => void }) {
   const s = uiWords(look.lang), [open, setOpen] = useState<{ ids: string[]; at: string } | null>(null);
-  const piles: [string, string, string[]][] = [...ROWS.map((r): [string, string, string[]] => [r, s.layers[r], dealtIn(box).filter((c) => (c.row === r || (c.row === 'any' && r === 'mud'))).map((c) => c.id)]), ['favour', s.favours, FAVOURS.map((c) => c.id)]];
+  const piles: [string, string, string[]][] = [...ROWS.map((r): [string, string, string[]] => [r, s.layers[r], [...dealtIn(box), ...CARDS.filter((c) => c.foot)].filter((c) => (c.row === r || (c.row === 'any' && r === 'mud'))).map((c) => c.id)]), ['favour', s.favours, FAVOURS.map((c) => c.id)]];
   return (
     <div className="kg kg-page" dir={look.lang === 'ar' ? 'rtl' : 'ltr'}>
       <header className="kg-head"><button type="button" className="kg-round" aria-label={s.back} onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7" /></svg></button><h1>{s.album}</h1></header>
