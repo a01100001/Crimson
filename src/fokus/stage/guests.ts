@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ANIMALS, type Beast } from './animals';
 import { CAPS, DRAPE, HALF, LATHE, SPH, TOR, TUBE, box, cone, cyl, geo, group, paint, put, sph, type G, type V } from './paint';
 import { DAY_STRAYS, dayGuests } from './guests-days';
+import { SOCKS } from './left-sock';
 import { hairCap, helmet, person, plates, type Face, type Figure, type Mood } from './people';
 
 // People who turned up at the restaurant, and what Sir Dent wore to get in.
@@ -199,4 +200,4 @@ export const STRAYS: Record<string, (i: number) => Beast> = {
   },
 };
 Object.assign(GUESTS, dayGuests(lidded));
-Object.assign(STRAYS, DAY_STRAYS);
+Object.assign(STRAYS, DAY_STRAYS, SOCKS);

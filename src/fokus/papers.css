@@ -26,3 +26,33 @@
 }
 @keyframes pp-in{from{opacity:0}}
 @keyframes pp-up{from{transform:scale(.4) rotate(6deg)}}
+/* the ones with a back */
+.pp-turn{flex:none;position:relative;display:grid;container-type:inline-size;width:min(100%,380px,54dvh);padding:0;border:0;background:none;color:#3a2b2f;font-family:Georgia,"Noto Serif",serif;text-align:center;perspective:1100px;rotate:-1.4deg;cursor:pointer}
+.pp-turn>span{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fbf3e0;box-shadow:0 18px 50px rgb(0 0 0/.5);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.pp-turn .pp-back{transform:rotateY(-180deg)}
+.pp-over .pp-front{transform:rotateY(180deg)}
+.pp-over .pp-back{transform:none}
+.pp-slip>span{min-height:66cqw;gap:3cqw;padding:6cqw;color:#7d1f2b;font-size:9.4cqw;font-style:italic;font-weight:600;line-height:1.2}
+.pp-slip .pp-back{font-size:11cqw}
+.pp-lost>span{min-height:122cqw}
+.pp-lost .pp-front{justify-content:flex-start;background:#f6ecd6;padding-bottom:7cqw;font-size:7.6cqw;font-style:italic}
+.pp-lost svg{width:58cqw;margin:7cqw 0 5cqw;overflow:visible}
+.pp-lost path{fill:#b3202f;stroke:#3a2b2f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pp-lost path:nth-child(2){fill:#fbf4ea;stroke:none}
+.pp-lost path:nth-child(n+3){fill:none}
+.pp-lost path:nth-child(4){stroke:#b3202f}
+.pp-lost b{align-self:stretch;margin-bottom:5cqw;padding:4.6cqw 0 4cqw;background:#b8323d;color:#fff6e2;font-size:18cqw;font-style:normal;line-height:1}
+/* it was something else first */
+.pp-lost .pp-back{background:repeating-linear-gradient(90deg,rgb(90 58 28/.1) 0 1.2cqw,transparent 1.2cqw 3.1cqw),linear-gradient(160deg,#c79a66,#b5854f 60%,#a97a47)}
+.pp-lost .pp-back span{padding:2.4cqw 5cqw;border:1.5cqw solid #a03325;border-radius:2cqw;color:#a03325;font:800 16.5cqw/1 "Arial Narrow",Impact,system-ui,sans-serif;letter-spacing:.06em;opacity:.78;rotate:-9deg}
+/* a corner that somebody drove over */
+.pp-front>i{position:absolute;right:0;bottom:0;width:60cqw;height:30cqw;background:linear-gradient(153deg,transparent 49.6%,#e6d6b8 50%,#fffaf0 62%);filter:drop-shadow(-3px -4px 5px rgb(60 30 20/.35));display:none;align-items:flex-end;justify-content:flex-end}
+.pp-front>i>em{padding:0 3cqw 2.4cqw 0;max-width:36cqw;font-size:6.4cqw;line-height:1.05;text-align:right}
+.pp-lift .pp-front>i{display:flex}
+.pp-lift .pp-front{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+@media (prefers-reduced-motion:no-preference){
+  .pp-turn{animation:pp-up .34s cubic-bezier(.2,1.3,.4,1) both}
+  .pp-lift .pp-front>i{animation:pp-lift 2.6s cubic-bezier(.3,1.4,.4,1) both;transform-origin:100% 100%}
+}
+@media (prefers-reduced-motion:reduce){.pp-turn>span{transition:none}}
+@keyframes pp-lift{0%,30%{transform:scale(0)}}

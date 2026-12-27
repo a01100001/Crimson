@@ -1,4 +1,5 @@
 import type { FokusState } from './brain';
+import { season, type SeasonNow } from './season';
 import type { Tale } from './stories';
 import { addDays, diffDays, todayLocal, type ISODate } from '@/lib/dates';
 
@@ -14,7 +15,7 @@ const GAP = 3;
 const GRACE = 2;
 const EVENING = 17;
 
-export interface Now {
+export interface Now extends SeasonNow {
   today: ISODate;
   days?: Days;
   /** what the clock says; the one with the roses is for the evening */
@@ -29,7 +30,8 @@ export interface Now {
 export const FIRST_TALE = 'on-a-mission';
 /** The order he tells them in. Private tales come between the others, not after them. */
 export function lineUp(app: Tale[], family: Tale[]): Tale[] {
-  const own = family.filter((t) => t.on !== 'dinner'); // the first evenings there belong to the man who can't get in
+  const own = family.filter((t) => t.on !== 'dinner' && !t.part); // chapters have an order of their own, and
+  // the first evenings there belong to the man who can't get in
   const all = [...app.filter((t) => t.id === FIRST_TALE), ...app.filter((t) => t.id !== FIRST_TALE)];
   const out: Tale[] = [];
   const step = Math.max(1, Math.floor(all.length / (own.length + 1)));
@@ -51,16 +53,20 @@ function hasCome(t: Tale, n: Now): boolean {
 }
 
 /** Tales that are new to her and not waiting for a day. */
-export const supply = (tales: Tale[], state: FokusState, days?: Days) => tales.filter((t) => !state.told[t.id] && !kept(t, days));
+export const supply = (tales: Tale[], state: FokusState, days?: Days) => tales.filter((t) => !state.told[t.id] && !t.part && !kept(t, days));
 
 /** The new tale he has for her today, if it is time for one. */
 export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefined {
   const told = Object.entries(state.told).map(([id, x]) => ({ t: tales.find((q) => q.id === id), ago: diffDays(todayLocal(new Date(x.at)), n.today) }));
   const today = told.filter((x) => x.ago <= 0);
+  // a story in chapters goes first, and while it is running nothing else that's new gets in between
+  const story = season(tales, state, n);
+  if (story.offer && told.length) return story.offer;
   const special = tales.filter((t) => !state.told[t.id] && kept(t, n.days) && hasCome(t, n));
   // one of a kind is enough for one day
   const day = special.find((t) => !today.some((x) => x.t?.on === t.on));
   if (day && told.length) return day.on === 'heart' && n.days?.heart === n.today.slice(5) && (n.hour ?? EVENING) < EVENING ? undefined : day;
+  if (story.shut && told.length) return undefined;
   // a day of theirs has one tale, and nothing after it
   if (today.some((x) => x.t && kept(x.t, n.days))) return undefined;
   const pool = supply(tales, state, n.days).filter((t) => !t.from || t.from <= n.today);
@@ -73,7 +79,7 @@ export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefi
   const due = n.low ? last >= 1 && week <= PER_WEEK : last >= GAP && week < PER_WEEK;
   if (!due) return undefined;
   // one that has waited for its day goes first, but never before he has said where he's been
-  return list.find((t) => t.id === state.offer?.id) ?? (told.length ? list.find((t) => t.from) : undefined) ?? list[0];
+  return list.find((t) => t.id === state.offer?.id) ?? (told.length ? story.first.map((id) => list.find((t) => t.id === id)).find(Boolean) ?? list.find((t) => t.from) : undefined) ?? list[0];
 }
 
 /** One she knows. He'd rather tell a favourite, and not the one from last time. */

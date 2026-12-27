@@ -1,6 +1,7 @@
 import { HALF_WIDTH } from './props-more';
 import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
+import { buildHat } from './hat';
 import type { Cam, Shot } from './shots';
 import { Stage, DAY, DUSK, type Look } from './stage';
 import { glow } from './paint';
@@ -15,6 +16,7 @@ export class FlashEngine {
   readonly canvas = document.createElement('canvas');
   readonly stage: Stage;
   readonly armor: Armor;
+  private hat: ReturnType<typeof buildHat>;
   private set: THREE.Group | null = null;
   private setName = '';
   private extras = new THREE.Group();
@@ -34,6 +36,7 @@ export class FlashEngine {
   constructor(model: ArrayBuffer, shells = 9) {
     this.stage = new Stage({ canvas: this.canvas, model, background: '#888888', maxRatio: 1, shells, manual: true, shadows: true });
     this.armor = buildArmor(this.stage.rig);
+    this.hat = buildHat(this.stage.rig);
     this.stage.anim.sword = this.armor.sword;
     this.stage.anim.shield = this.armor.shield;
     this.stage.rig.fur.uDensity.value = 70;
@@ -90,6 +93,7 @@ export class FlashEngine {
       fox.scale.setScalar(FOX * (f.s ?? 1));
       fox.rotation.y = s.cam === 'eyes' ? 0 : f.face ? { l: -1.0, r: 1.0, f: 0, b: Math.PI }[f.face] : crowd ? 0.62 : 0.15;
       this.armor.show(f.armor);
+      this.hat.show(!!f.hat);
       if (f.armor) this.armor.setArms(f.sword, f.shield);
       else {
         this.armor.sword.visible = f.sword;
@@ -165,7 +169,7 @@ export class FlashEngine {
     };
     if (this.stage.fox.visible) see(fx, this.stage.fox.position.y + 1.65, 0.8);
     this.actors.forEach((a) => see(a.g.position.x, a.g.position.y + a.h * a.g.scale.y + this.lift(a), Math.max(0.4, a.h * 0.26)));
-    this.shot!.props.forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && see(p.x, 1, p.name.startsWith('says=') ? 0.85 : (HALF_WIDTH[p.name] ?? 0.4) * (HALF_WIDTH[p.name] ? p.s ?? 1 : 1)));
+    this.shot!.props.forEach((p) => p.x !== undefined && Math.abs(p.x) < 3 && see(p.x, 1, /^(says|slip)=/.test(p.name) ? 0.85 : (HALF_WIDTH[p.name] ?? 0.4) * (HALF_WIDTH[p.name] ? p.s ?? 1 : 1)));
     if (lo > hi) { lo = -2; hi = 2; }
     const c = this.stage.camera;
     const cx = (lo + hi) / 2;
@@ -288,6 +292,7 @@ export class FlashEngine {
     this.bg?.dispose();
     this.moteG.dispose();
     this.armor.dispose();
+    this.hat.dispose();
     this.stage.dispose();
     disposeWorld();
   }

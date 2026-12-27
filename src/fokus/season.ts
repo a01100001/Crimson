@@ -1,0 +1,150 @@
+// A story in chapters. It is written like any other tale, with a few lines
+// more in its head (`Part` in stories.ts), and it comes with the family file:
+// nothing in here knows what it's about, when it starts or who is in it.
+//
+//   part: sock 3     the third chapter of "sock". Two with the same number are
+//                    two ways to go, and `if:` says which: clues, or the ids of
+//                    chapters that she has seen; "!" in front for "hasn't"
+//   from:            the first day on which it can come
+//   when:            wet until D, apart until D: a rainy day, a day without him
+//   hour: jump:      not before that hour; its day counts for more than its turn
+//   wait: due: after: what stands in his room (den.ts, `furnish`)
+//   then: a, b       from here on the other tales may come again, these two first
+//
+// Chapters come in their order, one a day, between nine and ten at night, and
+// never on a hard day. From the first one on until the one with `then:`, no
+// other new tale gets in between; only the tales of their own days do.
+//
+// To add a story: write it under a name of its own (`part: name 1`) in the
+// family file. Order, traces, clues and his list behind the scenes follow.
+import type { FokusState } from './brain';
+import type { Clue, Nudge, Part, Sheet, Tale } from './stories';
+import { diffDays, todayLocal, type ISODate } from '@/lib/dates';
+
+export interface SeasonState {
+  clues?: Record<string, { /** when she solved it */ at?: string; /** hints so far, and the day of the last one */ n?: number; last?: ISODate }>;
+  /** how often she has touched each paper */
+  sheets?: Record<string, number>;
+  /** what has passed the window */
+  nights?: Record<string, ISODate>;
+  /** the day on which he said that it can wait */
+  low?: ISODate;
+}
+export interface SeasonNow { today: ISODate; hour?: number; low?: boolean; wet?: boolean; apart?: boolean; /** Ata has stopped it for now */ off?: boolean }
+export type Chapter = Tale & { part: Part };
+
+export const FROM = 9;
+export const UNTIL = 22;
+const isChapter = (t: Tale): t is Chapter => !!t.part;
+const day = (iso: string) => todayLocal(new Date(iso));
+
+/** Every story, and its chapters by turn. */
+export function stories(tales: Tale[]): Chapter[][][] {
+  const all = new Map<string, Map<number, Chapter[]>>();
+  for (const t of tales.filter(isChapter)) {
+    const s = all.get(t.part.of) ?? new Map<number, Chapter[]>();
+    s.set(t.part.n, [...(s.get(t.part.n) ?? []), t]);
+    all.set(t.part.of, s);
+  }
+  return [...all.values()].map((s) => [...s].sort((a, b) => a[0] - b[0]).map(([, x]) => x));
+}
+
+const holds = (x: string, st: FokusState): boolean => (x.startsWith('!') ? !holds(x.slice(1), st) : !!st.season?.clues?.[x]?.at || !!st.told[x]);
+const fits = (t: Chapter, st: FokusState) => t.part.if.every((x) => holds(x, st));
+const told = (turn: Chapter[], st: FokusState) => turn.some((t) => st.told[t.id]);
+
+/** The turn that is next, and the way it goes. */
+function upNext(s: Chapter[][], st: FokusState, today: ISODate): { turn: Chapter[]; t?: Chapter } | undefined {
+  const ahead = s.slice(s.reduce((n, turn, i) => (told(turn, st) ? i + 1 : n), 0));
+  const leap = [...ahead].reverse().find((turn) => turn.some((t) => t.part.jump && t.from && t.from <= today && fits(t, st)));
+  const turn = leap ?? ahead[0];
+  return turn && { turn, t: turn.find((t) => fits(t, st)) };
+}
+function dayHasCome(t: Chapter, n: SeasonNow): boolean {
+  if (t.from && t.from > n.today) return false;
+  const w = t.part.when;
+  return !w || (w.sky === 'wet' ? !!n.wet : !!n.apart) || n.today >= w.until;
+}
+const awake = (t: Chapter, n: SeasonNow) => n.hour === undefined || (n.hour >= Math.max(FROM, t.part.hour ?? 0) && n.hour < UNTIL);
+
+export interface Season {
+  /** the chapter for today */
+  offer?: Chapter;
+  /** there would be one, but it has been a hard day */
+  held?: Chapter;
+  /** no other new tale for now */
+  shut: boolean;
+  /** when they may come again: these first */
+  first: string[];
+}
+export function season(tales: Tale[], st: FokusState, n: SeasonNow): Season {
+  const out: Season = { shut: false, first: [] };
+  if (n.off) return out;
+  const today = Object.entries(st.told).some(([id, x]) => day(x.at) >= n.today && tales.some((t) => t.id === id && t.part));
+  for (const s of stories(tales)) {
+    const gate = s.flat().find((t) => t.part.then), begun = s[0].some((t) => !t.from || t.from <= n.today) || told(s[0], st);
+    if (gate && begun && !st.told[gate.id] && !s.slice(s.findIndex((x) => x.includes(gate))).some((x) => told(x, st))) out.shut = true;
+    if (gate && st.told[gate.id]) out.first.push(...gate.part.then!);
+    const t = upNext(s, st, n.today)?.t;
+    if (!t || today || out.offer || !dayHasCome(t, n) || !awake(t, n)) continue;
+    if (n.low) out.held ??= t;
+    else out.offer = t;
+  }
+  return out;
+}
+
+/** What his room looks like because of it. */
+export function traces(tales: Tale[], st: FokusState, n: SeasonNow): string[] {
+  const out = new Set<string>();
+  const add = (l: string[]) => l.forEach((x) => (x.startsWith('-') ? out.delete(x.slice(1)) : out.add(x)));
+  for (const s of stories(tales)) {
+    for (const turn of s) add(turn.find((t) => st.told[t.id])?.part.after ?? []);
+    const next = upNext(s, st, n.today)?.t;
+    if (next) add(dayHasCome(next, n) && !n.off ? next.part.due : next.part.wait);
+  }
+  return [...out].sort();
+}
+/** The chapters that have a say, the latest first. */
+const lately = (tales: Tale[], st: FokusState): Chapter[] => tales.filter(isChapter).filter((t) => st.told[t.id]).sort((a, b) => st.told[b.id].at.localeCompare(st.told[a.id].at));
+
+/** What happens when she touches something that the story has put there. */
+export function touched(tales: Tale[], st: FokusState, thing: string): string | undefined {
+  const waiting = stories(tales).flatMap((s) => (told(s[0], st) ? [] : s[0]));
+  return [...lately(tales, st), ...waiting].find((t) => t.part.touch[thing])?.part.touch[thing];
+}
+export const sheetOf = (tales: Tale[], id: string): Sheet | undefined => tales.flatMap((t) => t.part?.sheets ?? []).find((x) => x.id === id);
+export const clueOf = (tales: Tale[], sheet: string): Clue | undefined => tales.find((t) => t.part?.clue?.sheet === sheet)?.part?.clue;
+
+/** The clue that she's working on: until she has it, or the story has gone on without her. */
+export function openClue(tales: Tale[], st: FokusState): { t: Chapter; clue: Clue } | undefined {
+  for (const s of stories(tales)) {
+    const i = s.findLastIndex((turn) => told(turn, st)), t = s[i]?.find((x) => st.told[x.id]);
+    if (t?.part.clue && !st.season?.clues?.[t.part.clue.id]?.at) return { t, clue: t.part.clue };
+  }
+}
+/** One hint a visit, each on its day or later. A day on which she wasn't here costs her nothing. */
+export function nudge(tales: Tale[], st: FokusState, today: ISODate): { clue: Clue; nudge: Nudge; days: number } | undefined {
+  const o = openClue(tales, st);
+  if (!o) return undefined;
+  const c = st.season?.clues?.[o.clue.id], x = o.clue.nudges[c?.n ?? 0], days = diffDays(day(st.told[o.t.id].at), today);
+  return x && days >= x.day && (c?.last ?? '') < today ? { clue: o.clue, nudge: x, days } : undefined;
+}
+const clues = (st: FokusState, id: string, x: object): FokusState => ({ ...st, season: { ...st.season, clues: { ...st.season?.clues, [id]: { ...st.season?.clues?.[id], ...x } } } });
+export const nudged = (st: FokusState, id: string, today: ISODate): FokusState => clues(st, id, { n: (st.season?.clues?.[id]?.n ?? 0) + 1, last: today });
+export const solved = (st: FokusState, id: string, at = new Date().toISOString()): FokusState => (st.season?.clues?.[id]?.at ? st : clues(st, id, { at }));
+export const touchedSheet = (st: FokusState, id: string, n: number): FokusState => ({ ...st, season: { ...st.season, sheets: { ...st.season?.sheets, [id]: Math.max(n, st.season?.sheets?.[id] ?? 0) } } });
+
+/** Dark enough to be seen against the sky, and before she's in bed. */
+export const DUSK = 18, NIGHT = 23;
+/** What passes the window tonight, once. It belongs to the last chapter, so it's gone when the next one is told. */
+export function tonight(tales: Tale[], st: FokusState, hour: number): Chapter | undefined {
+  const t = lately(tales, st)[0];
+  return t?.part.tonight && !st.season?.nights?.[t.id] && hour >= DUSK && hour < NIGHT ? t : undefined;
+}
+export const passed = (st: FokusState, id: string, today: ISODate): FokusState => ({ ...st, season: { ...st.season, nights: { ...st.season?.nights, [id]: today } } });
+
+/** From his last chapter to the tale of a day of theirs. */
+export function bridge(tales: Tale[], st: FokusState, offer: Tale | undefined, today: ISODate): string | undefined {
+  const t = lately(tales, st)[0];
+  return offer?.on && t && day(st.told[t.id].at) === today ? t.part.bridge : undefined;
+}

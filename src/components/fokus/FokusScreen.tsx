@@ -11,7 +11,6 @@ import { clock, doing, minutesOf, staysUp, type Doing } from '@/fokus/life';
 import { hum } from '@/fokus/hum';
 import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId } from '@/fokus/stage/den';
-import type { PaperId } from '@/fokus/stage/papers';
 import type { Tale } from '@/fokus/stories';
 import { burst, haptic, reducedMotion } from '@/lib/fx';
 import { isOver } from '@/lib/book';
@@ -39,7 +38,7 @@ import { DentAtTheDoor } from './Dent';
 import { Backstage } from './Backstage';
 import { InviteCard } from './Invite';
 import { HotSheet } from './HotSheet';
-import { Paper } from './Paper';
+import { Paper, type PaperId } from './Paper';
 import { useRage } from './Rage';
 import { openRoom, webgl, type Room } from './room';
 import { Sheet } from './Sheet';
@@ -49,6 +48,7 @@ import { quietClip, satWith, sceneFor, type Scene } from '@/fokus/evening';
 import { eveningNow, loadScenes } from './useEvening';
 import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
+import { useSeason } from './useSeason';
 import { useRing } from './Ring';
 
 const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
@@ -223,7 +223,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && !isOver(g.data.dinner, today, minutesOf(new Date()))).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
   // Sir Dent hears about it when she has opened the envelope; on Ata's side he has known all along
   const coming = her ? (dinner && (state.gifts ?? []).includes(dinner.id) ? dinner : undefined) : allGifts.filter((g) => g.data.dinner && !isOver(g.data.dinner, today, minutesOf(new Date())) && diffDays(today, g.data.dinner.date) <= 14).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
-  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.cupboard && !g.data.comfort && !g.data.evening && !(state.gifts ?? []).includes(g.id));
+  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.cupboard && !g.data.comfort && !g.data.evening && g.data.stopped === undefined && !(state.gifts ?? []).includes(g.id));
   useEffect(() => {
     if (!data || !ready || greeted.current) return;
     greeted.current = true;
@@ -430,6 +430,17 @@ export function FokusScreen({ first }: { first?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hint, talking, tale, sheet, yard, press, paper, turn, cur.asleep, cur.spot]);
 
+  // ---- the story that comes in chapters: her room shows how far it has got
+  const chapters = useSeason({
+    f, room, ready: ready && !flat && !!data,
+    free: !next && !story && !tapped && !show && !tale && !sheet && !yard && !press && !paper && !door && !taleComing && !talking && !turn && !(call && !awake) && !cur.asleep && cur.spot !== 'out',
+    begin: (anyway) => { if (rage.raging.current || (introOver.current && !anyway)) return false; introOver.current = true; return true; },
+    tell: setBubble,
+    start: tell,
+    busy,
+    back: () => room.current?.go(cur.spot, cur.clip),
+  });
+
   const alarm = her ? alarmFor(state, today, f.prefs.pill?.enabled ? f.prefs.pill.time : undefined, Object.values(vault.list('fokusPack')[0]?.data.days ?? {})) : undefined;
   const alarmed = alarm && !low && alarmOn(alarm, today, minutesOf(new Date())) ? alarm.date.slice(0, 7) : undefined;
 
@@ -488,6 +499,8 @@ export function FokusScreen({ first }: { first?: string }) {
   });
   const touch = (x: number, y: number) => {
     if (rage.raging.current) return;
+    // what the story has put in here comes first, unless he's in front of it
+    if (!talking && !(call && !awake) && !(cur.spot !== 'out' && room.current?.hit(x, y)) && chapters.touch(x, y)) return setTurn(null);
     // on the evening the garden calls, a tap up there means the door
     if (!talking && !(call && !awake) && room.current?.shelf(x, y)) {
       if (records.length && !playing().disc) forMood();
@@ -495,7 +508,7 @@ export function FokusScreen({ first }: { first?: string }) {
       return setSheet('records');
     }
     if (cur.spot === 'out') {
-      const read = call ? null : room.current?.paper(x, y);
+      const read = call ? null : (room.current?.paper(x, y) as PaperId | null | undefined);
       if (read) return setPaper(read);
       const thing = room.current?.poke(x, y);
       if (thing === 'door' || !room.current) return openYard();
@@ -513,7 +526,7 @@ export function FokusScreen({ first }: { first?: string }) {
     const part = room.current ? room.current.hit(x, y) : 'head';
     if (!part) {
       const thing = talking ? null : room.current?.poke(x, y);
-      const read = room.current?.paper(x, y);
+      const read = room.current?.paper(x, y) as PaperId | null | undefined;
       if (read) {
         // he has an opinion on that too, and it may be the last straw
         if (thing) { markFound(vault, meta.role, 'things'); setTurn(null); rage.touch(thing); }
@@ -599,7 +612,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const soon = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** From his list: the scene as it is on her phone, on his. */
   const watch = (x: Listed) => {
-    fromList.current = x.play !== 'intro' && x.play !== 'evening'; // those play in the room, so he stays there
+    fromList.current = !['intro', 'evening', 'window', 'paper'].includes(x.play); // those play in the room, so he stays there
     setSheet(null);
     setTurn(null);
     setTalking(false);
@@ -611,7 +624,15 @@ export function FokusScreen({ first }: { first?: string }) {
     if (x.play === 'door') return setDoor(true);
     if (x.play === 'alarm') return announce(x.of!);
     if (x.play === 'tale') return tell(tales.find((t) => t.id === x.of));
+    if (x.play === 'paper') return chapters.watch.sheet(x.of!);
     setSent(0);
+    if (x.play === 'window') {
+      fromList.current = false;
+      setAwake(true);
+      document.querySelector('.fk-room')?.scrollIntoView?.({ block: 'center' });
+      soon.current = setTimeout(() => mounted.current && chapters.watch.night(x.of!, () => undefined), 600);
+      return;
+    }
     if (x.play === 'evening') {
       setBubble('');
       setAwake(true);
@@ -650,7 +671,8 @@ export function FokusScreen({ first }: { first?: string }) {
         )}
         {rage.glass}
         {!ready && <span className="fk-wait small">{s.fokus.loading}</span>}
-        {bubble && !talking && (
+        {chapters.visitor}
+        {bubble && !talking && !chapters.visitor && (
           <button type="button" className="fk-bubble" lang="en" dir="ltr" onClick={() => (turn?.chips.length ? undefined : setBubble(''))}>
             <span aria-live="polite">{bubble}</span>
           </button>
@@ -698,6 +720,7 @@ export function FokusScreen({ first }: { first?: string }) {
         <button type="button" className="fk-ask-him" lang="en" dir="ltr" onClick={() => announce(alarmed)}>{wordsFor(lines, 'alarm.ask')}</button>
       )}
       {paper && <Paper id={paper} says={talking || cur.spot === 'out' ? '' : bubble} onClose={() => setPaper(null)} onFollow={paper === 'note' ? () => { setPaper(null); openYard(); } : undefined} />}
+      {chapters.reading}
       {press && <Suspense fallback={null}><Announcement month={press.month} line={wordsFor(lines, 'alarm.say')} after={press.after} onClose={() => { setPress(null); backToList(); }} /></Suspense>}
 
       {offer && !talking && !turn && (

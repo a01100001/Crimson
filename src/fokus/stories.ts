@@ -23,12 +23,66 @@ export interface Tale {
   on?: Occasion;
   /** not before this day, and then before the others: 'YYYY-MM-DD', only ever in the family file */
   from?: string;
+  /** one chapter of a longer story: what it needs, and what it leaves behind (src/fokus/season.ts) */
+  part?: Part;
+}
+/** Paper that can be picked up and turned over. */
+export interface Sheet { id: string; front: string[]; back: string[]; /** what he says to each touch; at the `turn`-th it is turned over */ says: string[]; turn: number }
+/** Somebody drops a hint so many days after the chapter: who, what, and what they say to somebody else afterwards. */
+export interface Nudge { day: number; who: string; say: string; then?: string; /** the paper lifts a corner by itself */ lift?: boolean }
+export interface Clue { id: string; title: string; sheet?: string; nudges: Nudge[]; /** what they say when she has been quick: {n} minutes */ quick?: { who: string; say: string } }
+export interface Part {
+  /** which story, and which turn; two with the same turn are two ways to go */
+  of: string; n: number;
+  /** clues that she has solved, chapters that she has seen; '!' for hasn't */
+  if: string[];
+  /** its day counts for more than its turn */
+  jump?: boolean;
+  hour?: number;
+  /** only on a day like this, or at the latest on that one */
+  when?: { sky: 'wet' | 'apart'; until: string };
+  /** what stands in his room before its day, on it, and from then on ('-x' takes x away) */
+  wait: string[]; due: string[]; after: string[];
+  /** the other tales come back after this one, these first */
+  then?: string[];
+  /** what passes the window on the evening of that day, and what it is called */
+  tonight?: { id: string; title: string };
+  /** he leads over to the tale of a day of theirs */
+  bridge?: string;
+  /** what he says on a hard day in its place */
+  low?: string;
+  touch: Record<string, string>;
+  sheets: Sheet[];
+  clue?: Clue;
 }
 export const OCCASIONS = ['her', 'him', 'us', 'heart', 'dinner'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 /** Names that stay on their phones; these are what everybody else sees. */
 export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', squire: 'Sir Spud', house: 'The Restaurant That Isn’t There' };
 export type Names = typeof PUBLIC_NAMES;
+
+const words = (s: string) => s.split(/[\s,]+/).filter(Boolean);
+const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|touch|sheet|says|turn|clue|hint|quick):\s*(.*)$/;
+/** One line of a chapter's head. `sheet` starts a paper; the lines under it are about that one. */
+function chapter(t: Tale, k: string, v: string) {
+  const p = (t.part ??= { of: '', n: 0, if: [], wait: [], due: [], after: [], touch: {}, sheets: [] });
+  const bits = v.split('|').map((x) => x.trim()), sheet = p.sheets.at(-1);
+  if (k === 'part') { const m = v.match(/^(?:(\w+)\s+)?(\d+)$/); if (!m) throw new Error(`bad part "${v}"`); p.of = m[1] ?? ''; p.n = Number(m[2]); }
+  else if (k === 'if' || k === 'wait' || k === 'due' || k === 'after' || k === 'then') p[k] = words(v);
+  else if (k === 'jump') p.jump = true;
+  else if (k === 'hour') p.hour = Number(v);
+  else if (k === 'when') { const m = v.match(/^(wet|apart) until (\d{4}-\d\d-\d\d)$/); if (!m) throw new Error(`bad when "${v}"`); p.when = { sky: m[1] as 'wet', until: m[2] }; }
+  else if (k === 'tonight') p.tonight = { id: bits[0], title: bits[1] ?? bits[0] };
+  else if (k === 'bridge' || k === 'low') p[k] = v;
+  else if (k === 'touch') p.touch[bits[0]] = bits[1] ?? '';
+  else if (k === 'sheet') p.sheets.push({ id: bits[0], front: (bits[1] ?? '').split(' / '), back: (bits[2] ?? '').split(' / '), says: [], turn: Infinity });
+  else if (k === 'says' && sheet) sheet.says.push(v);
+  else if (k === 'turn' && sheet) { sheet.turn = sheet.says.length + 1; sheet.says.push(v); }
+  else if (k === 'clue') p.clue = { id: bits[0], title: bits[1] ?? bits[0], sheet: sheet?.id, nudges: [] };
+  else if (k === 'hint' && p.clue) { const m = v.match(/^(\d+)\s*(lift)?\s*\|\s*([^|]*)\|\s*(.*)$/); if (!m) throw new Error(`bad hint "${v}"`); const [say, then] = m[4].split('//').map((x) => x.trim()); p.clue.nudges.push({ day: Number(m[1]), who: m[3].trim(), say, ...(then ? { then } : {}), ...(m[2] ? { lift: true } : {}) }); }
+  else if (k === 'quick' && p.clue) p.clue.quick = { who: bits[0], say: bits[1] ?? '' };
+  else throw new Error(`"${k}" has nothing to belong to`);
+}
 
 export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
   const n: Names = { ...PUBLIC_NAMES, ...names };
@@ -41,8 +95,10 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
     let into = t.shots;
     for (const l of lines) {
       const m = l.match(/^(ask|lead|moral|trophy|on|from|a|b|\?)(?::\s*|\s+)(.*)$/);
+      const head = l.match(HEAD);
       if (l === '=') into = t.end;
-      else if (!m) into.push(parseShot(l));
+      else if (head) chapter(t, head[1], head[2].trim());
+      else if (!m) into.push(t.part ? { ...parseShot(l), now: / now\b/.test(l.split('|')[0]) } : parseShot(l));
       else if (m[1] === 'ask') t.ask = m[2];
       else if (m[1] === 'lead') t.lead = m[2];
       else if (m[1] === 'on') t.on = m[2] as Occasion;

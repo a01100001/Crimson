@@ -8,7 +8,7 @@ vi.mock('@/fokus/life', async (real) => ({ ...(await real<object>()), doing: () 
 vi.mock('@/components/fokus/room', () => ({
   webgl: () => true,
   loadModel: async () => { throw new Error('no 3D in a test'); },
-  openRoom: async () => ({ go: (s: string) => h.went.push(s), play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => h.shelf, invite: (on: boolean) => h.called.push(on), glow: (l: string[]) => h.lit.push(l), hit: () => null, spot: () => 'rug', poke: () => h.thing, paper: () => null, rage: (id: string) => h.raged.push(id), calm() {}, pause() {}, dispose() {} }),
+  openRoom: async () => ({ go: (s: string) => h.went.push(s), play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => h.shelf, invite: (on: boolean) => h.called.push(on), glow: (l: string[]) => h.lit.push(l), hit: () => null, spot: () => 'rug', poke: () => h.thing, paper: () => null, furnish() {}, trace: () => null, rage: (id: string) => h.raged.push(id), calm() {}, pause() {}, dispose() {} }),
 }));
 import { AppProvider } from '@/components/AppContext';
 import { FokusScreen } from '@/components/fokus/FokusScreen';

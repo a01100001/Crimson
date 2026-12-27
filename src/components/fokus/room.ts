@@ -3,6 +3,7 @@ import type { Clip } from '@/fokus/stage/anim';
 import type { FoodId, Spot } from '@/fokus/stage/den';
 import type { PaperId } from '@/fokus/stage/papers';
 import type { Thing } from '@/fokus/stage/poke';
+import type { Trace } from '@/fokus/stage/traces';
 import type { Cue } from '@/fokus/stage/rage';
 import type { RageId } from '@/fokus/temper';
 import type { ThemeId } from '@/lib/types';
@@ -45,6 +46,13 @@ export interface Room {
   invite(on: boolean, now?: boolean): void;
   /** what she hasn't touched yet, and would like to be */
   glow(list: Thing[]): void;
+  /** what a story has left in his room */
+  furnish(list: string[]): void;
+  trace(x: number, y: number): Trace | null;
+  /** the drawer opens an inch and shuts again */
+  peep(): void;
+  /** somebody goes past the window; `then` when they've gone */
+  pass(then: () => void): void;
   /** he comes in and sits down next to her, with whatever he has brought; `here`: he has been sitting there all along */
   settle(on: boolean, clip: Clip, things?: string[], here?: boolean): void;
   pause(on: boolean): void;
@@ -80,6 +88,8 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     else shelf.group.visible = false;
   };
   hang(theme);
+  const { traceAt } = await import('@/fokus/stage/traces');
+  let left: string[] = [];
   let lit: Thing[] = [];
   let calling = false;
   let sits: string[] | null = null;
@@ -157,6 +167,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
         spin();
         hang(id);
         den.glow(lit);
+        den.furnish(left);
         den.invite(calling, true);
         if (sits && laid) den.settle(true, sits, true);
       }
@@ -204,6 +215,20 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     glow(list) {
       lit = list;
       den.glow(list);
+    },
+    furnish(list) {
+      left = list;
+      den.furnish(list);
+      if (reduced) { den.update(0.016, true); redraw(); }
+    },
+    trace: (x, y) => traceAt(ray(x, y), (t) => den.traces.has(t)),
+    peep() {
+      den.traces.peep();
+      if (reduced) { den.update(0.016, true); redraw(); setTimeout(() => { if (gone) return; den.traces.update(3, true); redraw(); }, 1800); }
+    },
+    pass(then) {
+      den.traces.pass(() => { if (gone) return; if (reduced) redraw(); then(); });
+      if (reduced) { den.update(0.016, true); redraw(); }
     },
     settle(on, clip, things = [], here = false) {
       sits = on ? things : null;

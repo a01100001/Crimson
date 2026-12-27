@@ -5,7 +5,7 @@
 
 import { hush, speak } from './voice';
 
-export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock' | 'oh' | 'off' | 'slam';
+export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock' | 'oh' | 'off' | 'slam' | 'sorry';
 
 const KEY = 'dg-sound';
 
@@ -136,6 +136,10 @@ export function play(s: Sfx) {
       case 'thump': // one heartbeat: lub-dub
         tone(a, { f: 70, to: 45, t: 0.12, dur: 0.16, vol: 0.35 });
         tone(a, { f: 65, to: 42, t: 0.1, dur: 0.14, vol: 0.25, at: 0.2 });
+        break;
+      case 'sorry': // two very small syllables, from inside a drawer
+        tone(a, { f: 760, to: 1010, t: 0.1, dur: 0.15, type: 'triangle', vol: 0.07 });
+        tone(a, { f: 930, to: 640, t: 0.16, dur: 0.22, type: 'triangle', vol: 0.06, at: 0.17 });
         break;
       case 'knock': // knuckles on a door, three times
         [0, 0.2, 0.4].forEach((at) => { tone(a, { f: 190, to: 90, t: 0.05, dur: 0.09, type: 'triangle', vol: 0.26, at }); noise(a, { dur: 0.03, freq: 700, q: 1.2, vol: 0.2, at }); });

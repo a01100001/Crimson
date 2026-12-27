@@ -2,6 +2,7 @@
 // and then a line she has not heard yet. What she has heard is remembered in
 // one encrypted record.
 import { hash } from './life';
+import type { SeasonState } from './season';
 import type { Find, Found, Hint, Intro } from './week';
 
 export type Lines = Record<string, string[]>;
@@ -29,6 +30,8 @@ export interface FokusState {
   found?: Found;
   /** how often he has hinted at what she hasn't */
   hints?: Partial<Record<Find, Hint>>;
+  /** what she has done in the story that comes in chapters */
+  season?: SeasonState;
   /** the last month that had an important announcement */
   alarm?: string;
   visit?: string;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONE4, FLAME, HALF, RBOX, SPH, TOR, CYL, CONE, geo, paint, put, type G, type Stuff, type V } from './paint';
 
-import { MORE, saying } from './props-more';
+import { MORE, saying, slip } from './props-more';
 
 // Things that lie around in his memories (and end up on his shelf).
 
@@ -41,7 +41,8 @@ const line = (g: G) => { for (const x of [-1.35, 1.35]) { cyl(g, '#8a6238', [x, 
 const shirtAndSock = (g: G) => {
   const s = geo('shirtline', () => { const q = new THREE.Shape(); q.moveTo(-0.16, 0.34); q.quadraticCurveTo(0, 0.26, 0.16, 0.34); q.lineTo(0.46, 0.2); q.lineTo(0.38, 0.0); q.lineTo(0.25, 0.07); q.lineTo(0.27, -0.4); q.lineTo(-0.27, -0.4); q.lineTo(-0.25, 0.07); q.lineTo(-0.38, 0.0); q.lineTo(-0.46, 0.2); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.05, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); });
   put(g, s, paint('#f7f1e6', 'cloth'), [-0.75, 1.28, -0.02]);
-  put(g, geo('sockline', () => { const q = new THREE.Shape(); q.moveTo(-0.08, 0.3); q.lineTo(0.08, 0.3); q.lineTo(0.08, -0.08); q.quadraticCurveTo(0.3, -0.12, 0.28, -0.24); q.lineTo(-0.02, -0.26); q.quadraticCurveTo(-0.1, -0.2, -0.08, 0.3); return new THREE.ExtrudeGeometry(q, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); }), paint('#4d8f8a', 'cloth'), [0.0, 1.32, -0.03]);
+  put(g, geo('sockline', () => { const q = new THREE.Shape(); q.moveTo(-0.08, 0.3); q.lineTo(0.08, 0.3); q.lineTo(0.08, -0.08); q.quadraticCurveTo(0.3, -0.12, 0.28, -0.24); q.lineTo(-0.02, -0.26); q.quadraticCurveTo(-0.1, -0.2, -0.08, 0.3); return new THREE.ExtrudeGeometry(q, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); }), paint('#b3202f', 'cloth'), [0.0, 1.32, -0.03]);
+  sph(g, '#fbf4ea', [-0.015, 1.11, 0.005], [0.085, 0.075, 0.055]); // the bit that didn't take
   for (const x of [-0.95, -0.55, 0.0]) box(g, '#d9b98a', [x, 1.64, 0.02], [0.035, 0.12, 0.03]);
 };
 /** him, as he would like to be remembered: with a tail */
@@ -130,7 +131,8 @@ const PROPS: Record<string, (g: THREE.Group) => void> = {
   mooncake: (g) => { for (let k = 0; k < 3; k++) cyl(g, '#c98a48', [k * 0.4 - 0.4, 0.12, (k % 2) * 0.15], [0.2, 0.16, 0.2]); },
   noodles: (g) => { cyl(g, '#a8323c', [0, 0.28, 0], [0.55, 0.4, 0.55], undefined, 0.35); cyl(g, '#d99a4c', [0, 0.485, 0], [0.5, 0.02, 0.5], undefined, 0.3); for (let k = 0; k < 6; k++) put(g, TOR(0.08, 4.6), mat('#f3d58b'), [-0.05, 0.5, 0], [0.1 + k * 0.05, 0.1 + k * 0.05, 0.3], [Math.PI / 2, 0, k]); sph(g, '#fbf5e6', [0.25, 0.51, 0.15], [0.14, 0.07, 0.14]); sph(g, '#f2a531', [0.25, 0.56, 0.15], [0.07, 0.04, 0.07]); for (const s of [0, 0.09]) cyl(g, '#5d3b28', [0.2 + s, 0.8, -0.1], [0.016, 0.95, 0.016], [0.3, 0, -0.9]); },
   tail: (g) => { sph(g, '#fbfaff', [0, 0.35, 0], [0.75, 0.28, 0.27], [0, 0, 0.25]); sph(g, '#fbfaff', [0.55, 0.55, 0], [0.32, 0.2, 0.2], [0, 0, 0.6]); },
-  sock: (g) => { cyl(g, '#4d8f8a', [0, 0.55, 0], [0.16, 0.6, 0.16]); sph(g, '#4d8f8a', [0.14, 0.2, 0], [0.32, 0.17, 0.17]); cyl(g, '#f3e8d2', [0, 0.8, 0], [0.17, 0.14, 0.17]); },
+  /** white, that day */
+  sock: (g) => { const w = '#f8f4ec'; cyl(g, w, [0, 0.55, 0], [0.16, 0.6, 0.16]); sph(g, w, [0.14, 0.2, 0], [0.32, 0.17, 0.17]); for (const y of [0.76, 0.83]) cyl(g, '#ddd4c6', [0, y, 0], [0.168, 0.025, 0.168]); },
   jar: (g) => { cyl(g, '#cfe6ea', [0, 0.35, 0], [0.28, 0.62, 0.28], undefined, 0.1); cyl(g, '#d9a53a', [0, 0.26, 0], [0.25, 0.42, 0.25], undefined, 0.35); cyl(g, '#8a6238', [0, 0.7, 0], [0.29, 0.08, 0.29]); },
   mirror: (g) => { put(g, TOR(0.09), mat('#c79a4b', 0.3, 0.85), [0, 1.2, 0], [0.55, 0.8, 1]); put(g, geo('disc', () => new THREE.CircleGeometry(1, 32)), mat('#dfe9f2', 0.05, 0.9), [0, 1.2, 0.01], [0.54, 0.78, 1]); box(g, '#7a5638', [0, 0.2, 0], [0.7, 0.4, 0.4]); },
   wheel: (g) => { put(g, TOR(0.09), mat('#7a5638'), [0, 0.8, 0], 0.8); for (let k = 0; k < 4; k++) box(g, '#8a6238', [0, 0.8, 0], [1.55, 0.07, 0.07], [0, 0, k * 0.785]); },
@@ -195,11 +197,16 @@ const PROPS: Record<string, (g: THREE.Group) => void> = {
 };
 Object.assign(PROPS, MORE);
 export const PROP_NAMES = Object.keys(PROPS);
-export const isProp = (n: string) => PROP_NAMES.includes(n) || /^says=[A-Z0-9_!?-]{1,24}$/.test(n);
+export const isProp = (n: string) => PROP_NAMES.includes(n) || /^says=[A-Z0-9_!?-]{1,24}$/.test(n) || /^slip=\S{1,60}$/.test(n);
 export function makeProp(name: string): THREE.Group {
   if (name.startsWith('says=')) {
     const q = new THREE.Group();
     saying(q, name.slice(5));
+    return q;
+  }
+  if (name.startsWith('slip=')) {
+    const q = new THREE.Group();
+    slip(q, name.slice(5).replaceAll('_', ' ').split('/'));
     return q;
   }
   const f = PROPS[name];

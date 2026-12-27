@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { choose, fill, fitting, freshFokus, lineId, LINES_LOW, LOW, TALES_LOW, unheard, withExtra, type Fact, type FokusState, type Lines, type Moment, type Said } from '@/fokus/brain';
 import { minutesOf } from '@/fokus/life';
 import { lineUp, newTale, supply } from '@/fokus/pace';
+import type { SeasonNow } from '@/fokus/season';
+import { isStopped } from '@/lib/stopped';
 import { parseTales, PUBLIC_NAMES, type Tale } from '@/fokus/stories';
 import type { TalkBook } from '@/fokus/talk';
 import { packDay } from '@/lib/pill';
@@ -150,7 +152,10 @@ export function useFokus() {
   const low = her && !!logs.find((l) => l.date === today)?.moods?.some((k) => LOW.includes(k));
   const dinner = her && vault.list('fokusGift').some((g) => g.data.dinner?.date === today && (state.gifts ?? []).includes(g.id));
   /** the new one he has for her today, if there is one */
-  const offer = her ? newTale(tales, state, { today, days: pack?.days, low, dinner, hour: new Date().getHours() }) : undefined;
+  const hour = new Date().getHours(), off = isStopped(vault);
+  /** what the story in chapters goes by; his phone sees her room as it is, and not whether it's a hard day */
+  const season = useMemo<SeasonNow>(() => ({ today, hour, low, off }), [today, hour, low, off]);
+  const offer = her ? newTale(tales, state, { ...season, days: pack?.days, dinner }) : undefined;
 
   // Tell Ata once when he is running out of things to say.
   const warned = useRef(false);
@@ -169,7 +174,7 @@ export function useFokus() {
     })();
   }, [her, data, lines, state, tales.length, left, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, left, offer, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, heard, hear, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, left, offer, season, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, heard, hear, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

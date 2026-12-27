@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({ slow: 0, went: [] as string[], settled: [] as unkn
 vi.mock('@/components/fokus/room', () => ({
   webgl: () => true,
   loadModel: async () => { throw new Error('no 3D in a test'); },
-  openRoom: async () => (await new Promise((r) => setTimeout(r, h.slow)), { go: (s: string) => h.went.push(s), play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => false, invite() {}, glow() {}, hit: () => null, spot: () => 'near', poke: () => null, paper: () => null, rage() {}, calm() {}, pause() {}, dispose() {}, settle: (...a: unknown[]) => h.settled.push(a) }),
+  openRoom: async () => (await new Promise((r) => setTimeout(r, h.slow)), { go: (s: string) => h.went.push(s), play() {}, feed() {}, look() {}, wool() {}, records() {}, shelf: () => false, invite() {}, glow() {}, hit: () => null, spot: () => 'near', poke: () => null, paper: () => null, furnish() {}, trace: () => null, rage() {}, calm() {}, pause() {}, dispose() {}, settle: (...a: unknown[]) => h.settled.push(a) }),
 }));
 import { AppProvider } from '@/components/AppContext';
 import { EveningTools } from '@/components/fokus/EveningTools';

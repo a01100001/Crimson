@@ -2,12 +2,14 @@
 // One of his papers, held up to her face: the poster, the note on his door or
 // the label on the empty jar. Real text, so it is sharp on every phone.
 import '@/fokus/papers.css';
-import { TAIL, TIP, type PaperId } from '@/fokus/stage/papers';
+import { TAIL, TIP, type PaperId as Any } from '@/fokus/stage/papers';
 import { NAV_ICONS } from '@/lib/content';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
 import { useDialog } from './Sheet';
 
+/** the others have a back (Turning.tsx) */
+export type PaperId = Exclude<Any, 'lost' | 'slip'>;
 const NAME: Record<PaperId, string> = { poster: 'MISSING', note: 'Gone hunting.', tail: 'TAIL' };
 
 export function Paper({ id, says, onClose, onFollow }: { id: PaperId; says?: string; onClose: () => void; onFollow?: () => void }) {

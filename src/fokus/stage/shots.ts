@@ -2,7 +2,7 @@
 //
 //   gate low | asd:guard | knight*3:run goose:idle@-3 | banner@3 | What he says. [CLANG!]
 //
-// set, camera | him (a armour, s sword, d shield, v visor down, u unwashed) : what he does | who else | things | words [sound]
+// set, camera | him (a armour, s sword, d shield, v visor down, u unwashed, h his hat) : what he does | who else | things | words [sound]
 
 import type { Clip } from './anim';
 import type { Act } from './world';
@@ -18,12 +18,14 @@ export interface Placed {
 export interface Shot {
   set: string;
   cam: Cam;
-  fox: ({ armor: boolean; sword: boolean; shield: boolean; visor: boolean; dusty?: boolean; clip: Clip } & Placed) | null;
+  fox: ({ armor: boolean; sword: boolean; shield: boolean; visor: boolean; dusty?: boolean; hat?: boolean; clip: Clip } & Placed) | null;
   cast: ({ kind: string; n: number; act: Act } & Placed)[];
   props: ({ name: string } & Placed)[];
   cap: string;
   zoom?: string;
   sfx?: string;
+  /** it's happening in front of her, so it doesn't look like a memory */
+  now?: boolean;
 }
 export const CAMS: Cam[] = ['wide', 'mid', 'fox', 'foe', 'low', 'high', 'over', 'tilt', 'eyes'];
 
@@ -44,7 +46,7 @@ export function parseShot(line: string): Shot {
     const [flags, clip] = p.head.includes(':') ? p.head.split(':') : ['', p.head];
     const { head: _h, ...at } = p;
     void _h;
-    fox = { armor: flags.includes('a'), sword: flags.includes('s'), shield: flags.includes('d'), visor: flags.includes('v'), dusty: flags.includes('u'), clip: clip as Clip, ...at };
+    fox = { armor: flags.includes('a'), sword: flags.includes('s'), shield: flags.includes('d'), visor: flags.includes('v'), dusty: flags.includes('u'), hat: flags.includes('h'), clip: clip as Clip, ...at };
   }
   const list = (s?: string) => (s && s !== '-' ? s.split(/\s+/) : []);
   const words = rest.join('|');

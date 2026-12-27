@@ -59,7 +59,7 @@ export const en = {
     knows: 'She knows that you can see this. What she tells him in the chat, her days and her pill aren’t in here.',
     last: 'Last: {title}',
     next: 'Next: {title}',
-    acts: { start: 'The way in', tales: 'His stories', films: 'Films', alarm: 'The important announcement', evenings: 'Evenings with her' },
+    acts: { start: 'The way in', season: 'The story in chapters', tales: 'His stories', films: 'Films', alarm: 'The important announcement', evenings: 'Evenings with her' },
     count: '{n} of {all}',
     door: 'The knock on the door',
     week: { home: 'Where have you been?', chat: 'What the chat is for', lamp: 'Don’t touch the lamp', us: 'The man who’s only an outline', garden: 'The night the garden calls', cards: 'Everybody who has wronged him', blanket: 'He’s been knitting' },
@@ -84,6 +84,14 @@ export const en = {
     watch: 'Watch {title}',
     missing: 'Not on this phone. Load the family file first.',
     takes: 'On her phone this takes her there.',
+    solved: 'Solved {date}',
+    unsolved: 'She hasn’t solved it yet',
+    hints: '{n} of {all} hints',
+    ifSolved: 'If she solves “{clue}”',
+    ifNot: 'If she doesn’t solve “{clue}”',
+    stop: 'Stop the story for now',
+    goOn: 'Let the story go on',
+    stopped: 'It’s stopped. She only gets his other stories, and this one waits where it is.',
   },
 
   phases: {

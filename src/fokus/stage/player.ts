@@ -16,7 +16,7 @@ export function paintStill(e: FlashEngine, c: HTMLCanvasElement, shot: Shot, for
   e.load(shot);
   e.still();
   g.drawImage(e.canvas, 0, 0, W, H);
-  memoryGrade(g, 0, 0, W, H, STYLE[format]);
+  if (!shot.now) memoryGrade(g, 0, 0, W, H, STYLE[format]);
   if (shot.sfx) soundWord(g, shot.sfx, W * 0.68, H * 0.2, Math.min(W * 0.13, (W * 0.95) / Math.max(4, shot.sfx.length)), -0.1);
 }
 
@@ -101,7 +101,7 @@ export class Film {
     const { width: W, height: H } = this.c;
     this.e.step(dt, 0.6 + this.t, k);
     g.drawImage(this.e.canvas, 0, 0, W, H);
-    if (this.o.clean) return this.sound(g, W, H);
+    if (this.o.clean || this.shots[this.index].now) return this.sound(g, W, H);
     memoryGrade(g, 0, 0, W, H, 'film', Math.sin(this.total * 23));
     // dust and a scratch
     g.fillStyle = 'rgba(255,244,220,.5)';

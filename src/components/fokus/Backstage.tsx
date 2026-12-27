@@ -11,6 +11,7 @@ import { startFilm } from '../film/play';
 import { useEffect, useState } from 'react';
 import type { Scenes } from '@/fokus/evening';
 import { eveningsOf } from '@/lib/evenings';
+import { stopStory } from '@/lib/stopped';
 import { loadScenes } from './useEvening';
 import { Sheet } from './Sheet';
 import type { useFokus } from './useFokus';
@@ -33,7 +34,9 @@ function titleOf(s: Strings, x: Scene, him: string): string {
 const month = (s: Strings, m: string) => { const [y, n] = m.split('-').map(Number); return monthTitle(s, y, n - 1); };
 
 function lineOf(s: Strings, x: Scene): string {
-  const b = s.backstage;
+  const b = s.backstage, sofar = x.hints?.[0] ? fmt(b.hints, { n: x.hints[0], all: x.hints[1] }) : '';
+  if (x.play === 'paper') return [x.mark === 'seen' ? fmt(b.solved, { date: x.day ? dateShort(s, x.day) : month(s, x.about!.month) }) : x.mark === 'open' ? b.unsolved : b.later, sofar].filter(Boolean).join('. ');
+  if (x.path && x.mark !== 'seen') return [fmt(x.path.yes ? b.ifSolved : b.ifNot, { clue: x.path.clue }), x.day && fmt(b.from, { date: dateShort(s, x.day) })].filter(Boolean).join('. ');
   if (x.count && x.count[0]) return fmt(b.heard, { n: x.count[0], all: x.count[1] });
   if (x.mark === 'seen') {
     const at = x.day ? dateShort(s, x.day) : x.about ? (x.about.part === undefined ? month(s, x.about.month) : fmt(b.parts[x.about.part], { month: month(s, x.about.month) })) : '';
@@ -51,7 +54,7 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   const [excuses, setExcuses] = useState(false);
   const [scenes, setScenes] = useState<Scenes | null>(null);
   useEffect(() => { let on = true; void loadScenes().then((x) => on && setScenes(x)).catch(() => undefined); return () => { on = false; }; }, []);
-  const acts = programme({ state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
+  const acts = programme({ state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
 
   const pick = (x: Scene) => {
@@ -69,7 +72,7 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
     );
   };
   const act = (a: Act) => {
-    const seen = a.scenes.filter((x) => x.mark === 'seen').length, of = a.scenes.filter((x) => x.mark !== 'quiet').length, long = a.id === 'tales' || a.id === 'evenings';
+    const seen = a.scenes.filter((x) => x.mark === 'seen').length, of = a.scenes.filter((x) => x.mark !== 'quiet').length, long = a.id === 'tales' || a.id === 'evenings' || a.id === 'season';
     // where she is now stays in sight: the last thing that she has seen, and of his stories only the next few
     const old = long || a.id === 'start' ? a.scenes.filter((x) => x.mark === 'seen').slice(0, -1) : [];
     const rest = a.scenes.filter((x) => !old.includes(x)), shown = long ? rest.slice(0, (seen ? 1 : 0) + AHEAD) : rest, more = rest.slice(shown.length);
@@ -79,6 +82,8 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
         {a.id !== 'alarm' && <span className="bs-bar" aria-hidden="true"><i style={{ inlineSize: `${(100 * seen) / of}%` }} /></span>}
         {old.length > 0 && <details><summary>{fmt(b.before, { n: old.length })}</summary>{old.map(row)}</details>}
         {shown.map(row)}
+        {a.id === 'season' && <button type="button" className="btn btn-small btn-ghost" onClick={() => void stopStory(vault, !f.season.off)}>{f.season.off ? b.goOn : b.stop}</button>}
+        {a.id === 'season' && f.season.off && <span className="small">{b.stopped}</span>}
         {more.length > 0 && <details><summary>{fmt(b.more, { n: more.length })}</summary>{more.map(row)}</details>}
       </section>
     );

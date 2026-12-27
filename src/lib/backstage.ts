@@ -13,6 +13,7 @@ import { EXCUSES } from '@/data/excuses';
 import type { FokusState } from '@/fokus/brain';
 import { FIRST_TALE, newTale, supply, type Days } from '@/fokus/pace';
 import type { Occasion, Tale } from '@/fokus/stories';
+import { openClue, stories as stories_ } from '@/fokus/season';
 import { FROM, type Scenes } from '@/fokus/evening';
 import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
@@ -26,7 +27,7 @@ export type Mark = 'seen' | 'open' | 'next' | 'later' | 'hidden' | 'quiet';
 export interface Scene {
   id: string;
   /** what plays, and which one of its kind */
-  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening';
+  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening' | 'paper' | 'window';
   of?: string;
   /** a title of its own; without one the words come from the app */
   title?: string;
@@ -40,8 +41,12 @@ export interface Scene {
   /** kept for a day of theirs */
   on?: Occasion;
   count?: [number, number];
+  /** the way she goes if she solves this clue, or if she doesn't */
+  path?: { clue: string; yes: boolean };
+  /** a clue: how many hints she has had, out of how many */
+  hints?: [number, number];
 }
-export interface Act { id: 'start' | 'tales' | 'films' | 'alarm' | 'evenings'; scenes: Scene[] }
+export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings'; scenes: Scene[] }
 
 export interface Now {
   state: FokusState;
@@ -51,6 +56,8 @@ export interface Now {
   days?: Days;
   today: ISODate;
   hour?: number;
+  /** he has stopped the story in chapters */
+  off?: boolean;
   sees: Sees;
   /** the evenings on which he comes and sits with her: the scenes, and the days that were picked */
   evenings?: { scenes: Scenes; days: EveningEntry };
@@ -68,9 +75,9 @@ export function when(day: ISODate, sees: Sees): Pick<Scene, 'day' | 'about'> {
 const dayOf = (iso: string) => todayLocal(new Date(iso));
 
 /** The next new tale and the first day on which it can come, if nothing gets in the way. */
-export function nextTale({ state, tales, days, today, hour }: Now): { id: string; day: ISODate } | undefined {
+export function nextTale({ state, tales, days, today, hour, off }: Now): { id: string; day: ISODate } | undefined {
   for (let i = 0; i < 60; i++) {
-    const day = addDays(today, i), t = newTale(tales, state, { today: day, days, hour: i ? undefined : hour });
+    const day = addDays(today, i), t = newTale(tales, state, { today: day, days, off, hour: i ? undefined : hour });
     if (t) return { id: t.id, day };
   }
 }
@@ -89,7 +96,7 @@ function start({ state }: Now): Act {
 }
 
 function stories(n: Now): Act {
-  const { state, tales, sees } = n, home = state.arrived ?? state.met;
+  const { state, sees } = n, tales = n.tales.filter((t) => !t.part), home = state.arrived ?? state.met;
   const scene = (t: Tale, x: Pick<Scene, 'mark'> & Partial<Scene>): Scene => ({ id: `tale.${t.id}`, play: 'tale', of: t.id, title: t.title, ...x });
   const known = tales.filter((t) => state.told[t.id]).sort((a, b) => state.told[a.id].at.localeCompare(state.told[b.id].at));
   const next = home ? nextTale(n) : undefined, plain = supply(tales, state, n.days);
@@ -108,6 +115,36 @@ function stories(n: Now): Act {
         ...(plain.includes(t) ? {} : { on: t.on }),
       })),
     ],
+  };
+}
+
+/** The story in chapters: what she has seen of it, which way she went, the clues, and what passed the window. */
+function chapters(n: Now): Act {
+  const { state, tales, sees, today } = n, next = state.arrived ?? state.met ? nextTale(n) : undefined;
+  const clues = tales.flatMap((t) => (t.part?.clue ? [t.part.clue] : []));
+  const open = openClue(tales, state)?.clue.id;
+  return {
+    id: 'season',
+    scenes: stories_(tales).flatMap((s) => {
+      const from = s.findLastIndex((turn) => turn.some((t) => state.told[t.id]));
+      return s.flatMap((turn, i) => {
+        // a way that she didn't go isn't coming any more
+        const seen = turn.filter((t) => state.told[t.id]), list = seen.length || i < from ? seen : turn;
+        return list.flatMap((t): Scene[] => {
+          const x = state.told[t.id], c = t.part.clue, st = c && state.season?.clues?.[c.id], w = t.part.if.map((q) => ({ id: q.replace('!', ''), yes: !q.startsWith('!') })).find((q) => clues.some((y) => y.id === q.id));
+          const main: Scene = {
+            id: `tale.${t.id}`, play: 'tale', of: t.id, title: t.title,
+            ...(x ? { mark: 'seen', chose: t.question ? t.choices[x.c]?.label : undefined, ...when(dayOf(x.at), sees) }
+              : { mark: state.begun?.id === t.id ? 'open' : next?.id === t.id ? 'next' : 'later', day: next?.id === t.id ? next.day : t.from && t.from > today ? t.from : undefined, ...(w ? { path: { clue: clues.find((y) => y.id === w.id)!.title, yes: w.yes } } : {}) }),
+          };
+          return [
+            main,
+            ...(t.part.tonight ? [{ id: `window.${t.id}`, play: 'window', of: t.id, title: t.part.tonight.title, ...(state.season?.nights?.[t.id] ? { mark: 'seen', ...when(state.season.nights[t.id], sees) } : { mark: 'later' }) } as Scene] : []),
+            ...(c?.sheet ? [{ id: `clue.${c.id}`, play: 'paper', of: c.sheet, title: c.title, hints: [st?.n ?? 0, c.nudges.length], ...(st?.at ? { mark: 'seen', ...when(dayOf(st.at), sees) } : { mark: open === c.id ? 'open' : 'later' }) } as Scene] : []),
+          ];
+        });
+      });
+    }),
   };
 }
 
@@ -150,7 +187,7 @@ function evenings({ state, today, hour = 0, evenings: e }: Now): Act {
   };
 }
 
-const PROGRAMME: ((n: Now) => Act)[] = [start, stories, evenings, films, alarm];
+const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, films, alarm];
 export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n)).filter((a) => a.scenes.length);
 
 /** The line at the top: what she had last, and what he has for her next. */
@@ -158,6 +195,6 @@ export function place(acts: Act[], state: FokusState): { last?: Scene; next?: Sc
   const all = acts.flatMap((a) => a.scenes), tale = Object.entries(state.told).sort((a, b) => b[1].at.localeCompare(a[1].at))[0];
   return {
     last: tale ? all.find((x) => x.id === `tale.${tale[0]}`) : all.find((x) => x.id === 'door' && x.mark === 'seen'),
-    next: all.find((x) => x.mark === 'open') ?? (all[0].mark === 'next' ? all[0] : acts.find((a) => a.id === 'tales')?.scenes.find((x) => x.mark === 'next')),
+    next: all.find((x) => x.mark === 'open' && x.play === 'tale') ?? (all[0].mark === 'next' ? all[0] : acts.filter((a) => a.id === 'tales' || a.id === 'season').flatMap((a) => a.scenes).find((x) => x.mark === 'next')),
   };
 }

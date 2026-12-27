@@ -8,6 +8,7 @@ import { PAPERS, type PaperId } from './papers';
 import { SHADES, drawShades } from './shades';
 import { THINGS, type Thing } from './poke';
 import { Company, HIS } from './company';
+import { Traces } from './traces';
 
 // His home: one warm little room under the stairs of the app. Everything is
 // simple shapes in code, coloured to match the theme she picked.
@@ -86,6 +87,8 @@ export class Den {
   private lit: Thing[] = [];
 
   private company?: Company;
+  /** what the story has left in here */
+  traces!: Traces;
   private wool: string[] = [];
   private close = 0;
   private closer = 0;
@@ -183,6 +186,8 @@ export class Den {
     this.add(new THREE.TorusGeometry(0.64, 0.055, 12, 48), wood, [0, 0, 0.05], win);
     this.add(new THREE.BoxGeometry(1.24, 0.035, 0.05), wood, [0, 0, 0.05], win);
     this.add(new THREE.BoxGeometry(0.035, 1.24, 0.05), wood, [0, 0, 0.05], win);
+
+    this.traces = new Traces(this.group, win, c.wood, new THREE.Color(c.wood).multiplyScalar(0.72).getStyle());
 
     // rug
     this.add(new THREE.CylinderGeometry(1.02, 1.02, 0.02, 48), this.std(c.rug, 1), [0, 0.008, 0.55]);
@@ -352,6 +357,16 @@ export class Den {
     poster.position.set(1.06, 2.48, -1.525);
     poster.rotation.z = 0.04;
     this.group.add(poster);
+
+    // hers: she wouldn't turn round. And what she left in the drawer
+    const lost = this.paper('lost');
+    lost.position.set(-1.0, 2.62, -1.525);
+    lost.rotation.z = -0.05;
+    const slip = this.paper('slip');
+    slip.position.set(1.66, 0.9, 0.12);
+    slip.rotation.set(-0.12, -0.5, 0.08);
+    lost.visible = slip.visible = false;
+    this.group.add(lost, slip);
 
     // sleepy letters
     for (let i = 0; i < 3; i++) {
@@ -526,6 +541,12 @@ export class Den {
     this.company.set(true, now);
   }
 
+  /** What a story has put in here (src/fokus/season.ts). */
+  furnish(list: string[]) {
+    this.traces.set(list);
+    for (const p of ['lost', 'slip'] as const) this.papers[p]!.visible = list.includes(p);
+  }
+
   /** Camera that keeps the whole room in view on any phone. */
   frame() {
     const cam = this.stage.camera;
@@ -610,8 +631,9 @@ export class Den {
     });
   }
 
-  update(dt: number) {
+  update(dt: number, still = false) {
     this.time += dt;
+    this.traces.update(dt, still);
     this.close += (this.closer - this.close) * (1 - Math.exp(-dt * 1.8));
     if (Math.abs(this.closer - this.close) < 0.001) this.close = this.closer;
     this.company?.update(dt);
@@ -754,6 +776,7 @@ export class Den {
   dispose() {
     this.stage.anim.kit.setFood(null);
     this.company?.dispose();
+    this.traces.dispose();
     this.trash.forEach((t) => t.dispose());
   }
 }
