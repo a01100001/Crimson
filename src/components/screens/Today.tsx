@@ -7,6 +7,7 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Legend, Ring } from '../Ring';
 import { WeatherCard, type PhaseKey } from '../WeatherCard';
+import { NewsCard } from '../NewsCard';
 import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
 import { DaySheet } from './PillHistory';
 import { pickForDay } from '@/lib/content';
@@ -220,6 +221,7 @@ export function Today() {
       </div>
 
       <WeatherCard phase={key} outside={todayLog?.outside} onToggleOutside={isTracker ? toggleOutside : undefined} />
+      <NewsCard day={today} />
 
       {isTracker && (
         <div className="stack">

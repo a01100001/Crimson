@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { play, setSound, soundOn } from '@/lib/sound';
+import { newsOn, setNews } from '@/lib/newsClient';
 import { errorText, fmt, LANGS, type Lang } from '@/i18n';
 import { buildShareEvents, getCalShare, publishEvents, setCalShare, type CalShare } from '@/lib/calendarShare';
 import { DISGUISES, isDisguise, type DisguiseId } from '@/lib/content';
@@ -466,6 +467,27 @@ function SoundToggle() {
   );
 }
 
+function NewsToggle() {
+  const { s } = useApp();
+  const [on, setOn] = useState(newsOn);
+  return (
+    <label className="toggle">
+      <span className="stack" style={{ gap: 2 }}>
+        <span>{s.settings.newsOn}</span>
+        <span className="small">{s.settings.newsHint}</span>
+      </span>
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setNews(e.target.checked);
+          setOn(e.target.checked);
+        }}
+      />
+    </label>
+  );
+}
+
 export function SettingsScreen() {
   const app = useApp();
   const { s, theme, setTheme, lang, setLang, meta, vault, prefs, savePrefs, toast, sees } = app;
@@ -511,6 +533,10 @@ export function SettingsScreen() {
 
       <Section title={s.settings.sound}>
         <SoundToggle />
+      </Section>
+
+      <Section title={s.settings.news}>
+        <NewsToggle />
       </Section>
 
       <Section title={s.settings.language}>

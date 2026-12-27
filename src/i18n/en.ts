@@ -524,6 +524,10 @@ export const en = {
     yal: 'Leave me alone today (lovingly)',
   },
 
+  news: {
+    title: 'While you were asleep',
+  },
+
   weather: {
     title: 'Outside today',
     loading: 'Checking the sky…',
@@ -675,6 +679,9 @@ export const en = {
     sound: 'Sounds',
     soundOn: 'Sound effects',
     soundHint: 'Pops, drips and smooches. Turn this off and the whole app goes quiet.',
+    news: 'Morning news',
+    newsOn: 'Two headlines before noon',
+    newsHint: 'One line from Libya Herald, one from the BBC, exactly as they wrote it. Nothing grim, nothing old. Tap one to read it.',
     title: 'Settings',
     theme: 'Theme',
     language: 'Language',
