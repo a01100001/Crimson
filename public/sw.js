@@ -45,6 +45,8 @@ self.addEventListener('fetch', (event) => {
             event.waitUntil(caches.open(SHELL).then((c) => c.put('/', copy)).catch(() => {}));
             event.waitUntil(tidy(look).catch(() => {}));
           }
+          // The site gone or broken (a host that has closed, an error page): the app still opens from this phone, with her log.
+          if (url.pathname === '/' && !res.ok && res.status >= 400) return caches.match('/').then((r) => r || res);
           return res;
         })
         .catch(() => caches.match('/').then((r) => r || Response.error())),
