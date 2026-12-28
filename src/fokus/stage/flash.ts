@@ -88,7 +88,7 @@ export class FlashEngine {
       scene.add(group);
       this.sky(info.sky, info.low);
       (scene.fog as THREE.Fog).color.set(info.low);
-      const look: Look = info.black ? { key: '#aab4e0', keyPower: 0.05, sky: '#3a4270', ground: '#0a0810', rim: '#ffe7b8', rimPower: 0.5, env: 0.03 } : info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' || s.set === 'doorstep' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
+      const look: Look = s.set === 'blackout' ? { key: '#8ea0d8', keyPower: 0.16, sky: '#59639a', ground: '#2c2844', rim: '#a9c4ff', rimPower: 0.75, env: 0.14 } : info.black ? { key: '#aab4e0', keyPower: 0.05, sky: '#3a4270', ground: '#0a0810', rim: '#ffe7b8', rimPower: 0.5, env: 0.03 } : info.inside && info.dark ? { ...DUSK, sky: '#8fa0cc', ground: '#8a7aa0', rim: '#bfe8ff', keyPower: 0.5, rimPower: 0.5 } : info.inside ? { ...DUSK, rim: '#ffd9a8', keyPower: 0.68 } : info.dark || s.set === 'tower' || s.set === 'doorstep' ? { ...DUSK, sky: '#a9b0dc', keyPower: 0.62 } : DAY;
       this.stage.setLook(look);
     }
     this.extras.clear();

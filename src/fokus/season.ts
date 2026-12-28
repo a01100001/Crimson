@@ -138,9 +138,12 @@ export const clueOf = (tales: Tale[], sheet: string): Clue | undefined => tales.
 
 /** The clue that she's working on: until she has it, or the story has gone on without her. */
 export function openClue(tales: Tale[], st: FokusState): { t: Chapter; clue: Clue } | undefined {
-  for (const s of stories(tales)) {
-    const i = s.findLastIndex((turn) => told(turn, st)), t = s[i]?.find((x) => st.told[x.id]);
-    if (t?.part.clue && !st.season?.clues?.[t.part.clue.id]?.at) return { t, clue: t.part.clue };
+  for (const s of stories(tales)) for (let i = s.length - 1; i >= 0; i--) {
+    const t = s[i].find((x) => st.told[x.id]), clue = t?.part.clue;
+    if (!t || !clue || st.season?.clues?.[clue.id]?.at) continue;
+    // the chapter that asks for it is where it's too late; if none does, the next one is
+    const asks = s.findIndex((turn, k) => k > i && turn.some((x) => x.part.if.some((c) => c.replace('!', '') === clue.id)));
+    if (!s.slice(asks < 0 ? i + 1 : asks).some((turn) => told(turn, st))) return { t, clue };
   }
 }
 /** One hint a visit, each on its day or later. A day on which she wasn't here costs her nothing. */

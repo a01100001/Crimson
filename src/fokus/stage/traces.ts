@@ -1,17 +1,25 @@
 import * as THREE from 'three';
 import { drawers } from './left-sock';
+import { boot, handUp, knot, tag } from './props-case';
 import { makeActor, makeProp, moveActor } from './world';
 import { PAPER } from './shades';
 
 // What a story leaves behind in his room: a suitcase by the door, a drawer
-// with somebody in it (or nobody), and whoever passes the window once.
+// with somebody in it (or nobody), a hand that has been up for days, evidence,
+// and whoever passes the window once.
 
-export type Trace = 'case' | 'drawer' | 'parcel';
+export type Trace = 'case' | 'drawer' | 'parcel' | 'hand' | 'tag' | 'boot' | 'knot';
 export const TRACES: Record<Trace, { at: [number, number, number]; half: [number, number, number] }> = {
   case: { at: [1.13, 0.26, -0.72], half: [0.34, 0.28, 0.2] },
   parcel: { at: [-0.62, 0.3, 0.86], half: [0.42, 0.32, 0.3] },
   drawer: { at: [1.98, 0.28, 0.2], half: [0.4, 0.3, 0.34] },
+  hand: { at: [-1.32, 0.34, 1.02], half: [0.34, 0.36, 0.32] },
+  tag: { at: [-2.16, 0.42, 0.62], half: [0.2, 0.2, 0.16] },
+  boot: { at: [1.12, 0.22, -0.92], half: [0.2, 0.26, 0.22] },
+  knot: { at: [2.14, 0.7, -1.38], half: [0.16, 0.26, 0.14] },
 };
+/** where the leaf of his door has its handle */
+const KNOB: [number, number, number] = [1.02, 0.85, 0.075];
 /** the drawer: all the way, an inch, or the way somebody leaves it who has gone */
 const WIDE = 0.8, INCH = 0.2, LEFT = 0.42;
 /** the first one is out of breath, the second one has time */
@@ -31,15 +39,15 @@ export class Traces {
   private next = 24;
   private glass?: { mesh: THREE.Mesh; g: CanvasRenderingContext2D; map: THREE.CanvasTexture; t: number; then?: () => void };
 
-  constructor(private room: THREE.Object3D, private win: THREE.Object3D, private wood: string, private wood2: string) { room.add(this.group); }
+  constructor(private room: THREE.Object3D, private win: THREE.Object3D, private leaf: () => THREE.Object3D, private wood: string, private wood2: string) { room.add(this.group); }
 
   has(t: Trace) { return t !== 'drawer' ? this.on.has(t) : ['drawer', 'open', 'empty'].some((x) => this.on.has(x)); }
   set(list: string[]) {
     const grey = this.on.has('grey');
     this.on = new Set(list);
     if (grey !== this.on.has('grey') && this.items.parcel) { this.items.parcel.removeFromParent(); delete this.items.parcel; }
-    for (const t of ['case', 'drawer', 'parcel'] as const) {
-      if (this.has(t) && !this.items[t]) this.group.add((this.items[t] = this.build(t)));
+    for (const t of Object.keys(TRACES) as Trace[]) {
+      if (this.has(t) && !this.items[t]) (t === 'knot' ? this.leaf() : this.group).add((this.items[t] = this.build(t)));
       if (this.items[t]) this.items[t]!.visible = this.has(t);
     }
     this.want = this.rest();
@@ -67,6 +75,19 @@ export class Traces {
       g.scale.setScalar(0.48);
       g.position.set(TRACES.parcel.at[0], 0, TRACES.parcel.at[2]);
       g.rotation.y = 0.16;
+    } else if (t === 'hand') {
+      handUp(g);
+      g.scale.setScalar(0.62);
+      g.position.set(-1.32, 0, 1.02);
+      g.rotation.y = 0.3;
+    } else if (t === 'tag') {
+      tag(g, [0, 0.42, 0.06]);
+      g.position.set(-2.2, 0, 0.55);
+    } else if (t === 'boot') {
+      boot(g, [0, 0, 0], [0, -0.75, 0], 0.62);
+      g.position.set(1.12, 0, -0.92);
+    } else if (t === 'knot') {
+      knot(g, KNOB, 0.62);
     } else {
       this.slide = drawers(g, 0, this.wood, this.wood2);
       g.scale.setScalar(0.86);
@@ -144,6 +165,7 @@ export class Traces {
   }
   dispose() {
     this.group.removeFromParent();
+    this.items.knot?.removeFromParent();
     if (!this.glass) return;
     this.glass.mesh.removeFromParent();
     this.glass.mesh.geometry.dispose();

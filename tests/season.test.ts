@@ -207,6 +207,12 @@ describe('the clue', () => {
     const first = solved(st, 'hat', 'x');
     expect(solved(first, 'hat', 'y')).toBe(first);
   });
+  it('stays open past a chapter that has no say in it', () => {
+    const more = [...parseTales(STORY.replace(/part: button (\d)/g, (_, n: string) => `part: button ${+n > 2 ? +n + 1 : n}`)), ...parseTales('=== mid | film | Between\npart: button 3')];
+    const on = { ...st, told: { ...st.told, mid: { c: 0, at: at('2030-03-16') } } };
+    expect(nudge(more, on, '2030-03-18')).toMatchObject({ clue: { id: 'hat' }, days: 4 });
+    expect(openClue(more, { ...on, told: { ...on.told, b3b: { c: 0, at: at('2030-03-20') } } })).toBeUndefined();
+  });
   it('is on the back of a paper: it turns at its touch, and then as often as she likes', () => {
     const slip = sheetOf(tales, 'slip')!, lost = sheetOf(tales, 'lost')!;
     expect([0, 1, 2, 3, 4, 5].map((i) => sideAt(slip, i))).toEqual([{ back: false, says: 'a' }, { back: false, says: 'b' }, { back: true, says: '' }, { back: false, says: '' }, { back: true, says: '' }, { back: false, says: '' }]);

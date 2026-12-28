@@ -187,7 +187,7 @@ export class Den {
     this.add(new THREE.BoxGeometry(1.24, 0.035, 0.05), wood, [0, 0, 0.05], win);
     this.add(new THREE.BoxGeometry(0.035, 1.24, 0.05), wood, [0, 0, 0.05], win);
 
-    this.traces = new Traces(this.group, win, c.wood, new THREE.Color(c.wood).multiplyScalar(0.72).getStyle());
+    this.traces = new Traces(this.group, win, () => this.leaf, c.wood, new THREE.Color(c.wood).multiplyScalar(0.72).getStyle());
 
     // rug
     this.add(new THREE.CylinderGeometry(1.02, 1.02, 0.02, 48), this.std(c.rug, 1), [0, 0.008, 0.55]);
