@@ -2,6 +2,7 @@ import { HALF_WIDTH } from './props-more';
 import { TALL as SLOW_TALL } from './props-slow';
 import { SMALL_TALL } from './props-small';
 import { SPRING_TALL } from './props-spring';
+import { LEDGER_TALL } from './ledger';
 import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
 import { buildHat } from './hat';
@@ -16,7 +17,7 @@ import { disposeWorld, makeActor, makeProp, makeSet, moveActor, type Actor } fro
 // Draws his memories. One hidden 3D canvas stages each scene; the result is
 // copied onto ordinary canvases, so a whole comic page costs one renderer.
 
-const TALL: Record<string, number> = { ...SLOW_TALL, ...SPRING_TALL, ...SMALL_TALL };
+const TALL: Record<string, number> = { ...SLOW_TALL, ...SPRING_TALL, ...SMALL_TALL, ...LEDGER_TALL };
 const FOX = 0.66; // he is a small fox; everybody else is not
 
 export class FlashEngine {
