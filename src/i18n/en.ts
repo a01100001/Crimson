@@ -89,6 +89,8 @@ export const en = {
     hints: '{n} of {all} hints',
     ifSolved: 'If she solves “{clue}”',
     ifNot: 'If she doesn’t solve “{clue}”',
+    ifSeen: 'If she’s seen “{clue}”',
+    ifUnseen: 'If she hasn’t seen “{clue}”',
     stop: 'Stop the story for now',
     goOn: 'Let the story go on',
     stopped: 'It’s stopped. She only gets his other stories, and this one waits where it is.',

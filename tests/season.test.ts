@@ -3,7 +3,7 @@ import { sideAt, startAt } from '@/components/fokus/Turning';
 import { freshFokus, type FokusState } from '@/fokus/brain';
 import src from '@/fokus/data/tales.json';
 import { FIRST_TALE, lineUp, newTale, supply, type Now } from '@/fokus/pace';
-import { bell, bridge, nudge, nudged, openClue, passed, pulled, season, sheetOf, solved, tonight, touched, touchedSheet, traces, trail } from '@/fokus/season';
+import { bell, bridge, nudge, nudged, openClue, passed, pulled, season, sheetOf, solved, tonight, touched, touchedSheet, traces, trail, known, morning } from '@/fokus/season';
 import { parseTales, type Tale } from '@/fokus/stories';
 import { place, programme } from '@/lib/backstage';
 import { addDays } from '@/lib/dates';
@@ -340,5 +340,97 @@ den mid | :sit | - | - | Here.`);
     const o = (told: Record<string, string>) => season(T, at(told), { today: '2030-05-06', hour: 12 }).offer;
     expect(o({ d1: '2030-05-01' })).toMatchObject({ id: 'd3b', shots: [{ cap: 'So far: a ball.' }, { cap: 'Here.' }] });
     expect(o({ d1: '2030-05-01', d2: '2030-05-04' })?.shots.map((x) => x.cap)).toEqual(['Here.']);
+  });
+});
+
+describe('what is in it about her, and the day after', () => {
+  const T = parseTales(`=== c1 | film | One
+part: coin 1
+from: 2030-04-01
+clue: X | An x
+ask: q
+lead: l
+
+=== c2 | film | Two
+part: coin 2
+from: 2030-04-05
+know: X | You saw the x.
+know: | You came the long way.
+morning: How many? | Two! | One. | ~Sorry.
+ask: q
+lead: l
+den mid now | - | - | - | {know}
+
+=== c3 | film | Three
+part: coin 3
+if: plain
+ask: q
+lead: l
+
+=== c4 | film | Four
+part: coin 4
+if: c2
+jump: yes
+from: 2030-04-20
+hour: 17
+ask: q
+lead: l
+
+=== c5 | film | Another
+part: other 1
+from: 2030-04-19
+ask: q
+lead: l
+
+=== plain | film | Plain
+ask: q
+lead: l`);
+  const by = (id: string) => T.find((t) => t.id === id)!, st = (told: Record<string, string>): FokusState => ({ ...freshFokus(), told: Object.fromEntries(Object.entries(told).map(([k, d]) => [k, { c: 0, at: `${d}T12:00:00` }])) });
+  it('says which clue she had, or that she had none', () => {
+    const a = st({ c1: '2030-04-01' });
+    expect(known(by('c2'), a).shots[0].cap).toBe('You came the long way.');
+    expect(known(by('c2'), solved(a, 'X')).shots[0].cap).toBe('You saw the x.');
+    expect(known(by('c1'), a)).toBe(by('c1'));
+  });
+  it('asks once, on one of the days after, and not in the evening', () => {
+    const a = st({ c1: '2030-04-01', c2: '2030-04-05' }), at = (today: string, hour = 9, x = a) => morning(T, x, { today, hour })?.say;
+    expect(at('2030-04-05')).toBeUndefined();
+    expect(at('2030-04-06')).toBe('How many?');
+    expect(at('2030-04-06', 20)).toBeUndefined();
+    expect(at('2030-04-10')).toBeUndefined();
+    expect(at('2030-04-07', 9, passed(a, 'morning.c2', '2030-04-06'))).toBeUndefined();
+    expect(morning(T, a, { today: '2030-04-06', hour: 9 })).toMatchObject({ chips: ['Two!', 'One.'], then: '~Sorry.' });
+  });
+  it('can wait for another story, and says so behind the scenes', () => {
+    const a = st({ c1: '2030-04-01', c2: '2030-04-05' }), offer = (x: FokusState, today: string, hour = 18) => season(T, x, { today, hour }).offer?.id;
+    expect(offer(a, '2030-04-07')).toBeUndefined();
+    expect(offer({ ...a, told: { ...a.told, plain: { c: 0, at: '2030-04-07T12:00:00' } } }, '2030-04-07')).toBe('c3');
+    const s = programme({ state: { ...a, arrived: '2030-03-01' }, tales: T, films: { first: {}, said: [] }, days: {}, today: '2030-04-07', hour: 12, sees: true } as unknown as Parameters<typeof programme>[0]).find((x) => x.id === 'season')!.scenes;
+    expect(s.find((x) => x.of === 'c3')!.path).toEqual({ clue: 'Plain', yes: true, seen: true });
+  });
+  it('has its own day to itself', () => {
+    const a = st({ c1: '2030-04-01', c2: '2030-04-05' }), offer = (today: string, hour: number) => season(T, a, { today, hour }).offer?.id;
+    expect(offer('2030-04-19', 12)).toBe('c5');
+    expect(offer('2030-04-20', 12)).toBeUndefined();
+    expect(offer('2030-04-20', 18)).toBe('c4');
+  });
+  it('has a clue in the list once, though there are two ways to it', () => {
+    const two = parseTales(`=== d1 | film | A
+part: dot 1
+if: z
+sheet: slip | f | b
+clue: Y | The back
+ask: q
+lead: l
+
+=== d2 | film | B
+part: dot 1
+if: !z
+sheet: slip | f | b
+clue: Y | The back
+ask: q
+lead: l`);
+    const s = programme({ state: { ...freshFokus(), arrived: '2030-03-01' }, tales: two, films: { first: {}, said: [] }, days: {}, today: '2030-04-07', hour: 12, sees: true } as unknown as Parameters<typeof programme>[0]).find((x) => x.id === 'season')!.scenes;
+    expect(s.filter((x) => x.id === 'clue.Y')).toHaveLength(1);
   });
 });

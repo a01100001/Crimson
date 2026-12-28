@@ -53,7 +53,7 @@ function shy(h: G): Face {
     brows.push(put(h, TUBE('shybrow', [[-0.036, -0.006, 0], [0, 0.008, 0.006], [0.036, 0, 0]], 0.008), paint('#4a0d16', 'cloth'), [s * 0.058, 0.093, 0.02], 1) as THREE.Mesh);
   }
   let base = 0.12;
-  const M: Partial<Record<Mood, [number, number]>> = { sleep: [1, 0], happy: [0.42, 0.1], laugh: [0.9, 0.12], cry: [0.7, 0.55], sad: [0.35, 0.5], scared: [-0.12, 0.6], tender: [0.4, 0.3], smug: [0.4, 0.1] };
+  const M: Partial<Record<Mood, [number, number]>> = { sleep: [1.8, 0], happy: [0.42, 0.1], laugh: [1.8, 0.36], cry: [0.7, 0.55], sad: [0.35, 0.5], scared: [-0.12, 0.6], tender: [0.4, 0.3], smug: [0.4, 0.1] };
   const f: Face = {
     set: (m) => { const [l, tilt] = M[m] ?? [0.14, 0.36]; base = l; brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; }); f.blink(0); },
     blink: (k) => lids.forEach((l) => (l.rotation.x = -1.35 + Math.max(base, k) * 1.5)),

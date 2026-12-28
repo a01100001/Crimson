@@ -206,3 +206,12 @@ it('has a page to choose from: the wrong line gets a word, the right one an addr
   expect(page.textContent).toContain('Upstairs.');
   await waitFor(() => expect(st(v)?.clues?.L?.at).toBeTruthy());
 }, 20_000);
+
+it('asks her something on the day after, and a small voice has the last word', async () => {
+  const her = await home('05T12:00', { b1: '04T12:00' }, {}, [], STORY.replace('ask: q1', 'morning: How many did you wake up with? | Two! | One. | ~Sorry.\nask: q1'));
+  await screen.findByText('How many did you wake up with?', {}, { timeout: 5000 });
+  await waitFor(() => expect(st(her)?.nights?.['morning.b1']).toBe('2030-03-05'));
+  await press(screen.getByRole('button', { name: 'One.' }));
+  await screen.findByText('Sorry.');
+  expect(h.peeps).toBe(1);
+}, 12000);

@@ -4,6 +4,7 @@ import { CAPS, DRAPE, HALF, LATHE, SPH, TOR, TUBE, box, cone, cyl, geo, group, p
 import { DAY_STRAYS, dayGuests } from './guests-days';
 import { slowGuests } from './guests-slow';
 import { household } from './household';
+import { laundryPeople, laundryStrays } from './laundry';
 import { queue, waiting } from './queue';
 import { SOCKS } from './left-sock';
 import { hairCap, helmet, person, plates, type Face, type Figure, type Mood } from './people';
@@ -205,3 +206,5 @@ export const STRAYS: Record<string, (i: number) => Beast> = {
 Object.assign(GUESTS, dayGuests(lidded), slowGuests(lidded), household(lidded));
 Object.assign(GUESTS, queue(lidded, () => GUESTS.robot(0)));
 Object.assign(STRAYS, DAY_STRAYS, SOCKS, waiting(lidded));
+Object.assign(GUESTS, laundryPeople(() => GUESTS.fishguest(0), () => GUESTS.oldtortoise(0)));
+Object.assign(STRAYS, laundryStrays(lidded, () => STRAYS.cardisock(0), () => STRAYS.goosewig(0)));

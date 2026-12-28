@@ -57,6 +57,10 @@ export interface Part {
   tonight?: { id: string; title: string };
   /** the story so far, for somebody who comes to this chapter without the one before it */
   recap?: Shot[];
+  /** what she's told about herself, where a caption says {know}: the last clue that she has solved, or the one with no name */
+  know?: { clue: string; say: string }[];
+  /** a question for the day after, her answers, and what is said to all of them */
+  morning?: { say: string; chips: string[]; then: string };
   /** he leads over to the tale of a day of theirs */
   bridge?: string;
   /** the words on her lock screen when its hour has come */
@@ -74,7 +78,7 @@ export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', s
 export type Names = typeof PUBLIC_NAMES;
 
 const words = (s: string) => s.split(/[\s,]+/).filter(Boolean);
-const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|bell|touch|sheet|says|turn|pick|clue|trail|hint|quick|recap):\s*(.*)$/;
+const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|bell|touch|sheet|says|turn|pick|clue|trail|hint|quick|recap|know|morning):\s*(.*)$/;
 /** One line of a chapter's head. `sheet` starts a paper; the lines under it are about that one. */
 function chapter(t: Tale, k: string, v: string) {
   const p = (t.part ??= { of: '', n: 0, if: [], wait: [], due: [], after: [], touch: {}, sheets: [] });
@@ -92,6 +96,8 @@ function chapter(t: Tale, k: string, v: string) {
   else if (k === 'turn' && sheet) { sheet.turn = sheet.says.length + 1; sheet.says.push(v); }
   else if (k === 'pick' && sheet) (sheet.picks ??= []).push({ words: bits[0].replace(/^\*\s*/, ''), says: bits[1] ?? '', ...(v.startsWith('*') ? { right: true } : {}) });
   else if (k === 'recap') (p.recap ??= []).push({ ...parseShot(v), now: / now\b/.test(v.split('|')[0]) });
+  else if (k === 'know') (p.know ??= []).push({ clue: bits[0], say: bits[1] ?? '' });
+  else if (k === 'morning') { if (bits.length < 3) throw new Error(`bad morning "${v}"`); p.morning = { say: bits[0], chips: bits.slice(1, -1), then: bits.at(-1)! }; }
   else if (k === 'clue') p.clue = { id: bits[0], title: bits[1] ?? bits[0], sheet: sheet?.id, nudges: [] };
   else if (k === 'hint' && p.clue) { const m = v.match(/^(\d+)\s*(lift)?\s*\|\s*([^|]*)\|\s*(.*)$/); if (!m) throw new Error(`bad hint "${v}"`); const [say, then] = m[4].split('//').map((x) => x.trim()); p.clue.nudges.push({ day: Number(m[1]), who: m[3].trim(), say, ...(then ? { then } : {}), ...(m[2] ? { lift: true } : {}) }); }
   else if (k === 'trail' && p.clue) (p.clue.trail ??= []).push({ at: bits[0], say: bits[1] ?? '' });

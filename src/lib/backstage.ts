@@ -42,7 +42,8 @@ export interface Scene {
   on?: Occasion;
   count?: [number, number];
   /** the way she goes if she solves this clue, or if she doesn't */
-  path?: { clue: string; yes: boolean };
+  /** `seen`: it hangs on another story, not on a clue */
+  path?: { clue: string; yes: boolean; seen?: boolean };
   /** a clue: how many hints she has had, out of how many */
   hints?: [number, number];
 }
@@ -130,17 +131,19 @@ function chapters(n: Now): Act {
       return s.flatMap((turn, i) => {
         // a way that she didn't go isn't coming any more
         const seen = turn.filter((t) => state.told[t.id]), list = seen.length || i < from ? seen : turn;
+        // two ways to go can share a clue; it's in the list once
+        const listed = new Set<string>();
         return list.flatMap((t): Scene[] => {
-          const x = state.told[t.id], c = t.part.clue, st = c && state.season?.clues?.[c.id], w = t.part.if.map((q) => ({ id: q.replace('!', ''), yes: !q.startsWith('!') })).find((q) => clues.some((y) => y.id === q.id));
+          const x = state.told[t.id], c = t.part.clue, st = c && state.season?.clues?.[c.id], w = t.part.if.map((q) => ({ id: q.replace('!', ''), yes: !q.startsWith('!') })).map((q) => { const y = clues.find((c) => c.id === q.id), z = !y && tales.find((o) => o.id === q.id && !state.told[o.id]); return y ? { clue: y.title, yes: q.yes } : z ? { clue: z.title, yes: q.yes, seen: true } : undefined; }).find((q) => !!q);
           const main: Scene = {
             id: `tale.${t.id}`, play: 'tale', of: t.id, title: t.title,
             ...(x ? { mark: 'seen', chose: t.question ? t.choices[x.c]?.label : undefined, ...when(dayOf(x.at), sees) }
-              : { mark: state.begun?.id === t.id ? 'open' : next?.id === t.id ? 'next' : 'later', day: next?.id === t.id ? next.day : t.from && t.from > today ? t.from : undefined, ...(w ? { path: { clue: clues.find((y) => y.id === w.id)!.title, yes: w.yes } } : {}) }),
+              : { mark: state.begun?.id === t.id ? 'open' : next?.id === t.id ? 'next' : 'later', day: next?.id === t.id ? next.day : t.from && t.from > today ? t.from : undefined, ...(w ? { path: w } : {}) }),
           };
           return [
             main,
             ...(t.part.tonight ? [{ id: `window.${t.id}`, play: 'window', of: t.id, title: t.part.tonight.title, ...(state.season?.nights?.[t.id] ? { mark: 'seen', ...when(state.season.nights[t.id], sees) } : { mark: 'later' }) } as Scene] : []),
-            ...(c?.sheet ? [{ id: `clue.${c.id}`, play: 'paper', of: c.sheet, title: c.title, hints: [st?.n ?? 0, c.nudges.length], ...(st?.at ? { mark: 'seen', ...when(dayOf(st.at), sees) } : { mark: open === c.id ? 'open' : 'later' }) } as Scene] : []),
+            ...(c?.sheet && !listed.has(c.id) && listed.add(c.id) ? [{ id: `clue.${c.id}`, play: 'paper', of: c.sheet, title: c.title, hints: [st?.n ?? 0, c.nudges.length], ...(st?.at ? { mark: 'seen', ...when(dayOf(st.at), sees) } : { mark: open === c.id ? 'open' : 'later' }) } as Scene] : []),
           ];
         });
       });

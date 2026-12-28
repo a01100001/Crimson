@@ -43,8 +43,12 @@
 .pp-lost path:nth-child(4){stroke:#b3202f}
 .pp-lost b{align-self:stretch;margin-bottom:5cqw;padding:4.6cqw 0 4cqw;background:#b8323d;color:#fff6e2;font-size:18cqw;font-style:normal;line-height:1}
 /* it was something else first */
+.pp-found .pp-front b{background:none;color:#b8323d;font-size:27cqw;padding:0}
+.pp-found .pp-front s{display:block;color:#b9a48e;font-size:11cqw;text-decoration-color:#b8323d;text-decoration-thickness:1.2cqw}
+.pp-found svg{width:44cqw;margin:5cqw 0 2cqw}
 .pp-lost .pp-back{background:repeating-linear-gradient(90deg,rgb(90 58 28/.1) 0 1.2cqw,transparent 1.2cqw 3.1cqw),linear-gradient(160deg,#c79a66,#b5854f 60%,#a97a47)}
 .pp-lost .pp-back span{padding:2.4cqw 5cqw;border:1.5cqw solid #a03325;border-radius:2cqw;color:#a03325;font:800 16.5cqw/1 "Arial Narrow",Impact,system-ui,sans-serif;letter-spacing:.06em;opacity:.78;rotate:-9deg}
+.pp-found .pp-back span{padding:0 6cqw;border:0;color:#3a1f14;font:italic 600 10.5cqw/1.3 Georgia,"Noto Serif",serif;letter-spacing:0;opacity:.9;rotate:-3deg}
 /* a corner that somebody drove over */
 .pp-front>i{position:absolute;right:0;bottom:0;width:60cqw;height:30cqw;background:linear-gradient(153deg,transparent 49.6%,#e6d6b8 50%,#fffaf0 62%);filter:drop-shadow(-3px -4px 5px rgb(60 30 20/.35));display:none;align-items:flex-end;justify-content:flex-end}
 .pp-front>i>em{padding:0 3cqw 2.4cqw 0;max-width:36cqw;font-size:6.4cqw;line-height:1.05;text-align:right}

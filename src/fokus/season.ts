@@ -11,6 +11,8 @@
 //   bell:            what her lock screen says when that hour has come
 //   wait: due: after: what stands in his room (den.ts, `furnish`); `away`: he isn't in it
 //   recap:           pictures for somebody who comes to it without the one before
+//   know: A | words   stands where a caption says {know}, if she has solved A
+//   morning: say | a | b | words    he asks, once, on the day after
 //   then: a, b       from here on the other tales may come again, these two first
 //
 // Chapters come in their order, one a day, between nine and ten at night, and
@@ -86,16 +88,26 @@ function withRecap(s: Chapter[][], t: Chapter, st: FokusState): Chapter {
   const before = s[s.findIndex((turn) => turn.includes(t)) - 1];
   return t.part.recap && before && !told(before, st) ? { ...t, shots: [...t.part.recap, ...t.shots] } : t;
 }
+/** What somebody in it says about her. */
+export function known(t: Tale, st: FokusState): Tale {
+  const k = t.part?.know;
+  if (!k) return t;
+  const say = (k.findLast((x) => x.clue && st.season?.clues?.[x.clue]?.at) ?? k.find((x) => !x.clue))?.say ?? '';
+  const put = (l: Tale['shots']) => l.map((s) => (s.cap.includes('{know}') ? { ...s, cap: s.cap.replace('{know}', say) } : s));
+  return { ...t, shots: put(t.shots), end: put(t.end) };
+}
 export function season(tales: Tale[], st: FokusState, n: SeasonNow): Season {
   const out: Season = { shut: false, first: [] };
   if (n.off) return out;
   const today = Object.entries(st.told).some(([id, x]) => day(x.at) >= n.today && tales.some((t) => t.id === id && t.part));
+  // a chapter that has waited for this very day has it to itself, whatever the hour
+  const its = stories(tales).map((s) => upNext(s, st, n.today)?.t).find((t) => t?.part.jump && t.from === n.today && !st.told[t.id]);
   for (const s of stories(tales)) {
     const gate = s.flat().find((t) => t.part.then), begun = s[0].some((t) => !t.from || t.from <= n.today) || told(s[0], st);
     if (gate && begun && !st.told[gate.id] && !s.slice(s.findIndex((x) => x.includes(gate))).some((x) => told(x, st))) out.shut = true;
     if (gate && st.told[gate.id]) out.first.push(...gate.part.then!);
     const t = upNext(s, st, n.today)?.t;
-    if (!t || today || out.offer || !dayHasCome(t, n) || !awake(t, n)) continue;
+    if (!t || today || out.offer || (its && its !== t) || !dayHasCome(t, n) || !awake(t, n)) continue;
     if (n.low) out.held ??= t;
     else out.offer = withRecap(s, t, st);
   }
@@ -189,4 +201,13 @@ export const passed = (st: FokusState, id: string, today: ISODate): FokusState =
 export function bridge(tales: Tale[], st: FokusState, offer: Tale | undefined, today: ISODate): string | undefined {
   const t = lately(tales, st)[0];
   return offer?.on && t && day(st.told[t.id].at) === today ? t.part.bridge : undefined;
+}
+
+/** He asks for this long, and not in the evening. */
+const ASKS = 3;
+export function morning(tales: Tale[], st: FokusState, n: SeasonNow): { id: string; say: string; chips: string[]; then: string } | undefined {
+  const t = lately(tales, st)[0], m = t?.part.morning;
+  if (!t || !m || n.off || st.season?.nights?.[`morning.${t.id}`] || (n.hour ?? FROM) >= DUSK) return undefined;
+  const days = diffDays(day(st.told[t.id].at), n.today);
+  return days > 0 && days <= ASKS ? { id: `morning.${t.id}`, ...m } : undefined;
 }

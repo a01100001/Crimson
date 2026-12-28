@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RED, drawers } from './left-sock';
 import { TUBE, paint, put, sph } from './paint';
 import { boot, handUp, knot, tag } from './props-case';
+import { line } from './props-laundry';
 import { family, ledger, napkin } from './props-queue';
 import { makeActor, makeProp, moveActor } from './world';
 import { PAPER } from './shades';
@@ -10,7 +11,7 @@ import { PAPER } from './shades';
 // with somebody in it (or nobody), a hand that has been up for days, evidence,
 // and whoever passes the window once.
 
-export type Trace = 'case' | 'drawer' | 'parcel' | 'hand' | 'tag' | 'boot' | 'knot' | 'register' | 'napkin' | 'photo' | 'strand';
+export type Trace = 'case' | 'drawer' | 'parcel' | 'hand' | 'tag' | 'boot' | 'knot' | 'register' | 'napkin' | 'photo' | 'basket' | 'sockline' | 'strand';
 export const TRACES: Record<Trace, { at: [number, number, number]; half: [number, number, number] }> = {
   case: { at: [1.13, 0.26, -0.72], half: [0.34, 0.28, 0.2] },
   parcel: { at: [-0.62, 0.3, 0.86], half: [0.42, 0.32, 0.3] },
@@ -22,6 +23,8 @@ export const TRACES: Record<Trace, { at: [number, number, number]; half: [number
   register: { at: [-1.42, 0.14, 1.3], half: [0.46, 0.2, 0.36] },
   napkin: { at: [1.98, 0.8, 0.3], half: [0.2, 0.2, 0.18] },
   photo: { at: [-2.52, 2.78, -1.5], half: [0.36, 0.3, 0.12] },
+  basket: { at: [-1.36, 0.3, 1.16], half: [0.5, 0.34, 0.36] },
+  sockline: { at: [-0.35, 3.04, -1.4], half: [2.35, 0.28, 0.14] },
   strand: { at: [0.85, 0.1, 1.5], half: [0.46, 0.2, 0.36] }, // the first end of it; it moves on
 };
 /** where the leaf of his door has its handle */
@@ -120,6 +123,14 @@ export class Traces {
       g.scale.setScalar(0.38);
       g.position.set(-2.52, 2.78, -1.5);
       g.rotation.z = 0.03;
+    } else if (t === 'basket') {
+      g.add(makeProp('washbasket'));
+      g.scale.setScalar(0.56);
+      g.position.set(-1.36, 0, 1.16);
+      g.rotation.y = 0.24;
+    } else if (t === 'sockline') {
+      line(g, 4.7, 0, 23, false, 0.16);
+      g.position.set(-0.35, 3.3, -1.4);
     } else if (t === 'strand') {
       const n = this.step, wool = paint(RED, 'cloth'), s = 0.02;
       put(g, TUBE('strand0', [[1.36, 0.025, 1.8], [1.18, 0.025, 1.56], [1.0, 0.03, 1.78], [0.86, 0.025, 1.52], [0.72, 0.04, 1.46], [0.6, 0.012, 1.26]], s, 50), wool);

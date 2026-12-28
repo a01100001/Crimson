@@ -24,7 +24,7 @@ export function Turning({ sheet, touched, lift, over, onTouch, onClose }: { shee
   const box = useDialog(onClose);
   const [i, setI] = useState(() => (lift ? Math.max(0, sheet.turn - 2) : startAt(sheet, touched)));
   const [from, setFrom] = useState(true); // nobody has touched it since it was opened
-  const at = sideAt(sheet, i), says = lift && from ? lift : at.says, lost = sheet.id === 'lost';
+  const at = sideAt(sheet, i), says = lift && from ? lift : at.says, found = sheet.id === 'found', lost = found || sheet.id === 'lost';
   const touch = () => {
     const n = i + 1, next = sideAt(sheet, n);
     setI(n);
@@ -34,10 +34,10 @@ export function Turning({ sheet, touched, lift, over, onTouch, onClose }: { shee
   };
   return (
     <div ref={box} tabIndex={-1} className="pp" role="dialog" aria-modal="true" aria-label={sheet.front.join(' ')} onClick={onClose}>
-      <button type="button" className={`pp-turn pp-${sheet.id}${at.back ? ' pp-over' : ''}${lift && from ? ' pp-lift' : ''}`} lang="en" dir="ltr" onClick={(e) => { e.stopPropagation(); touch(); }}>
+      <button type="button" className={`pp-turn pp-${lost ? 'lost' : sheet.id}${found ? ' pp-found' : ''}${at.back ? ' pp-over' : ''}${lift && from ? ' pp-lift' : ''}`} lang="en" dir="ltr" onClick={(e) => { e.stopPropagation(); touch(); }}>
         <span className="pp-front" aria-hidden={at.back}>
           {lost && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={BACK.leg} /><path d={BACK.heel} /><path d={BACK.ribs} /><path d={BACK.thread} /></svg>}
-          {lost && <b>MISSING</b>}
+          {lost && <b>{found && <s>MISSING</s>}{found ? 'LOST' : 'MISSING'}</b>}
           {sheet.front.map((x) => <span key={x}>{x}</span>)}
           {lift && <i aria-hidden="true"><em>{sheet.back.join(' ').split(' ').slice(-3).join(' ')}</em></i>}
         </span>

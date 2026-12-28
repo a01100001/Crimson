@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
 import { buildHat } from './hat';
 import { buildKnit } from './knit';
+import { buildTie } from './tie';
 import type { Cam, Placed, Shot } from './shots';
 import { Stage, DAY, DUSK, type Look } from './stage';
 import { glow } from './paint';
@@ -23,6 +24,7 @@ export class FlashEngine {
   readonly armor: Armor;
   private hat: ReturnType<typeof buildHat>;
   private knit: ReturnType<typeof buildKnit>;
+  private tie: ReturnType<typeof buildTie>;
   private set: THREE.Group | null = null;
   private setName = '';
   private extras = new THREE.Group();
@@ -52,6 +54,7 @@ export class FlashEngine {
     this.armor = buildArmor(this.stage.rig);
     this.hat = buildHat(this.stage.rig);
     this.knit = buildKnit(this.stage.rig);
+    this.tie = buildTie(this.stage.rig);
     this.stage.anim.sword = this.armor.sword;
     this.stage.anim.shield = this.armor.shield;
     this.stage.rig.fur.uDensity.value = 70;
@@ -111,6 +114,7 @@ export class FlashEngine {
       this.armor.show(f.armor);
       this.hat.show(!!f.hat);
       this.knit.show(!!f.knit);
+      this.tie.show(!!f.tie);
       if (f.armor) this.armor.setArms(f.sword, f.shield);
       else {
         this.armor.sword.visible = f.sword;
@@ -368,6 +372,7 @@ export class FlashEngine {
     this.armor.dispose();
     this.hat.dispose();
     this.knit.dispose();
+    this.tie.dispose();
     this.stage.dispose();
     disposeWorld();
   }

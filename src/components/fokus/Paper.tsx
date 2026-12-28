@@ -9,7 +9,7 @@ import { Icon } from '../Icon';
 import { useDialog } from './Sheet';
 
 /** the others have a back (Turning.tsx) */
-export type PaperId = Exclude<Any, 'lost' | 'slip'>;
+export type PaperId = Exclude<Any, 'lost' | 'slip' | 'found'>;
 const NAME: Record<PaperId, string> = { poster: 'MISSING', note: 'Gone hunting.', tail: 'TAIL' };
 
 export function Paper({ id, says, onClose, onFollow }: { id: PaperId; says?: string; onClose: () => void; onFollow?: () => void }) {

@@ -104,6 +104,8 @@ export const CASE_PROPS: Record<string, (g: G) => void> = {
   },
   /** ... out on bail */
   lamptagged: (g) => { lamp(g, 0.45); tag(g, [0.1, 0.3, 0.12], 1.3); },
+  /** nobody's in there. Nobody that you can see */
+  curtainplain: (g) => curtain(g, false),
   curtainshut: (g) => { curtain(g, false); boot(g, [0.5, 0, 0.12], [0, 0.25, 0]); },
   curtainopen: (g) => { curtain(g, true); boot(g, [0.92, 0, 0.2], [0, 0.3, 0]); },
   leftboot: (g) => boot(g, [0, 0, 0], [0, -0.7, 0], 1.3),
@@ -128,4 +130,4 @@ export function knot(g: G, at: V, s = 1) {
   put(q, TOR(0.2), m, [0, 0, 0], [0.062, 0.062, 0.07]);
   put(q, TUBE('knobwool', [[0.02, -0.06, 0.02], [0.05, -0.2, 0.05], [-0.03, -0.32, 0.03], [0.05, -0.46, 0.05], [0.0, -0.58, 0.03], [0.07, -0.68, 0.06]], 0.0125, 34), m);
 }
-export const CASE_WIDTH: Record<string, number> = { handup: 0.55, ironing: 1.0, sockrail: 1.0, bigpot: 0.65, measure: 1.0, inquiry: 0.6, lampscared: 0.55, lamptaken: 0.6, lamptagged: 0.5, curtainshut: 1.4, curtainopen: 1.4, leftboot: 0.45, armchair: 0.8, threadknob: 0.85 };
+export const CASE_WIDTH: Record<string, number> = { handup: 0.55, ironing: 1.0, sockrail: 1.0, bigpot: 0.65, measure: 1.0, inquiry: 0.6, lampscared: 0.55, lamptaken: 0.6, lamptagged: 0.5, curtainshut: 1.4, curtainplain: 1.4, curtainopen: 1.4, leftboot: 0.45, armchair: 0.8, threadknob: 0.85 };

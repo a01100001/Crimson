@@ -49,7 +49,7 @@ import { eveningNow, loadScenes } from './useEvening';
 import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
 import { useSeason } from './useSeason';
-import { touched, traces } from '@/fokus/season';
+import { known, touched, traces } from '@/fokus/season';
 import { useRing } from './Ring';
 
 const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
@@ -271,7 +271,7 @@ export function FokusScreen({ first }: { first?: string }) {
     // one entry, not two: they would get in each other's way
     if (her && !state.told[next.id]) void update((x) => ({ ...x, ...(next.id === offer?.id ? { offer: { date: today, id: next.id } } : {}), begun: x.begun?.id === next.id ? x.begun : { id: next.id, at: new Date().toISOString() } }));
     setSheet(null);
-    setTale(next);
+    setTale(known(next, state));
   };
   const finished = (choice: number) => {
     if (!tale || !her) return;
@@ -284,7 +284,7 @@ export function FokusScreen({ first }: { first?: string }) {
     const t = first && !begun.current && data && ready ? tales.find((x) => x.id === first) : undefined;
     if (!t) return;
     begun.current = true;
-    if (!state.told[t.id]) setTale(t);
+    if (!state.told[t.id]) setTale(known(t, state));
   }, [first, data, ready, tales, state.told]);
 
   // she tapped a notification that promised a story, so he sits down and tells it
@@ -340,6 +340,7 @@ export function FokusScreen({ first }: { first?: string }) {
     if (c.ring && !her) return take(c.ring === 'yes' ? 'home.rang' : 'home.unrung');
     if (c.ring) return void ring.answer(c.ring === 'yes').then((on) => mounted.current && take(on ? 'home.rang' : 'home.unrung'));
     if (c.to) return take(c.to);
+    if (c.then?.startsWith('~')) { setTurn(null); setBubble(''); return chapters.whisper(c.then); }
     if (c.then) {
       setTurn(null);
       setQuietly(scene?.later ?? '');
@@ -441,6 +442,7 @@ export function FokusScreen({ first }: { first?: string }) {
     free: !next && !story && !tapped && !show && !tale && !sheet && !yard && !press && !paper && !door && !taleComing && !talking && !turn && !(call && !awake) && !cur.asleep && cur.spot !== 'out',
     begin: (anyway) => { if (rage.raging.current || (introOver.current && !anyway)) return false; introOver.current = true; return true; },
     tell: setBubble,
+    ask: (say, chips, then) => { setTurn({ say, chips: chips.map((t) => ({ t, then })) }); setBubble(say); busy(60_000); },
     start: tell,
     busy,
     back: () => room.current?.go(cur.spot, cur.clip),

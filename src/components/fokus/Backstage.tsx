@@ -36,7 +36,7 @@ const month = (s: Strings, m: string) => { const [y, n] = m.split('-').map(Numbe
 function lineOf(s: Strings, x: Scene): string {
   const b = s.backstage, sofar = x.hints?.[0] ? fmt(b.hints, { n: x.hints[0], all: x.hints[1] }) : '';
   if (x.play === 'paper') return [x.mark === 'seen' ? fmt(b.solved, { date: x.day ? dateShort(s, x.day) : month(s, x.about!.month) }) : x.mark === 'open' ? b.unsolved : b.later, sofar].filter(Boolean).join('. ');
-  if (x.path && x.mark !== 'seen') return [fmt(x.path.yes ? b.ifSolved : b.ifNot, { clue: x.path.clue }), x.day && fmt(b.from, { date: dateShort(s, x.day) })].filter(Boolean).join('. ');
+  if (x.path && x.mark !== 'seen') return [fmt(x.path.seen ? (x.path.yes ? b.ifSeen : b.ifUnseen) : x.path.yes ? b.ifSolved : b.ifNot, { clue: x.path.clue }), x.day && fmt(b.from, { date: dateShort(s, x.day) })].filter(Boolean).join('. ');
   if (x.count && x.count[0]) return fmt(b.heard, { n: x.count[0], all: x.count[1] });
   if (x.mark === 'seen') {
     const at = x.day ? dateShort(s, x.day) : x.about ? (x.about.part === undefined ? month(s, x.about.month) : fmt(b.parts[x.about.part], { month: month(s, x.about.month) })) : '';

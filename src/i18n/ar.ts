@@ -99,6 +99,8 @@ export const ar: Strings = {
     hints: '{n} من {all} تلميحات',
     ifSolved: 'لو حلّت «{clue}»',
     ifNot: 'لو ما حلّتش «{clue}»',
+    ifSeen: 'لو شافت «{clue}»',
+    ifUnseen: 'لو ما شافتش «{clue}»',
     stop: 'وقّف الحكاية توا',
     goOn: 'خلّي الحكاية تكمل',
     stopped: 'واقفة. توصلها حكاياته الأخرى بس، وهذي تستنى في مكانها.',

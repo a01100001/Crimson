@@ -199,6 +199,45 @@ const SETS: Record<string, SetInfo & { build: (g: THREE.Group) => void }> = {
   /** the same room, after they took the lamp */
   blackout: { sky: '#0e0b18', low: '#17132a', inside: true, dark: true, build: (g) => { room(g, { wall: '#241f3a', low: '#1b172c', floor: '#1d1826', beams: '#17131f' }); win(g, -3.0, 3.0, '#2a3470'); } },
   library: { sky: '#4c3a34', low: '#755845', inside: true, motes: '#ffe3b0', build: (g) => { room(g, { wall: '#7d5a46', low: '#573d30', floor: '#8a6248' }); for (let r = 0; r < 5; r++) box(g, '#5d402f', [0, 0.72 + r * 1.0, -2.8], [16, 0.09, 0.5], undefined, 'wood', 0.02); for (let k = -4; k <= 4; k++) box(g, '#5d402f', [k * 2 + 1, 2.7, -2.78], [0.12, 5.2, 0.54], undefined, 'wood', 0.02); many(g, RBOX(1, 1, 1, 0.1), mat('#ffffff', 'cloth'), 300, (i, m, col) => { const r = Math.floor(i / 60); const k = i % 60; if (rnd(i, 231) < 0.06) { m.scale.setScalar(0.001); return; } const h = 0.52 + 0.24 * rnd(i, 232); m.position.set(-7.7 + k * 0.26, 0.77 + r * 1.0 + h / 2, -2.72); m.scale.set(0.15 + 0.08 * rnd(i, 233), h, 0.36); m.rotation.z = rnd(i, 234) > 0.93 ? 0.18 : 0; col.set(['#a8323c', '#4d8f8a', '#d9a53a', '#54407a', '#6a8f4e', '#c98a6a', '#3f6b9a'][Math.floor(rnd(i, 235) * 7)]); }, true); const l = makeProp('ladder'); l.position.set(-4.3, 0, -2.2); g.add(l); rug(g, 0, 0.3, 5, 2.4, '#4d6b5a', '#d9c08a'); torch(g, 4.0, 2.6, -2.4); for (const [x, n] of [[4.6, 5], [-5.8, 4]]) for (let k = 0; k < n; k++) box(g, ['#a8323c', '#d9a53a', '#4d8f8a', '#54407a', '#6a8f4e'][k], [x + 0.06 * Math.sin(k * 3), 0.07 + k * 0.13, -1.8], [0.62 - 0.04 * k, 0.12, 0.44], [0, 0.3 * Math.sin(k * 2), 0], 'cloth', 0.02); } },
+  /** on the longest evening, with everybody's lamps in it */
+  gardenlate: { sky: '#39407f', low: '#f0a58c', dark: true, motes: '#ffe39a', build: (g) => {
+    SETS.garden.build(g);
+    const w = paint('#3a3040', 'plain');
+    [[-4.6, 3.3, -1.7, 0.2, 3.5, -2.1], [0.2, 3.5, -2.1, 4.8, 3.2, -1.6], [-4.6, 2.9, -2.6, 4.8, 2.9, -2.6]].forEach(([x, y, z, x2, y2, z2], i) => {
+      const at = (u: number): V => [x + (x2 - x) * u, y + (y2 - y) * u - 0.55 * (1 - (u * 2 - 1) ** 2), z + (z2 - z) * u];
+      put(g, TUBE(`glate${i}`, Array.from({ length: 9 }, (_, k) => at(k / 8)), 0.012, 40), w);
+      for (let k = 1; k < 12; k++) { const p = at(k / 12), c = ['#ffe2a0', '#ffc6a8', '#ffe2a0', '#c9e8ff'][k % 4]; put(g, SPH(), glow(c), [p[0], p[1] - 0.08, p[2]], [0.055, 0.07, 0.055]); put(g, SPH(), glow(c, 0.14), [p[0], p[1] - 0.08, p[2]], 0.19); }
+    });
+    for (const [x, z] of [[-3.3, -0.9], [3.5, -0.8]]) { const l = makeProp('lantern'); l.position.set(x, 0, z); g.add(l); }
+  } },
+  /** the same room, when one of them is asleep in it */
+  denlate: { sky: '#241d44', low: '#40335c', inside: true, dark: true, motes: '#ffd9a0', build: (g) => {
+    SETS.den.build(g);
+    const l = makeProp('lantern'); l.position.set(-1.9, 0, -0.7); l.scale.setScalar(0.8); g.add(l);
+  } },
+  /** he's asleep, and there's a wall of them */
+  sockroom: { sky: '#120f22', low: '#1d1833', inside: true, dark: true, build: (g) => {
+    room(g, { wall: '#3b3357', low: '#2b2542', floor: '#3a2f45' });
+    const wood = '#3f2d2c', C = ['#5b6b96', '#8a4f5c', '#5a8079', '#94784f', '#7a6796', '#8f8a94', '#4f6f58'];
+    for (let r = 0; r < 5; r++) box(g, wood, [0, 0.62 + r * 0.92, -2.78], [15, 0.07, 0.55], undefined, 'wood', 0.02);
+    for (let k = -5; k <= 5; k++) box(g, wood, [k * 1.42, 2.3, -2.76], [0.07, 4.5, 0.55], undefined, 'wood', 0.02);
+    // in pairs, and in order. He's a very tidy man
+    many(g, RBOX(1, 1, 1, 0.34), mat('#ffffff', 'cloth'), 4 * 10 * 6, (i, m, col) => { const r = Math.floor(i / 60), k = Math.floor((i % 60) / 6), j = i % 6; m.position.set((k - 5) * 1.42 + 0.3 + (j % 3) * 0.41, 0.75 + r * 0.92 + Math.floor(j / 3) * 0.17, -2.66); m.scale.set(0.34, 0.17, 0.3); m.rotation.y = 0.12 * (rnd(i, 5) - 0.5); col.set(C[(k * 3 + r * 2 + (j % 3)) % C.length]).multiplyScalar(0.8 + 0.4 * rnd(i, 7)); }, true);
+    win(g, 4.6, 3.1, '#3d4f8f', -2.4);
+    rug(g, 0.6, 0.2, 5.2, 2.1, '#4b2640', '#7d6238');
+  } },
+  /** very warm, and there's room for one */
+  insidesock: { sky: '#3a0810', low: '#7d1722', inside: true, dark: true, motes: '#ffb9a0', build: (g) => {
+    const m = (c: string) => Object.assign(paint(c, 'cloth').clone(), { side: THREE.DoubleSide });
+    for (let k = 0; k < 9; k++) put(g, TOR(0.17), m(k % 2 ? '#b3202f' : '#8f1626'), [0, 1.0, 1.6 - k * 0.62], [2.75 - k * 0.12, 2.0 - k * 0.09, 2.2]);
+    put(g, SPH(), m('#8f1626'), [0, 1.0, -3.6], [2.4, 1.8, 0.5]);
+    put(g, SPH(), glow('#ffcf9a', 0.2), [0, 1.2, -2.6], [1.5, 1.3, 0.1]); put(g, SPH(), glow('#ffcf9a', 0.16), [0, 1.2, -2.5], [2.1, 1.7, 0.1]);
+    box(g, '#a81d2b', [0, -0.12, 0.2], [5.2, 0.24, 4.2], undefined, 'cloth', 0.12);
+    for (let k = 0; k < 12; k++) box(g, k % 2 ? '#b3202f' : '#961826', [-2.2 + k * 0.4, 0.0, 0.4], [0.3, 0.06, 3.4], undefined, 'cloth', 0.03);
+    // a small lamp, and a small rug. She's made it nice
+    box(g, '#e8b04a', [0, 0.05, 0.1], [1.5, 0.04, 0.8], undefined, 'cloth', 0.02);
+    const l = makeProp('lantern'); l.position.set(-1.15, 0.03, -0.1); l.scale.setScalar(0.5); g.add(l);
+  } },
   /** everything that nobody has come back for */
   lostroom: { sky: '#3d4a52', low: '#5f6f78', inside: true, motes: '#ffe9c0', build: (g) => {
     room(g, { wall: '#8fa3a0', low: '#5f7674', floor: '#8a7560' });

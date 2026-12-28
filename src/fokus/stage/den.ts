@@ -365,8 +365,12 @@ export class Den {
     const slip = this.paper('slip');
     slip.position.set(1.66, 0.9, 0.12);
     slip.rotation.set(-0.12, -0.5, 0.08);
-    lost.visible = slip.visible = false;
-    this.group.add(lost, slip);
+    // ... until he finds the right word for it
+    const found = this.paper('found');
+    found.position.copy(lost.position);
+    found.rotation.z = 0.02;
+    lost.visible = slip.visible = found.visible = false;
+    this.group.add(lost, slip, found);
 
     // sleepy letters
     for (let i = 0; i < 3; i++) {
@@ -549,7 +553,7 @@ export class Den {
       this.place('out');
       this.note.visible = false;
     }
-    for (const p of ['lost', 'slip'] as const) this.papers[p]!.visible = list.includes(p);
+    for (const p of ['lost', 'slip', 'found'] as const) this.papers[p]!.visible = list.includes(p);
   }
 
   /** Camera that keeps the whole room in view on any phone. */

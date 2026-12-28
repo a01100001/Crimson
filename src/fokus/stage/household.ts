@@ -11,6 +11,21 @@ const crop = (h: G, c: string, r = 0.36, n = 34, top = 0.82) => { hairCap(h, c, 
 const held = (p: Figure, make: (g: G) => void) => { const o = new THREE.Group(); make(o); p.off = { o, kind: 'plate' }; };
 const man = (o: Look, f: Parameters<typeof face>[1]) => { const p = person(o); p.face = face(p.head, f); return p; };
 /** wool, with sleeves: hangs from its shoulders at the origin */
+/** what? `on`: with them, or without */
+function listener(on: boolean): Figure {
+  const p = man({ cloth: '#2b2932', trim: '#1f1d26', legs: '#8b909c', boots: '#4a3a34', skin: '#e2b48f', tall: 1.06, wide: 1.0, belt: null }, { skin: '#e2b48f', brow: '#241a22', nose: 1.1, cheeks: '#d98a6e' });
+  hairCap(p.head, '#241a22', [0.42, 0.42, 0.4]);
+  for (let i = 0; i < 120; i++) { const k = i / 119, a = i * 2.39996, y = 0.92 - k * 0.85, r = 0.3 + 0.2 * Math.sin(Math.min(1, k * 1.4) * 1.7), x = Math.cos(a) * r, z = Math.sin(a) * r * 0.85 - 0.06; if (z > 0.08 && Math.abs(x) < 0.36 && y < 0.66) continue; put(p.head, SPH(), paint(i % 3 ? '#241a22' : '#382833', 'fuzz', 0.6), [x, y, z], 0.085 + 0.02 * Math.sin(i * 5)); }
+  if (!on) { // so that's what they look like
+    for (const s of [1, -1]) { const e = group(p.head, [s * 0.52, 0.33, 0.06], [0, s * 0.45, -s * 0.12], 1.35); put(e, SPH(), paint('#e8a98c', 'skin'), [s * 0.05, 0, 0], [0.13, 0.19, 0.06]); put(e, SPH(), paint('#d98a76', 'skin'), [s * 0.055, -0.005, 0.03], [0.08, 0.125, 0.045]); }
+    return p;
+  }
+  put(p.head, TOR(0.05, Math.PI), paint('#d9dde4', 'metal', 0.25), [0, 0.42, 0.02], [0.56, 0.62, 0.8]);
+  for (const s of [1, -1]) { put(p.head, CAPS(0.13, 0.05), paint('#e2574c', 'glaze', 0.2), [s * 0.53, 0.35, 0.03], [1, 1.25, 1.2], [0, 0, Math.PI / 2]); put(p.head, TOR(0.3), paint('#1f1d26', 'cloth'), [s * 0.46, 0.35, 0.03], [0.14, 0.17, 0.2], [0, Math.PI / 2, 0]); }
+  for (let k = 0; k < 3; k++) { const q = group(p.head, [0.78 + k * 0.16, 0.62 + k * 0.2, 0.1], [0, 0, -0.15 + k * 0.1], 0.9 - k * 0.12); sph(q, '#ffd24a', [0, 0, 0], [0.055, 0.042, 0.03]); cyl(q, '#ffd24a', [0.045, 0.12, 0], [0.011, 0.24, 0.011]); box(q, '#ffd24a', [0.085, 0.22, 0], [0.09, 0.03, 0.015], [0, 0, -0.4]); }
+  return p;
+}
+
 export const cardigan = (g: G, c: string, at: V, s = 1, r: V = [0, 0, 0]) => {
   const q = group(g, at, r, s), m = paint(c, 'cloth');
   put(q, DRAPE('cardi', [[0.15, 0], [0.19, -0.1], [0.2, -0.3], [0.21, -0.42]], 6, 0.05), m, [0, 0, 0], [1, 1, 0.5]);
@@ -105,16 +120,8 @@ export const household = (lidded: Lids): Record<string, (i: number) => Figure> =
     for (let k = 0; k < 4; k++) sph(p.top, '#b9743c', [0, 1.2 - k * 0.12, 0.31 + k * 0.012], 0.016, undefined, 'glaze');
     return p;
   },
-  /** what? */
-  headphones: () => {
-    const p = man({ cloth: '#2b2932', trim: '#1f1d26', legs: '#8b909c', boots: '#4a3a34', skin: '#e2b48f', tall: 1.06, wide: 1.0, belt: null }, { skin: '#e2b48f', brow: '#241a22', nose: 1.1, cheeks: '#d98a6e' });
-    hairCap(p.head, '#241a22', [0.42, 0.42, 0.4]);
-    for (let i = 0; i < 120; i++) { const k = i / 119, a = i * 2.39996, y = 0.92 - k * 0.85, r = 0.3 + 0.2 * Math.sin(Math.min(1, k * 1.4) * 1.7), x = Math.cos(a) * r, z = Math.sin(a) * r * 0.85 - 0.06; if (z > 0.08 && Math.abs(x) < 0.36 && y < 0.66) continue; put(p.head, SPH(), paint(i % 3 ? '#241a22' : '#382833', 'fuzz', 0.6), [x, y, z], 0.085 + 0.02 * Math.sin(i * 5)); }
-    put(p.head, TOR(0.05, Math.PI), paint('#d9dde4', 'metal', 0.25), [0, 0.42, 0.02], [0.56, 0.62, 0.8]);
-    for (const s of [1, -1]) { put(p.head, CAPS(0.13, 0.05), paint('#e2574c', 'glaze', 0.2), [s * 0.53, 0.35, 0.03], [1, 1.25, 1.2], [0, 0, Math.PI / 2]); put(p.head, TOR(0.3), paint('#1f1d26', 'cloth'), [s * 0.46, 0.35, 0.03], [0.14, 0.17, 0.2], [0, Math.PI / 2, 0]); }
-    for (let k = 0; k < 3; k++) { const q = group(p.head, [0.78 + k * 0.16, 0.62 + k * 0.2, 0.1], [0, 0, -0.15 + k * 0.1], 0.9 - k * 0.12); sph(q, '#ffd24a', [0, 0, 0], [0.055, 0.042, 0.03]); cyl(q, '#ffd24a', [0.045, 0.12, 0], [0.011, 0.24, 0.011]); box(q, '#ffd24a', [0.085, 0.22, 0], [0.09, 0.03, 0.015], [0, 0, -0.4]); }
-    return p;
-  },
+  headphones: () => listener(true),
+  bareears: () => listener(false),
   /** eat */
   griller: () => {
     const p = man({ cloth: '#d8283a', trim: '#27305e', legs: '#8b8d96', boots: '#23202c', skin: '#dba57f', tall: 1.0, wide: 1.1, belly: 0.16, belt: null }, { skin: '#dba57f', brow: '#b9b4c2', beard: '#f4f2f6', nose: 1.3, cheeks: '#d98068' });

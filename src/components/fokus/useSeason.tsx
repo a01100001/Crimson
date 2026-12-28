@@ -4,7 +4,7 @@
 // passes the window. The rules are in src/fokus/season.ts.
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { fill } from '@/fokus/brain';
-import { bridge, clueOf, nudge, nudged, passed, pulled, season, sheetOf, solved, stories, tonight, touched, touchedSheet, traces, trail, type SeasonNow } from '@/fokus/season';
+import { bridge, clueOf, morning, nudge, nudged, passed, pulled, season, sheetOf, solved, stories, tonight, touched, touchedSheet, traces, trail, type SeasonNow } from '@/fokus/season';
 import type { Clue, Tale } from '@/fokus/stories';
 import { haptic } from '@/lib/fx';
 import { play } from '@/lib/sound';
@@ -24,6 +24,8 @@ interface Opts {
   begin: (anyway?: boolean) => boolean;
   tell: (words: string) => void;
   start: (t: Tale) => void;
+  /** a question with answers */
+  ask: (say: string, chips: string[], then: string) => void;
   busy: (ms: number) => void;
   /** he goes back to what he was doing */
   back: () => void;
@@ -33,7 +35,7 @@ const STAY = 9000, SMALL = 2600;
 /** between the last pull and what was at the other end */
 const FOUND = 2400;
 
-export function useSeason({ f, room, ready, free, begin, tell, start, busy, back }: Opts) {
+export function useSeason({ f, room, ready, free, begin, tell, ask, start, busy, back }: Opts) {
   const { tales, state, today, her, names, update, offer } = f;
   const now: SeasonNow = f.season;
   // on a hard day he's at home, wherever the story has got to
@@ -83,10 +85,17 @@ export function useSeason({ f, room, ready, free, begin, tell, start, busy, back
     return true;
   };
 
+  /** "~" is the small voice from the drawer */
+  const whisper = (say: string) => {
+    room.current?.peep();
+    play('sorry');
+    setGuest({ who: '', say: words(say.slice(1)), small: true });
+  };
+
   /** Did she touch something of the story? Then it's dealt with. */
   const touch = (x: number, y: number): boolean => {
     const r = room.current, read = r?.paper(x, y);
-    if (read === 'lost' || read === 'slip') {
+    if (read === 'lost' || read === 'slip' || read === 'found') {
       if (!sheetOf(tales, read)) return false;
       setGuest(null);
       setOver('');
@@ -104,9 +113,7 @@ export function useSeason({ f, room, ready, free, begin, tell, start, busy, back
     const say = touched(tales, state, thing);
     if (!say) return false;
     if (!say.startsWith('~')) { tell(words(say)); return true; }
-    r!.peep();
-    play('sorry');
-    setGuest({ who: '', say: words(say.slice(1)), small: true });
+    whisper(say);
     return true;
   };
 
@@ -188,6 +195,20 @@ export function useSeason({ f, room, ready, free, begin, tell, start, busy, back
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lead, free]);
 
+  // ---- the day after
+  const asks = her && ready && !now.low ? morning(tales, state, now) : undefined;
+  const asksId = asks?.id;
+  useEffect(() => {
+    if (!asks || !free) return;
+    const id = setTimeout(() => {
+      if (!begin(true)) return;
+      ask(words(asks.say), asks.chips.map(words), asks.then);
+      void update((x) => passed(x, asks.id, today));
+    }, 3000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asksId, free]);
+
   const visitor = guest && (
     <button type="button" className={`fk-bubble fk-guest${guest.small ? ' fk-small' : ''}`} lang="en" dir="ltr" onClick={() => setGuest(guest.then ? { who: guest.who, say: guest.then } : null)}>
       {guest.who && <b>{guest.who}</b>}
@@ -196,5 +217,5 @@ export function useSeason({ f, room, ready, free, begin, tell, start, busy, back
   );
   const mark = sheet && clueOf(tales, sheet.id), close = () => { setPaper(null); setOver(''); };
   const reading = sheet?.picks ? <Choosing key={`${sheet.id}${paper!.lift ?? ''}`} sheet={sheet} found={!!mark && (her ? !!state.season?.clues?.[mark.id]?.at : !!mine[sheet.id])} lift={paper!.lift} over={over} onFound={() => turned(1, true)} onClose={close} /> : sheet && <Turning key={`${sheet.id}${paper!.lift ?? ''}`} sheet={sheet} touched={her ? state.season?.sheets?.[sheet.id] ?? 0 : mine[sheet.id] ?? 0} lift={paper!.lift} over={over} onTouch={turned} onClose={close} />;
-  return { touch, visitor, reading, open: !!paper || !!guest, watch: { night: (id: string, then: () => void) => scene(id, then), sheet: (id: string) => setPaper({ id }) } };
+  return { touch, whisper, visitor, reading, open: !!paper || !!guest, watch: { night: (id: string, then: () => void) => scene(id, then), sheet: (id: string) => setPaper({ id }) } };
 }
