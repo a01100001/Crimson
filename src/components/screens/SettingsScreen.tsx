@@ -11,6 +11,7 @@ import { currentPushState, disablePush, enablePush, needsInstallForPush, pushRea
 import { newInviteCode, resetThisDevice } from '@/lib/session';
 import { coupleInfo, sb, supabaseUrl, type CoupleInfo } from '@/lib/supabase';
 import { useApp } from '../AppContext';
+import { LogKeep } from '../LogKeep';
 import { defaultPill, isValidTime, SCHEDULES, type PillConfig, type PillType } from '@/lib/pill';
 import { syncPillReminders } from '@/lib/pillSync';
 import { isValidDate } from '@/lib/dates';
@@ -632,6 +633,12 @@ export function SettingsScreen() {
           >
             {s.settings.inviteNew}
           </button>
+        </Section>
+      )}
+
+      {meta.role === 'tracker' && (
+        <Section title={s.settings.keepTitle}>
+          <LogKeep />
         </Section>
       )}
 

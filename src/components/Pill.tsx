@@ -4,7 +4,7 @@ import { dateShort, fmt, weekdaysShort } from '@/i18n';
 import { NAV_ICONS } from '@/lib/content';
 import { addDays, todayLocal, weekdayMon0, type ISODate } from '@/lib/dates';
 import { blisterLayout, bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
-import { markChecked } from '@/lib/pillSync';
+import { oweCheck, settleCheck } from '@/lib/pillSync';
 import { burst, haptic } from '@/lib/fx';
 import { play } from '@/lib/sound';
 import type { Dose, DoseEvent } from '@/lib/types';
@@ -42,7 +42,11 @@ export function useDoses(): Dose[] {
 export async function logDose(vault: ReturnType<typeof useApp>['vault'], ev: Omit<DoseEvent, 'loggedAt'> & { loggedAt?: string }) {
   const event: DoseEvent = { ...ev, loggedAt: ev.loggedAt ?? new Date().toISOString() };
   await vault.put('doseEvent', event);
-  if (vault.online && event.date === todayLocal()) await markChecked(event.date, event.status === 'taken' || event.status === 'late').catch(() => undefined);
+  if (vault.online && event.date === todayLocal()) {
+    const on = event.status === 'taken' || event.status === 'late';
+    oweCheck(event.date, on); // kept until the server has it
+    await settleCheck().catch(() => undefined);
+  }
 }
 
 /** Pack ring: active days in one colour, placebo/pill-free days in the period colour, today marked. */

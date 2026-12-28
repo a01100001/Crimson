@@ -27,6 +27,33 @@ export function pillSyncedToday(): boolean {
   }
 }
 
+const OWED = 'dongu.checkOwed';
+
+/** Today's "checked in" mark that couldn't reach the server (no internet, server
+ * asleep). Without it the server would still send the follow-up reminder, or
+ * tell him that she hasn't taken it, though the pill is in her log. */
+export function oweCheck(date: ISODate, on: boolean): void {
+  try {
+    localStorage.setItem(OWED, JSON.stringify({ date, on }));
+  } catch {
+    /* nothing more to do */
+  }
+}
+
+/** Sends the owed mark once the server can be reached. Only today's matters. */
+export async function settleCheck(): Promise<void> {
+  let owed: { date: ISODate; on: boolean } | undefined;
+  try {
+    owed = JSON.parse(localStorage.getItem(OWED) ?? 'null') ?? undefined;
+  } catch {
+    owed = undefined;
+  }
+  if (!owed) return;
+  if (owed.date !== todayLocal()) return void localStorage.removeItem(OWED);
+  await markChecked(owed.date, owed.on);
+  if (localStorage.getItem(OWED) === JSON.stringify(owed)) localStorage.removeItem(OWED);
+}
+
 export async function markChecked(date: ISODate, on: boolean): Promise<void> {
   if (on) {
     const { error } = await sb().from('pill_checks').upsert({ local_date: date }, { onConflict: 'user_id,local_date', ignoreDuplicates: true });

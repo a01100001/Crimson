@@ -12,7 +12,8 @@ import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
 import { isStopped } from '@/lib/stopped';
 import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
-import { pillSyncedToday, syncPillReminders } from '@/lib/pillSync';
+import { pillSyncedToday, settleCheck, syncPillReminders } from '@/lib/pillSync';
+import { askToKeep } from '@/lib/keep';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
 import { moment, planHellos, planHis, readSpecials, storyUntil, type Plan } from '@/lib/fokusSync';
 import { nextOpening } from '@/lib/letters';
@@ -63,6 +64,21 @@ export function Screens() {
     if (meta.mode !== 'cloud' || meta.role !== 'tracker' || !meta.userId || !prefs.pill || pillSyncedToday()) return;
     void syncPillReminders(meta.userId, prefs.pill, s.pill.reminderLabel).catch(() => undefined);
   }, [meta, prefs.pill, s.pill.reminderLabel]);
+  // Her log stays on this phone for years: ask the phone not to clear it when space runs low.
+  useEffect(() => void askToKeep(), []);
+  // A pill tapped with no internet: the server learns of it as soon as it can.
+  useEffect(() => {
+    if (meta.mode !== 'cloud' || meta.role !== 'tracker') return;
+    const go = () => void settleCheck().catch(() => undefined);
+    go();
+    const seen = () => document.visibilityState === 'visible' && go();
+    window.addEventListener('online', go);
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      window.removeEventListener('online', go);
+      document.removeEventListener('visibilitychange', seen);
+    };
+  }, [meta]);
   // Keep the service worker's neutral texts and icon in step with language/disguise.
   useEffect(() => {
     const update = () => {

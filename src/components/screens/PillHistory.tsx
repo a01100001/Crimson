@@ -5,6 +5,7 @@ import { NAV_ICONS } from '@/lib/content';
 import { addDays, isValidDate, monthGrid, toUTC, type ISODate } from '@/lib/dates';
 import { allStarts, atLocal, dayRecords, packDay, packStartOf, pillRows, SCHEDULES, trailFor, unloggedDueDays, type PillConfig, type PillType } from '@/lib/pill';
 import type { DoseEvent } from '@/lib/types';
+import { MonthJump } from '../MonthJump';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Icon } from '../Icon';
@@ -231,7 +232,7 @@ export function PillHistory() {
             <button type="button" className="icon-btn" onClick={() => shift(-1)} aria-label={s.calendar.prev}>
               <Icon d={s.meta.dir === 'rtl' ? NAV_ICONS.next : NAV_ICONS.back} width={theme.iconW} />
             </button>
-            <h2 aria-live="polite">{monthTitle(s, ym.y, ym.m)}</h2>
+            <MonthJump y={ym.y} m={ym.m} onPick={(y, m) => setYm({ y, m })} min={first.slice(0, 7)} />
             <button type="button" className="icon-btn" onClick={() => shift(1)} aria-label={s.calendar.next}>
               <Icon d={s.meta.dir === 'rtl' ? NAV_ICONS.back : NAV_ICONS.next} width={theme.iconW} />
             </button>

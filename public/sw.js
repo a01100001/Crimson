@@ -22,9 +22,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(STATIC).then(async (c) => {
         const hit = await c.match(req);
-        if (hit) return hit;
+        if (hit) {
+          // still in use: it stays, however old the build that brought it
+          if (Date.now() - keptAt(hit) > 20 * DAY) event.waitUntil(c.put(req, stamp(hit.clone())).catch(() => {}));
+          return hit;
+        }
         const res = await fetch(req);
-        if (res.ok) c.put(req, res.clone());
+        if (res.ok) event.waitUntil(c.put(req, stamp(res.clone())).catch(() => {}));
         return res;
       }),
     );
@@ -37,7 +41,9 @@ self.addEventListener('fetch', (event) => {
           if (res.ok && url.pathname === '/') {
             // copied before the page starts to read it; a moment later it can't be any more
             const copy = res.clone();
+            const look = res.clone();
             event.waitUntil(caches.open(SHELL).then((c) => c.put('/', copy)).catch(() => {}));
+            event.waitUntil(tidy(look).catch(() => {}));
           }
           return res;
         })
@@ -45,6 +51,38 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// ---- Years of updates must not fill the phone. Each update brings new script
+// files and the old ones would stay forever; a phone short of space may then
+// clear everything this app keeps, her log included. So a script file that the
+// current version doesn't name and that hasn't been used for 60 days goes.
+// Only build files: icons, fonts and Foküs's pictures keep their names.
+const DAY = 86400000;
+function keptAt(res) {
+  return Number(res.headers.get('x-kept-at')) || 0;
+}
+function stamp(res) {
+  const h = new Headers(res.headers);
+  h.set('x-kept-at', String(Date.now()));
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+async function tidy(page) {
+  const last = await found('/__sw-tidy');
+  if (last && Date.now() - last.at < DAY) return;
+  await leave('/__sw-tidy', { at: Date.now() });
+  const html = await page.text();
+  const named = new Set((html.match(/\/_next\/static\/[^"'\s)\\]+/g) || []).map((u) => u.replace(/&amp;/g, '&')));
+  const c = await caches.open(STATIC);
+  for (const req of await c.keys()) {
+    const path = new URL(req.url).pathname;
+    if (!path.startsWith('/_next/static/') || named.has(path)) continue;
+    const res = await c.match(req);
+    if (!res) continue;
+    const at = keptAt(res);
+    if (!at) await c.put(req, stamp(res)); // from before this rule: its 60 days start now
+    else if (Date.now() - at > 60 * DAY) await c.delete(req);
+  }
+}
 
 const DEFAULT_CFG = {
   name: 'Crimson',

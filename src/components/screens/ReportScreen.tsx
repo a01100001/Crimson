@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { dateLong, dateShort, fmt } from '@/i18n';
 import { addDays, todayLocal } from '@/lib/dates';
+import { handOver } from '@/lib/keep';
 import { allStarts, bleedingOnActiveDays, pillRows, toCsv } from '@/lib/pill';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
@@ -13,13 +14,15 @@ function hhmm(iso?: string) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Printable report for a doctor visit: pill log for 1/3/6 months, plus bleeding and cycle summary. Print = save as PDF. */
+/** Printable report for a doctor visit: pill log for 1/3/6 months or everything, plus bleeding and cycle summary. Print = save as PDF. */
 export function ReportScreen() {
   const { s, prefs, today, logs, pred, toast } = useApp();
   const cfg = prefs.pill?.enabled ? prefs.pill : undefined;
   const events = useDoseEvents();
   const [months, setMonths] = useState(3);
-  const from = addDays(today, -Math.round(months * 30.44));
+  // 0 = everything, from the first pack or the first logged day, however many years back
+  const first = [cfg ? allStarts(cfg)[0].start : undefined, ...logs.map((l) => l.date)].filter((d): d is string => !!d).reduce((a, b) => (b < a ? b : a), today);
+  const from = months ? addDays(today, -Math.round(months * 30.44)) : first;
   const to = today;
   const L = s.pillLog;
   const rows = cfg ? pillRows(cfg, events, from, to) : [];
@@ -37,9 +40,9 @@ export function ReportScreen() {
         <TopBar title={L.report} />
       </div>
       <div className="wrap no-print" role="group" aria-label={L.report}>
-        {[1, 3, 6].map((n) => (
+        {[1, 3, 6, 0].map((n) => (
           <button key={n} type="button" className="chip" aria-pressed={months === n} onClick={() => setMonths(n)}>
-            {n === 1 ? L.month1 : fmt(L.months, { n })}
+            {n === 0 ? L.allTime : n === 1 ? L.month1 : fmt(L.months, { n })}
           </button>
         ))}
       </div>
@@ -50,13 +53,7 @@ export function ReportScreen() {
         <button
           type="button"
           className="btn btn-small btn-ghost"
-          onClick={() => {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = `pill-log-${from}-${to}.csv`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-          }}
+          onClick={() => void handOver(`pill-log-${from}-${to}.csv`, csv, 'text/csv')}
         >
           {L.csv}
         </button>

@@ -24,6 +24,9 @@ export interface KV {
   set(key: string, value: unknown): Promise<void>;
   del(key: string): Promise<void>;
   keys(): Promise<string[]>;
+  /** many at once, in one go: ten years of a daily log is thousands of records */
+  getMany?<T>(keys: string[]): Promise<(T | undefined)[]>;
+  setMany?(entries: [string, unknown][]): Promise<void>;
 }
 
 export interface Remote {
@@ -137,9 +140,10 @@ export class Vault {
 
   async load(): Promise<void> {
     const keys = (await this.kv.keys()).filter((k) => k.startsWith(REC) && !isPhoto(k.slice(REC.length)));
-    for (const k of keys) {
-      const row = await this.kv.get<Row>(k);
-      if (row) await this.absorb(row, false);
+    for (let i = 0; i < keys.length; i += 500) {
+      const part = keys.slice(i, i + 500);
+      const rows = this.kv.getMany ? await this.kv.getMany<Row>(part) : await Promise.all(part.map((k) => this.kv.get<Row>(k)));
+      for (const row of rows) if (row) await this.absorb(row, false);
     }
     if (this.opts.his) {
       this.choice = choiceOf(this);
@@ -232,6 +236,32 @@ export class Vault {
     this.emit();
     void this.sync();
     return id;
+  }
+
+  /** Many records at once (a copy put back): one write, one list to send, one redraw. */
+  async putMany(items: { kind: RecordKind; data: unknown; id?: string; naturalKey?: string }[]): Promise<string[]> {
+    const ids: string[] = [];
+    for (let i = 0; i < items.length; i += 500) {
+      const rows: Row[] = [];
+      for (const it of items.slice(i, i + 500)) {
+        const id = it.id ?? (it.naturalKey ? await this.idFor(it.kind, it.naturalKey) : randomId());
+        const sealed = await seal(this.keys, it.data, this.aad({ id, kind: it.kind }));
+        rows.push({ id, kind: it.kind, ...sealed, deleted: false, updated_at: new Date().toISOString() });
+        ids.push(id);
+      }
+      const entries = rows.map((r) => [REC + r.id, r] as [string, unknown]);
+      if (this.kv.setMany) await this.kv.setMany(entries);
+      else for (const [k, v] of entries) await this.kv.set(k, v);
+      for (let j = 0; j < rows.length; j++) {
+        const r = rows[j];
+        if (!isPhoto(r.id)) this.cache.set(r.id, { kind: r.kind, data: structuredClone(items[i + j].data), updatedAt: r.updated_at });
+        this.fresh.set(r.id, ++this.freshest);
+      }
+      await this.enlist();
+    }
+    this.emit();
+    void this.sync();
+    return ids;
   }
 
   async remove(kind: RecordKind, id: string): Promise<void> {
