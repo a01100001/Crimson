@@ -230,7 +230,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       if (was && !absent()) api.go(...(later ?? ['rug', 'sit']));
       if (reduced) { den.update(0.016, true); redraw(); }
     },
-    trace: (x, y) => traceAt(ray(x, y), (t) => den.traces.has(t)),
+    trace: (x, y) => traceAt(ray(x, y), (t) => den.traces.has(t), (t) => den.traces.zones(t)),
     peep() {
       den.traces.peep();
       if (reduced) { den.update(0.016, true); redraw(); setTimeout(() => { if (gone) return; den.traces.update(3, true); redraw(); }, 1800); }

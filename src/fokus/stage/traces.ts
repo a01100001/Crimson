@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { drawers } from './left-sock';
+import { RED, drawers } from './left-sock';
+import { TUBE, paint, put, sph } from './paint';
 import { boot, handUp, knot, tag } from './props-case';
+import { family, ledger, napkin } from './props-queue';
 import { makeActor, makeProp, moveActor } from './world';
 import { PAPER } from './shades';
 
@@ -8,7 +10,7 @@ import { PAPER } from './shades';
 // with somebody in it (or nobody), a hand that has been up for days, evidence,
 // and whoever passes the window once.
 
-export type Trace = 'case' | 'drawer' | 'parcel' | 'hand' | 'tag' | 'boot' | 'knot';
+export type Trace = 'case' | 'drawer' | 'parcel' | 'hand' | 'tag' | 'boot' | 'knot' | 'register' | 'napkin' | 'photo' | 'strand';
 export const TRACES: Record<Trace, { at: [number, number, number]; half: [number, number, number] }> = {
   case: { at: [1.13, 0.26, -0.72], half: [0.34, 0.28, 0.2] },
   parcel: { at: [-0.62, 0.3, 0.86], half: [0.42, 0.32, 0.3] },
@@ -17,9 +19,21 @@ export const TRACES: Record<Trace, { at: [number, number, number]; half: [number
   tag: { at: [-2.16, 0.42, 0.62], half: [0.2, 0.2, 0.16] },
   boot: { at: [1.12, 0.22, -0.92], half: [0.2, 0.26, 0.22] },
   knot: { at: [2.14, 0.7, -1.38], half: [0.16, 0.26, 0.14] },
+  register: { at: [-1.42, 0.14, 1.3], half: [0.46, 0.2, 0.36] },
+  napkin: { at: [1.98, 0.8, 0.3], half: [0.2, 0.2, 0.18] },
+  photo: { at: [-2.52, 2.78, -1.5], half: [0.36, 0.3, 0.12] },
+  strand: { at: [0.85, 0.1, 1.5], half: [0.46, 0.2, 0.36] }, // the first end of it; it moves on
 };
 /** where the leaf of his door has its handle */
 const KNOB: [number, number, number] = [1.02, 0.85, 0.075];
+type Zone = (typeof TRACES)[Trace];
+/** what she pulls at: in under the rug, across the floor and into the pot, up to the jar, and what was in there */
+const STRAND: Zone[][] = [
+  [TRACES.strand],
+  [{ at: [-0.62, 0.5, -1.18], half: [0.42, 0.5, 0.36] }, { at: [-1.12, 0.08, -0.1], half: [0.3, 0.16, 0.7] }],
+  [{ at: [1.68, 0.86, 0.06], half: [0.3, 0.34, 0.3] }],
+  [{ at: [1.7, 0.92, 0.1], half: [0.3, 0.32, 0.3] }],
+];
 /** the drawer: all the way, an inch, or the way somebody leaves it who has gone */
 const WIDE = 0.8, INCH = 0.2, LEFT = 0.42;
 /** the first one is out of breath, the second one has time */
@@ -41,10 +55,15 @@ export class Traces {
 
   constructor(private room: THREE.Object3D, private win: THREE.Object3D, private leaf: () => THREE.Object3D, private wood: string, private wood2: string) { room.add(this.group); }
 
-  has(t: Trace) { return t !== 'drawer' ? this.on.has(t) : ['drawer', 'open', 'empty'].some((x) => this.on.has(x)); }
+  /** how far she has pulled */
+  private get step() { return Math.min(3, Number([...this.on].find((x) => /^trail\d$/.test(x))?.slice(5) ?? -1)); }
+  zones(t: Trace): Zone[] { return t === 'strand' ? STRAND[Math.max(0, this.step)] : [TRACES[t]]; }
+  has(t: Trace) { return t === 'strand' ? this.step >= 0 : t !== 'drawer' ? this.on.has(t) : ['drawer', 'open', 'empty'].some((x) => this.on.has(x)); }
   set(list: string[]) {
     const grey = this.on.has('grey');
+    const was = this.step;
     this.on = new Set(list);
+    if (was !== this.step && this.items.strand) { this.items.strand.removeFromParent(); delete this.items.strand; }
     if (grey !== this.on.has('grey') && this.items.parcel) { this.items.parcel.removeFromParent(); delete this.items.parcel; }
     for (const t of Object.keys(TRACES) as Trace[]) {
       if (this.has(t) && !this.items[t]) (t === 'knot' ? this.leaf() : this.group).add((this.items[t] = this.build(t)));
@@ -88,6 +107,33 @@ export class Traces {
       g.position.set(1.12, 0, -0.92);
     } else if (t === 'knot') {
       knot(g, KNOB, 0.62);
+    } else if (t === 'register') {
+      ledger(g, true);
+      g.scale.setScalar(0.58);
+      g.position.set(-1.42, 0, 1.3);
+      g.rotation.set(0, 0.34, 0);
+    } else if (t === 'napkin') {
+      napkin(g, 0.8);
+      g.position.set(1.98, 0.655, 0.3);
+    } else if (t === 'photo') {
+      family(g, true);
+      g.scale.setScalar(0.38);
+      g.position.set(-2.52, 2.78, -1.5);
+      g.rotation.z = 0.03;
+    } else if (t === 'strand') {
+      const n = this.step, wool = paint(RED, 'cloth'), s = 0.02;
+      put(g, TUBE('strand0', [[1.36, 0.025, 1.8], [1.18, 0.025, 1.56], [1.0, 0.03, 1.78], [0.86, 0.025, 1.52], [0.72, 0.04, 1.46], [0.6, 0.012, 1.26]], s, 50), wool);
+      sph(g, RED, [1.36, 0.035, 1.8], 0.036, undefined, 'cloth');
+      if (n === 0) return g;
+      put(g, TUBE('strand1', [[-0.94, 0.012, 0.5], [-1.1, 0.035, 0.42], [-1.02, 0.03, 0.16], [-1.24, 0.03, -0.06], [-1.02, 0.03, -0.34], [-1.0, 0.03, -0.62], [-0.9, 0.1, -0.86], [-0.78, 0.44, -0.92], [-0.72, 0.52, -1.02], [-0.7, 0.42, -1.1]], s, 80), wool);
+      if (n === 1) return g;
+      put(g, TUBE('strand2', [[-0.5, 0.42, -1.1], [-0.42, 0.52, -0.98], [-0.26, 0.1, -0.84], [0.3, 0.03, -0.66], [0.8, 0.03, -0.4], [1.2, 0.03, 0.2], [1.42, 0.05, 0.42], [1.56, 0.5, 0.36], [1.62, 0.86, 0.22], [1.68, 0.98, 0.12], [1.71, 0.9, 0.04]], s, 100), wool);
+      if (n < 3) return g;
+      const p = new THREE.Group(); // she got there first
+      p.add(new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.15), Object.assign(paint('#ffe3a8', 'plain').clone(), { side: THREE.DoubleSide })));
+      p.position.set(1.74, 1.02, 0.1);
+      p.rotation.set(-0.25, -0.2, 0.3);
+      g.add(p);
     } else {
       this.slide = drawers(g, 0, this.wood, this.wood2);
       g.scale.setScalar(0.86);
@@ -173,13 +219,14 @@ export class Traces {
     this.glass.map.dispose();
   }
 }
-export function traceAt(ray: THREE.Ray, has: (t: Trace) => boolean): Trace | null {
+export function traceAt(ray: THREE.Ray, has: (t: Trace) => boolean, where: (t: Trace) => Zone[] = (t) => [TRACES[t]]): Trace | null {
   const box = new THREE.Box3(), hit = new THREE.Vector3();
-  for (const [n, z] of Object.entries(TRACES) as [Trace, (typeof TRACES)[Trace]][]) {
-    if (!has(n)) continue;
-    box.min.set(z.at[0] - z.half[0], z.at[1] - z.half[1], z.at[2] - z.half[2]);
-    box.max.set(z.at[0] + z.half[0], z.at[1] + z.half[1], z.at[2] + z.half[2]);
-    if (ray.intersectBox(box.expandByScalar(0.04), hit)) return n;
+  for (const n of Object.keys(TRACES) as Trace[]) {
+    if (has(n)) for (const z of where(n)) {
+      box.min.set(z.at[0] - z.half[0], z.at[1] - z.half[1], z.at[2] - z.half[2]);
+      box.max.set(z.at[0] + z.half[0], z.at[1] + z.half[1], z.at[2] + z.half[2]);
+      if (ray.intersectBox(box.expandByScalar(0.04), hit)) return n;
+    }
   }
   return null;
 }

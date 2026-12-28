@@ -4,6 +4,8 @@ import { choose, fill, fitting, freshFokus, lineId, LINES_LOW, LOW, TALES_LOW, u
 import { minutesOf } from '@/fokus/life';
 import { lineUp, newTale, supply } from '@/fokus/pace';
 import type { SeasonNow } from '@/fokus/season';
+import { eveningsOf, isEvening } from '@/lib/evenings';
+import { isWet } from '@/lib/weather';
 import { isStopped } from '@/lib/stopped';
 import { parseTales, PUBLIC_NAMES, type Tale } from '@/fokus/stories';
 import type { TalkBook } from '@/fokus/talk';
@@ -154,7 +156,8 @@ export function useFokus() {
   /** the new one he has for her today, if there is one */
   const hour = new Date().getHours(), off = isStopped(vault);
   /** what the story in chapters goes by; his phone sees her room as it is, and not whether it's a hard day */
-  const season = useMemo<SeasonNow>(() => ({ today, hour, low, off }), [today, hour, low, off]);
+  const wet = isWet(), apart = isEvening(eveningsOf(vault), today);
+  const season = useMemo<SeasonNow>(() => ({ today, hour, low, off, wet, apart }), [today, hour, low, off, wet, apart]);
   const offer = her ? newTale(tales, state, { ...season, days: pack?.days, dinner }) : undefined;
 
   // Tell Ata once when he is running out of things to say.

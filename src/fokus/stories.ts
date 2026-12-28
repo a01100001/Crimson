@@ -35,10 +35,10 @@ export interface Tale {
   part?: Part;
 }
 /** Paper that can be picked up and turned over. */
-export interface Sheet { id: string; front: string[]; back: string[]; /** what he says to each touch; at the `turn`-th it is turned over */ says: string[]; turn: number }
+export interface Sheet { id: string; front: string[]; back: string[]; /** what he says to each touch; at the `turn`-th it is turned over */ says: string[]; turn: number; /** lines to choose from: the right one turns it over */ picks?: { words: string; says: string; right?: boolean }[] }
 /** Somebody drops a hint so many days after the chapter: who, what, and what they say to somebody else afterwards. */
 export interface Nudge { day: number; who: string; say: string; then?: string; /** the paper lifts a corner by itself */ lift?: boolean }
-export interface Clue { id: string; title: string; sheet?: string; nudges: Nudge[]; /** what they say when she has been quick: {n} minutes */ quick?: { who: string; say: string } }
+export interface Clue { id: string; title: string; sheet?: string; nudges: Nudge[]; /** something to follow through his room, from one place to the next; at the last one she has it */ trail?: { at: string; say: string }[]; /** what they say when she has been quick: {n} minutes */ quick?: { who: string; say: string } }
 export interface Part {
   /** which story, and which turn; two with the same turn are two ways to go */
   of: string; n: number;
@@ -55,6 +55,8 @@ export interface Part {
   then?: string[];
   /** what passes the window on the evening of that day, and what it is called */
   tonight?: { id: string; title: string };
+  /** the story so far, for somebody who comes to this chapter without the one before it */
+  recap?: Shot[];
   /** he leads over to the tale of a day of theirs */
   bridge?: string;
   /** the words on her lock screen when its hour has come */
@@ -72,7 +74,7 @@ export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', s
 export type Names = typeof PUBLIC_NAMES;
 
 const words = (s: string) => s.split(/[\s,]+/).filter(Boolean);
-const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|bell|touch|sheet|says|turn|clue|hint|quick):\s*(.*)$/;
+const HEAD = /^(part|if|jump|hour|when|wait|due|after|then|tonight|bridge|low|bell|touch|sheet|says|turn|pick|clue|trail|hint|quick|recap):\s*(.*)$/;
 /** One line of a chapter's head. `sheet` starts a paper; the lines under it are about that one. */
 function chapter(t: Tale, k: string, v: string) {
   const p = (t.part ??= { of: '', n: 0, if: [], wait: [], due: [], after: [], touch: {}, sheets: [] });
@@ -88,8 +90,11 @@ function chapter(t: Tale, k: string, v: string) {
   else if (k === 'sheet') p.sheets.push({ id: bits[0], front: (bits[1] ?? '').split(' / '), back: (bits[2] ?? '').split(' / '), says: [], turn: Infinity });
   else if (k === 'says' && sheet) sheet.says.push(v);
   else if (k === 'turn' && sheet) { sheet.turn = sheet.says.length + 1; sheet.says.push(v); }
+  else if (k === 'pick' && sheet) (sheet.picks ??= []).push({ words: bits[0].replace(/^\*\s*/, ''), says: bits[1] ?? '', ...(v.startsWith('*') ? { right: true } : {}) });
+  else if (k === 'recap') (p.recap ??= []).push({ ...parseShot(v), now: / now\b/.test(v.split('|')[0]) });
   else if (k === 'clue') p.clue = { id: bits[0], title: bits[1] ?? bits[0], sheet: sheet?.id, nudges: [] };
   else if (k === 'hint' && p.clue) { const m = v.match(/^(\d+)\s*(lift)?\s*\|\s*([^|]*)\|\s*(.*)$/); if (!m) throw new Error(`bad hint "${v}"`); const [say, then] = m[4].split('//').map((x) => x.trim()); p.clue.nudges.push({ day: Number(m[1]), who: m[3].trim(), say, ...(then ? { then } : {}), ...(m[2] ? { lift: true } : {}) }); }
+  else if (k === 'trail' && p.clue) (p.clue.trail ??= []).push({ at: bits[0], say: bits[1] ?? '' });
   else if (k === 'quick' && p.clue) p.clue.quick = { who: bits[0], say: bits[1] ?? '' };
   else throw new Error(`"${k}" has nothing to belong to`);
 }

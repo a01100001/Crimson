@@ -3,7 +3,7 @@ import { sideAt, startAt } from '@/components/fokus/Turning';
 import { freshFokus, type FokusState } from '@/fokus/brain';
 import src from '@/fokus/data/tales.json';
 import { FIRST_TALE, lineUp, newTale, supply, type Now } from '@/fokus/pace';
-import { bell, bridge, nudge, nudged, openClue, passed, season, sheetOf, solved, tonight, touched, touchedSheet, traces } from '@/fokus/season';
+import { bell, bridge, nudge, nudged, openClue, passed, pulled, season, sheetOf, solved, tonight, touched, touchedSheet, traces, trail } from '@/fokus/season';
 import { parseTales, type Tale } from '@/fokus/stories';
 import { place, programme } from '@/lib/backstage';
 import { addDays } from '@/lib/dates';
@@ -280,5 +280,65 @@ lead: l`);
   it('takes him out of his room and brings him back', () => {
     expect(traces(T, at({ c1: '2030-05-01T12:00' }), { today: '2030-05-02', hour: 9 })).toEqual(['away', 'grey', 'parcel']);
     expect(traces(T, at({ c1: '2030-05-01T12:00', c2: '2030-05-02T21:10' }), { today: '2030-05-02', hour: 22 })).toEqual([]);
+  });
+});
+
+describe('something to follow, and something to choose from', () => {
+  const T = parseTales(`=== d1 | film | One
+part: ball 1
+from: 2030-05-01
+sheet: tag | Seven | Ask twice.
+turn: Oh.
+clue: S | The string
+trail: rug | In here.
+trail: pot | Through this.
+trail: jar | There.
+hint: 1 | | Pull.
+
+=== d2 | film | Two
+part: ball 2
+from: 2030-05-04
+sheet: list | Three of them / pick | Upstairs.
+pick: A loud one | No.
+pick: * A quiet one | That's him.
+clue: L | The list
+
+=== d3 | film | Three
+part: ball 3
+from: 2030-05-06
+if: L
+
+=== d3b | film | Three, Later
+part: ball 3
+from: 2030-05-06
+if: !L
+jump: yes
+recap: den mid now | :sit | - | - | So far: a ball.
+den mid | :sit | - | - | Here.`);
+  const at = (told: Record<string, string>): FokusState => ({ ...freshFokus(), told: Object.fromEntries(Object.entries(told).map(([k, d]) => [k, { c: 0, at: `${d}T12:00:00` }])) });
+  it('goes on from one place to the next, and at the last one she has it', () => {
+    let s = at({ d1: '2030-05-01' });
+    const room = () => traces(T, s, { today: '2030-05-02' });
+    for (const step of [0, 1, 2]) {
+      expect(trail(T, s)?.step).toBe(step);
+      expect(room()).toEqual([`trail${step}`]);
+      expect(openClue(T, s)?.clue.id).toBe('S');
+      s = pulled(s, trail(T, s)!.clue, step);
+    }
+    expect(room()).toEqual(['trail3']);
+    expect(openClue(T, s)).toBeUndefined();
+    expect(nudge(T, s, '2030-05-03')).toBeUndefined();
+    // the next chapter has tidied up
+    s = { ...s, told: { ...s.told, ...at({ d2: '2030-05-04' }).told } };
+    expect(trail(T, s)).toBeUndefined();
+    expect(room()).toEqual([]);
+  });
+  it('knows which line is the right one', () => {
+    expect(sheetOf(T, 'list')?.picks?.map((x) => [x.words, !!x.right])).toEqual([['A loud one', false], ['A quiet one', true]]);
+  });
+  it('tells her the story so far when its day has overtaken the one before, and not otherwise', () => {
+    const o = (told: Record<string, string>) => season(T, at(told), { today: '2030-05-06', hour: 12 }).offer;
+    expect(o({ d1: '2030-05-01' })).toMatchObject({ id: 'd3b', shots: [{ cap: 'So far: a ball.' }, { cap: 'Here.' }] });
+    expect(o({ d1: '2030-05-01', d2: '2030-05-04' })?.shots.map((x) => x.cap)).toEqual(['Here.']);
   });
 });

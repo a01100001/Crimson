@@ -10,6 +10,7 @@
 //   hour: jump:      not before that hour; its day counts for more than its turn
 //   bell:            what her lock screen says when that hour has come
 //   wait: due: after: what stands in his room (den.ts, `furnish`); `away`: he isn't in it
+//   recap:           pictures for somebody who comes to it without the one before
 //   then: a, b       from here on the other tales may come again, these two first
 //
 // Chapters come in their order, one a day, between nine and ten at night, and
@@ -80,6 +81,11 @@ export interface Season {
   /** when they may come again: these first */
   first: string[];
 }
+/** Did a day of its own overtake her? Then he tells her first what she has missed. */
+function withRecap(s: Chapter[][], t: Chapter, st: FokusState): Chapter {
+  const before = s[s.findIndex((turn) => turn.includes(t)) - 1];
+  return t.part.recap && before && !told(before, st) ? { ...t, shots: [...t.part.recap, ...t.shots] } : t;
+}
 export function season(tales: Tale[], st: FokusState, n: SeasonNow): Season {
   const out: Season = { shut: false, first: [] };
   if (n.off) return out;
@@ -91,7 +97,7 @@ export function season(tales: Tale[], st: FokusState, n: SeasonNow): Season {
     const t = upNext(s, st, n.today)?.t;
     if (!t || today || out.offer || !dayHasCome(t, n) || !awake(t, n)) continue;
     if (n.low) out.held ??= t;
-    else out.offer = t;
+    else out.offer = withRecap(s, t, st);
   }
   return out;
 }
@@ -122,8 +128,20 @@ export function traces(tales: Tale[], st: FokusState, n: SeasonNow): string[] {
     for (const turn of s) add(turn.find((t) => st.told[t.id])?.part.after ?? []);
     const next = upNext(s, st, n.today)?.t;
     if (next) add(dayHasCome(next, n) && !n.off ? next.part.due : next.part.wait);
+    const t = trail(s.flat(), st);
+    if (t) out.add(`trail${t.step}`);
   }
   return [...out].sort();
+}
+/** What she can follow through his room, and how far she has got. It's there until the next chapter. */
+export function trail(tales: Tale[], st: FokusState): { clue: Clue; step: number; from: string } | undefined {
+  const t = lately(tales, st)[0], c = t?.part.clue;
+  return c?.trail && { clue: c, from: t.id, step: st.season?.clues?.[c.id]?.at ? c.trail.length : Math.min(c.trail.length - 1, st.season?.sheets?.[`trail.${c.id}`] ?? 0) };
+}
+/** She has pulled at it. At the last place she has it. */
+export function pulled(st: FokusState, c: Clue, step: number): FokusState {
+  const x = touchedSheet(st, `trail.${c.id}`, step + 1);
+  return step + 1 >= c.trail!.length ? solved(x, c.id) : x;
 }
 /** The chapters that have a say, the latest first. */
 const lately = (tales: Tale[], st: FokusState): Chapter[] => tales.filter(isChapter).filter((t) => st.told[t.id]).sort((a, b) => st.told[b.id].at.localeCompare(st.told[a.id].at));

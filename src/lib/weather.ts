@@ -113,6 +113,16 @@ export function parseForecast(j: {
   };
 }
 
+/** Did the last look at the sky, some time today, say rain? Nothing is fetched for this. */
+export function isWet(now = new Date()): boolean {
+  try {
+    const w = JSON.parse(localStorage.getItem(CACHE) ?? 'null') as Weather | null;
+    return !!w && new Date(w.fetchedAt).toDateString() === now.toDateString() && ['rain', 'storm'].includes(skyOf(w));
+  } catch {
+    return false;
+  }
+}
+
 export async function getWeather(c: City): Promise<Weather> {
   try {
     const raw = localStorage.getItem(CACHE);

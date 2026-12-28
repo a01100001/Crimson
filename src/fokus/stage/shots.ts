@@ -2,7 +2,7 @@
 //
 //   gate low | asd:guard | knight*3:run goose:idle@-3 | banner@3 | What he says. [CLANG!]
 //
-// set, camera (low/4 lasts four seconds, low/4*0.3 in slow motion, wide>fox goes from one to the other) | him (a armour, s sword, d shield, v visor down, u unwashed, h his hat) : what he does | who else | things | words [sound]
+// set, camera (low/4 lasts four seconds, low/4*0.3 in slow motion, wide>fox goes from one to the other) | him (a armour, s sword, d shield, v visor down, u unwashed, c a cardigan, h his hat) : what he does | who else | things | words [sound]
 
 // Somebody at 0,0,1>1.5,0.4,0 goes from here to there while it lasts, and %0.2>1 grows on the way.
 // Words ~~ after ~~ again: dust that she wipes off, and what he says when it has come back.
@@ -25,7 +25,7 @@ export interface Shot {
   cam: Cam;
   /** where the camera ends up */
   cam2?: Cam;
-  fox: ({ armor: boolean; sword: boolean; shield: boolean; visor: boolean; dusty?: boolean; hat?: boolean; clip: Clip } & Placed) | null;
+  fox: ({ armor: boolean; sword: boolean; shield: boolean; visor: boolean; dusty?: boolean; hat?: boolean; knit?: boolean; clip: Clip } & Placed) | null;
   cast: ({ kind: string; n: number; act: Act } & Placed)[];
   props: ({ name: string } & Placed)[];
   cap: string;
@@ -74,7 +74,7 @@ export function parseShot(line: string): Shot {
     const [flags, clip] = p.head.includes(':') ? p.head.split(':') : ['', p.head];
     const { head: _h, ...at } = p;
     void _h;
-    fox = { armor: flags.includes('a'), sword: flags.includes('s'), shield: flags.includes('d'), visor: flags.includes('v'), dusty: flags.includes('u'), hat: flags.includes('h'), clip: clip as Clip, ...at };
+    fox = { armor: flags.includes('a'), sword: flags.includes('s'), shield: flags.includes('d'), visor: flags.includes('v'), dusty: flags.includes('u'), hat: flags.includes('h'), knit: flags.includes('c'), clip: clip as Clip, ...at };
   }
   const list = (s?: string) => (s && s !== '-' ? s.split(/\s+/) : []);
   const [words, wipe, again] = rest.join('|').split('~~').map((x) => x.trim());

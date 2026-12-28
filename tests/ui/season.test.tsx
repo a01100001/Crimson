@@ -154,3 +154,55 @@ it('leaves the room empty while the story has him, except on a hard day, and off
   await home('09T21:05', told, {}, [], GONE);
   await screen.findByText('What was that?', {}, { timeout: 9000 });
 }, 30_000);
+
+const TRAIL = `=== d1 | film | One
+part: ball 1
+from: 2030-03-04
+sheet: tag | Seven | Ask twice.
+says: A tag.
+turn: Oh.
+clue: S | The string
+trail: rug | In here.
+trail: jar | There.
+quick: Somebody | {n} minutes.
+ask: q
+lead: l
+
+=== d2 | film | Two
+part: ball 2
+from: 2030-03-08
+after: register
+sheet: register | Three of them | Upstairs.
+pick: A loud one | No.
+pick: * A quiet one | That's him.
+clue: L | The list
+hint: 1 lift | A bird | I'm standing.
+ask: q
+lead: l`;
+it('lets her follow something through his room, and what was at the end of it opens by itself', async () => {
+  const v = await home('04T12:20', { d1: '04T12:10' }, {}, [], TRAIL);
+  expect(h.left.at(-1)).toEqual(['trail0']);
+  h.trace = 'strand';
+  await tap();
+  await screen.findByText('In here.');
+  await waitFor(() => expect(h.left.at(-1)).toEqual(['trail1']));
+  expect(h.went).toContain('bowl'); // he's sitting in front of it
+  await tap();
+  await screen.findByText('There.');
+  await waitFor(() => expect(st(v)?.clues?.S?.at).toBeTruthy());
+  const tag = await screen.findByRole('dialog', { name: 'Seven' }, { timeout: 4000 });
+  expect(tag.querySelector('.pp-says')!.textContent).toBe('A tag.');
+}, 20_000);
+it('has a page to choose from: the wrong line gets a word, the right one an address', async () => {
+  const v = await home('08T12:20', { d1: '04T12:00', d2: '08T12:05' }, {}, [], TRAIL);
+  h.trace = 'register';
+  await tap();
+  const page = screen.getByRole('dialog', { name: 'Three of them' }), says = () => page.querySelector('.pp-says')!.textContent;
+  await press(screen.getByRole('button', { name: 'A loud one' }));
+  expect(says()).toBe('No.');
+  expect(page.textContent).not.toContain('Upstairs.');
+  await press(screen.getByRole('button', { name: 'A quiet one' }));
+  expect(says()).toBe("That's him.");
+  expect(page.textContent).toContain('Upstairs.');
+  await waitFor(() => expect(st(v)?.clues?.L?.at).toBeTruthy());
+}, 20_000);

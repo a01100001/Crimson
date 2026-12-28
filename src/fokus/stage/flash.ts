@@ -5,6 +5,7 @@ import { SPRING_TALL } from './props-spring';
 import * as THREE from 'three';
 import { buildArmor, type Armor } from './armor';
 import { buildHat } from './hat';
+import { buildKnit } from './knit';
 import type { Cam, Placed, Shot } from './shots';
 import { Stage, DAY, DUSK, type Look } from './stage';
 import { glow } from './paint';
@@ -21,6 +22,7 @@ export class FlashEngine {
   readonly stage: Stage;
   readonly armor: Armor;
   private hat: ReturnType<typeof buildHat>;
+  private knit: ReturnType<typeof buildKnit>;
   private set: THREE.Group | null = null;
   private setName = '';
   private extras = new THREE.Group();
@@ -49,6 +51,7 @@ export class FlashEngine {
     this.stage = new Stage({ canvas: this.canvas, model, background: '#888888', maxRatio: 1, shells, manual: true, shadows: true });
     this.armor = buildArmor(this.stage.rig);
     this.hat = buildHat(this.stage.rig);
+    this.knit = buildKnit(this.stage.rig);
     this.stage.anim.sword = this.armor.sword;
     this.stage.anim.shield = this.armor.shield;
     this.stage.rig.fur.uDensity.value = 70;
@@ -107,6 +110,7 @@ export class FlashEngine {
       fox.rotation.y = s.cam === 'eyes' ? 0 : f.face ? { l: -1.0, r: 1.0, f: 0, b: Math.PI }[f.face] : crowd ? 0.62 : 0.15;
       this.armor.show(f.armor);
       this.hat.show(!!f.hat);
+      this.knit.show(!!f.knit);
       if (f.armor) this.armor.setArms(f.sword, f.shield);
       else {
         this.armor.sword.visible = f.sword;
@@ -363,6 +367,7 @@ export class FlashEngine {
     this.moteG.dispose();
     this.armor.dispose();
     this.hat.dispose();
+    this.knit.dispose();
     this.stage.dispose();
     disposeWorld();
   }

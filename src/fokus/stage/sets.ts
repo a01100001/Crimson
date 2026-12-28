@@ -199,6 +199,27 @@ const SETS: Record<string, SetInfo & { build: (g: THREE.Group) => void }> = {
   /** the same room, after they took the lamp */
   blackout: { sky: '#0e0b18', low: '#17132a', inside: true, dark: true, build: (g) => { room(g, { wall: '#241f3a', low: '#1b172c', floor: '#1d1826', beams: '#17131f' }); win(g, -3.0, 3.0, '#2a3470'); } },
   library: { sky: '#4c3a34', low: '#755845', inside: true, motes: '#ffe3b0', build: (g) => { room(g, { wall: '#7d5a46', low: '#573d30', floor: '#8a6248' }); for (let r = 0; r < 5; r++) box(g, '#5d402f', [0, 0.72 + r * 1.0, -2.8], [16, 0.09, 0.5], undefined, 'wood', 0.02); for (let k = -4; k <= 4; k++) box(g, '#5d402f', [k * 2 + 1, 2.7, -2.78], [0.12, 5.2, 0.54], undefined, 'wood', 0.02); many(g, RBOX(1, 1, 1, 0.1), mat('#ffffff', 'cloth'), 300, (i, m, col) => { const r = Math.floor(i / 60); const k = i % 60; if (rnd(i, 231) < 0.06) { m.scale.setScalar(0.001); return; } const h = 0.52 + 0.24 * rnd(i, 232); m.position.set(-7.7 + k * 0.26, 0.77 + r * 1.0 + h / 2, -2.72); m.scale.set(0.15 + 0.08 * rnd(i, 233), h, 0.36); m.rotation.z = rnd(i, 234) > 0.93 ? 0.18 : 0; col.set(['#a8323c', '#4d8f8a', '#d9a53a', '#54407a', '#6a8f4e', '#c98a6a', '#3f6b9a'][Math.floor(rnd(i, 235) * 7)]); }, true); const l = makeProp('ladder'); l.position.set(-4.3, 0, -2.2); g.add(l); rug(g, 0, 0.3, 5, 2.4, '#4d6b5a', '#d9c08a'); torch(g, 4.0, 2.6, -2.4); for (const [x, n] of [[4.6, 5], [-5.8, 4]]) for (let k = 0; k < n; k++) box(g, ['#a8323c', '#d9a53a', '#4d8f8a', '#54407a', '#6a8f4e'][k], [x + 0.06 * Math.sin(k * 3), 0.07 + k * 0.13, -1.8], [0.62 - 0.04 * k, 0.12, 0.44], [0, 0.3 * Math.sin(k * 2), 0], 'cloth', 0.02); } },
+  /** everything that nobody has come back for */
+  lostroom: { sky: '#3d4a52', low: '#5f6f78', inside: true, motes: '#ffe9c0', build: (g) => {
+    room(g, { wall: '#8fa3a0', low: '#5f7674', floor: '#8a7560' });
+    const wood = '#6d4c38';
+    for (let r = 0; r < 4; r++) box(g, wood, [0, 0.55 + r * 1.05, -2.75], [16, 0.08, 0.6], undefined, 'wood', 0.02);
+    for (let k = -6; k <= 6; k++) box(g, wood, [k * 1.24, 2.1, -2.74], [0.08, 4.2, 0.6], undefined, 'wood', 0.02);
+    const C = ['#a8323c', '#4d8f8a', '#d9a53a', '#54407a', '#6a8f4e', '#c98a6a', '#3f6b9a', '#e8b8c0'];
+    for (let r = 0; r < 3; r++) for (let k = -6; k < 6; k++) {
+      const x = k * 1.24 + 0.62, y = 0.59 + r * 1.05, n = Math.floor(rnd(k + 9, r + 3) * 6), c = C[Math.floor(rnd(k + 20, r + 7) * C.length)], z = -2.68;
+      if (n === 0) { put(g, LATHE('lbowler', [[0.36, 0.03], [0.37, 0], [0.26, 0], [0.24, 0.2], [0.12, 0.29], [0, 0.295]], 24), mat(c, 'fuzz'), [x, y, z], 0.95); } // a hat
+      else if (n === 1) { box(g, c, [x, y + 0.22, z], [0.74, 0.44, 0.3], undefined, 'cloth', 0.06); put(g, TOR(0.16), mat('#3a2a24', 'fuzz'), [x, y + 0.46, z], [0.13, 0.1, 0.1]); } // luggage
+      else if (n === 2) for (let q = 0; q < 3; q++) { cyl(g, '#8a5f3f', [x - 0.28 + q * 0.26, y + 0.36, z], [0.02, 0.72, 0.02], [0, 0, 0.12 * (q - 1)], 'wood'); cone(g, C[(q + k + 9) % 8], [x - 0.28 + q * 0.26 - 0.03 * (q - 1), y + 0.4, z], [0.09, 0.56, 0.09], [Math.PI, 0, 0.12 * (q - 1)], 'cloth'); } // umbrellas
+      else if (n === 3) for (const q of [1, -1]) { sph(g, c, [x + q * 0.18, y + 0.1, z + 0.08], [0.12, 0.1, 0.22], undefined, 'fuzz'); cyl(g, c, [x + q * 0.18, y + 0.24, z - 0.05], [0.11, 0.3, 0.11], undefined, 'fuzz'); } // boots, in pairs, showing off
+      else if (n === 4) { sph(g, c, [x, y + 0.22, z], [0.34, 0.22, 0.2], undefined, 'cloth'); sph(g, C[(k + 13) % 8], [x + 0.1, y + 0.42, z], [0.2, 0.14, 0.16], undefined, 'cloth'); } // one of each glove
+      else { sph(g, '#c9995e', [x, y + 0.24, z], [0.2, 0.24, 0.17], undefined, 'fuzz'); sph(g, '#c9995e', [x, y + 0.56, z + 0.02], [0.18, 0.17, 0.16], undefined, 'fuzz'); for (const q of [1, -1]) { sph(g, '#c9995e', [x + q * 0.14, y + 0.7, z], 0.07, undefined, 'fuzz'); sph(g, '#1b141c', [x + q * 0.06, y + 0.59, z + 0.17], 0.022); } } // somebody's
+    }
+    // two lamps, and a number that's never yours
+    for (const x of [-3.2, 3.2]) { cyl(g, '#2b2832', [x, 4.9, -0.6], [0.014, 1.5, 0.014]); put(g, LATHE('lrshade', [[0.44, 0], [0.42, 0.04], [0.12, 0.24], [0, 0.26]], 30), mat('#2f6a4a', 'glaze', 0.3), [x, 4.0, -0.6]); put(g, SPH(), glow('#fff2c4'), [x, 3.98, -0.6], 0.12); }
+    box(g, '#2b2832', [0, 4.55, -2.6], [1.7, 0.7, 0.1], undefined, 'plain', 0.03); letters(g, 'NOW 40', [0, 4.55, -2.53], 0.03, '#ff8a5a');
+    box(g, '#a8323c', [0, 0.012, 0.6], [9, 0.02, 1.9], undefined, 'cloth', 0.01);
+  } },
   road: { sky: '#2c3868', low: '#8d7198', dark: true, build: (g) => { ground(g, '#4b5b5e', { grass: '#56706a', stones: '#8a8f9c', path: '#857d74' }); hills(g, '#35415f', '#3f4c70'); put(g, SPH(), glow('#fdf5dc'), [3.0, 4.8, -14], [0.9, 0.9, 0.1]); put(g, SPH(), glow('#fdf5dc', 0.12), [3.0, 4.8, -14.2], [1.8, 1.8, 0.1]); for (let k = 0; k < 40; k++) put(g, SPH(), glow('#ffffff'), [-9 + 18 * rnd(k, 241), 2.9 + 4.6 * rnd(k, 242), -14], 0.018 + 0.03 * rnd(k, 243)); tree(g, -4.6, -3.4, 1.5, '#36504f'); tree(g, 5.1, -3.8, 1.6, '#3a5755'); tree(g, -6.8, -4.6, 1.7, '#324a4a', 1); for (let k = 0; k < 6; k++) { cyl(g, '#5d4c44', [-6 + k * 2.4, 0.4, -1.9], [0.05, 0.85, 0.05], [0, 0, 0.05 * Math.sin(k * 3)], 'wood'); if (k < 5) cyl(g, '#6b584e', [-4.8 + k * 2.4, 0.58, -1.87], [0.03, 2.4, 0.03], [0, 0, Math.PI / 2 + 0.03], 'wood'); } near(g, '#3f504c'); } },
   /** what she sees when she opens her own front door */
   doorstep: { sky: '#2c3868', low: '#8d7198', dark: true, motes: '#d9c3a0', build: (g) => {
