@@ -4,10 +4,10 @@ import { C, Px, rnd, tone } from './../yard/px';
 // a handful of words, so whoever comes along is written in a text file:
 //   small hair:bun#b5643a skin:#f1cba8 top:stripes#fdfaff#3f8a86 legs:#5a7fb0 glasses
 // hair: curls, long, short, bun, none   top: plain, flowers, stripes, robe, dress
-// extras: small beard phones glasses scarf:#… hat:straw|cap|chef  hold:<thing>
+// extras: cat (from the neck down) small beard phones glasses scarf:#… hat:straw|cap|chef  hold:<thing>
 
 export interface Look {
-  small?: boolean; hair: string; hairC: number; band?: number; skin: number; top: string; topC: number; topC2: number; legs: number;
+  small?: boolean; cat?: boolean; hair: string; hairC: number; band?: number; skin: number; top: string; topC: number; topC2: number; legs: number;
   beard?: boolean; phones?: boolean; glasses?: boolean; scarf?: number; hat?: string; hold?: string;
 }
 export type View = 'f' | 's' | 'b';
@@ -20,7 +20,7 @@ export function look(src: string): Look {
   const l: Look = { hair: 'short', hairC: C('#6b4632'), skin: C('#f0c9a4'), top: 'plain', topC: C('#7fae6a'), topC2: WHITE, legs: C('#5a6f9f') };
   for (const w of src.split(/\s+/)) {
     const [k, v = ''] = w.split(':'), [kind, ...cs] = v.split('#'), c = cs.filter((x) => /^[0-9a-f]{6}$/i.test(x)).map((x) => C(`#${x}`));
-    if (k === 'small' || k === 'beard' || k === 'phones' || k === 'glasses') l[k] = true;
+    if (k === 'small' || k === 'cat' || k === 'beard' || k === 'phones' || k === 'glasses') l[k] = true;
     else if (k === 'hair') { l.hair = kind || l.hair; l.hairC = c[0] ?? l.hairC; }
     else if (k === 'top') { l.top = kind || l.top; l.topC = c[0] ?? l.topC; l.topC2 = c[1] ?? l.topC2; }
     else if (k === 'skin') l.skin = c[0] ?? l.skin;
@@ -38,8 +38,8 @@ export function person(l: Look, v: View, act: Act, t: number, kit: (n: string) =
   const p = new Px(72, 76).at(36, 66), cx = 36, G = 66, side = v === 's', back = v === 'b';
   const a = t * 9, going = act === 'walk', sit = act === 'sit', bob = going ? abs(sin(a)) * 1.2 : floor(t * 1.3) % 2 ? 0 : 0.5;
   const leg = l.small ? 6 : 9, tall = l.small ? 10 : 13;
-  const hip = G - (sit ? 3 : leg) - bob, neck = hip - tall, hy = neck - 7, dk = tone(l.skin, 0.82), robe = l.top === 'robe' || l.top === 'dress';
-  const lean = act === 'pick' ? 3 : 0, hx = cx + (side ? 1 : 0) + lean;
+  const hip = G - (sit ? 3 : leg) - bob, neck = hip - tall, hy = l.cat ? G - 24 - (going ? bob * 0.6 : 0) : neck - 7, dk = tone(l.skin, 0.82), robe = l.top === 'robe' || l.top === 'dress';
+  const lean = act === 'pick' ? 3 : 0, hx = cx + (side ? (l.cat ? 10 : 1) : 0) + lean;
   const hair = l.hairC, h2 = tone(hair, 0.72), h3 = tone(hair, 1.22);
   const curl = (x: number, y: number, r: number, k: number) => {
     p.oval(x, y, r, r, hair);
@@ -52,6 +52,15 @@ export function person(l: Look, v: View, act: Act, t: number, kit: (n: string) =
     if (l.hair === 'long') for (const s of side ? [-1] : [-1, 1]) { p.oval(hx + s * 7.4, hy + 5, 4, 12, hair); p.line(hx + s * 7 + sway, hy - 2, hx + s * 7.6 + sway, hy + 14, h2); }
   }
   // legs
+  if (l.cat) {
+    // the rest of him is a cat. The coat is the colour of his jumper
+    const f = l.topC, d = tone(f, 0.78), w = l.topC2, q = floor(t * 2) % 2, u = sin(a) * 3;
+    p.line(cx - 10, G - 5, cx - 19, G - 13 - q * 2, f, 3.6); p.line(cx - 19, G - 13 - q * 2, cx - 17, G - 20 + q, f, 3.2); p.oval(cx - 17, G - 21 + q, 2, 2, w);
+    if (side) { for (const [x, k] of [[-9, 1], [-5, -1], [5, 1], [9, -1]] as const) { p.line(cx + x, G - 8, cx + x + (going ? u * k : 0), G - 2, k > 0 ? f : d, 3.4); p.oval(cx + x + (going ? u * k : 0), G - 1, 2.2, 1.4, w); } p.oval(cx, G - 11, 13, 6.4, f); p.oval(cx + 6, G - 9, 5, 4, w); for (let i = 0; i < 4; i++) p.line(cx - 9 + i * 4, G - 17, cx - 8 + i * 4, G - 12, d); }
+    else { p.oval(cx, G - 7, 9.4, 7.4, f); p.oval(cx, G - 11, 6.6, 7, f); p.oval(cx, G - 8, 4.4, 6, w); for (const s of [-1, 1]) { p.oval(cx + s * 7.4, G - 2.4, 3.6, 2.4, f); p.line(cx + s * 3, G - 8, cx + s * 3, G - 2, f, 3.4); p.oval(cx + s * 3, G - 1, 2.4, 1.6, w); for (let i = 0; i < 2; i++) p.line(cx + s * 8.4, G - 9 + i * 3, cx + s * 5.6, G - 8 + i * 3, d); } }
+    if (l.scarf) p.oval(cx, G - 16, 5.4, 2.2, l.scarf);
+  }
+  const bare = l.cat ? p.d.slice() : null;
   const pants = robe ? l.topC : l.legs;
   const step = (s: number) => (going ? sin(a) * s : 0);
   if (sit) { for (const s of [-1, 1]) { const x = side ? cx + 5 + s : cx + s * 4; p.oval(x, G - 3, side ? 5 : 3.4, 3.2, pants); p.oval(x + (side ? 5 : 0), G - 1.4, 3, 1.8, SHOE); } }
@@ -91,6 +100,7 @@ export function person(l: Look, v: View, act: Act, t: number, kit: (n: string) =
   if (side) { const keep = p.d.slice(); far(); for (let i = 0; i < keep.length; i++) if (keep[i]) p.d[i] = keep[i]; } else far();
   if (!side) near();
   if (l.scarf) { p.oval(cx + lean, neck + 1, w, 2.4, l.scarf); p.box(cx + (side ? -6 : 2), neck + 1, 3, 8, l.scarf); p.box(cx + (side ? -6 : 2), neck + 6, 3, 1, WHITE); }
+  if (bare) p.d.set(bare); // no legs, no arms
   // head
   p.oval(hx, hy, side ? 7.6 : 8, 7.8, l.skin);
   if (!back) p.oval(hx + (side ? 1.5 : 0), hy + 3, side ? 5.4 : 6, 4.6, l.skin);
@@ -127,6 +137,7 @@ export function person(l: Look, v: View, act: Act, t: number, kit: (n: string) =
   if (l.hat === 'cap') { p.oval(hx, hy - 6, 8.6, 5, C('#c23a44')); p.box(hx + (side ? 5 : -5), hy - 5, side ? 7 : 11, 2, C('#8f2a3a')); }
   if (l.hat === 'chef') { p.box(hx - 6, hy - 11, 13, 6, WHITE); for (const x of [-5, 0, 5]) p.oval(hx + x, hy - 13, 4.4, 4, WHITE); }
   if (l.phones) { const q = [C('#2f3a5a'), C('#5be6d6')]; for (let i = 0; i <= 16; i++) { const g = -PI + (i / 16) * PI; p.oval(hx + Math.cos(g) * 9, hy + sin(g) * 9.4, 1.1, 1.1, q[0]); } for (const s of side ? [0] : [-1, 1]) { p.oval(hx + s * 8.8, hy + 1, 2.8, 3.8, q[0]); p.oval(hx + s * 8.8, hy + 1, 1.2, 2, q[1]); } }
-  if (side) near();
+  if (l.cat) for (const q of [-1, 1]) { const x = hx + q * (side ? 4.4 : 6); p.poly([[x - 3.4, hy - 6], [x + 3.4, hy - 6], [x + q * 1.4, hy - 14]], hair); if (!back) p.poly([[x - 1.4, hy - 7], [x + 1.6, hy - 7], [x + q * 0.8, hy - 11]], CHEEK); if (!back) for (const j of [0, 2]) p.line(hx + q * 9, hy + 4 + j, hx + q * 12, hy + 3 + j * 1.4, WHITE); }
+  if (side && !l.cat) near();
   return p.outline(INK);
 }

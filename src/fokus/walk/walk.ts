@@ -6,7 +6,7 @@ import type { Beat } from '../yard/script';
 import { Yard, type Scene } from '../yard/yard';
 import { look, person, type Act, type Look, type View } from './people';
 import { CELL, solid, type Folk, type Land, type Solid } from './place';
-import { RIPE, job, known, lying, standing, wantOf, type Job, type WalkSave } from './save';
+import { RIPE, job, known, lying, newsOf, standing, wantOf, type Job, type WalkSave } from './save';
 
 // The garden, or somewhere further away, with her in it. The page moves her
 // about with a thumb; this class knows what she can walk through, who and what
@@ -22,8 +22,10 @@ export type Near =
   | { k: 'bus' }
   | { k: 'door' };
 const PACE = 88;
+/** somebody who has been forgotten */
+const grey = (p: Px): Px => { const q = new Px(p.w, p.h).at(p.ox, p.oy); for (let i = 0; i < p.d.length; i++) { const c = p.d[i]; if (c) { const m = 70 + Math.round(((c & 255) * 0.3 + ((c >> 8) & 255) * 0.55 + ((c >> 16) & 255) * 0.15) * 0.5); q.d[i] = ((c & 0xff000000) | (m << 16) | (m << 8) | m) >>> 0; } } return q; };
 
-interface Person { f: Folk; at: [number, number]; to?: [number, number]; look?: Look; since: number; act: string; face: 'l' | 'r' }
+interface Person { f: Folk; at: [number, number]; to?: [number, number]; look?: Look; since: number; act: string; face: 'l' | 'r'; /** how long he has been out of breath */ ran?: number }
 
 export class Walk extends Yard {
   readonly where: Land;
@@ -34,6 +36,8 @@ export class Walk extends Yard {
   /** she has walked to what she tapped */
   onReach?: (n: Near) => void;
   onNote?: (i: number) => void;
+  /** somebody shy has run away from her */
+  onShy?: (f: Folk) => void;
   /** her float has gone under */
   float: null | { at: [number, number]; bite: number; gone: number; in: number } = null;
   near: Near | null = null;
@@ -140,7 +144,7 @@ export class Walk extends Yard {
   halt() { this.way = []; this.goal = null; this.stick = [0, 0]; }
   /** everything that she could walk up to */
   private all(): Near[] {
-    const l = this.where, out: Near[] = this.people.filter((p) => !this.away(p)).map((p) => ({ k: 'folk', f: p.f }));
+    const l = this.where, out: Near[] = this.people.filter((p) => !this.away(p) && !p.f.shy.length).map((p) => ({ k: 'folk', f: p.f }));
     for (const x of this.lies) out.push({ k: 'item', ...x });
     l.patch.forEach((_, i) => { const j = job(this.sc, i); if (j) out.push({ k: 'plot', i, job: j }); });
     l.fish.forEach((_, i) => out.push({ k: 'fish', i }));
@@ -233,7 +237,8 @@ export class Walk extends Yard {
     } else if (m.act === 'walk' || (this.busy <= 0 && !['stand', 'sit', 'fish'].includes(m.act))) { m.act = 'stand'; m.since = this.t; }
     if (this.float) { const f = this.float; f.in += dt; if (f.bite > 0) { f.bite -= dt; if (f.bite <= 0) { hear('plop'); this.burst('splash', ...f.at); } } else f.gone -= dt; if (f.gone < -2.2) f.bite = 1.4 + Math.random() * 3, f.gone = 1.3; }
     if (!this.home_) this.follow(dt);
-    for (const p of this.people) if (p.f.id === 'fox') p.at = [this.fox.x, this.fox.y]; else if (p.to) { const [tx, ty] = p.to, d = Math.hypot(tx - p.at[0], ty - p.at[1]), s = 26 * dt; p.face = tx < p.at[0] ? 'l' : 'r'; if (d <= s) { p.at = [tx, ty]; p.to = undefined; } else p.at = [p.at[0] + ((tx - p.at[0]) / d) * s, p.at[1] + ((ty - p.at[1]) / d) * s]; }
+    for (const p of this.people) if (p.f.id === 'fox') p.at = [this.fox.x, this.fox.y]; else if (p.to) { const [tx, ty] = p.to, d = Math.hypot(tx - p.at[0], ty - p.at[1]), s = (p.f.shy.length ? 150 : 26) * dt; p.face = tx < p.at[0] ? 'l' : 'r'; if (d <= s) { p.at = [tx, ty]; p.to = undefined; } else p.at = [p.at[0] + ((tx - p.at[0]) / d) * s, p.at[1] + ((ty - p.at[1]) / d) * s]; }
+    for (const p of this.people) if (p.f.shy.length) this.bolt(p, dt);
     this.where.notes.forEach((n, i) => { if (!this.seen.has(i) && Math.hypot(m.x - n.at[0], m.y - n.at[1]) < n.r) { this.seen.add(i); this.onNote?.(i); } });
     // others move as well: look round now and then, also when she stands still
     this.glance += dt;
@@ -242,6 +247,13 @@ export class Walk extends Yard {
     this.pops = this.pops.filter((p) => p.t < 0.8);
     this.settle(dt);
     this.zoom = 1;
+  }
+  /** Somebody shy: as soon as she is near, he goes to whichever of his places is furthest from her. */
+  private bolt(p: Person, dt: number) {
+    p.ran = Math.max(0, (p.ran ?? 0) - dt);
+    if (p.to || p.ran || Math.hypot(p.at[0] - this.me.x, p.at[1] - this.me.y) > 74) return;
+    const far = [...p.f.shy].sort((a, b) => Math.hypot(b[0] - this.me.x, b[1] - this.me.y) - Math.hypot(a[0] - this.me.x, a[1] - this.me.y))[0];
+    p.to = far; p.ran = 1.5; this.burst('puff', p.at[0], p.at[1] - 4); hear('squeak'); this.onShy?.(p.f);
   }
   /** He comes along, in her footsteps, and sits down when she takes too long. */
   private follow(dt: number) {
@@ -277,11 +289,11 @@ export class Walk extends Yard {
       const pic = p.look ? person(p.look, a === 'walk' ? 's' : a === 'throw' ? 's' : 'f', a as Act, still ? 0.2 : t - p.since, (n) => (n === 'slipper' ? thing('item:slipper', 'summer') : kit(n))) : CAST_NAMES.includes(p.f.look.split(' ')[0]) ? actor(p.f.look.split(' ')[0], walking ? 'walk' : a, still ? 0 : t + 0.01) : null;
       if (!pic && !fox) return;
       const front = p.look && a !== 'walk' && a !== 'throw';
-      if (pic) v.blit(pic, x - ox, y - oy, { flip: !front && p.face === 'l' });
+      if (pic) v.blit(this.where.hush && !fox ? grey(pic) : pic, x - ox, y - oy, { flip: !front && p.face === 'l' });
       const w = wantOf(s, this.where, p.f), k = known(s, this.where, p.f);
-      if (walking) return;
+      if (walking || p.f.shy.length || this.where.hush) return;
       const tall = p.look || !pic ? 50 : Math.min(70, pic.oy + 2), up = still ? 0 : Math.round(Math.sin(t * 4 + x));
-      if (!k.met) v.blit(emote('?'), x - ox + 6, y - oy - tall + up);
+      if (!k.met || newsOf(s, this.where, p.f)) v.blit(emote('?'), x - ox + 6, y - oy - tall + up);
       else if (w) v.blit(emote((s.bag[w.item] ?? 0) >= w.n ? '!' : '...'), x - ox + 6, y - oy - tall + up);
     } });
     if (this.float) { const f = this.float, d = m.flip ? -1 : 1, under = f.bite <= 0 && f.gone > 0; list.push({ y: 9001, go: () => { const [x, y] = f.at; v.line(m.x + d * 36 - ox, m.y - 39 - oy, x - ox, y - 5 - oy, C('#f0dcb8')); if (!under) v.blit(actor('bob', '', t)!, x - ox, y - oy); else { v.oval(x - ox, y - oy, 7, 2.4, C('#dff5f8')); v.blit(emote('!'), m.x - ox, m.y - oy - 50); } } }); }

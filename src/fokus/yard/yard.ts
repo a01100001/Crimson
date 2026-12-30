@@ -20,8 +20,8 @@ interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: num
 const WHITE = C('#ffffff'), RAIN = C('#cfe4f2'), GLOW = C('#fff2a0'), FOAM = C('#dff5f8');
 const JOG = 78;
 /** what has a light in it, and where: from its feet, and how far it reaches */
-const LAMPS = ['lamp', 'house', 'farmhouse', 'cabin', 'stall', 'hut'];
-const GLOWS: Record<string, [number, number, number][]> = { 'lamp:lit': [[0, -30, 46]], 'house:lit': [[-31, -38, 30], [31, -38, 30], [0, -4, 26]], 'farmhouse:lit': [[-26, -30, 30], [28, -30, 30]], 'cabin:lit': [[-26, -26, 32], [24, -26, 32]], 'stall:lit': [[-22, -40, 40], [22, -40, 40]], 'hut:lit': [[0, -20, 36]], campfire: [[0, -8, 64]] };
+const LAMPS = ['hotel', 'boxhouse', 'lamp', 'house', 'farmhouse', 'cabin', 'stall', 'hut'];
+const GLOWS: Record<string, [number, number, number][]> = { 'hotel:lit': [[-63, -52, 26], [-31, -52, 26], [31, -52, 26], [59, -52, 26], [0, -14, 34], [0, -94, 34]], 'town:lit': [[-10, -21, 24], [14, -20, 16]], 'boxhouse:lit': [[-8, -20, 26]], 'lamp:lit': [[0, -30, 46]], 'house:lit': [[-31, -38, 30], [31, -38, 30], [0, -4, 26]], 'farmhouse:lit': [[-26, -30, 30], [28, -30, 30]], 'cabin:lit': [[-26, -26, 32], [24, -26, 32]], 'stall:lit': [[-22, -40, 40], [22, -40, 40]], 'hut:lit': [[0, -20, 36]], campfire: [[0, -8, 64]] };
 const HEN: [number, number][] = [[150, 182], [70, 172], [186, 282], [206, 160]];
 /** he keeps to the path, mostly */
 function route(from: [number, number], to: [number, number]): [number, number][] {
@@ -88,8 +88,8 @@ export class Yard {
     const hr = o.hour;
     this.night = hr < 5.5 || hr >= 21 ? 1 : hr < 7 ? (7 - hr) / 1.5 : hr >= 17.5 ? (hr - 17.5) / 3.5 : 0;
     const lit = this.night > 0.35 || o.rain;
-    this.things = place.layout(o.season).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : x)).sort((a, b) => a.y - b.y);
-    if (lit) this.lights = this.things.flatMap((x) => (GLOWS[x.n] ?? []).map(([dx, dy, r]) => [x.x + dx, x.y + dy, r] as [number, number, number]));
+    this.things = place.layout(o.season).filter((x) => x.n !== 'sunpatch' || (this.night < 0.2 && !o.rain)).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : lit && x.n.startsWith('town:') ? { ...x, n: `${x.n}-lit` } : x)).sort((a, b) => a.y - b.y);
+    if (lit) this.lights = this.things.flatMap((x) => (GLOWS[x.n] ?? GLOWS[x.n.replace(/:.*-lit$/, ':lit')] ?? []).map(([dx, dy, r]) => [x.x + dx, x.y + dy, r] as [number, number, number]));
     this.want = [...this.cam] as [number, number];
     this.cam = this.clamp(this.cam);
   }

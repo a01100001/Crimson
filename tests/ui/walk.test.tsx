@@ -53,6 +53,16 @@ describe('a walk', () => {
     expect(s.stamps.hill).toBe(1);
     expect(s.bag.pebble).toBeUndefined();
   });
+  it('has something new to say after a story, once, and then goes on as before', () => {
+    const [home, hill] = parseLands(`${readFileSync('content/fokus/walk/garden.txt', 'utf8')}\n${HILL}[tale] > So you've heard.\n`), saves: WalkSave[] = [];
+    render(<Walk lands={[home, hill]} her="" save={{ ...there, folk: { 'hill.hen': { met: true, done: 1 } } }} onSave={(s) => saves.push(s)} day={D} onClose={() => undefined} scene={{ season: 'summer', hour: 12 }} />); frames(6);
+    press('Talk to The other hen');
+    expect(screen.getByText("So you've heard.")).toBeTruthy();
+    press('Next');
+    expect(saves[saves.length - 1].folk['hill.hen'].said).toEqual(['tale']);
+    press('Talk to The other hen');
+    expect(screen.getByText('Hm.')).toBeTruthy();
+  });
   it('will not take what she has not got', () => {
     setup({ ...there, folk: { 'hill.hen': { met: true, done: 0 } } });
     press('Talk to The other hen');

@@ -162,6 +162,7 @@ const ICON: Record<string, D> = {
   hat: icon((p) => { p.oval(9, 12, 7, 2.4, W3); p.oval(9, 8, 4.4, 4, W3); p.line(5, 10, 13, 10, RED); }),
   shades: icon((p) => { p.box(2, 6, 14, 1, INK); p.oval(6, 8, 3, 2.6, INK); p.oval(13, 8, 3, 2.6, INK); p.dot(5, 7, WHITE); p.dot(12, 7, WHITE); }, C('#7c8292')),
   pebble: icon((p) => { p.oval(9, 10, 5.4, 3.6, S2); p.oval(8, 9, 3, 1.8, S3); }),
+  curtain: icon((p) => { p.box(2, 2, 15, 2, W3); for (let i = 0; i < 6; i++) p.box(3 + i * 2, 4, 2, 11 - (i % 2), i % 2 ? RED : C('#a8323c')); for (const y of [7, 11]) p.line(3, y, 14, y, GOLD); }),
   honey: icon((p) => { p.box(4, 6, 10, 9, GOLD); p.box(3, 3, 12, 3, W3); p.box(6, 8, 6, 4, CREAM); }),
 };
 export const ICONS = Object.keys(ICON);

@@ -16,7 +16,9 @@ export function OnFoot({ rain, onClose }: { rain: boolean; onClose: () => void }
   const pack = vault.list('fokusPack')[0]?.data;
   const [src, setSrc] = useState('');
   useEffect(() => { void import('@/fokus/data/walk.json').then((m) => setSrc((m.default as { src: string }).src)); }, []);
-  const lands = useMemo(() => (src ? landsOf(src, pack?.maps) : []), [src, pack?.maps]);
+  // who is out there depends on which tales he has told her; his phone sees what hers does
+  const told = Object.keys(state.told).sort().join();
+  const lands = useMemo(() => { const seen = new Set(told.split(',')); return src ? landsOf(src, pack?.maps, (t) => seen.has(t)) : []; }, [src, pack?.maps, told]);
   const [from] = useState(() => (her ? state.walk : mine()));
   // she picks things up faster than it is worth writing down: once every two seconds is enough
   const last = useRef<WalkSave | null>(null), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

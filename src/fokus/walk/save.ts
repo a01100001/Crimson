@@ -1,4 +1,4 @@
-import type { Folk, Land, Want } from './place';
+import type { Folk, Land, Say, Want } from './place';
 import { rnd } from '../yard/px';
 import { addDays, diffDays } from '@/lib/dates';
 
@@ -11,7 +11,7 @@ export interface Plot { k: string; s: number; wet: boolean }
 export interface WalkSave {
   day: string; place: string; bag: Record<string, number>;
   /** by place.person: met, how many favours, the day of the last one */
-  folk: Record<string, { met: boolean; done: number; day?: string }>;
+  folk: Record<string, { met: boolean; done: number; day?: string; /** the tales he has talked about, and those he has had a favour for */ said?: string[]; had?: string[] }>;
   stamps: Record<string, number>; open: string[]; been: string[];
   /** the day on which each place opened */
   since: Record<string, string>;
@@ -41,12 +41,15 @@ export function lying(l: Land, s: WalkSave): { item: string; at: [number, number
 }
 export const pickUp = (s: WalkSave, l: Land, x: { item: string; at: [number, number] }): WalkSave => ({ ...give(s, x.item, 1), got: [...s.got, `${l.id}|${x.at}`] });
 
-export const known = (s: WalkSave, l: Land, f: Folk) => s.folk[`${l.id}.${f.id}`] ?? { met: false, done: 0 };
+export const known = (s: WalkSave, l: Land, f: Folk): WalkSave['folk'][string] => s.folk[`${l.id}.${f.id}`] ?? { met: false, done: 0 };
 /** what he would like now; nothing if he has had his favour today, or has everything */
 export function wantOf(s: WalkSave, l: Land, f: Folk): Want | undefined {
   const k = known(s, l, f);
-  return k.day === s.day ? undefined : f.wants[k.done];
+  return k.day === s.day || l.hush ? undefined : f.later.find((w) => !k.had?.includes(w.since!)) ?? f.wants[k.done];
 }
+/** what he has to say about something that she has seen since they last spoke */
+export const newsOf = (s: WalkSave, l: Land, f: Folk): { since: string; say: Say[] } | undefined => (l.hush ? undefined : f.news.find((n) => !known(s, l, f).said?.includes(n.since)));
+export const heard = (s: WalkSave, l: Land, f: Folk, since: string): WalkSave => { const k = known(s, l, f); return { ...s, folk: { ...s.folk, [`${l.id}.${f.id}`]: { ...k, said: [...(k.said ?? []), since] } } }; };
 export const meet = (s: WalkSave, l: Land, f: Folk): WalkSave => (known(s, l, f).met ? s : { ...f.hands.reduce((x, [i, n]) => give(x, i, n), s), folk: { ...s.folk, [`${l.id}.${f.id}`]: { ...known(s, l, f), met: true } } });
 export function favour(s: WalkSave, l: Land, f: Folk): WalkSave | null {
   const w = wantOf(s, l, f);
@@ -54,12 +57,13 @@ export function favour(s: WalkSave, l: Land, f: Folk): WalkSave | null {
   let n = give(s, w.item, -w.n);
   for (const [i, k] of w.gets) n = give(n, i, k);
   const k = known(s, l, f);
-  return { ...n, stamps: { ...n.stamps, [l.id]: (n.stamps[l.id] ?? 0) + 1 }, folk: { ...n.folk, [`${l.id}.${f.id}`]: { met: true, done: k.done + 1, day: s.day } } };
+  return { ...n, stamps: { ...n.stamps, [l.id]: (n.stamps[l.id] ?? 0) + 1 }, folk: { ...n.folk, [`${l.id}.${f.id}`]: { ...k, met: true, day: s.day, ...(w.since ? { had: [...(k.had ?? []), w.since] } : { done: k.done + 1 }) } } };
 }
 /** where he stands: some move over once they've had what they wanted */
 export const standing = (s: WalkSave, l: Land, f: Folk): [number, number] => f.wants.slice(0, known(s, l, f).done).reduce((p, w) => w.goes ?? p, f.at);
-export const total = (l: Land) => l.folk.reduce((n, f) => n + f.wants.length, 0);
-export const finished = (s: WalkSave, l: Land) => (s.stamps[l.id] ?? 0) >= total(l) && total(l) > 0;
+export const total = (l: Land) => l.folk.reduce((n, f) => n + f.wants.length + f.later.length, 0);
+/** everybody has had what he wanted. What they think of later, after a tale, doesn't count */
+export const finished = (s: WalkSave, l: Land) => l.folk.some((f) => f.wants.length) && l.folk.every((f) => known(s, l, f).done >= f.wants.length);
 
 /** The place after this one, if there is one, and what is missing. */
 export const after = (all: Land[], id: string): Land | undefined => all[all.findIndex((l) => l.id === id) + 1];
@@ -88,7 +92,7 @@ export function work(s: WalkSave, i: number, seed?: string): WalkSave {
 export function merge(a: WalkSave, b: WalkSave): WalkSave {
   const [n, o] = a.day >= b.day ? [a, b] : [b, a], most = (x: Record<string, number>, y: Record<string, number>) => Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => [k, Math.max(x[k] ?? 0, y[k] ?? 0)]));
   const folk = { ...o.folk };
-  for (const [k, v] of Object.entries(n.folk)) if (!folk[k] || v.done >= folk[k].done) folk[k] = v;
+  for (const [k, v] of Object.entries(n.folk)) { const w = folk[k], both = (p?: string[], q?: string[]) => (p || q ? [...new Set([...(p ?? []), ...(q ?? [])])] : undefined); folk[k] = !w ? v : { ...(v.done >= w.done ? v : w), met: v.met || w.met, said: both(w.said, v.said), had: both(w.had, v.had) }; }
   const since = { ...n.since }; for (const [k, v] of Object.entries(o.since)) if (!since[k] || v < since[k]) since[k] = v;
   return { ...n, since, folk, stamps: most(n.stamps, o.stamps), open: [...new Set([...n.open, ...o.open])], been: [...new Set([...n.been, ...o.been])], notes: [...new Set([...n.notes, ...o.notes])] };
 }

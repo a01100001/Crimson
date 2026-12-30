@@ -1,4 +1,4 @@
-import { have, known, lying, meet, favour, pickUp, turn, unlock, wantOf, work, job, give, freshWalk, seeds, type WalkSave } from '@/fokus/walk/save';
+import { have, heard, known, newsOf, lying, meet, favour, pickUp, turn, unlock, wantOf, work, job, give, freshWalk, seeds, type WalkSave } from '@/fokus/walk/save';
 import type { Land } from '@/fokus/walk/place';
 import { Walk } from '@/fokus/walk/walk';
 
@@ -7,12 +7,12 @@ export function unreachable(lands: Land[]): string[] {
   const out: string[] = [];
   for (const l of lands) for (const moved of [false, true]) {
     let s = freshWalk('2031-01-01');
-    if (moved) s = { ...s, folk: Object.fromEntries(l.folk.map((f) => [`${l.id}.${f.id}`, { met: true, done: f.wants.length }])) };
+    if (moved) s = { ...s, folk: Object.fromEntries(l.folk.map((f) => [`${l.id}.${f.id}`, { met: true, done: f.wants.length, had: f.later.map((q) => q.since!) }])) };
     const w = new Walk(200, 200, { season: 'winter', hour: 12, rain: false, place: l, her: '' }, s);
     const near = (n: string, at: [number, number], r: number) => { const way = w.route(...at), [x, y] = way[way.length - 1] ?? [w.me.x, w.me.y]; if (Math.hypot(x - at[0], (y - at[1]) * 1.15) > r) out.push(`${l.id}: ${n} at ${at}${moved ? ', later' : ''}`); };
     const shutIn = !moved && l.folk.some((f) => f.wants.some((q) => q.goes));
     if (!w.can(...l.start)) out.push(`${l.id}: the start`);
-    for (const f of w.folk) if (f.id !== 'fox' && !shutIn) near(f.id, f.at, f.id === 'camel' || f.id === 'goat' ? 46 : 28);
+    for (const f of w.folk) if (f.id !== 'fox' && !shutIn && !l.folk.find((q) => q.id === f.id)!.shy.length) near(f.id, f.at, f.id === 'camel' || f.id === 'goat' ? 46 : 28);
     if (shutIn) continue; // somebody is still in the way; what lies behind him comes later
     for (const p of l.picks) for (const at of p.spots) near(p.item, at, 14);
     l.fish.forEach((f) => near('fish', f.at, 20)); l.seats.forEach((f) => near('seat', f.at, 20)); l.patch.forEach((at) => near('bed', at, 18));
@@ -28,7 +28,7 @@ export function playThrough(lands: Land[], day: (n: number) => string, days = 60
   for (let d = 0; d < days; d++) {
     s = turn(s, day(d));
     for (const l of lands.filter((x) => s.open.includes(x.id))) {
-      for (const f of l.folk) if (!known(s, l, f).met) s = meet(s, l, f);
+      for (const f of l.folk) { if (!known(s, l, f).met) s = meet(s, l, f); for (let n = newsOf(s, l, f); n; n = newsOf(s, l, f)) s = heard(s, l, f, n.since); }
       for (const x of lying(l, s)) s = pickUp(s, l, x);
       if (l.fish.length) for (const [i] of l.fish[0].bag) s = give(s, i, 1);
     }

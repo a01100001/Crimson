@@ -13,7 +13,7 @@ import type { Px } from '@/fokus/yard/px';
 import { outdoors, sceneAt } from '@/fokus/yard/plan';
 import { mini } from '@/fokus/walk/mini';
 import type { Folk, Land, Say, Want } from '@/fokus/walk/place';
-import { favour, finished, freshWalk, give, have, known, meet, missing, nights, pickUp, seeds, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
+import { favour, finished, freshWalk, give, have, heard as listened, known, meet, missing, newsOf, nights, pickUp, seeds, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
 import { Walk as Stroll, type Near } from '@/fokus/walk/walk';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
@@ -112,6 +112,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       y.onNear = (n) => { setNear(n); if (y.sitting === null) setSat(false); };
       y.onReach = (n) => act.current(n);
       y.onNote = (i) => { const n = land.notes[i], id = `${land.id}|${i}`; if (now.current.notes.includes(id)) return; const v = { ...now.current, notes: [...now.current.notes, id] }; put(v); tell(n.text, 'Foküs'); };
+      y.onShy = (f) => { const n = idle.current[f.id] ?? 0; idle.current[f.id] = n + 1; if (!quiet.current && f.idle.length) tell(f.idle[n % f.idle.length], f.name); };
       paint();
     };
     size();
@@ -156,6 +157,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
   const chat = useCallback((f: Folk) => {
     const st = now.current, k = known(st, land, f), want = wantOf(st, land, f);
     hear('peep');
+    if (land.hush && f.id !== 'fox') { setTalk({ f, say: [{ text: '…' }, { who: 'fox', text: land.hush }], i: 0 }); return; }
     if (!k.met) {
       setTalk({ f, say: f.hello.length ? f.hello : [{ text: '…' }], i: 0, then: () => {
         put(meet(now.current, land, f));
@@ -164,6 +166,8 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       } });
       return;
     }
+    const news = newsOf(st, land, f);
+    if (news) { setTalk({ f, say: news.say, i: 0, then: () => put(listened(now.current, land, f, news.since)) }); return; }
     if (want) { setTalk({ f, say: want.ask, i: 0, want }); return; }
     const n = idle.current[f.id] ?? (Number(st.day.slice(-2)) || 0);
     idle.current[f.id] = n + 1;
@@ -321,7 +325,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
             {sheet === 'seeds' && <ul className="wk-bag" lang="en">{seeds(save).map((k) => <li key={k} style={{ padding: 0, border: 0 }}><button type="button" onClick={() => { setSheet(''); grow(bed.current, k); }}><Item id={k} k={3} />{words(`seed:${k}`, have(save, `seed:${k}`))}</button></li>)}</ul>}
             {sheet === 'map' && <>
               <ol className="wk-map">{lands.map((l, i) => {
-                const on = save.open.includes(l.id), m = missing(save, lands, l), z = nights(save, lands, l), prev = lands[i - 1], all = total(l), n = save.stamps[l.id] ?? 0;
+                const on = save.open.includes(l.id), m = missing(save, lands, l), z = nights(save, lands, l), prev = lands[i - 1], all = total(l), n = Math.min(all, save.stamps[l.id] ?? 0);
                 if (!on && !save.open.includes(prev.id)) return null;
                 return (
                   <li key={l.id}>

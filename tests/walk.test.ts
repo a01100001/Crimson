@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CAST_NAMES } from '@/fokus/yard/cast';
 import { look, person } from '@/fokus/walk/people';
-import { parseLands, type Land } from '@/fokus/walk/place';
-import { favour, finished, freshWalk, give, job, lying, meet, merge, missing, nights, pickUp, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
+import { holds, landsOf, parseLands, type Land } from '@/fokus/walk/place';
+import { favour, finished, freshWalk, give, heard, job, lying, meet, merge, missing, newsOf, nights, pickUp, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
 import { ICONS } from '@/fokus/walk/things';
 import { Walk } from '@/fokus/walk/walk';
 import { playThrough, unreachable } from './walk-keys';
@@ -103,12 +103,95 @@ describe('the rules', () => {
     const early = { ...freshWalk(day(0)), stamps: { garden: 9 } };
     expect(nights(early, lands, hill)).toBe(2);
     expect(unlock(early, lands)[1]).toBeUndefined();
-    expect(finished({ ...s, stamps: { garden: total(home) } }, home)).toBe(true);
+    expect(finished({ ...s, stamps: { garden: total(home) } }, home)).toBe(false); // stamps alone don't say who has had what
+    expect(finished({ ...s, folk: Object.fromEntries(home.folk.map((f) => [`garden.${f.id}`, { met: true, done: f.wants.length }])) }, home)).toBe(true);
   });
   it('loses nothing when two phones have walked', () => {
     const a = { ...freshWalk(day(3)), stamps: { garden: 2 }, open: ['garden'] }, b = { ...freshWalk(day(1)), stamps: { garden: 5 }, open: ['garden', 'hill'], notes: ['garden|0'] };
     const m = merge(a, b);
     expect(m).toMatchObject({ day: day(3), stamps: { garden: 5 }, open: ['garden', 'hill'], notes: ['garden|0'] });
+  });
+});
+
+// what he has told her decides who is about: made-up tales here, his own in the family file
+const FAMILY = `== garden
+[one] folk late | Somebody new | hedgehog | 100,300 r
+> New here.
+want stick 1 | A stick.
+thanks Ta.
+more goat
+[one] > About the first one.
+[two/three] ~ About either.
+[one] want feather 1 | A feather, since then.
+thanks Kind.
+gets seed:carrot 2
+[one !two] put sign : 60,300
+[two] hush | Forgotten.
+== hill | A hill | sand | 320x300
+start 60,220
+item pebble | a pebble | pebbles
+folk hen | A hen | spyhen | 160,170 l
+shy 160,170 260,60
+~ Sorry.
+[two] act talk
+`;
+describe('stories that she has seen', () => {
+  const at = (...seen: string[]) => landsOf(garden, FAMILY, (t) => seen.includes(t));
+  const goat = (l: Land) => l.folk.find((f) => f.id === 'goat')!;
+  it('reads a condition', () => {
+    const seen = (t: string) => t === 'a';
+    expect([holds('a', seen), holds('b', seen), holds('b/a', seen), holds('!a', seen), holds('a !b', seen), holds('a !b/a', seen)]).toEqual([true, false, true, false, true, false]);
+  });
+  it('keeps back whoever belongs to a story that she has not seen, with all of his lines', () => {
+    const [home, hill] = at();
+    expect(home.folk.some((f) => f.id === 'late')).toBe(false);
+    expect(goat(home)).toMatchObject({ news: [], later: [] });
+    expect(goat(home).idle).toEqual(goat(parseLands(garden)[0]).idle);
+    expect(goat(home).wants).toEqual(goat(parseLands(garden)[0]).wants);
+    expect(home.hush).toBeUndefined();
+    expect(hill.folk[0].act).toBe('stand');
+    expect(JSON.stringify(at())).not.toMatch(/New here|first one|About either|since then|Forgotten/);
+  });
+  it('lets them come once she has', () => {
+    const [home] = at('one');
+    expect(home.folk.find((f) => f.id === 'late')).toMatchObject({ name: 'Somebody new', wants: [{ item: 'stick', thanks: [{ text: 'Ta.' }] }] });
+    expect(goat(home).later).toMatchObject([{ since: 'one', item: 'feather', gets: [['seed:carrot', 2]] }]);
+    expect(home.own.some((t) => t.n === 'sign' && t.x === 60)).toBe(true);
+    expect(at('three')[0].own.some((t) => t.n === 'sign' && t.x === 60)).toBe(false);
+    expect(goat(at('three')[0]).idle).toContain('About either.');
+  });
+  it('says it once and asks for it once, and still has his old wishes afterwards', () => {
+    const [home] = at('one'), g = goat(home);
+    let s = meet(give(give(freshWalk(day(0)), 'feather', 1), 'flower', 1), home, g);
+    expect(newsOf(s, home, g)?.say).toEqual([{ text: 'About the first one.' }]);
+    s = heard(s, home, g, 'one');
+    expect(newsOf(s, home, g)).toBeUndefined();
+    expect(wantOf(s, home, g)?.item).toBe('feather');
+    s = turn(favour(s, home, g)!, day(1));
+    expect(wantOf(s, home, g)?.item).toBe('flower');
+    s = turn(favour(s, home, g)!, day(2));
+    expect(wantOf(s, home, g)).toBeUndefined();
+    const m = merge(s, { ...freshWalk(day(1)), folk: { 'garden.goat': { met: true, done: 0, said: ['two'] } } }).folk['garden.goat'];
+    expect(m).toMatchObject({ done: 1, had: ['one'] });
+    expect(m.said?.sort()).toEqual(['one', 'two']);
+  });
+  it('has nothing to ask on a day when nobody knows who he is', () => {
+    const [home] = at('one', 'two'), g = goat(home);
+    expect(home.hush).toBe('Forgotten.');
+    expect(wantOf(freshWalk(day(0)), home, g)).toBeUndefined();
+    const w = new Walk(120, 160, { season: 'winter', hour: 12, rain: false, place: home, her: '' }, freshWalk(day(0)));
+    w.update(0.05);
+    expect(w.draw().d.every((c) => c !== 0)).toBe(true);
+  });
+  it('leaves the garden as it was when the family file makes no sense', () => { expect(landsOf(garden, '== x | X | sand | 100x100\nnonsense 3').map((l) => l.id)).toEqual(['garden']); });
+  it('lets somebody shy run away before she gets there', () => {
+    const hill = at()[1], w = new Walk(160, 200, { season: 'summer', hour: 12, rain: false, place: hill, her: '' }, freshWalk(day(0)));
+    let ran = 0; w.onShy = () => { ran++; };
+    w.place_(130, 180);
+    for (let i = 0; i < 60; i++) w.update(1 / 30);
+    expect(ran).toBe(1);
+    expect(w.folk.find((f) => f.id === 'hen')!.at).toEqual([260, 60]);
+    expect(w.near).toBeNull();
   });
 });
 

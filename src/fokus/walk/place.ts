@@ -2,6 +2,8 @@ import { GARDEN, ground as gardenGround, type Place, type Season, type Thing } f
 import { C, Px, blend, noise, rnd, tone } from '../yard/px';
 import './things';
 import './creatures';
+import './guests';
+import './town';
 
 // Reads the places she can walk to. A place is text: the colour of the ground,
 // the roads, what stands where, who lives there and what they'd like. The
@@ -37,16 +39,33 @@ import './creatures';
 //   gets seed:date 2, feather 1           besides the stamp
 //   goes 300,200           he moves over there once it's done
 //   ~ what he says on every other day
+//   shy 200,300 90,120 ... he runs from one of these to the next when she comes near
+//   name Old Tom           what he's called, once she knows it
+//   more miller            goes on with somebody who has been written already
+//   hush | text            nobody here knows anybody today; he says why
+//
+// What he has told her changes who is about. A line that begins with [the-tale]
+// is there once she has seen that tale, [!the-tale] until then; [one/two] is
+// either of them, [one !two] both at once. A tale that doesn't exist yet hasn't
+// been seen, so what belongs to it can be written before it is. Two of them are
+// said or asked only once, however late she comes back to him:
+//
+//   [the-tale] > What he has to say about it
+//   [the-tale] want slipper 1 | What he asks for since then, besides the rest
+//
+// In the family file, a part that begins with == garden adds to the garden.
 
 export interface Say { who?: string; text: string; pick?: { label: string; reply: string }[] }
-export interface Want { item: string; n: number; ask: Say[]; thanks: Say[]; gets: [string, number][]; goes?: [number, number] }
-export interface Folk { id: string; name: string; look: string; at: [number, number]; face: 'l' | 'r'; act: string; hello: Say[]; /** put into her hands when they first meet */ hands: [string, number][]; wants: Want[]; idle: string[] }
+export interface Want { /** he only asks since she has seen something */ since?: string; item: string; n: number; ask: Say[]; thanks: Say[]; gets: [string, number][]; goes?: [number, number] }
+export interface Folk { id: string; name: string; look: string; at: [number, number]; face: 'l' | 'r'; act: string; hello: Say[]; /** put into her hands when they first meet */ hands: [string, number][]; wants: Want[]; /** what he asks for besides, since she has seen a tale */ later: Want[]; /** what he has to say about one, once */ news: { since: string; say: Say[] }[]; idle: string[]; shy: [number, number][] }
 export interface Land extends Place {
   /** the same ground, roughly, for the map */
   afar(season: Season): Px;
   name: string; needs: number; rest: number; season?: Season; start: [number, number]; bus?: [number, number]; folk: Folk[];
   picks: { item: string; n: number; spots: [number, number][] }[]; fish: { at: [number, number]; bag: [string, number][] }[];
   patch: [number, number][]; seats: { at: [number, number]; face: 'l' | 'r' }[]; notes: { at: [number, number]; r: number; text: string }[]; keeps: { place: string; n: string; at: [number, number] }[]; souvenirs: { place: string; n: string; at: [number, number] }[]; items: Record<string, [string, string]>; own: Thing[];
+  /** today they have all forgotten who they are */
+  hush?: string;
 }
 
 const xy = (s: string): [number, number] => s.split(',').map(Number) as [number, number];
@@ -58,6 +77,24 @@ export function sayOf(s: string): Say[] {
     : s.split(' // ').map(who);
 }
 const who = (s: string): Say => { const m = /^(fox|all): (.*)$/.exec(s.trim()); return m ? { who: m[1], text: m[2] } : { text: s.trim() }; };
+
+/** Has she seen it? "one/two !three": either of the first two, and not the third. */
+export const holds = (when: string, seen: (tale: string) => boolean) => when.trim().split(/\s+/).every((x) => (x[0] === '!' ? !x.slice(1).split('/').some(seen) : x.split('/').some(seen)));
+const GATE = /^\[([^\]]*)\]\s*/;
+/** Leaves out everything that she can't know about yet. */
+export function sift(src: string, seen: (tale: string) => boolean): string {
+  let gone = '';
+  return src.split('\n').filter((row) => {
+    const x = row.trim(), when = GATE.exec(x)?.[1], k = x.replace(GATE, '').split(/\s/)[0];
+    // somebody who isn't here takes all of his lines with him; a favour takes its thanks
+    if (gone === 'folk' && /^(>|~|act|name|want|thanks|gets|hands|goes|shy)$/.test(k)) return false;
+    if (gone === 'want' && /^(thanks|gets|goes)$/.test(k)) return false;
+    if (k) gone = '';
+    if (when === undefined || holds(when, seen)) return true;
+    if (k === 'folk' || k === 'more') gone = 'folk'; else if (k === 'want') gone = 'want';
+    return false;
+  }).join('\n');
+}
 
 type Shape = { roads: { r: number; p: [number, number][] }[]; pools: [number, number, number, number][]; sea: number; terraces: [number, number, number, number][] };
 const PAL: Record<string, Record<string, number>> = Object.fromEntries(Object.entries({
@@ -121,7 +158,7 @@ function paint(land: string, w: number, h: number, s: Shape, season: Season, ste
 /** Where nothing can be walked through: half its width, how deep it is, and how far that sits above its feet. 0 is no obstacle. */
 const BASE: Record<string, [number, number]> = {
   tree: [6, 5], apple: [5, 4], fir: [6, 5], bush: [15, 8], house: [48, 34], farmhouse: [54, 34], cabin: [46, 32], stall: [42, 20], hut: [28, 18], fence: [10, 4], well: [15, 10], scarecrow: [4, 4], hive: [10, 6], lamp: [3, 3], mailbox: [5, 4], stump: [9, 5], rock: [11, 6], compost: [14, 9], bench: [15, 5], hay: [14, 8], basket: [9, 5], ladder: [7, 3], sign: [4, 3], line: [0, 0],
-  datepalm: [5, 4], palm: [5, 4], olive: [7, 5], prickly: [12, 13], jar: [8, 5], jars: [18, 8], stonewall: [20, 6], tea: [0, 0], slipperhouse: [21, 9], trough: [19, 7], logs: [18, 9], campfire: [11, 6], boat: [24, 8], banana: [4, 4], frangipani: [4, 4], parasol: [3, 3], outrigger: [32, 9], shrine: [11, 8], bus: [40, 16], stop: [4, 3], crate: [11, 8], rail: [0, 0], half: [18, 14],
+  datepalm: [5, 4], palm: [5, 4], olive: [7, 5], prickly: [12, 13], jar: [8, 5], jars: [18, 8], stonewall: [20, 6], tea: [0, 0], slipperhouse: [21, 9], trough: [19, 7], logs: [18, 9], campfire: [11, 6], boat: [24, 8], banana: [4, 4], frangipani: [4, 4], parasol: [3, 3], outrigger: [32, 9], shrine: [11, 8], bus: [40, 16], hotel: [84, 34], tub: [25, 15], town: [27, 22], firwarm: [6, 5], stone: [7, 5], poster: [4, 3], boxhouse: [24, 14], teatable: [12, 7], stop: [4, 3], crate: [11, 8], rail: [0, 0], half: [18, 14],
 };
 export const CELL = 4;
 export interface Solid { w: number; h: number; x0: number; y0: number; d: Uint8Array }
@@ -162,17 +199,23 @@ export function parseLands(src: string): Land[] {
       ...(land === 'sand' ? { air: '#f6e0ae' } : land === 'island' ? { air: '#fdfaff' } : {}),
     };
     let f: Folk | undefined, want: Want | undefined;
-    for (const row of rows) {
+    for (const line of rows) {
+      const since = GATE.exec(line)?.[1].trim(), row = line.replace(GATE, '');
       const [, k, rest = ''] = /^(\S+)\s*(.*)$/.exec(row)!, [a, b = ''] = rest.split(' : ');
-      if (k === '>') f?.hello.push(...sayOf(rest));
+      if (k === '>' && since && f) { const n = f.news.find((x) => x.since === since); if (n) n.say.push(...sayOf(rest)); else f.news.push({ since, say: sayOf(rest) }); }
+      else if (k === '>') f?.hello.push(...sayOf(rest));
       else if (k === '~') f?.idle.push(rest);
       else if (k === 'act' && f) f.act = rest;
-      else if (k === 'want' && f) { const [q, ...ask] = rest.split(' | '), [item, n = '1'] = q.trim().split(' '); want = { item, n: Number(n), ask: sayOf(ask.join(' | ')), thanks: [], gets: [] }; f.wants.push(want); }
+      else if (k === 'want' && f) { const [q, ...ask] = rest.split(' | '), [item, n = '1'] = q.trim().split(' '); want = { since, item, n: Number(n), ask: sayOf(ask.join(' | ')), thanks: [], gets: [] }; (since ? f.later : f.wants).push(want); }
       else if (k === 'thanks' && want) want.thanks.push(...sayOf(rest));
       else if (k === 'gets' && want) want.gets = things_(rest);
       else if (k === 'hands' && f) f.hands = things_(rest);
       else if (k === 'goes' && want) want.goes = xy(rest);
-      else if (k === 'folk') { const [i, n, lk, at] = rest.split('|').map((x) => x.trim()), [p, face] = at.split(' '); f = { id: i, name: n, look: lk, at: xy(p), face: face === 'l' ? 'l' : 'r', act: 'stand', hello: [], hands: [], wants: [], idle: [] }; want = undefined; l.folk.push(f); }
+      else if (k === 'shy' && f) f.shy = list(rest);
+      else if (k === 'name' && f) f.name = rest;
+      else if (k === 'more') { f = l.folk.find((x) => x.id === rest); want = undefined; }
+      else if (k === 'hush') l.hush = rest.replace(/^\|\s*/, '');
+      else if (k === 'folk') { const [i, n, lk, at] = rest.split('|').map((x) => x.trim()), [p, face] = at.split(' '); f = { id: i, name: n, look: lk, at: xy(p), face: face === 'l' ? 'l' : 'r', act: 'stand', hello: [], hands: [], wants: [], later: [], news: [], idle: [], shy: [] }; want = undefined; l.folk.push(f); }
       else if (k === 'needs') l.needs = Number(rest);
       else if (k === 'rest') l.rest = Number(rest);
       else if (k === 'season') l.season = rest as Season;
@@ -200,13 +243,13 @@ export function parseLands(src: string): Land[] {
   }
   return out;
 }
-/** The garden and whatever the family has added to it. A file that can't be read leaves the garden as it is. */
-export function landsOf(garden: string, family?: string): Land[] {
-  const first = parseLands(garden);
-  if (!family) return first;
+/** The garden and whatever the family has added to it, as far as she can know about it. A file that can't be read leaves the garden as it is. */
+export function landsOf(garden: string, family?: string, seen: (tale: string) => boolean = () => true): Land[] {
+  if (!family) return parseLands(sift(garden, seen));
   try {
-    const more = parseLands(family);
-    first[0].keeps.push(...more.flatMap((l) => l.souvenirs));
-    return [...first, ...more];
-  } catch { return first; }
+    const parts = `\n${sift(family, seen)}`.split(/\n== /).slice(1), here = (p: string) => /^garden\b/.test(p), body = (p: string) => p.slice((p + '\n').indexOf('\n'));
+    const all = parseLands([sift(garden, seen) + parts.filter(here).map(body).join('\n'), ...parts.filter((p) => !here(p))].join('\n== '));
+    all[0].keeps.push(...all.slice(1).flatMap((l) => l.souvenirs));
+    return all;
+  } catch { return parseLands(sift(garden, seen)); }
 }
