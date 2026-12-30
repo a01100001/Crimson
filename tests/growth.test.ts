@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, canEat, coat, grow, MEAL_LIMIT, NEUTRAL, stageOf, type Day } from '@/fokus/growth';
+import { addCare, addDays, week, canEat, coat, grow, MEAL_LIMIT, NEUTRAL, stageOf, type Day } from '@/fokus/growth';
 import { GROW_LINES, STAGE_LINES } from '@/fokus/growth-lines';
 
 const START = '2030-03-01';
@@ -92,5 +92,16 @@ describe('growth', () => {
     const all = [...Object.values(GROW_LINES).flat(), ...Object.values(STAGE_LINES).flat()].join('\n');
     expect(all).not.toMatch(/\byou\b.*\b(eat|ate|weigh|fat|diet|hungry)/i);
     expect(all).not.toMatch(/\byour (weight|appetite|diet|figure|belly)/i);
+  });
+
+  it('keeps a short list of her days and adds them up for his list', () => {
+    let l = addCare(undefined, START, 'meals');
+    l = addCare(l, START, 'meals');
+    l = addCare(l, START, 'comb');
+    l = addCare(l, addDays(START, 1), 'lift');
+    expect(l).toEqual([{ date: START, meals: 2, comb: true }, { date: addDays(START, 1), lift: 1 }]);
+    expect(week(l, addDays(START, 1))).toEqual({ meals: 2, yard: 0, sport: 1, comb: 1 });
+    const later = addCare(l, addDays(START, 90), 'yard');
+    expect(later).toEqual([{ date: addDays(START, 90), yard: 1 }]);
   });
 });

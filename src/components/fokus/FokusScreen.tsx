@@ -1,10 +1,10 @@
 'use client';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import '@/fokus/teller.css';
 import '../blanket/blanket.css';
 import { fmt } from '@/i18n';
 import type { Scene as Listed } from '@/lib/backstage';
-import { factFor, fill, lineId, LOW, subjects } from '@/fokus/brain';
+import { factFor, fill, lineId, LOW, subjects, type FokusState } from '@/fokus/brain';
 import type { Act } from '@/fokus/chat';
 import { FIRST_TALE, oldTale } from '@/fokus/pace';
 import { clock, doing, minutesOf, staysUp, type Doing } from '@/fokus/life';
@@ -55,6 +55,8 @@ import { useRing } from './Ring';
 import { TripCard } from './TripCard';
 import { busyDays, festToday } from '@/fokus/yard/fest';
 import { waitingTrip } from '@/lib/trips';
+import { addCare, canEat, canTrain, coat, daysBetween, grow, MEAL_LIMIT, SPORT_LIMIT } from '@/fokus/growth';
+import { GROW } from './grow-words';
 
 const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
 const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
@@ -84,7 +86,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films' | 'records' | 'backstage'>(null);
+  const [sheet, setSheet] = useState<null | 'food' | 'memories' | 'more' | 'hot' | 'book' | 'invite' | 'blanket' | 'films' | 'records' | 'backstage' | 'care'>(null);
   const hasFilms = usePremieres().length > 0 || shelf(vault, her).found.length > 0;
   const [page, setPage] = useState<string | undefined>();
   const [tale, setTale] = useState<Tale | null>(null);
@@ -125,6 +127,18 @@ export function FokusScreen({ first }: { first?: string }) {
   const busyUntil = useRef(0);
   const mounted = useRef(true);
   const rain = useRef(false);
+  // what she has done for his body, and what it has done to him
+  const care = state.care;
+  const todayCare = care?.find((d) => d.date === today);
+  const body = useMemo(() => grow(care ?? [], today), [care, today]);
+  const [minute, setMinute] = useState(0);
+  useEffect(() => { const t = window.setInterval(() => setMinute((x) => x + 1), 60_000); return () => clearInterval(t); }, []);
+  const combed = care?.filter((d) => d.comb).at(-1)?.date;
+  const wetNow = coat(state.rainAt ? Date.parse(state.rainAt) : null, Date.now());
+  const shine = combed ? Math.max(0, 1 - daysBetween(combed, today) / 3) : 0;
+  const coatKey = `${wetNow.wet.toFixed(2)},${wetNow.frizz.toFixed(2)},${shine.toFixed(2)}`;
+  void minute;
+  const careFor = (k: 'meals' | 'yard' | 'wheel' | 'lift' | 'comb', more?: Partial<FokusState>) => void update((x) => ({ ...x, ...more, care: addCare(x.care, today, k) }));
 
   const call = her ? calling(state, today, found) : replay?.of === 'garden';
   // some evenings he comes and sits with her
@@ -177,6 +191,21 @@ export function FokusScreen({ first }: { first?: string }) {
   useEffect(() => {
     if (ready) dress();
   }, [ready, dress]);
+  useEffect(() => {
+    if (ready) room.current?.shape?.(body, { wet: wetNow.wet, frizz: wetNow.frizz, shine });
+    // the coat is compared by its numbers, the body by its day
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, body, coatKey]);
+  // when he notices that his shape has changed, he says so, once
+  useEffect(() => {
+    if (!ready || !her || state.shapeSaid === body.stage) return;
+    if (state.shapeSaid !== undefined && !bubble) {
+      const l = say([[`grow.stage.${body.stage}`, 1]]);
+      if (l) setBubble(l.text);
+    }
+    void update((x) => ({ ...x, shapeSaid: body.stage }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, her, body.stage]);
   // the blanket on his bed is hers
   const blanket = useBlankets().at(-1);
   const wool = (blanket?.rows ?? []).slice(-14).map((r) => YARNS[r.yarn]).join();
@@ -609,12 +638,63 @@ export function FokusScreen({ first }: { first?: string }) {
     if (rage.raging.current) room.current?.calm();
     setAwake(true);
     busy(60_000);
+    if (!canEat(todayCare)) {
+      // he says no, and it is about his figure, never hers
+      busy(8_000);
+      room.current?.play('shrug');
+      const no = say([['grow.full', 1]]);
+      if (no) setBubble(no.text);
+      return;
+    }
     const meals = state.fed && todayLocal(new Date(state.fed.at)) === today ? (state.meals ?? 0) + 1 : 1;
     room.current?.feed(food);
     const l = say(meals > 4 ? [['full', 1]] : [[`food.${food}`, 1]]);
     if (l) setBubble(l.text);
     haptic('pop');
-    void update((x) => ({ ...x, fed: { at: new Date().toISOString(), food }, meals }));
+    void update((x) => ({ ...x, fed: { at: new Date().toISOString(), food }, meals, care: addCare(x.care, today, 'meals') }));
+  };
+  /** the wheel or the bar; past two a day he has done enough */
+  const train = (kind: 'wheel' | 'lift') => {
+    setSheet(null);
+    setTurn(null);
+    if (rage.raging.current) room.current?.calm();
+    setAwake(true);
+    if (!canTrain(todayCare)) {
+      busy(8_000);
+      room.current?.play('stretch');
+      const l = say([['grow.done', 1]]);
+      if (l) setBubble(l.text);
+      return;
+    }
+    busy(25_000);
+    room.current?.train?.(kind);
+    const l = say([[`grow.${kind}`, 1]]);
+    if (l) setBubble(l.text);
+    haptic('pop');
+    careFor(kind);
+  };
+  const brush = () => {
+    setSheet(null);
+    setTurn(null);
+    if (rage.raging.current) room.current?.calm();
+    setAwake(true);
+    busy(15_000);
+    room.current?.comb?.();
+    const l = say([['grow.comb', 1]]);
+    if (l) setBubble(l.text);
+    haptic('pop');
+    careFor('comb');
+  };
+  /** back from the garden: a walk counts, and in the rain he comes in soaked */
+  const cameIn = () => {
+    const wet = rain.current;
+    careFor('yard', wet ? { rainAt: new Date().toISOString() } : undefined);
+    if (!wet) return;
+    window.setTimeout(() => {
+      room.current?.shake?.();
+      const l = say([['grow.wet', 1]]);
+      if (l) setBubble(l.text);
+    }, 1200);
   };
 
   // ---- sounds
@@ -736,8 +816,8 @@ export function FokusScreen({ first }: { first?: string }) {
           </span>
         </div>
       )}
-      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} begin={go_} onClose={() => { backToList(); setGo_(false); setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
-      {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} cup={cupNow} trip={tripNow ?? (onlyNews ? { id: 'preview', kind: 'news', what: onlyNews } : undefined)} onSeen={seenOut} only={only} scene={only === 'the-tournament' ? { fest: 'day' } : undefined} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setOnly(undefined); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
+      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} begin={go_} onClose={() => { backToList(); setGo_(false); setFoot(false); setYard(false); setHello(undefined); setReplay(null); cameIn(); }} /></Suspense>}
+      {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} cup={cupNow} trip={tripNow ?? (onlyNews ? { id: 'preview', kind: 'news', what: onlyNews } : undefined)} onSeen={seenOut} only={only} scene={only === 'the-tournament' ? { fest: 'day' } : undefined} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setOnly(undefined); setHello(undefined); setReplay(null); cameIn(); }} onCall={() => { setYard(false); setReplay(null); callBack(); cameIn(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (
@@ -800,6 +880,7 @@ export function FokusScreen({ first }: { first?: string }) {
       <div className="fk-actions">
         {!her && <button type="button" className="chip" onClick={() => setSheet('backstage')}>{s.backstage.title}</button>}
         <button type="button" className="chip" disabled={inside} onClick={() => setSheet('food')}>{s.fokus.feed}</button>
+        <button type="button" className="chip" disabled={inside} onClick={() => setSheet('care')}>{GROW[f.lang].open}</button>
         <button type="button" className={`chip${hints.stir.includes('talk') ? ' fk-glint' : ''}`} aria-pressed={talking} onClick={() => { setTurn(null); if (!her) { setIntro(false); setReplay(null); } setTalking(!talking); }}>{s.fokus.talk}</button>
         <button type="button" className="chip" onClick={() => setSheet('memories')}>{s.fokus.memories}</button>
         <button type="button" className="chip" onClick={() => { setPage(undefined); setSheet('book'); }}>{s.fokus.book}</button>
@@ -813,6 +894,17 @@ export function FokusScreen({ first }: { first?: string }) {
       {!her && <TripCard />}
       {!her && <FokusTools />}
 
+      {sheet === 'care' && (
+        <Sheet title={GROW[f.lang].title} onClose={() => setSheet(null)}>
+          <p className="sub">{her ? GROW[f.lang].lead : fill(GROW[f.lang].hisOwn, names.her, names.him)}</p>
+          <p className="small">{fmt(GROW[f.lang].shape, { stage: GROW[f.lang].stages[body.stage] })} · {fmt(GROW[f.lang].today, { meals: todayCare?.meals ?? 0, limit: MEAL_LIMIT, sport: (todayCare?.wheel ?? 0) + (todayCare?.lift ?? 0), sportMax: SPORT_LIMIT })}</p>
+          <div className="wrap">
+            <button type="button" className="chip" onClick={() => train('wheel')}>{GROW[f.lang].wheel}</button>
+            <button type="button" className="chip" onClick={() => train('lift')}>{GROW[f.lang].lift}</button>
+            <button type="button" className="chip" onClick={brush}>{GROW[f.lang].comb}</button>
+          </div>
+        </Sheet>
+      )}
       {sheet === 'food' && (
         <Sheet title={s.fokus.feedTitle} onClose={() => setSheet(null)}>
           <div className="wrap">{FOODS.map((x) => <button key={x} type="button" className="chip" onClick={() => feed(x)}>{s.fokus.foods[x]}</button>)}</div>

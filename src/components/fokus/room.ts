@@ -7,6 +7,7 @@ import type { Trace } from '@/fokus/stage/traces';
 import type { Cue } from '@/fokus/stage/rage';
 import type { RageId } from '@/fokus/temper';
 import type { ThemeId } from '@/lib/types';
+import type { Body } from '@/fokus/growth';
 
 /** the same wood as the rest of his furniture (den.ts) */
 const WOOD: Record<ThemeId, string> = { ay: '#7d5744', ada: '#8a5f3c', seker: '#b0724a' };
@@ -56,6 +57,14 @@ export interface Room {
   /** he comes in and sits down next to her, with whatever he has brought; `here`: he has been sitting there all along */
   settle(on: boolean, clip: Clip, things?: string[], here?: boolean): void;
   pause(on: boolean): void;
+  /** how he has grown, and what the rain and the comb have done to his coat */
+  shape(b: Body, coat: { wet: number; frizz: number; shine: number }): void;
+  /** a round in the square wheel, or a few deadlifts; then he comes back to the rug */
+  train(kind: 'wheel' | 'lift', then?: () => void): void;
+  /** she combs him; the mess goes as the comb does */
+  comb(then?: () => void): void;
+  /** back in from the rain: he shakes it off */
+  shake(): void;
   dispose(): void;
 }
 
@@ -71,6 +80,7 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   const [{ Stage }, { Den }, THREE, buf] = await Promise.all([import('@/fokus/stage/stage'), import('@/fokus/stage/den'), import('three'), loadModel()]);
   const { paperAt, thingAt, Wobble } = await import('@/fokus/stage/poke');
   const { RecordShelf } = await import('@/fokus/stage/records');
+  const [{ Shape }, { Gym, LIFT_CYCLE, SHAKE_LENGTH }] = await Promise.all([import('@/fokus/stage/body'), import('@/fokus/stage/gym')]);
   const wobble = new Wobble();
   let shelf: InstanceType<typeof RecordShelf> | undefined;
   let songs: Parameters<Room['records']> | undefined;
@@ -79,6 +89,11 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
   let gone = false;
   const st = new Stage({ canvas, model: buf, background: bg, reduced, shadows: true });
   let den = new Den(st, theme);
+  const shape = new Shape(st);
+  const gym = new Gym(st, WOOD[theme]);
+  let looks: Parameters<Room['shape']> | undefined;
+  let gymTimer = 0;
+  const soon = (ms: number, fn: () => void) => { clearTimeout(gymTimer); gymTimer = window.setTimeout(() => { if (!gone) fn(); }, ms); };
   let worn: ThemeId = theme;
   let wool: string[] = [];
   const hang = (id: ThemeId) => {
@@ -121,6 +136,8 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
     if (!reduced) wobble.update(dt);
     den.frame();
     rages?.frame(dt);
+    shape.update(dt);
+    gym.update(dt);
   };
   st.start();
   const ray = (x: number, y: number) => {
@@ -263,8 +280,64 @@ export async function openRoom(canvas: HTMLCanvasElement, theme: ThemeId, bg: st
       if (on) st.stop();
       else st.start();
     },
+    shape(b, coat) {
+      const first = !looks;
+      looks = [b, coat];
+      gym.strength = b.muscle;
+      gym.wet = coat.wet;
+      shape.set(b, coat, first || reduced);
+      if (reduced) redraw();
+    },
+    train(kind, then) {
+      if (reduced) return then?.();
+      den.goTo('rug', () => {
+        gym.mode = kind;
+        soon(450, () => {
+          st.play(kind === 'wheel' ? 'run' : 'lift');
+          soon(kind === 'wheel' ? 9000 : LIFT_CYCLE * 2000 - 150, () => {
+            gym.mode = 'none';
+            st.play('idle');
+            soon(600, () => {
+              den.place('rug');
+              then?.();
+            });
+          });
+        });
+      });
+    },
+    comb(then) {
+      if (reduced) {
+        if (looks) shape.brush(0, 1);
+        redraw();
+        return then?.();
+      }
+      den.goTo('rug', () => {
+        gym.mode = 'comb';
+        st.play('groom');
+        const from = looks?.[0].mess ?? 0;
+        let i = 0;
+        const step = () => {
+          i++;
+          shape.brush(from * (1 - i / 40), i / 40);
+          if (i < 40) soon(100, step);
+          else {
+            gym.mode = 'none';
+            st.play('idle');
+            then?.();
+          }
+        };
+        soon(100, step);
+      });
+    },
+    shake() {
+      if (reduced) return;
+      st.play('shakeoff');
+      void SHAKE_LENGTH;
+    },
     dispose() {
       gone = true;
+      clearTimeout(gymTimer);
+      gym.dispose();
       rages?.dispose();
       den.dispose();
       shelf?.dispose();

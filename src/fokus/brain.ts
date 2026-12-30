@@ -43,6 +43,12 @@ export interface FokusState {
   sat?: { on: string; n: number };
   fed?: { at: string; food: string };
   meals?: number;
+  /** what she did for his body, day by day (growth.ts) */
+  care?: import('./growth').Day[];
+  /** when he last came in out of the rain */
+  rainAt?: string;
+  /** the shape he last said something about */
+  shapeSaid?: number;
   /** last day he shared a show reference */
   fact?: string;
   factsSeen?: string[];

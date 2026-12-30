@@ -161,6 +161,22 @@ export function coat(rainAt: number | null, now: number): { wet: number; frizz: 
   return { wet, frizz };
 }
 
+/** today's page of the list, one more of `k`; only the last 60 days are kept */
+export function addCare(list: Day[] | undefined, today: string, k: 'meals' | 'yard' | 'wheel' | 'lift' | 'comb'): Day[] {
+  const keep = (list ?? []).filter((d) => ISO.test(d.date) && d.date > addDays(today, -60) && d.date !== today);
+  const d: Day = { ...((list ?? []).find((x) => x.date === today) ?? {}), date: today };
+  if (k === 'comb') d.comb = true;
+  else d[k] = (d[k] ?? 0) + 1;
+  return [...keep, d].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** the last seven days added up, for his list */
+export function week(list: Day[] | undefined, today: string) {
+  const from = addDays(today, -6);
+  const w = (list ?? []).filter((d) => d.date >= from && d.date <= today);
+  return { meals: w.reduce((n, d) => n + (d.meals ?? 0), 0), yard: w.reduce((n, d) => n + (d.yard ?? 0), 0), sport: w.reduce((n, d) => n + (d.wheel ?? 0) + (d.lift ?? 0), 0), comb: w.filter((d) => d.comb).length };
+}
+
 // ---------------------------------------------------------------- what he says
 
 export type GrowLine = 'full' | 'eat' | 'done' | 'wheel' | 'lift' | 'comb' | 'messy' | 'wet' | 'stage';

@@ -14,6 +14,8 @@ import type { Scenes } from '@/fokus/evening';
 import { eveningsOf } from '@/lib/evenings';
 import { stopStory } from '@/lib/stopped';
 import { loadScenes } from './useEvening';
+import { grow, week } from '@/fokus/growth';
+import { GROW } from './grow-words';
 import { Sheet } from './Sheet';
 import { useLands } from './useErrand';
 import type { useFokus } from './useFokus';
@@ -61,6 +63,9 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   const { lands, cases } = useLands({ state, vault, today });
   const acts = programme({ lands, cases, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, trips: added(vault), today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
+  // how she has been looking after him: his shape, and her week with him
+  const g = GROW[f.lang], body = grow(state.care ?? [], today), w = week(state.care, today);
+  const shape = [fmt(g.shape, { stage: g.stages[body.stage] }), fmt(g.muscle, { n: Math.round(body.muscle * 100) }), fmt(g.fur, { n: Math.round(body.fur * 100) }), ...(body.mess > 0.5 ? [g.messy] : [])].join(' · ');
 
   const pick = (x: Scene) => {
     if (x.play === 'film') return void startFilm(vault, x.of as FilmName, 'stage', { whole: true });
@@ -105,6 +110,10 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   return (
     <Sheet title={b.title} onClose={onClose}>
       <p className="sub">{b.sub}</p>
+      <div className="card bs-place">
+        <span className="card-title" dir="auto">{shape}</span>
+        <span className="small" dir="auto">{fmt(g.week, w)}</span>
+      </div>
       {(last || next) && (
         <div className="card bs-place">
           {last && <span className="card-body" dir="auto">{fmt(b.last, { title: titleOf(s, last, names.him) })} <span className="small">{lineOf(s, last)}</span></span>}
