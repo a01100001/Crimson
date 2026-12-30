@@ -53,7 +53,29 @@
 .wk-stamps i{width:17px;height:17px;border-radius:50%;border:2px dashed #a8804f}
 .wk-stamps i.on{border:3px double #a8323c;background:#e9b7a6;transform:rotate(-12deg)}
 .wk-iris{position:absolute;inset:0;background:#241a30;pointer-events:none;display:grid;place-items:center;color:#fffaf0;font:700 22px/1.3 Georgia,serif;text-align:center;padding:30px}
+/* the long story: what to do now, who is saying what, and her book */
+.wk-hear .wk-todo{display:flex;gap:9px;align-items:center;max-width:270px;padding:7px 12px;background:#2f2740;color:#ffe9a8;font-size:15px;font-weight:700;border-color:#ffd45e}
+.wk-todo i{flex:none;width:0;height:0;border:6px solid transparent;border-top:9px solid #ffd45e;border-bottom:0}
+.wk-said{position:absolute;left:0;top:0;margin:0;max-width:min(270px,72vw);width:max-content;padding:7px 12px;background:#fffaf0;border:3px solid #4a3a5a;border-radius:10px;font-size:15px;line-height:1.32;font-weight:500;pointer-events:none;visibility:hidden;text-wrap:pretty}
+.wk-said b{display:block;font-size:13px;color:#2f5a4c}
+.wk-on{background:#ffd98a!important}
+.wk-book{display:grid;gap:18px;font-size:16px;line-height:1.4}
+.wk-book section{display:grid;gap:9px}
+.wk-book h3{margin:0;font:700 20px/1.2 Georgia,serif}.wk-book p{margin:0}
+.wk-book .small{font-size:15px;font-weight:600}
+.wk-lamps{display:flex;gap:4px;justify-content:space-between;padding:10px 12px;background:#2f2740;border-radius:4px}
+.wk-now2{padding:10px 12px;background:#ffe9b8;border:3px solid #c9973f;border-radius:4px;font-weight:600}.wk-now2 b{display:block;font-family:Georgia,serif}
+.wk-book blockquote{margin:0;padding:11px 14px;background:#fffaf0;border:2px solid #d8c7a0;font:italic 500 17px/1.45 Georgia,serif;transform:rotate(-.5deg)}
+.wk-book blockquote:nth-of-type(even){transform:rotate(.6deg)}
+.wk-book ol{margin:0;padding:0 0 0 20px;display:grid;gap:7px}
+.wk-notes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.wk-notes button{min-height:84px;display:grid;place-items:end center;padding:0 0 12px}
+.wk-notes i{width:18px;border-radius:9px;background:#fffaf0;border:2px solid #4a3a5a}
+.wk-note1{background:#a9cfe4!important}.wk-note2{background:#a8d39a!important}.wk-note3{background:#ffd98a!important}.wk-note4{background:#f0a08a!important}
+.wk-notes .on{filter:brightness(1.18) saturate(1.5);transform:translateY(3px);box-shadow:none}
+.wk-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}.wk-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #4a3a5a}.wk-dots .on{background:#a8323c}
 @media (prefers-reduced-motion:no-preference){
+  .wk-todo i{animation:wk-blink 1.1s steps(2) infinite}
   .wk{animation:wk-in .6s cubic-bezier(.3,.7,.2,1) both}
   .wk-hear p,.wk-box{animation:wk-pop .2s steps(3) both}
   .wk-name{animation:wk-name 3.2s both}

@@ -76,6 +76,8 @@ const N: Record<string, (a: AudioContext) => void> = {
   tape: (a) => [0, 0.4, 0.8].forEach((at) => hiss(a, 0.32, 2400, 0.13, at, 3400, 2)),
   rub: (a) => [0, 0.22, 0.42, 0.6].forEach((at, i) => tone(a, 1100 + (i % 2) * 260, 0.16, { to: 1500 - (i % 2) * 260, vol: 0.035, at, type: 'sine' })),
   muffled: (a) => { for (let i = 0; i < 5; i++) tone(a, 240 + (i % 2) * 40, 0.4, { to: 200, vol: 0.05, at: i * 0.3, type: 'sawtooth' }); hiss(a, 1.5, 320, 0.1, 0, 260); },
+  gust: (a) => { hiss(a, 1.9, 380, 0.17, 0, 900, 1.6); hiss(a, 1.2, 1500, 0.05, 0.7, 700, 3); },
+  one: (a) => tone(a, 392, 0.45, { vol: 0.08, type: 'sine' }), two: (a) => tone(a, 494, 0.45, { vol: 0.08, type: 'sine' }), three: (a) => tone(a, 587, 0.45, { vol: 0.08, type: 'sine' }), four: (a) => tone(a, 784, 0.45, { vol: 0.08, type: 'sine' }),
   till: (a) => { tone(a, 1568, 0.4, { vol: 0.07, type: 'sine' }); tone(a, 2093, 0.4, { vol: 0.05, at: 0.06, type: 'sine' }); hiss(a, 0.08, 1800, 0.14); },
 };
 export const NOISES = Object.keys(N);

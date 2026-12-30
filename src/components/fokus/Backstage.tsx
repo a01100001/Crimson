@@ -8,13 +8,13 @@ import { place, programme, type Act, type Scene } from '@/lib/backstage';
 import { findFilm, type FilmName } from '@/lib/films';
 import { watched } from '@/lib/filmWeek';
 import { startFilm } from '../film/play';
-import { useEffect, useMemo, useState } from 'react';
-import { landsOf } from '@/fokus/walk/place';
+import { useEffect, useState } from 'react';
 import type { Scenes } from '@/fokus/evening';
 import { eveningsOf } from '@/lib/evenings';
 import { stopStory } from '@/lib/stopped';
 import { loadScenes } from './useEvening';
 import { Sheet } from './Sheet';
+import { useLands } from './useErrand';
 import type { useFokus } from './useFokus';
 
 type F = ReturnType<typeof useFokus>;
@@ -38,7 +38,7 @@ function lineOf(s: Strings, x: Scene): string {
   const b = s.backstage, sofar = x.hints?.[0] ? fmt(b.hints, { n: x.hints[0], all: x.hints[1] }) : '';
   if (x.play === 'paper') return [x.mark === 'seen' ? fmt(b.solved, { date: x.day ? dateShort(s, x.day) : month(s, x.about!.month) }) : x.mark === 'open' ? b.unsolved : b.later, sofar].filter(Boolean).join('. ');
   if (x.path && x.mark !== 'seen') return [fmt(x.path.seen ? (x.path.yes ? b.ifSeen : b.ifUnseen) : x.path.yes ? b.ifSolved : b.ifNot, { clue: x.path.clue }), x.day && fmt(b.from, { date: dateShort(s, x.day) })].filter(Boolean).join('. ');
-  if (x.play === 'walk' && x.mark === 'open') return fmt(b.favours, { n: x.count![0], all: x.count![1] });
+  if (x.play === 'walk' && x.mark === 'open' && x.count) return fmt(b.favours, { n: x.count![0], all: x.count![1] });
   if (x.play === 'walk' && x.mark === 'next' && !x.day) return b.walkFirst;
   if (x.count && x.count[0]) return fmt(b.heard, { n: x.count[0], all: x.count[1] });
   if (x.mark === 'seen') {
@@ -57,10 +57,8 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   const [excuses, setExcuses] = useState(false);
   const [scenes, setScenes] = useState<Scenes | null>(null);
   useEffect(() => { let on = true; void loadScenes().then((x) => on && setScenes(x)).catch(() => undefined); return () => { on = false; }; }, []);
-  const [garden, setGarden] = useState(''), maps = vault.list('fokusPack')[0]?.data.maps;
-  useEffect(() => { let on = true; void import('@/fokus/data/walk.json').then((m) => on && setGarden((m.default as { src: string }).src)).catch(() => undefined); return () => { on = false; }; }, []);
-  const lands = useMemo(() => (garden ? landsOf(garden, maps, (t) => !!state.told[t]) : []), [garden, maps, state.told]);
-  const acts = programme({ lands, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
+  const { lands, cases } = useLands({ state, vault, today });
+  const acts = programme({ lands, cases, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
 
   const pick = (x: Scene) => {
@@ -78,7 +76,7 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
     );
   };
   const act = (a: Act) => {
-    const seen = a.scenes.filter((x) => x.mark === 'seen').length, of = a.scenes.filter((x) => x.mark !== 'quiet').length, long = a.id === 'tales' || a.id === 'evenings' || a.id === 'season';
+    const seen = a.scenes.filter((x) => x.mark === 'seen').length, of = a.scenes.filter((x) => x.mark !== 'quiet').length, long = a.id === 'tales' || a.id === 'evenings' || a.id === 'season' || a.id === 'errands';
     // where she is now stays in sight: the last thing that she has seen, and of his stories only the next few
     const old = long || a.id === 'start' ? a.scenes.filter((x) => x.mark === 'seen').slice(0, -1) : [];
     const rest = a.scenes.filter((x) => !old.includes(x)), shown = long ? rest.slice(0, (seen ? 1 : 0) + AHEAD) : rest, more = rest.slice(shown.length);

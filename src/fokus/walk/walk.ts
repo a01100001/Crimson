@@ -6,6 +6,7 @@ import type { Beat } from '../yard/script';
 import { Yard, type Scene } from '../yard/yard';
 import { look, person, type Act, type Look, type View } from './people';
 import { CELL, solid, type Folk, type Land, type Solid } from './place';
+import { lit, open, staged, type Going } from './saga';
 import { RIPE, job, known, lying, newsOf, standing, wantOf, yet, type Job, type WalkSave } from './save';
 
 // The garden, or somewhere further away, with her in it. The page moves her
@@ -20,6 +21,8 @@ export type Near =
   | { k: 'fish'; i: number }
   | { k: 'seat'; i: number }
   | { k: 'look'; i: number }
+  /** what the story wants from her here */
+  | { k: 'task'; at: [number, number]; what: string }
   | { k: 'bus' }
   | { k: 'door' };
 const PACE = 88;
@@ -42,6 +45,20 @@ export class Walk extends Yard {
   /** her float has gone under */
   float: null | { at: [number, number]; bite: number; gone: number; in: number } = null;
   near: Near | null = null;
+  /** the flame that she is carrying was blown out, or it has got there; whoever was to come along has arrived */
+  onBlown?: () => void;
+  onThere?: () => void;
+  /** the page has got away from her again */
+  onFled?: (left: number) => void;
+  /** the story she is in; whatever she does goes on without it as well */
+  private tale?: Going;
+  private stepId = '';
+  /** a flame in her hands, and the next gust: first one hears it, then it blows */
+  flame: null | { next: number; blow: number } = null;
+  private flying: null | { i: number; at: [number, number]; to?: [number, number] } = null;
+  private leading: null | { late: number } = null;
+  private lamps: ReturnType<typeof lit> = [];
+  private bright: [number, number, number][] = [];
   private her: Look;
   private people: Person[] = [];
   private walls: Solid;
@@ -61,31 +78,41 @@ export class Walk extends Yard {
   private busy = 0;
   private glance = 1;
 
-  constructor(w: number, h: number, o: Scene & { place: Land; her: string }, save: WalkSave) {
+  constructor(w: number, h: number, readonly how: Scene & { place: Land; her: string; /** he comes along, in the garden too */ along?: boolean }, save: WalkSave, private lampsOf: (s: WalkSave) => ReturnType<typeof lit> = () => [], tale?: Going) {
+    const o = how;
     super(w, h, { ...o, season: o.place.season ?? o.season });
     this.where = o.place;
     this.her = look(o.her);
     this.sc = save;
+    this.tale = tale;
+    this.bright = [...this.lights];
     this.me = { x: o.place.start[0], y: o.place.start[1], view: 'f', flip: false, act: 'stand', since: 0 };
     this.walls = { w: 0, h: 0, x0: 0, y0: 0, d: new Uint8Array() };
     this.know(save, true);
     this.cam = this.clamp([this.me.x, this.me.y - 20]);
-    if (!this.home_) { this.fox.x = this.me.x - 26; this.fox.y = this.me.y - 4; this.fox.pose = 'stand'; }
+    if (!this.alone_) { this.fox.x = this.me.x - 26; this.fox.y = this.me.y - 4; this.fox.pose = 'stand'; }
   }
   /** the garden, where he has things to do */
   get home_() { return this.where.id === GARDEN.id; }
+  /** he is busy with things of his own */
+  private get alone_() { return this.home_ && !this.how.along; }
   get speaking() { return Math.hypot(this.fox.x - this.me.x, this.fox.y - this.me.y) < 150; }
   get folk() { return this.people.map((p) => ({ id: p.f.id, at: p.at })); }
 
   /** She has done something: what lies about, who stands where and what grows may have changed. */
-  know(s: WalkSave, first = false) {
+  know(s: WalkSave, first = false, tale = this.tale) {
     this.sc = s;
+    this.tale = tale;
+    this.lamps = this.lampsOf(s);
+    this.lights = this.lamplit ? [...this.bright, ...this.lamps.filter((l) => l.on).map((l): [number, number, number] => [l.at[0], l.at[1] - 34, 60])] : this.lights;
     this.lies = lying(this.where, s);
-    this.extra = this.where.keeps.filter((k) => (s.stamps[k.place] ?? 0) > 0 && s.been.includes(`done:${k.place}`)).map((k) => ({ n: k.n, x: k.at[0], y: k.at[1] }));
+    this.extra = this.where.keeps.filter((k) => (s.stamps[k.place] ?? 0) > 0 && s.been.includes(`done:${k.place}`)).map((k) => ({ n: k.n, x: k.at[0], y: k.at[1] })).concat(this.where.prizes.filter((p) => (s.jobs?.n ?? 0) >= p.n).map((p) => ({ n: p.thing, x: p.at[0], y: p.at[1] })), this.lamps.map((l) => ({ n: l.on ? 'beacon:lit' : 'beacon', x: l.at[0], y: l.at[1] })));
     const old = new Map(this.people.map((p) => [p.f.id, p]));
-    this.people = this.where.folk.map((f) => {
-      const p = old.get(f.id), at = standing(s, this.where, f);
+    this.people = staged(this.where, this.tale).map((f) => {
+      const p = old.get(f.id), at = this.tale?.st.cast.some((x) => x.id === f.id && x.land === this.where.id) ? f.at : standing(s, this.where, f);
       if (!p) return { f, at: [...at] as [number, number], look: f.look.startsWith('person ') ? look(f.look.slice(7)) : undefined, since: this.t, act: f.act, face: f.face };
+      p.act = f.act; p.f = f;
+      if (this.leading && f.id === this.tale?.st.who) return p;
       if (p.at[0] !== at[0] || p.at[1] !== at[1]) p.to = at;
       return p;
     });
@@ -93,14 +120,45 @@ export class Walk extends Yard {
     this.walls = solid(this.where, all);
     // somebody large in the road is in the way until he moves
     for (const p of this.people) if (/^(camel|goat)/.test(p.f.look)) this.block(p.to ?? p.at, 30, 12);
+    this.stage();
     if (!first) this.look();
   }
+  /** A new step: what it needs is laid out. */
+  private stage() {
+    const g = this.tale, id = g ? `${g.c.id}.${g.ch.id}.${g.v.at}` : '';
+    if (id === this.stepId) return;
+    this.stepId = id;
+    this.flame = null; this.flying = null; this.leading = null;
+    if (g) this.o.rain = g.st.rain;
+    if (g?.st.land !== this.where.id) return;
+    if (g.st.k === 'chase') this.flying = { i: 0, at: [...g.st.spots[0]] as [number, number] };
+  }
+  /** She has picked up the flame, or somebody has said that he'll come along. */
+  carry() { this.flame = { next: 3.2, blow: 0 }; this.look(); }
+  lead() { this.leading = { late: 0 }; }
+  get led() { return !!this.leading; }
+  /** Where the story wants her to go, from here: the thing itself, or the bus. */
+  get aim(): [number, number] | undefined {
+    const g = this.tale;
+    if (!g) return;
+    if (g.st.land !== this.where.id) return this.where.bus;
+    const p = g.st.who ? this.people.find((q) => q.f.id === g.st.who) : undefined, s = open(g);
+    if (g.st.k === 'carry') return s[this.flame ? 1 : 0];
+    if (this.flying) return this.flying.at;
+    if (g.st.k === 'lead') return this.leading ? s[0] : p?.at;
+    if (p) return p.at;
+    return [...s].sort((a, b) => Math.hypot(a[0] - this.me.x, a[1] - this.me.y) - Math.hypot(b[0] - this.me.x, b[1] - this.me.y))[0];
+  }
+  /** in the picture, for a bubble over somebody's head; undefined if he isn't here */
+  over(id: string): [number, number] | undefined { const p = this.people.find((q) => q.f.id === id); return p && !this.away(p) ? [p.at[0] - this.cam[0] + this.w / 2, p.at[1] - this.cam[1] + this.h / 2 - (p.look ? 50 : 44)] : undefined; }
+  /** two people turn to each other */
+  face2(a: string, b: string) { const p = this.people.find((q) => q.f.id === a), q = this.people.find((x) => x.f.id === b); if (!p || !q || p === q) return; p.face = q.at[0] < p.at[0] ? 'l' : 'r'; q.face = p.at[0] < q.at[0] ? 'l' : 'r'; }
   private block([x, y]: [number, number], a: number, b: number) { const s = this.walls; for (let j = Math.floor((y - b - s.y0) / CELL); j <= Math.floor((y - s.y0) / CELL); j++) for (let i = Math.floor((x - a - s.x0) / CELL); i <= Math.floor((x + a - s.x0) / CELL); i++) if (i >= 0 && j >= 0 && i < s.w && j < s.h) s.d[j * s.w + i] = 1; }
   private shut(x: number, y: number) { const s = this.walls, i = Math.floor((x - s.x0) / CELL), j = Math.floor((y - s.y0) / CELL); return i < 0 || j < 0 || i >= s.w || j >= s.h || !!s.d[j * s.w + i]; }
   can(x: number, y: number) { return !this.shut(x - 4, y) && !this.shut(x + 4, y) && !this.shut(x, y - 3); }
 
   /** Put her somewhere: where she was yesterday, if one can stand there. */
-  place_(x: number, y: number) { if (this.can(x, y)) { this.me.x = x; this.me.y = y; this.cam = this.clamp([x, y - 20]); if (!this.home_) { this.fox.x = x - 24; this.fox.y = y - 3; } } this.look(); }
+  place_(x: number, y: number) { if (this.can(x, y)) { this.me.x = x; this.me.y = y; this.cam = this.clamp([x, y - 20]); if (!this.alone_) { this.fox.x = x - 24; this.fox.y = y - 3; this.trail = []; } } this.look(); }
 
   // ------------------------------------------------------------ walking
   /** The shortest way round things, four pixels at a time, then straightened. */
@@ -151,12 +209,18 @@ export class Walk extends Yard {
     l.fish.forEach((_, i) => out.push({ k: 'fish', i }));
     l.seats.forEach((_, i) => out.push({ k: 'seat', i }));
     l.looks.forEach((x, i) => { if (yet(this.sc, l, x.when)) out.push({ k: 'look', i }); });
+    const g = this.tale;
+    if (g?.st.land === l.id && !g.st.who) {
+      if (g.st.k === 'carry') { if (!this.flame) out.push({ k: 'task', at: g.st.spots[0], what: g.st.what ?? '' }); }
+      else if (this.flying) { if (this.flying.i >= g.st.spots.length - 1 && !this.flying.to) out.push({ k: 'task', at: this.flying.at, what: g.st.what ?? '' }); }
+      else for (const at of open(g)) out.push({ k: 'task', at, what: g.st.what ?? '' });
+    }
     if (l.bus) out.push({ k: 'bus' });
     if (this.home_) out.push({ k: 'door' });
     return out;
   }
   /** he is out of sight, or she has a part in what he is doing and can't be in two places */
-  private away(p: Person) { if (p.f.id === 'fox') return !!this.fox.hidden || (this.home_ && !this.arrived); const k = p.f.look.split(' ')[0]; return this.home_ && [...this.who.values()].some((w) => w.kind === k); }
+  private away(p: Person) { if (p.f.id === 'fox') return this.alone_ && (!!this.fox.hidden || !this.arrived); const k = p.f.look.split(' ')[0]; return this.alone_ && [...this.who.values()].some((w) => w.kind === k); }
   /** middle, half width for a finger, height for a finger */
   private spot(n: Near): [number, number, number, number] {
     const l = this.where;
@@ -166,6 +230,7 @@ export class Walk extends Yard {
       case 'plot': return [l.patch[n.i][0], l.patch[n.i][1], 12, 14];
       case 'fish': return [l.fish[n.i].at[0], l.fish[n.i].at[1], 16, 20];
       case 'seat': return [l.seats[n.i].at[0], l.seats[n.i].at[1], 15, 22];
+      case 'task': return [n.at[0], n.at[1], 16, 34];
       case 'look': return [l.looks[n.i].at[0], l.looks[n.i].at[1], 15, 30];
       case 'bus': return [l.bus![0], l.bus![1], 42, 50];
       case 'door': return [l.start[0], l.start[1] - 8, 13, 34];
@@ -173,10 +238,10 @@ export class Walk extends Yard {
   }
   private reach(n: Near) {
     const [x, y, r] = this.spot(n), dx = Math.abs(this.me.x - x), dy = Math.abs(this.me.y - y), big = n.k === 'bus' || (n.k === 'folk' && r > 30);
-    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : n.k === 'look' ? 30 : 22;
+    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : n.k === 'look' || n.k === 'task' ? 30 : 22;
     return big ? dx < r + 12 && dy < 24 : Math.hypot(dx, dy * 1.15) < d;
   }
-  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === 'fox' ? (this.home_ ? 0 : 40) : -8) : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : n.k === 'look' ? 12 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
+  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === this.tale?.st.who && this.tale?.st.land === this.where.id ? -34 : n.f.id === 'fox' ? (this.alone_ ? 0 : 40) : -8) + (n.f.cameo && n.f.id !== this.tale?.st.who ? 14 : 0) : n.k === 'task' ? -26 : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : n.k === 'look' ? 12 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
   private look() {
     let b: Near | null = null, r = 1e9;
     if (this.sat === null && !this.float) for (const n of this.all()) { if (n.k === 'plot' && n.job === 'wait') continue; if (this.reach(n) && this.rank(n) < r) { r = this.rank(n); b = n; } }
@@ -192,6 +257,8 @@ export class Walk extends Yard {
   doing(a: Act, secs: number) { this.me.act = a; this.me.since = this.t; this.busy = secs; this.halt(); }
   /** something flies up and into her bag */
   pop(item: string, x = this.me.x, y = this.me.y) { this.pops.push({ item, x, y: y - 30, t: 0 }); hear('pop'); }
+  /** down on the grass, for a while */
+  rest(at: [number, number], secs: number) { this.halt(); if (this.can(...at)) [this.me.x, this.me.y] = at; this.me.view = 'f'; this.me.flip = false; this.doing('sit', secs); }
   sit(i: number) { const s = this.where.seats[i]; this.halt(); this.sat = i; [this.me.x, this.me.y] = s.at; this.me.view = 'f'; this.me.flip = s.face === 'l'; this.me.act = 'sit'; this.me.since = this.t; this.aside = ([[64, 34], [-64, 34], [70, 0], [-70, 0], [0, 56]] as const).map(([u, v]): [number, number] => [s.at[0] + u, s.at[1] + v]).find(([x, y]) => this.can(x, y) && !this.people.some((p) => p.f.id !== 'fox' && Math.hypot(p.at[0] - x, p.at[1] - y) < 34)); this.look(); }
   get sitting() { return this.sat; }
   rise() { if (this.sat === null) return; this.sat = null; this.trail = []; this.me.act = 'stand'; if (!this.can(this.me.x, this.me.y)) for (let r = 4; r < 60; r += 4) { const a = [[0, r], [r, 0], [-r, 0], [0, -r]].find(([u, v]) => this.can(this.me.x + u, this.me.y + v)); if (a) { this.me.x += a[0]; this.me.y += a[1]; break; } } this.look(); }
@@ -210,7 +277,7 @@ export class Walk extends Yard {
 
   update(dt: number) {
     this.t += dt;
-    if (this.home_) this.play(dt);
+    if (this.alone_) this.play(dt);
     const m = this.me;
     this.busy = Math.max(0, this.busy - dt);
     let [vx, vy] = this.stick, l = Math.hypot(vx, vy);
@@ -239,7 +306,8 @@ export class Walk extends Yard {
       this.look();
     } else if (m.act === 'walk' || (this.busy <= 0 && !['stand', 'sit', 'fish'].includes(m.act))) { m.act = 'stand'; m.since = this.t; }
     if (this.float) { const f = this.float; f.in += dt; if (f.bite > 0) { f.bite -= dt; if (f.bite <= 0) { hear('plop'); this.burst('splash', ...f.at); } } else f.gone -= dt; if (f.gone < -2.2) f.bite = 1.4 + Math.random() * 3, f.gone = 1.3; }
-    if (!this.home_) this.follow(dt);
+    if (!this.alone_) this.follow(dt);
+    this.story(dt, l > 0);
     for (const p of this.people) if (p.f.id === 'fox') p.at = [this.fox.x, this.fox.y]; else if (p.to) { const [tx, ty] = p.to, d = Math.hypot(tx - p.at[0], ty - p.at[1]), s = (p.f.shy.length ? 150 : 26) * dt; p.face = tx < p.at[0] ? 'l' : 'r'; if (d <= s) { p.at = [tx, ty]; p.to = undefined; } else p.at = [p.at[0] + ((tx - p.at[0]) / d) * s, p.at[1] + ((ty - p.at[1]) / d) * s]; }
     for (const p of this.people) if (p.f.shy.length) this.bolt(p, dt);
     this.where.notes.forEach((n, i) => { if (!this.seen.has(i) && yet(this.sc, this.where, n.when) && Math.hypot(m.x - n.at[0], m.y - n.at[1]) < n.r) { this.seen.add(i); this.onNote?.(i); } });
@@ -251,6 +319,38 @@ export class Walk extends Yard {
     this.settle(dt);
     this.zoom = 1;
   }
+  /** What the step she is at does by itself. */
+  private story(dt: number, moving: boolean) {
+    const g = this.tale, m = this.me;
+    if (g?.st.land !== this.where.id) return;
+    const s = g.st.spots;
+    if (this.flame) {
+      const f = this.flame, [x, y] = s[1];
+      if (Math.hypot(m.x - x, m.y - y) < 30) { this.flame = null; this.halt(); hear('rise'); this.burst('stars', x, y - 26); this.onThere?.(); return; }
+      if (f.blow > 0) {
+        f.blow -= dt;
+        if (!this.o.reduced && Math.random() < dt * 40) this.bits.push({ x: m.x - 90 + Math.random() * 40, y: m.y - 50 + Math.random() * 70, z: 8, vx: 190, vy: 6, vz: 0, t: 0, life: 0.8, c: C('#e8f4fb'), r: 1.2, g: 0 });
+        // it only goes out if she is walking when it blows
+        if (moving && f.blow < 0.85) { this.flame = null; this.halt(); hear('whoosh'); this.burst('steam', m.x + 8, m.y - 20); this.look(); this.onBlown?.(); }
+      } else { f.next -= dt; if (f.next <= 0) { f.blow = 2; f.next = 3 + Math.random() * 2.6; hear('gust'); } }
+    }
+    if (this.flying) {
+      const f = this.flying;
+      if (f.to) { const d = Math.hypot(f.to[0] - f.at[0], f.to[1] - f.at[1]), v = 170 * dt; if (d <= v) { f.at = f.to; f.to = undefined; this.look(); } else f.at = [f.at[0] + ((f.to[0] - f.at[0]) / d) * v, f.at[1] + ((f.to[1] - f.at[1]) / d) * v]; }
+      else if (f.i < s.length - 1 && Math.hypot(m.x - f.at[0], m.y - f.at[1]) < 46) { f.i++; f.to = [...s[f.i]] as [number, number]; hear('whoosh'); this.onFled?.(s.length - 1 - f.i); }
+    }
+    const p = this.leading && this.people.find((q) => q.f.id === g.st.who);
+    if (p && this.leading) {
+      const d = Math.hypot(m.x - p.at[0], m.y - p.at[1]);
+      if (Math.hypot(p.at[0] - s[0][0], p.at[1] - s[0][1]) < 34) { this.leading = null; p.to = undefined; this.onThere?.(); return; }
+      // he keeps close, and he won't be hurried
+      if (d > 26 && d < 110) { const v = 52 * dt; p.at = [p.at[0] + ((m.x - p.at[0]) / d) * v, p.at[1] + ((m.y - p.at[1]) / d) * v]; p.face = m.x < p.at[0] ? 'l' : 'r'; p.since = this.t; this.leading.late = 0; }
+      else if (d >= 110) { this.leading.late += dt; if (this.leading.late > 1.4) { this.leading.late = -6; this.onBlown?.(); } }
+    }
+  }
+  /** there is a gust: she had better stand still */
+  get gust() { return !!this.flame && this.flame.blow > 0; }
+
   /** Somebody shy: as soon as she is near, he goes to whichever of his places is furthest from her. */
   private bolt(p: Person, dt: number) {
     p.ran = Math.max(0, (p.ran ?? 0) - dt);
@@ -287,17 +387,32 @@ export class Walk extends Yard {
     for (const q of this.lies) list.push({ y: q.at[1], go: () => { shadow(q.at[0], q.at[1], 6); v.blit(thing(`item:${q.item}`, this.o.season), q.at[0] - ox, q.at[1] - oy - (still ? 0 : Math.round(Math.abs(Math.sin(t * 2 + q.at[0])) * 1.6))); } });
     // a glint on whatever there is something to say about, until she has heard it
     this.where.looks.forEach((x, i) => { if (!yet(s, this.where, x.when) || s.notes.includes(`look|${this.where.id}|${x.at}|${x.when ?? ''}`)) return; const k = still ? 1 : Math.floor(t * 2.4 + i * 1.7) % 6; if (k < 3) list.push({ y: 9000, go: () => v.text(k === 1 ? ['..x..', '..x..', 'xxxxx', '..x..', '..x..'] : ['.....', '..x..', '.xxx.', '..x..', '.....'], { x: C('#fff2a0') }, x.at[0] - ox - 2, x.at[1] - oy - 24) }); });
+    const g = this.tale?.st.land === this.where.id ? this.tale : undefined;
+    if (g && !g.st.who && g.st.k !== 'carry' && !this.flying) for (const [x, y] of open(g)) { if (g.st.icon) list.push({ y: y - 1, go: () => v.blit(thing(g.st.icon!, this.o.season, still ? 0 : Math.floor(t * 1.6) % 2), x - ox, y - oy) }); if (g.st.k === 'find') list.push({ y: 9000, go: () => { const k = still ? 1 : Math.floor(t * 3 + x) % 5; if (k < 3) v.text(k === 1 ? ['..x..', '..x..', 'xxxxx', '..x..', '..x..'] : ['.....', '..x..', '.xxx.', '..x..', '.....'], { x: C('#fff2a0') }, x - ox - 2, y - oy - 16); } }); }
+    if (this.flying) { const [x, y] = this.flying.at, up = still ? 6 : this.flying.to ? 16 + Math.sin(t * 9) * 5 : 5 + Math.sin(t * 3) * 3; list.push({ y: y + 2, go: () => { shadow(x, y, 5); v.blit(thing(g?.st.icon ?? 'paper', this.o.season, Math.floor(t * 8) % 2), x - ox, y - oy - up); } }); }
+    if (this.flame) list.push({ y: m.y + 1, go: () => { const d = m.view === 's' ? (m.flip ? -11 : 11) : 9; v.blit(thing('flame', this.o.season, still ? 0 : Math.floor(t * (this.gust ? 16 : 7)) % 4), m.x + d - ox, m.y - 14 - oy); if (this.gust) v.blit(emote('!'), m.x - ox, m.y - oy - 52); } });
+    // where the story goes on: over the head of whoever it is, or at the edge of the picture, on that side
+    const aim = this.aim;
+    if (aim && this.sat === null) list.push({ y: 9003, go: () => {
+      const x = aim[0] - ox, y = aim[1] - oy - (g?.st.who || (this.tale && !g) ? 56 : 30), b = still ? 0 : Math.round(Math.abs(Math.sin(t * 3.4)) * 4), e = 13, c = { x: C('#ffd45e'), o: C('#6b3d2a') };
+      if (x > e && y > e && x < v.w - e && y < v.h - e) return v.text(['ooooooo', 'oxxxxxo', '.oxxxo.', '..oxo..', '...o...'], c, x - 3, y - 6 + b - 4);
+      const px = Math.max(e, Math.min(v.w - e, x)), py = Math.max(e + 14, Math.min(v.h - e - 22, y)), a = Math.atan2(y - v.h / 2, x - v.w / 2);
+      v.oval(px, py, 8, 8, c.o); v.oval(px, py, 7, 7, c.x);
+      const tip: [number, number] = [px + Math.cos(a) * (4 + b * 0.4), py + Math.sin(a) * (4 + b * 0.4)];
+      v.line(px - Math.cos(a) * 4, py - Math.sin(a) * 4, ...tip, c.o, 2); for (const q of [-0.7, 0.7]) v.line(...tip, tip[0] - Math.cos(a + q) * 4, tip[1] - Math.sin(a + q) * 4, c.o, 2);
+    } });
     for (const p of this.people) list.push({ y: p.at[1], go: () => {
       if (this.away(p)) return;
-      const [x, y] = p.at, walking = !!p.to, a = walking ? 'walk' : p.act, fox = p.f.id === 'fox';
+      const [x, y] = p.at, walking = !!p.to || (!!this.leading && p.f.id === this.tale?.st.who && t - p.since < 0.3), a = walking ? 'walk' : p.act, fox = p.f.id === 'fox';
       if (!fox) shadow(x, y, p.look ? 8 : 10);
       const pic = p.look ? person(p.look, a === 'walk' ? 's' : a === 'throw' ? 's' : 'f', a as Act, still ? 0.2 : t - p.since, (n) => (n === 'slipper' ? thing('item:slipper', 'summer') : kit(n))) : CAST_NAMES.includes(p.f.look.split(' ')[0]) ? actor(p.f.look.split(' ')[0], walking ? 'walk' : a, still ? 0 : t + 0.01) : null;
       if (!pic && !fox) return;
       const front = p.look && a !== 'walk' && a !== 'throw';
       if (pic) v.blit(this.where.hush && !fox ? grey(pic) : pic, x - ox, y - oy, { flip: !front && p.face === 'l' });
       const w = wantOf(s, this.where, p.f), k = known(s, this.where, p.f);
-      if (walking || p.f.shy.length || this.where.hush) return;
+      if (walking || p.f.shy.length || this.where.hush || this.tale) return;
       const tall = p.look || !pic ? 50 : Math.min(70, pic.oy + 2), up = still ? 0 : Math.round(Math.sin(t * 4 + x));
+      if (p.f.cameo) return;
       if (!k.met || newsOf(s, this.where, p.f)) v.blit(emote('?'), x - ox + 6, y - oy - tall + up);
       else if (w) v.blit(emote((s.bag[w.item] ?? 0) >= w.n ? '!' : '...'), x - ox + 6, y - oy - tall + up);
     } });

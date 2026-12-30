@@ -16,6 +16,7 @@ import type { Occasion, Tale } from '@/fokus/stories';
 import { openClue, stories as stories_ } from '@/fokus/season';
 import { FROM, type Scenes } from '@/fokus/evening';
 import type { Land } from '@/fokus/walk/place';
+import { caseSave, dueOn, type Case } from '@/fokus/walk/saga';
 import { ready, total } from '@/fokus/walk/save';
 import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
@@ -49,7 +50,7 @@ export interface Scene {
   /** a clue: how many hints she has had, out of how many */
   hints?: [number, number];
 }
-export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk'; scenes: Scene[] }
+export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk' | 'errands'; scenes: Scene[] }
 
 export interface Now {
   state: FokusState;
@@ -66,6 +67,8 @@ export interface Now {
   evenings?: { scenes: Scenes; days: EveningEntry };
   /** the places that she can walk to */
   lands?: Land[];
+  /** the long stories that go through them */
+  cases?: Case[];
 }
 
 /**
@@ -209,7 +212,19 @@ function walk({ state, today, lands = [] }: Now): Act {
   };
 }
 
-const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, walk, films, alarm];
+/** The long story out there, chapter by chapter: when it can come, and when she has been through it. */
+function errands({ state, today, cases = [] }: Now): Act {
+  const w = state.walk, home = state.arrived ?? state.met;
+  return {
+    id: 'errands',
+    scenes: cases.flatMap((c) => c.chapters.map((ch, i): Scene => {
+      const v = w ? caseSave(w, c) : undefined, n = v?.ch ?? 0, day = dueOn(w, c, i);
+      return { id: `errand.${c.id}.${ch.id}`, play: 'walk', of: `${c.id}:${i}`, title: ch.title, ...(i < n ? { mark: 'seen' } : i === n && v?.at !== undefined ? { mark: 'open' } : { mark: i === n && home ? 'next' : 'later', day: day && day > today ? day : i === n && home ? today : undefined }) };
+    })),
+  };
+}
+
+const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, errands, walk, films, alarm];
 export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n)).filter((a) => a.scenes.length);
 
 /** The line at the top: what she had last, and what he has for her next. */

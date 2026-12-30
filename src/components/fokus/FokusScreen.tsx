@@ -48,6 +48,7 @@ import { quietClip, satWith, sceneFor, type Scene } from '@/fokus/evening';
 import { eveningNow, loadScenes } from './useEvening';
 import { foundIn, markFound, mayFind } from './found';
 import { useFokus } from './useFokus';
+import { useErrand } from './useErrand';
 import { useSeason } from './useSeason';
 import { known, touched, traces } from '@/fokus/season';
 import { useRing } from './Ring';
@@ -342,6 +343,11 @@ export function FokusScreen({ first }: { first?: string }) {
     if (c.ring && !her) return take(c.ring === 'yes' ? 'home.rang' : 'home.unrung');
     if (c.ring) return void ring.answer(c.ring === 'yes').then((on) => mounted.current && take(on ? 'home.rang' : 'home.unrung'));
     if (c.to) return take(c.to);
+    if (turn?.say === 'errand' && her) {
+      setTurn(null);
+      if (c.then !== '~errand') { errand?.refuse(); return setBubble(c.then ?? ''); }
+      setBubble(''); setGo_(true); setFoot(true); setSent(Date.now()); return setYard(true);
+    }
     if (c.then?.startsWith('~')) { setTurn(null); setBubble(''); return chapters.whisper(c.then); }
     if (c.then) {
       setTurn(null);
@@ -423,7 +429,23 @@ export function FokusScreen({ first }: { first?: string }) {
     return () => clearTimeout(id);
   }, [quietly, talking, tale, sheet, yard, press, paper, turn, bubble]);
 
-  const hint = data && ready && !next && !low && !evening ? hints.say : undefined;
+  // ---- he needs her outside, and he asks as if it were nothing
+  const [go_, setGo_] = useState(false);
+  const errand = useErrand(f, her && !!data && ready && !next && !low && !evening && !speaks && !story && !tapped && !show);
+  useEffect(() => {
+    if (!errand || introOver.current || talking || tale || sheet || yard || press || paper || turn || door || taleComing || (sent && !awake) || (call && !awake) || cur.asleep || cur.spot === 'out') return;
+    const id = setTimeout(() => {
+      if (rage.raging.current || introOver.current) return;
+      introOver.current = true;
+      setTurn({ say: 'errand', chips: [{ t: errand.yes, then: '~errand' }, { t: errand.no, then: errand.fine }] });
+      setBubble(errand.say);
+      busy(90_000);
+    }, 7000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errand?.say, talking, tale, sheet, yard, press, paper, turn, door, taleComing, sent, awake, call, cur.asleep, cur.spot]);
+
+  const hint = data && ready && !next && !low && !evening && !errand ? hints.say : undefined;
   useEffect(() => {
     if (!hint || introOver.current || talking || tale || sheet || yard || press || paper || turn || cur.asleep || cur.spot === 'out') return;
     const id = setTimeout(() => {
@@ -700,7 +722,7 @@ export function FokusScreen({ first }: { first?: string }) {
           </span>
         </div>
       )}
-      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} onClose={() => { backToList(); setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
+      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} begin={go_} onClose={() => { backToList(); setGo_(false); setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
       {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 

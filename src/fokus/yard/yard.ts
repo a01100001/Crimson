@@ -78,6 +78,8 @@ export class Yard {
   protected steps = 0;
   protected lights: [number, number, number][] = [];
   protected night: number;
+  /** dark enough for a lamp */
+  protected lamplit = false;
   protected free = false;
 
   constructor(public w: number, public h: number, readonly o: Scene) {
@@ -89,6 +91,7 @@ export class Yard {
     this.night = hr < 5.5 || hr >= 21 ? 1 : hr < 7 ? (7 - hr) / 1.5 : hr >= 17.5 ? (hr - 17.5) / 3.5 : 0;
     const lit = this.night > 0.35 || o.rain;
     this.things = place.layout(o.season).filter((x) => x.n !== 'sunpatch' || (this.night < 0.2 && !o.rain)).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : lit && x.n.startsWith('town:') ? { ...x, n: `${x.n}-lit` } : x)).sort((a, b) => a.y - b.y);
+    this.lamplit = lit;
     if (lit) this.lights = this.things.flatMap((x) => (GLOWS[x.n] ?? GLOWS[x.n.replace(/:.*-lit$/, ':lit')] ?? []).map(([dx, dy, r]) => [x.x + dx, x.y + dy, r] as [number, number, number]));
     this.want = [...this.cam] as [number, number];
     this.cam = this.clamp(this.cam);

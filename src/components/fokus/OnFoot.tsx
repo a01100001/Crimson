@@ -1,26 +1,31 @@
 'use client';
 // Her walk, joined to the rest of the app: the garden from the app, the other
 // places from the family file, and what she has done from his memory of her.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { landsOf } from '@/fokus/walk/place';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLAIN } from '@/fokus/walk/people';
 import { freshWalk, merge, type WalkSave } from '@/fokus/walk/save';
 import { useFokus } from './useFokus';
+import { useLands } from './useErrand';
 import { Walk } from './Walk';
 
 /** On his phone nothing counts: he can look round without using up a thing of hers. */
 const MINE = 'fk-walk';
 const mine = (): WalkSave | undefined => { try { return JSON.parse(localStorage.getItem(MINE) ?? 'null') ?? undefined; } catch { return undefined; } };
-/** `at`: he picked a place from his list, so he goes straight there, and nothing of it is kept */
-export function OnFoot({ rain, at, onClose }: { rain: boolean; at?: string; onClose: () => void }) {
+/** `at`: he picked a place from his list, so he goes straight there, and nothing of it is kept.
+ * "window:3" is a part of a long story. `begin`: she has just said that she's free. */
+export function OnFoot({ rain, at, begin = false, onClose }: { rain: boolean; at?: string; begin?: boolean; onClose: () => void }) {
   const { her, state, update, vault, today } = useFokus();
   const pack = vault.list('fokusPack')[0]?.data;
-  const [src, setSrc] = useState('');
-  useEffect(() => { void import('@/fokus/data/walk.json').then((m) => setSrc((m.default as { src: string }).src)); }, []);
   // who is out there depends on which tales he has told her; his phone sees what hers does
-  const told = Object.keys(state.told).sort().join();
-  const lands = useMemo(() => { const seen = new Set(told.split(',')); return src ? landsOf(src, pack?.maps, (t) => seen.has(t)) : []; }, [src, pack?.maps, told]);
-  const [from] = useState((): WalkSave | undefined => { if (her || !at) return her ? state.walk : mine(); const s = mine() ?? freshWalk(today); return { ...s, place: at, open: [...new Set([...s.open, at])], since: { [at]: today, ...s.since } }; });
+  const { lands, cases } = useLands({ state, vault, today });
+  const [from] = useState((): WalkSave | undefined => (her ? state.walk : mine()));
+  const shown = (): WalkSave | undefined => {
+    if (her || !at) return from;
+    const s = from ?? freshWalk(today), [id, n] = at.split(':'), c = n ? cases.find((x) => x.id === id) : undefined, open = lands.map((l) => l.id);
+    if (!c) return { ...s, place: id, open: [...new Set([...s.open, id])], since: { [id]: today, ...s.since } };
+    const done = c.chapters.slice(0, Number(n)).flatMap((x) => x.steps);
+    return { ...s, place: c.chapters[Number(n)]?.steps[0].land ?? 'garden', open, since: Object.fromEntries(open.map((l) => [l, today])), cases: { [id]: { ch: Number(n), at: 0, sub: [], flags: [], lamps: done.flatMap((x) => x.lamps), pages: done.flatMap((x) => x.pages) } } };
+  };
   // she picks things up faster than it is worth writing down: once every two seconds is enough
   const last = useRef<WalkSave | null>(null), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const write = useCallback(() => {
@@ -40,5 +45,5 @@ export function OnFoot({ rain, at, onClose }: { rain: boolean; at?: string; onCl
     return () => { document.removeEventListener('visibilitychange', hide); now.current(); };
   }, []);
   if (!lands.length) return null;
-  return <Walk lands={lands} her={pack?.walker ?? PLAIN} save={from} onSave={keep} day={today} rain={rain} onClose={onClose} />;
+  return <Walk lands={lands} her={pack?.walker ?? PLAIN} save={shown()} cases={cases} begin={begin && her} onSave={keep} day={today} rain={rain} onClose={onClose} />;
 }

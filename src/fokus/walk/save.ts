@@ -15,6 +15,8 @@ export interface WalkSave {
   stamps: Record<string, number>; open: string[]; been: string[];
   /** the day on which each place opened */
   since: Record<string, string>;
+  /** the long stories, by name (saga.ts), and the small things that she does for people */
+  cases?: Record<string, import('./saga').CaseSave>; jobs?: { n: number; day?: string; done?: string[] };
   /** picked up today, as place|x,y */
   got: string[]; plots: (Plot | null)[]; notes: string[];
 }
@@ -47,6 +49,8 @@ export const yet = (s: WalkSave, l: Land, when?: string) => !when || when.split(
   const no = x[0] === '!', m = /^!?@(\w+)(?::(\d+))?$/.exec(x);
   if (!m) return true;
   const k = s.folk[`${l.id}.${m[1]}`];
+  // nobody here is called that, so it's one of the long stories, and how many chapters of it are over
+  if (m[1] !== 'end' && !l.folk.some((f) => f.id === m[1])) return no !== ((s.cases?.[m[1]]?.ch ?? 0) >= Number(m[2] ?? 1));
   return no !== (m[1] === 'end' ? s.been.includes(`end:${l.id}`) : (k?.done ?? 0) + (k?.had?.length ?? 0) >= Number(m[2] ?? 1));
 });
 export const idles = (s: WalkSave, l: Land, f: Folk) => f.idle.filter((t) => yet(s, l, f.idleAt[t]));
@@ -104,5 +108,8 @@ export function merge(a: WalkSave, b: WalkSave): WalkSave {
   const folk = { ...o.folk };
   for (const [k, v] of Object.entries(n.folk)) { const w = folk[k], both = (p?: string[], q?: string[]) => (p || q ? [...new Set([...(p ?? []), ...(q ?? [])])] : undefined); folk[k] = !w ? v : { ...(v.done >= w.done ? v : w), met: v.met || w.met, said: both(w.said, v.said), had: both(w.had, v.had) }; }
   const since = { ...n.since }; for (const [k, v] of Object.entries(o.since)) if (!since[k] || v < since[k]) since[k] = v;
-  return { ...n, since, folk, stamps: most(n.stamps, o.stamps), open: [...new Set([...n.open, ...o.open])], been: [...new Set([...n.been, ...o.been])], notes: [...new Set([...n.notes, ...o.notes])] };
+  // whoever is further on in a story is right about where it is
+  const cases = { ...o.cases }; for (const [k, v] of Object.entries(n.cases ?? {})) { const w = cases[k], ahead = !w || v.ch > w.ch || (v.ch === w.ch && (v.at ?? -1) >= (w.at ?? -1)) ? v : w, both = (p: string[], q: string[] = []) => [...new Set([...p, ...q])]; cases[k] = { ...ahead, flags: both(v.flags, w?.flags), lamps: both(v.lamps, w?.lamps), pages: both(v.pages, w?.pages) }; }
+  const jobs = (n.jobs?.n ?? 0) >= (o.jobs?.n ?? 0) ? n.jobs : o.jobs;
+  return { ...n, ...(n.cases || o.cases ? { cases } : {}), ...(jobs ? { jobs } : {}), since, folk, stamps: most(n.stamps, o.stamps), open: [...new Set([...n.open, ...o.open])], been: [...new Set([...n.been, ...o.been])], notes: [...new Set([...n.notes, ...o.notes])] };
 }

@@ -1,3 +1,4 @@
+import { begin, forward, found, going, lit, mark, ready, type Case } from '@/fokus/walk/saga';
 import { have, heard, known, newsOf, over, lying, meet, favour, pickUp, turn, unlock, wantOf, work, job, give, freshWalk, seeds, type WalkSave } from '@/fokus/walk/save';
 import type { Land } from '@/fokus/walk/place';
 import { Walk } from '@/fokus/walk/walk';
@@ -37,4 +38,28 @@ export function playThrough(lands: Land[], day: (n: number) => string, days = 60
   }
   const left = lands.flatMap((l) => l.folk.flatMap((f) => (wantOf(turn(s, day(days)), l, f) ? [`${l.id}.${f.id} still wants ${wantOf(turn(s, day(days)), l, f)!.item}`] : [])));
   return { opened, left, save: s };
+}
+
+/** Plays a long story from its first step to its last, both ways at every choice, and says where she couldn't get to. */
+export function walkCase(lands: Land[], c: Case, day: (n: number) => string): { trouble: string[]; save: WalkSave } {
+  const trouble: string[] = [];
+  let s: WalkSave = { ...freshWalk(day(0)), open: lands.map((l) => l.id), since: {} }, d = 0;
+  for (const ch of c.chapters) {
+    for (; !ready(s, [c], lands, day(d)); d++) if (d > 900) return { trouble: [...trouble, `${ch.id}: never begins`], save: s };
+    s = begin(s, c);
+    for (let g = going(s, [c]); g; g = going(s, [c])) {
+      const l = lands.find((x) => x.id === g!.st.land)!, at = `${ch.id}: ${g.st.todo}`;
+      const w = new Walk(200, 200, { season: 'winter', hour: 12, rain: false, place: l, her: '', along: true }, s, (x) => lit(x, [c], l.id), g);
+      const to = (p: [number, number] | undefined, r: number, what: string) => { if (!p) return void trouble.push(`${at}: nobody there`); const way = w.route(...p), e = way[way.length - 1] ?? [w.me.x, w.me.y]; if (Math.hypot(e[0] - p[0], (e[1] - p[1]) * 1.15) > r) trouble.push(`${at}: can't get to ${what} at ${p}`); w.me.x = e[0]; w.me.y = e[1]; };
+      if (g.st.who) to(w.aim, 28, g.st.who);
+      g.st.spots.forEach((p, i) => to(p, g!.st.k === 'chase' && i < g!.st.spots.length - 1 ? 44 : 27, `spot ${i + 1}`));
+      for (const x of g.st.options) if (!x.reply && g.st.k === 'guess') trouble.push(`${at}: no answer to ${x.label}`);
+      if (g.st.k === 'guess' && g.st.options.filter((x) => x.right).length !== 1) trouble.push(`${at}: not one right answer`);
+      if (g.st.k === 'bring') s = give(s, g.st.item!, g.st.n);
+      for (const p of g.st.k === 'find' ? g.st.spots : []) s = found(s, going(s, [c])!, p);
+      for (const q of [...g.st.say, ...g.st.each.flat()]) for (const o of q.pick ?? []) { const f = /\{(\w+)\}/.exec(o.label); if (f) s = mark(s, c, f[1]); }
+      s = forward(s, going(s, [c])!, day(d));
+    }
+  }
+  return { trouble, save: s };
 }
