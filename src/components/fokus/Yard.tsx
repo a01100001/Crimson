@@ -21,6 +21,8 @@ interface Props {
   say: (keys: [string, number][]) => { text: string } | null;
   onClose: () => void;
   onCall?: () => void;
+  /** she wants to walk there herself */
+  onWalk?: () => void;
   /** the evening that it called her: he has something to say about that first */
   hello?: string;
   /** for the preview: this one, in this light */
@@ -33,7 +35,7 @@ const SEEN = 360;
 const KEY = 'fk-yard-near';
 const readNear = () => { try { const n = Number(localStorage.getItem(KEY)); return n >= 0.4 && n <= 4 ? n : 1; } catch { return 1; } };
 
-export function Yard({ say, onClose, onCall, only, scene, hello, ...at }: Props) {
+export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, ...at }: Props) {
   const { s } = useApp();
   // as it was when she came out: the page behind may change its mind, the scene must not start again
   const [{ fresh, rain }] = useState(at);
@@ -222,9 +224,10 @@ export function Yard({ say, onClose, onCall, only, scene, hello, ...at }: Props)
         <button type="button" onClick={() => zoom(1)} disabled={edge === 'in'} aria-label={s.fokus.yardNear}><Icon d="M12 5v14M5 12h14" /></button>
         <button type="button" onClick={() => zoom(-1)} disabled={edge === 'out'} aria-label={s.fokus.yardFar}><Icon d="M5 12h14" /></button>
       </div>
-      {onCall && (
+      {(onCall || onWalk) && (
         <div className="yd-foot">
-          <button type="button" onClick={onCall}>{s.fokus.yardCall}</button>
+          {onWalk && <button type="button" onClick={onWalk}>{s.fokus.yardWalk}</button>}
+          {onCall && <button type="button" onClick={onCall}>{s.fokus.yardCall}</button>}
         </div>
       )}
     </div>,

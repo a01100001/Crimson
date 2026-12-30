@@ -814,6 +814,8 @@ export const en = {
     yardCall: 'Call him in',
     yardNear: 'Closer',
     yardFar: 'Further away',
+    yardWalk: 'Go for a walk',
+    walk: { name: 'The garden, on foot', how: 'Walk with one finger, or tap where you want to go', talk: 'Talk to {who}', pick: 'Pick up {what}', plant: 'Plant', water: 'Water', reap: 'Harvest', fish: 'Fish', wait: 'Wait for it…', pull: 'Pull!', sit: 'Sit down', stand: 'Get up', bus: 'The bus', door: 'Go in', bag: 'Bag', bagEmpty: 'Nothing in it yet. Not even a tissue.', map: 'Map', next: 'Next', give: 'Give {what}', later: 'Later', has: '{n} of {of}', here: "You're here", go: 'Go', stamps: '{n} of {of} stamps', short: '{n} more stamps from {where}', short1: 'One more stamp from {where}', nights: 'The driver needs {n} more nights to look at the map.', night1: 'The driver needs one more night to look at the map.', opens: 'The bus goes to {where} now', got: 'You got {what}', early: 'Too early. He saw you.', late: "Too late. He's laughing.", whichSeed: 'What shall we plant?', tomorrow: "It's watered. Tonight it grows.", more: "There's more road after this. Somebody's still painting the sign.", done: "All the stamps. The inspector had to lie down. There's something new in the garden.", close: 'Close' },
     enough: 'He’s having a moment.',
     wipe: 'Wipe it off',
     peel: 'Peel this tape off',

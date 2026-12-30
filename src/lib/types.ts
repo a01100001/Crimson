@@ -172,7 +172,7 @@ export interface RecordMap {
   /** a note from Ata that Foküs finds and hands over */
   fokusGift: { text: string; at: string; dinner?: Dinner; dish?: DishEntry; page?: PageEntry; iou?: { dinner: string; owes: Role; what: import('./book').Currency; n: number; paidAt?: string }; castle?: CastleEntry; cards?: import('./cards').CardsEntry; letter?: import('./letters').LetterEntry; evening?: import('./evenings').EveningEntry; /** what is in the bathroom cupboard, one thing at a time */ cupboard?: import('./cupboard').CupboardEntry; /** one line of the comfort guide */ comfort?: import('./comfort').ComfortEntry; /** the story in chapters: he has stopped it for now */ stopped?: boolean };
   /** names, family stories and lines that must never be in the public code */
-  fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; cards?: import('@/games/cards/cards').CardWords; at: string };
+  fokusPack: { names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: import('@/fokus/pace').Days; cards?: import('@/games/cards/cards').CardWords; /** places she can walk to, and what she looks like there (fokus/walk) */ maps?: string; walker?: string; at: string };
   /** their own pictures for the hot button */
   fokusImage: { dataUrl: string; at: string; from: Role; film?: import('./films').FilmInfo; part?: string; /** which films she has found */ watched?: import('./filmWeek').Watched; /** the back of a blanket; no = which one */ knit?: import('./stitch').PictureFile & { no: number } };
   /** A record on his shelf: what it is; the sound is a file of its own. Before there was a shelf it was one song, in pieces. */

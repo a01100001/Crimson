@@ -35,6 +35,8 @@ export interface FokusState {
   /** the last month that had an important announcement */
   alarm?: string;
   visit?: string;
+  /** her walks: what she has done in the garden and further away */
+  walk?: import('./walk/save').WalkSave;
   /** the last evening on which he came to sit with her, and how many scenes she has had */
   sat?: { on: string; n: number };
   fed?: { at: string; food: string };

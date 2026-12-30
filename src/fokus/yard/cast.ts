@@ -221,6 +221,8 @@ const CAST: Record<string, { fps: number; draw: Look }> = {
   butterfly: { fps: 6, draw: (s, f) => { const p = new Px(10, 8).at(5, 6), c = s === '1' ? C('#f2c14e') : s === '2' ? LILA : WHITE; const w = f % 2 ? 1 : 3; p.oval(5 - w / 2 - 0.5, 3, w / 2 + 0.5, 2.4, c); p.oval(5 + w / 2 + 0.5, 3, w / 2 + 0.5, 2.4, c); p.box(5, 1, 1, 5, INK); return p; } },
 };
 export const CAST_NAMES = Object.keys(CAST);
+/** animals from other places bring their own drawings (see fokus/walk) */
+export const alsoIn = (o: typeof CAST) => { Object.assign(CAST, o); CAST_NAMES.push(...Object.keys(o)); };
 export const actor = (n: string, state: string, t: number): Px | null => {
   const a = CAST[n];
   if (!a) return null;

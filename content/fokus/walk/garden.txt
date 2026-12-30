@@ -1,0 +1,122 @@
+# The garden, for somebody who walks through it. How to write a place: see the
+# top of src/fokus/walk/place.ts. Other places are in the family file.
+
+== garden | His garden | garden
+start 86,142
+bus 272,566
+gone tree:1 300,566
+gone rock 214,532
+gone sign 206,560
+gone stump -44,410
+gone fir 350,590
+gone tree:0 -20,460
+gone fir 10,402
+gone rock 40,440
+gone bush 60,466
+put stop : 222,562
+patch -76,390 3x2
+put sign : -92,378
+item carrot | a carrot | carrots
+item mushroom | a mushroom | mushrooms
+item flower | a flower | flowers
+item stick | a stick | sticks
+item feather | a feather | feathers
+item fish | a fish | fish
+item boot | an old boot | old boots
+item sunflower | a sunflower | sunflowers
+item tomato | a tomato | tomatoes
+item pumpkin | a pumpkin | pumpkins
+item seed:carrot | a carrot seed | carrot seeds
+item seed:sunflower | a sunflower seed | sunflower seeds
+item seed:tomato | a tomato seed | tomato seeds
+item seed:pumpkin | a pumpkin seed | pumpkin seeds
+pick flower 4 : 62,300 150,350 -30,320 226,250 90,356 176,430 40,410 330,220
+pick stick 3 : 20,330 150,390 100,440 250,390 -40,360 300,250
+pick mushroom 3 : -24,262 60,440 330,400 -120,310 380,440 240,440
+pick feather 1 : 232,236 -60,250 130,300
+fish fish:6 boot:3 stick:1 : 214,348
+note 214,340 34 | That's my dock. There are fish in there. There's also a gentleman who owns a lot of boots.
+note -60,390 46 | This is your bed. The one for vegetables. I dug it myself, and then I lay in it for a bit.
+note 400,240 40 | Nobody knows who planted this. It gets bigger when I don't look.
+
+folk fox | Foküs | fox | 86,150
+> You've got legs. Good. I was worried that you'd just float about and look at things.
+> Press your thumb on the screen and pull, and you'll walk. Tap a thing, and you'll go to it.
+> I've made you a bed over there in the west, by the hay. It's for vegetables. Here are some carrot seeds. I didn't steal them. I was near them when they moved.
+hands seed:carrot 2
+~ You've come all this way to look at me. I understand. I've got a mirror.
+~ Water the bed and go home. It grows at night. I think that it's shy.
+~ If somebody's got a sign over his head, he wants something. It's never a hug.
+~ You walk like somebody who's about to find something. Or somebody who's lost a shoe.
+~ The tortoise has got a bus. Don't ask when it leaves. It hurts him.
+
+folk goat | The goat | goat | 172,500 r
+act chew
+> Halt. This is my bridge.
+> all: He bought it from a man with a moustache. The man didn't own it either.
+want flower 1 | The bridge costs one flower. It used to be two, but there was a complaint. It was from me. I had to pay as well.
+thanks Lovely. I'll eat it slowly, and think about its family.
+thanks Off you go. I'll be over here. I'm still very dangerous.
+goes 122,540
+~ I could still headbutt you. I've just got a lot on today.
+~ Bridges are a young goat's game.
+
+folk snail | The inspector | snail | 190,566 r
+act desk
+> Good morning. I'm the border.
+> This is your passport. It's empty. That's either very sad or very suspicious.
+> If you do somebody a favour, you get a stamp. If you get enough stamps, the bus goes further. I didn't make the rules. I did, actually. It took nine years.
+want stick 1 | I can't stamp anything. The handle's come off. I need one stick. Please don't throw it. I'd never get there.
+thanks Perfect. Listen to this. Doof. That's the sound of justice.
+thanks I've been waiting for that since March.
+want feather 1 | I'd like one feather. It's for tickling the forms that won't open.
+thanks It laughed. Did you hear it? The form laughed. I've never been so happy, and I'm not allowed to be.
+gets seed:pumpkin 1
+~ Doof. Sorry. I'm practising.
+~ I've checked your papers. You're you. Congratulations.
+~ Please don't run near the border. I find it personal.
+
+folk mole | The mole | mole | 338,346 l
+act wave
+> Psst. Down here. I'm building a tunnel.
+> It goes to the kitchen. It was going to be a big surprise, but I came up in the pond. Twice.
+want mushroom 2 | Bring me two mushrooms. It's dark down there, and they're very good listeners.
+thanks I've called them Margaret and Also Margaret.
+gets seed:tomato 1
+want boot 1 | I need one old boot. There's something in the tunnel, and I'd like to throw a boot at it.
+thanks I threw it. Somebody said "thank you". So now there are two of us down there.
+~ If you hear digging under your bed, it's me. If you hear breathing, it isn't.
+~ I've never seen the sky. People say that it's all right.
+
+folk dent | Sir Dent | dent | 424,366 l
+act wave
+> My lady! I'm guarding this hay.
+> all: Nobody has ever wanted the hay.
+want fish 1 | I need a fish. I fought one last week, and I'd like to show my mother what it looked like. It was bigger. Please tell her that it was bigger.
+thanks That's him. I'd know that face anywhere. We've both been through a lot.
+gets seed:sunflower 1
+want sunflower 1 | I'd like one sunflower. It's for a lady. She's tall, she's got long hair, and she can jump over a fence.
+thanks She ate it. Then she looked at me. I think that it's going very well.
+thanks fox: It's a horse.
+~ Have you got a table for one? No? I'll be here.
+~ I slept in the armour again. I'll need two people and some butter.
+
+folk goose | The goose | goose | -20,300 r
+act form
+> HONK.
+> all: She's a lawyer. That was her opening statement.
+> That vegetable bed is on my land. So is the sky above it. I'm willing to talk.
+want carrot 1 | One carrot. That you've grown yourself. I'll know. I've got people in the soil.
+thanks This is a very good carrot. I'll drop the case. I'll keep the sky.
+gets seed:sunflower 1
+want pumpkin 1 | I'll need one pumpkin. It's a witness.
+thanks It won't talk. It's very loyal. I respect that.
+~ Anything that you say can be used as bread.
+~ HONK. That's Latin.
+
+folk driver | The driver | tortoise | 338,582 l
+act smug
+> Good day. I own this bus. I own the road. I don't own the timetable. We don't speak.
+> Get in, and tell me where. If you haven't got enough stamps, we'll just sit in it. That's nice as well.
+~ It's a very fast bus. I've overtaken a tree.
+~ Next stop is when it stops.

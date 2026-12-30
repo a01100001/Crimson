@@ -1,6 +1,6 @@
 import { actor, CAST_NAMES, emote, FX, GLYPH, kit, type Fx } from './cast';
 import { C, Px, blend, rnd } from './px';
-import { DOOR, MAP, POND, WORLD, ground, layout, thing, wet, type Season, type Thing } from './farm';
+import { DOOR, GARDEN, MAP, WORLD, thing, type Place, type Season, type Thing } from './farm';
 import { paintFox, type FoxPose } from './fox';
 import { hear } from './noises';
 import { POSES, walk } from './poses';
@@ -10,7 +10,7 @@ import type { Activity, Beat, Held } from './script';
 // camera, and paints a picture a couple of hundred pixels wide. It knows
 // nothing about the page; the page asks for the picture.
 
-export interface Scene { season: Season; hour: number; rain: boolean; reduced?: boolean }
+export interface Scene { season: Season; hour: number; rain: boolean; reduced?: boolean; /** the garden, unless somebody says so */ place?: Place }
 /** how much there is to see at all */
 export const SPAN: [number, number] = [WORLD.x1 - WORLD.x0, WORLD.y1 - WORLD.y0];
 export type Tap = 'fox' | 'hen' | 'scarecrow' | 'veg' | 'pond' | 'house' | 'tree' | 'things' | `who:${string}` | null;
@@ -19,6 +19,9 @@ interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: num
 
 const WHITE = C('#ffffff'), RAIN = C('#cfe4f2'), GLOW = C('#fff2a0'), FOAM = C('#dff5f8');
 const JOG = 78;
+/** what has a light in it, and where: from its feet, and how far it reaches */
+const LAMPS = ['lamp', 'house', 'farmhouse', 'cabin', 'stall', 'hut'];
+const GLOWS: Record<string, [number, number, number][]> = { 'lamp:lit': [[0, -30, 46]], 'house:lit': [[-31, -38, 30], [31, -38, 30], [0, -4, 26]], 'farmhouse:lit': [[-26, -30, 30], [28, -30, 30]], 'cabin:lit': [[-26, -26, 32], [24, -26, 32]], 'stall:lit': [[-22, -40, 40], [22, -40, 40]], 'hut:lit': [[0, -20, 36]], campfire: [[0, -8, 64]] };
 const HEN: [number, number][] = [[150, 182], [70, 172], [186, 282], [206, 160]];
 /** he keeps to the path, mostly */
 function route(from: [number, number], to: [number, number]): [number, number][] {
@@ -43,7 +46,8 @@ function route(from: [number, number], to: [number, number]): [number, number][]
 
 export class Yard {
   view: Px;
-  cam: [number, number] = [DOOR.x, DOOR.y];
+  cam: [number, number];
+  readonly place: Place;
   zoom = 1;
   /** what he is saying, and which beat it belongs to */
   onSay?: (text: string, who?: string) => void;
@@ -52,38 +56,40 @@ export class Yard {
   onLoop?: () => void;
   /** he has reached the place */
   arrived = false;
-  private land: Px;
-  private things: Thing[];
-  private who = new Map<string, Who>();
-  private bits: Bit[] = [];
-  private act?: Activity;
-  private i = -1;
-  private bt = 0;
-  private t = 0;
-  private want: [number, number];
+  protected land: Px;
+  protected things: Thing[];
+  protected who = new Map<string, Who>();
+  protected bits: Bit[] = [];
+  protected act?: Activity;
+  protected i = -1;
+  protected bt = 0;
+  protected t = 0;
+  protected want: [number, number];
   /** where the camera goes back to after a close-up */
-  private home: [number, number] = [0, 0];
-  private fox = { x: DOOR.x, y: DOOR.y + 6, x0: 0, y0: 0, x1: 0, y1: 0, hop: 0, z: 0, pose: 'stand', since: 0, face: 'r' as 'r' | 'l', sink: 0, hidden: false };
-  private held: Held[] = [];
-  private mark = '';
-  private shake = 0;
-  private scare = 'still';
-  private path: [number, number][] = [];
-  private caughtFor = 0;
-  private nudge?: { x: number; y: number; t: number };
-  private steps = 0;
-  private lights: [number, number, number][] = [];
-  private night: number;
-  private free = false;
+  protected home: [number, number] = [0, 0];
+  protected fox = { x: DOOR.x, y: DOOR.y + 6, x0: 0, y0: 0, x1: 0, y1: 0, hop: 0, z: 0, pose: 'stand', since: 0, face: 'r' as 'r' | 'l', sink: 0, hidden: false };
+  protected held: Held[] = [];
+  protected mark = '';
+  protected shake = 0;
+  protected scare = 'still';
+  protected path: [number, number][] = [];
+  protected caughtFor = 0;
+  protected nudge?: { x: number; y: number; t: number };
+  protected steps = 0;
+  protected lights: [number, number, number][] = [];
+  protected night: number;
+  protected free = false;
 
   constructor(public w: number, public h: number, readonly o: Scene) {
+    const place = (this.place = o.place ?? GARDEN);
+    this.cam = [place.door.x, place.door.y];
     this.view = new Px(w, h);
-    this.land = ground(o.season);
+    this.land = place.ground(o.season);
     const hr = o.hour;
     this.night = hr < 5.5 || hr >= 21 ? 1 : hr < 7 ? (7 - hr) / 1.5 : hr >= 17.5 ? (hr - 17.5) / 3.5 : 0;
     const lit = this.night > 0.35 || o.rain;
-    this.things = layout(o.season).map((x) => (lit && (x.n === 'lamp' || x.n === 'house') ? { ...x, n: `${x.n}:lit` } : x)).sort((a, b) => a.y - b.y);
-    if (lit) this.lights = [...this.things.filter((x) => x.n === 'lamp:lit').map((x) => [x.x, x.y - 30, 46] as [number, number, number]), [55, 92, 30], [117, 92, 30], [86, 126, 26]];
+    this.things = place.layout(o.season).map((x) => (lit && LAMPS.includes(x.n) ? { ...x, n: `${x.n}:lit` } : x)).sort((a, b) => a.y - b.y);
+    if (lit) this.lights = this.things.flatMap((x) => (GLOWS[x.n] ?? []).map(([dx, dy, r]) => [x.x + dx, x.y + dy, r] as [number, number, number]));
     this.want = [...this.cam] as [number, number];
     this.cam = this.clamp(this.cam);
   }
@@ -118,10 +124,10 @@ export class Yard {
   }
   /** Straight from one activity to the next, without going home first. */
   change(a: Activity) {
-    const at: [number, number] = [this.fox.x, Math.min(WORLD.y1 - 20, this.fox.y)];
+    const at: [number, number] = [this.fox.x, Math.min(this.place.box.y1 - 20, this.fox.y)];
     this.start(a, true);
     if (this.o.reduced) return;
-    if (wet(...at)) { at[1] = 278; }
+    if (this.place.wet(...at)) { at[1] = 278; }
     [this.fox.x, this.fox.y] = at;
     this.path = route(at, a.start);
   }
@@ -129,9 +135,9 @@ export class Yard {
   get beat() { return this.i; }
   get looping() { return !!this.act && this.i >= this.act.loop && this.act.loop > 0; }
 
-  private newWho(kind: string, x: number, y: number, state = 'idle', face: 'r' | 'l' = 'r'): Who { return { kind, state, x, y, x0: x, y0: y, x1: x, y1: y, hop: 0, face, z: 0, since: this.t }; }
+  protected newWho(kind: string, x: number, y: number, state = 'idle', face: 'r' | 'l' = 'r'): Who { return { kind, state, x, y, x0: x, y0: y, x1: x, y1: y, hop: 0, face, z: 0, since: this.t }; }
 
-  private next() {
+  protected next() {
     const a = this.act!;
     this.finish();
     this.i++;
@@ -150,7 +156,7 @@ export class Yard {
     this.onBeat?.(this.i);
     if (b.say) this.onSay?.(b.say, b.who && (a.names[b.who] ?? b.who));
   }
-  private obey(o: Beat['orders'][number]) {
+  protected obey(o: Beat['orders'][number]) {
     const f = this.fox;
     switch (o.o) {
       case 'fox':
@@ -182,7 +188,7 @@ export class Yard {
     }
   }
   /** everybody is where this beat wanted them */
-  private finish() {
+  protected finish() {
     const f = this.fox;
     if (this.i >= 0) { f.x = f.x1; f.y = f.y1; f.z = 0; }
     for (const w of this.who.values()) { w.x = w.x1; w.y = w.y1; w.z = 0; }
@@ -209,6 +215,12 @@ export class Yard {
   update(dt: number) {
     if (!this.act) return;
     this.t += dt;
+    this.play(dt);
+    this.settle(dt);
+  }
+  /** his part: the walk there, then one beat after another */
+  protected play(dt: number) {
+    if (!this.act) return;
     const f = this.fox;
     if (this.caughtFor > 0) {
       this.caughtFor -= dt;
@@ -228,21 +240,28 @@ export class Yard {
       for (const w of this.who.values()) { w.x = w.x0 + (w.x1 - w.x0) * k; w.y = w.y0 + (w.y1 - w.y0) * k; w.z = w.hop * 4 * k * (1 - k); }
       if (this.bt >= b.t) { this.next(); if (this.o.reduced) { this.finish(); this.cam = this.clamp(this.want); } }
     }
+  }
+  /** everything that goes on by itself: bits in the air, a rustling bush, the camera */
+  protected settle(dt: number) {
+    const f = this.fox;
     for (const b of this.bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= b.g * dt; if (b.z < 0) { b.z = 0; b.vx *= 0.7; b.vz = 0; } }
     this.bits = this.bits.filter((b) => b.t < b.life);
     this.shake = Math.max(0, this.shake - dt * 9);
     if (this.nudge && this.t - this.nudge.t > 0.7) this.nudge = undefined;
     // the camera strolls behind
-    const go: [number, number] = this.free ? [f.x, f.y - 24] : this.want;
-    const e = 1 - Math.exp(-dt * (this.free ? 5 : 3));
+    const her = this.eye(), go: [number, number] = her ?? (this.free ? [f.x, f.y - 24] : this.want);
+    const e = 1 - Math.exp(-dt * (her || this.free ? 5 : 3));
     const c = this.clamp(go);
     if (this.zoom === 1) this.cam = this.clamp([this.cam[0] + (c[0] - this.cam[0]) * e, this.cam[1] + (c[1] - this.cam[1]) * e]);
   }
+  /** somebody the camera would rather follow */
+  protected eye(): [number, number] | undefined { return undefined; }
   /** Look around by hand. */
   pan(dx: number, dy: number) { this.want = this.clamp([this.want[0] + dx, this.want[1] + dy]); this.cam = this.clamp([this.cam[0] + dx, this.cam[1] + dy]); }
-  private clamp([x, y]: [number, number]): [number, number] {
+  protected clamp([x, y]: [number, number]): [number, number] {
     const w = this.w / this.zoom / 2, h = this.h / this.zoom / 2;
-    return [Math.max(WORLD.x0 + w, Math.min(WORLD.x1 - w, x)), Math.max(WORLD.y0 + h, Math.min(WORLD.y1 - h, y))];
+    const b = this.place.box;
+    return [Math.max(b.x0 + w, Math.min(b.x1 - w, x)), Math.max(b.y0 + h, Math.min(b.y1 - h, y))];
   }
   /** A bigger or smaller window on the same garden: he carries on, nothing starts again. */
   resize(w: number, h: number) {
@@ -274,11 +293,11 @@ export class Yard {
       hear('rustle');
       return n === 'scarecrow' ? 'scarecrow' : n === 'crop' ? 'veg' : n === 'house' ? 'house' : n === 'tree' || n === 'apple' || n === 'fir' || n === 'bush' || n === 'grass' ? 'tree' : 'things';
     }
-    if (wet(x, y)) { this.burst('splash', x, y); hear('plop'); return 'pond'; }
+    if (this.place.wet(x, y)) { this.burst('splash', x, y); hear('plop'); return 'pond'; }
     return null;
   }
 
-  private pose(): Px {
+  protected pose(): Px {
     const f = this.fox;
     let q: FoxPose;
     const k = this.act && this.i >= 0 ? Math.min(1, this.bt / this.act.beats[this.i].t) : 0;
@@ -299,12 +318,14 @@ export class Yard {
     const vw = Math.ceil(this.w / z), vh = Math.ceil(this.h / z);
     const v = z === 1 ? view : new Px(vw, vh);
     const sh = this.shake > 0 ? Math.round((Math.random() - 0.5) * this.shake * 2) : 0;
-    const ox = Math.max(WORLD.x0, Math.min(WORLD.x1 - vw, Math.round(this.cam[0] - vw / 2) + sh)), oy = Math.max(WORLD.y0, Math.min(WORLD.y1 - vh, Math.round(this.cam[1] - vh / 2)));
+    const W = this.place.box, ox = Math.max(W.x0, Math.min(W.x1 - vw, Math.round(this.cam[0] - vw / 2) + sh)), oy = Math.max(W.y0, Math.min(W.y1 - vh, Math.round(this.cam[1] - vh / 2)));
+    const garden = this.place === GARDEN;
     const L = this.land;
     for (let y = 0; y < vh; y++) { const s = (y + oy + L.oy) * L.w + ox + L.ox; v.d.set(L.d.subarray(s, s + vw), y * vw); }
     const t = o.reduced ? 0 : this.t, still = !!o.reduced;
     // light on the water
-    for (let i = 0; i < 14; i++) { const p = (t * 0.35 + rnd(i, 5)) % 1; const x = POND.x - 46 + rnd(i, 6) * 92, y = POND.y - 24 + rnd(i, 7) * 48, l = Math.round(Math.sin(p * Math.PI) * 6); if (wet(x - 5, y) && wet(x + 7, y)) for (let j = 0; j < l; j++) v.dot(x - ox + j - l / 2, y - oy, FOAM); }
+    const wet = this.place.wet;
+    for (const [sx, sy, rx, ry] of this.place.shine) for (let i = 0; i < 14; i++) { const p = (t * 0.35 + rnd(i, 5)) % 1; const x = sx - rx + rnd(i, 6) * rx * 2, y = sy - ry + rnd(i, 7) * ry * 2, l = Math.round(Math.sin(p * Math.PI) * 6); if (wet(x - 5, y) && wet(x + 7, y)) for (let j = 0; j < l; j++) v.dot(x - ox + j - l / 2, y - oy, FOAM); }
     const f = this.fox;
     const list: { y: number; go: () => void }[] = [];
     for (const th of this.things) {
@@ -313,12 +334,12 @@ export class Yard {
       let fr = th.sway && !still ? Math.floor(t * 1.6 + th.x * 0.05) % 2 : 0;
       if (th.n === 'scarecrow') fr = this.scare === 'hit' ? (Math.floor(t * 8) % 2 ? 1 : 2) : this.scare === 'spin' ? [1, 3, 2, 0][Math.floor(t * 16) % 4] : this.scare === 'lean' ? 2 : this.scare === 'bald' ? 4 : 0;
       const nd = this.nudge && this.nudge.x === th.x && this.nudge.y === th.y ? Math.sin((t - this.nudge.t) * 34) * 2 * (1 - (t - this.nudge.t) / 0.7) : 0;
-      list.push({ y: th.low ? -1 : th.y, go: () => v.blit(thing(th.n, o.season, fr), th.x - ox + nd, th.y - oy) });
+      list.push({ y: th.low ? -1 : th.y, go: () => v.blit(thing(th.n, o.season, fr), th.x - ox + nd, th.y - oy, { alpha: this.thin(th, p0) }) });
     }
     // the hammock hangs in front of him and behind him
-    const inside = Math.abs(f.x - 284) < 12 && Math.abs(f.y - 118) < 8 && ['lie', 'tug', 'soaked'].includes(f.pose) && this.caughtFor <= 0;
+    const inside = garden && Math.abs(f.x - 284) < 12 && Math.abs(f.y - 118) < 8 && ['lie', 'tug', 'soaked'].includes(f.pose) && this.caughtFor <= 0;
     const swing = inside && !still ? Math.round(Math.sin(t * 1.5) * 1.4) : 0;
-    list.push({ y: 136, go: () => v.blit(thing('hammock', o.season, inside ? 1 : 0), 284 - ox + swing, 112 - oy) });
+    if (garden) list.push({ y: 136, go: () => v.blit(thing('hammock', o.season, inside ? 1 : 0), 284 - ox + swing, 112 - oy) });
     for (const w of this.who.values()) list.push({ y: w.kind === 'hole' ? 0 : ['can', 'bees', 'flies'].includes(w.kind) ? 9999 : w.y, go: () => { const p = CAST_NAMES.includes(w.kind) ? actor(w.kind, w.state, still ? 0 : t - w.since + 0.01) : null; if (p) v.blit(p, w.x - ox, w.y - w.z - oy, { flip: w.face === 'l' && !['legfish', 'can', 'potplant', 'gerald', 'mirror'].includes(w.kind) }); } });
     if (!f.hidden) list.push({ y: inside ? 135 : f.y, go: () => {
       if (!f.sink && !inside) for (let j = -2; j <= 2; j++) { const r = Math.round((11 - Math.abs(j) * 2) * (1 - f.z / 90)); for (let i = -r; i <= r; i++) { const x = Math.round(f.x) - ox + i, y = Math.round(f.y) - oy + j; const c = v.get(x, y); if (c) v.dot(x, y, blend(c, C('#2b1d3f'), 0.28)); } }
@@ -332,6 +353,7 @@ export class Yard {
       if (lodger && !f.sink) v.line(f.x + (lodger.x > f.x ? 12 : -12) - ox, f.y - 15 - f.z - oy, lodger.x + (lodger.face === 'l' ? -1 : 1) - ox, lodger.y - 9 - oy, C('#8fd5c8'));
       if (this.mark) v.blit(emote(this.mark), f.x - ox + (inside ? 26 : f.face === 'l' ? -14 : 14), f.y - f.z - oy - (inside ? 40 : f.sink ? 30 : 44) + (still ? 0 : Math.round(Math.sin(t * 6)))) ;
     } });
+    this.guests(list, v, ox, oy, t);
     list.sort((a, b) => a.y - b.y);
     for (const x of list) x.go();
     for (const b of this.bits) {
@@ -342,21 +364,26 @@ export class Yard {
     }
     if (!still) this.air(v, ox, oy, vw, vh, t);
     // smoke
-    if (!still) for (let i = 0; i < 5; i++) { const k = (t * 0.22 + i / 5) % 1; const x = 86 + Math.sin(k * 5 + i) * 4 + k * 9 - ox, y = 20 - k * 34 - oy; const r = 2 + k * 4; for (let j = -r; j <= r; j++) for (let q = -r; q <= r; q++) if (q * q + j * j <= r * r) { const c = v.get(Math.round(x + q), Math.round(y + j)); if (c) v.dot(x + q, y + j, blend(c, WHITE, 0.55 * (1 - k))); } }
+    if (!still && garden) for (let i = 0; i < 5; i++) { const k = (t * 0.22 + i / 5) % 1; const x = 86 + Math.sin(k * 5 + i) * 4 + k * 9 - ox, y = 20 - k * 34 - oy; const r = 2 + k * 4; for (let j = -r; j <= r; j++) for (let q = -r; q <= r; q++) if (q * q + j * j <= r * r) { const c = v.get(Math.round(x + q), Math.round(y + j)); if (c) v.dot(x + q, y + j, blend(c, WHITE, 0.55 * (1 - k))); } }
     this.dusk(v, ox, oy, vw, vh);
     if (z !== 1) for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) view.d[y * this.w + x] = v.d[Math.floor(y / z) * vw + Math.floor(x / z)];
     return view;
   }
 
+  /** a tree in front of somebody who matters can be seen through */
+  protected thin(_th: Thing, _p: Px): number { return 1; }
+  /** whoever else is standing about */
+  protected guests(_list: { y: number; go: () => void }[], _v: Px, _ox: number, _oy: number, _t: number) {}
   /** petals, leaves, snow, rain, butterflies, fireflies */
-  private air(v: Px, ox: number, oy: number, w: number, h: number, t: number) {
+  protected air(v: Px, ox: number, oy: number, w: number, h: number, t: number) {
     const s = this.o.season;
     if (this.o.rain && s !== 'winter') {
       for (let i = 0; i < 46; i++) { const y = ((rnd(i, 21) + t * 1.7) % 1) * (h + 20) - 10, x = (rnd(i, 22 + Math.floor(t * 1.7 + rnd(i, 21))) * (w + 30) - y * 0.12) % w; v.line(x, y, x - 1, y + 6, RAIN); }
       return;
     }
-    const n = s === 'winter' ? (this.o.rain ? 60 : 26) : s === 'autumn' ? 9 : s === 'spring' ? 8 : 0;
-    const cs = s === 'winter' ? [WHITE] : s === 'autumn' ? [C('#dd8238'), C('#b0532f'), C('#f2b14c')] : [C('#fbd0d6'), C('#ee9fb0')];
+    const far = this.place.air;
+    const n = far ? 12 : s === 'winter' ? (this.o.rain ? 60 : 26) : s === 'autumn' ? 9 : s === 'spring' ? 8 : 0;
+    const cs = far ? [C(far)] : s === 'winter' ? [WHITE] : s === 'autumn' ? [C('#dd8238'), C('#b0532f'), C('#f2b14c')] : [C('#fbd0d6'), C('#ee9fb0')];
     for (let i = 0; i < n; i++) {
       const k = (t * (0.05 + 0.04 * rnd(i, 31)) + rnd(i, 32)) % 1, wx = rnd(i, 33) * (w + 60) + Math.sin(t * 0.9 + i) * 8 - k * 40, wy = k * (h + 20) - 10;
       // the same flake wherever the camera goes
@@ -370,7 +397,7 @@ export class Yard {
   }
 
   /** evening colours, with warm pools round the lamps */
-  private dusk(v: Px, ox: number, oy: number, w: number, h: number) {
+  protected dusk(v: Px, ox: number, oy: number, w: number, h: number) {
     const n = this.night, wetDay = this.o.rain ? 0.35 : 0;
     if (n <= 0 && !wetDay) return;
     // orange first, then blue

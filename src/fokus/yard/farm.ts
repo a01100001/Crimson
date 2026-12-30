@@ -11,6 +11,20 @@ export const BRIDGE = { x: 172, y: 496 };
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export const seasonOf = (month: number): Season => (month <= 2 || month === 12 ? 'winter' : month <= 5 ? 'spring' : month <= 8 ? 'summer' : 'autumn');
 
+/** Somewhere to be. The garden is the first of them. */
+export interface Place {
+  id: string;
+  box: { x0: number; y0: number; x1: number; y1: number };
+  ground(season: Season): Px;
+  layout(season: Season): Thing[];
+  wet(x: number, y: number): boolean;
+  door: { x: number; y: number };
+  /** where light plays on the water: middle and size */
+  shine: [number, number, number, number][];
+  /** what is in the air when there is no weather */
+  air?: string;
+}
+
 const P = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)])) as Record<string, number>;
 const LAND: Record<Season, Record<string, number>> = {
   spring: P({ g: '#83bd5c', g2: '#74b055', g3: '#98cd69', g4: '#5f9c4e', path: '#d8b27c', path2: '#c69a68', path3: '#e8c993', soil: '#8a5a44', soil2: '#6f4538', soil3: '#a06c50', leaf: '#6fb45a', leaf2: '#4a8a4e', leaf3: '#a3d673', edge: '#2f5a43', fir: '#3f7d5c', fir2: '#2c5f4c', fir3: '#5f9f6b', water: '#5fb0cc', water2: '#4a96ba', water3: '#a5e0e6', deep: '#3a7ea6' }),
@@ -252,8 +266,11 @@ function make(n: string, season: Season, f: number): Px {
     case 'bench': { const p = new Px(34, 22).at(17, 19); p.box(3, 4, 28, 3, WOOD.c); p.box(3, 9, 28, 4, WOOD.a); p.box(3, 12, 28, 1, WOOD.d); p.box(5, 4, 2, 16, WOOD.b); p.box(27, 4, 2, 16, WOOD.b); cap(p, 3, 7, 28); return p.outline(WOOD.e); }
     case 'compost': { const p = new Px(32, 26).at(16, 23); p.oval(16, 11, 12, 7, c.soil2); for (let i = 0; i < 22; i++) p.over(6 + rnd(i, 11) * 20, 5 + rnd(i, 12) * 9, [c.leaf, C('#e08a3c'), c.soil3, CREAM.a, c.leaf2][i % 5]); for (let i = 0; i < 3; i++) { p.box(3, 11 + i * 4, 26, 3, i % 2 ? WOOD.a : WOOD.b); } p.box(3, 9, 3, 15, WOOD.b); p.box(26, 9, 3, 15, WOOD.b); return p.outline(WOOD.e); }
   }
-  return new Px(1, 1);
+  return MORE[kind]?.(season, f, arg) ?? new Px(1, 1);
 }
+/** drawings that only other places need; they bring their own (see fokus/walk) */
+const MORE: Record<string, (season: Season, f: number, arg?: string) => Px> = {};
+export const alsoDraw = (o: typeof MORE) => void Object.assign(MORE, o);
 
 function crop(n: string, season: Season, f: number): Px {
   const c = LAND[season], snow = season === 'winter';
@@ -314,3 +331,5 @@ export function layout(season: Season): Thing[] {
   for (let i = 0; i < 12; i++) { const y = 150 + i * 24; add(i % 3 === 1 ? 'bush' : 'grass:1', 386 + Math.round(rnd(i, 131) * 8), y, 1); }
   return out;
 }
+
+export const GARDEN: Place = { id: 'garden', box: WORLD, ground, layout, wet, door: DOOR, shine: [[POND.x, POND.y, 46, 24]] };
