@@ -22,8 +22,9 @@ function round(list: Activity[], n: number): Activity[] {
 }
 /** `fest`: today is a tournament day, so he is at the tournament; on any other day he never is */
 export function outdoors(all: Activity[], date: string, minutes: number, fest?: 'eve' | 'day'): Activity {
-  const pick = all.filter((a) => (a.kind === 'fest') === (fest === 'day'));
-  const list = pick.length ? pick : all.filter((a) => a.kind !== 'fest');
+  // a tournament only on its day, and the trips he added only when they are asked for
+  const pick = all.filter((a) => a.kind !== 'trip' && (a.kind === 'fest') === (fest === 'day'));
+  const list = pick.length ? pick : all.filter((a) => a.kind !== 'fest' && a.kind !== 'trip');
   const day = Math.round(Date.parse(`${date}T00:00:00Z`) / 864e5);
   const g = day * PER_DAY + Math.floor(minutes / SLOT);
   const w = { season: seasonOf(Number(date.slice(5, 7))), night: isNight(minutes) };

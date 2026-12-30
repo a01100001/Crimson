@@ -177,7 +177,7 @@ export function useFokus() {
     })();
   }, [her, data, lines, state, tales.length, left, update, vault]);
 
-  return { ...app, data, her, names, state, lines, tales, untold, left, offer, season, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, heard, hear, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
+  return { ...app, data, her, names, state, lines, tales, untold, left, offer, season, days: pack?.days, ideas: pack?.lines?.[IDEAS] ?? [], house: pack?.names?.house || PUBLIC_NAMES.house, say, heard, hear, update, moment, fokus: { ...FOKUS_PREFS, ...prefs.fokus }, lineId };
 }
 
 /** Lets any screen give him a reason to look up. */

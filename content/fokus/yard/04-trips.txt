@@ -1,0 +1,88 @@
+# Trips that something in their life set off. These come only when he has said
+# yes to one on his phone, once each, the next time she goes out after the fox.
+# {news} is his own short news, word for word, painted on a sign.
+# How to write one: src/fokus/yard/script.ts
+
+== trip-cards | Training | trip
+cam 262,152
+start 232,174 r
+name rabbit The rabbit
+1.6 | t=table 262,174 cards | hen=hen 292,172 stare l | hold cards@b:3:-2 | fox cards
+3.2 | fox cards | hen stare l
+> She beat me at cards. I'm told it was fair. I've appealed.
+2.6 | fox point | hen stare l
+> So I'm training. With the only creature here who has never once lost.
+1.6 | hen peck l | sfx cluck | t empty
+2.4 | fox look | hold - | emote ?
+> She's eaten the deck. Does that count as a win?
+1.4 | rabbit=rabbit 300,196 up l | fox look
+2.8 | rabbit stare l
+>rabbit It counts. You lost to a hen.
+2.4 | fox cross
+> Twice. She had a very strong hand. A claw.
+3.6 | fox stare | zoom 2 | cam 236,152
+> Next time I'm playing with my eyes shut. Then nobody sees me lose.
+0.6 | zoom 1
+~
+2.6 | t cards | hold cards@b:3:-2 | fox cards | hen stare l
+2.6 | fox cards | hen peck l
+2.4 | t empty | fox look | rabbit up l
+! Don't look at my cards. Look at my confidence.
+! A rematch. Tell her. I'll wear the helmet.
+! I let her win. That's the official story.
+?rabbit He's been practising since breakfast. The hen is up by nine.
+?rabbit I'd bet on the hen. Everybody bets on the hen.
+
+== trip-note | Post | trip
+cam 60,170
+start 86,176 l
+name goose The goose
+1.6 | fox go 52,170 l | hen=hen 156,186 peck
+3.7 | fox look | emote heart
+> Somebody in this house wrote somebody a note. I saw the envelope. Not me.
+2.6 | fox shrug
+> I'm not jealous. I'm writing my own.
+1.8 | hold paper@b:-13:3 | fox paper
+3.0 | fox paper | goose=goose 120,186 walk l
+> "Dear me. You're doing very well. Love, me."
+2.0 | goose stand l | fox caught | hold -
+2.6 | goose honk l | sfx honk
+>goose Unstamped. That's a fine.
+2.4 | fox point
+> It's going in MY mailbox. Mine's free.
+3.6 | fox proud | zoom 2 | cam 50,160
+> I'll open it tomorrow. I want to be surprised.
+0.6 | zoom 1
+~
+2.6 | fox stand | goose form l
+2.6 | fox paper | hold paper@b:-13:3
+2.4 | hold - | fox look | goose stand l
+! Don't read it. It's very personal. It's about me.
+! Has she got one for me? Not that I'm asking.
+! I've signed it "a secret admirer". He's me.
+?goose I deliver nothing. I fine people.
+?goose There's a form for feelings. It's longer than you'd think.
+
+== trip-news | Big News | trip
+cam 150,170
+start 112,176 r
+1.6 | fox go 140,176 r
+2.0 | sign=sign 160,182 | fox stomp | sfx bonk | shake 1
+2.8 | fox proud | sfx bonk
+> I've been asked to announce something. Officially.
+3.6 | fox point
+> {news}
+2.7 | fox look | hen stare l
+> That's it. That's the news. I painted it myself.
+2.4 | fox proud
+> The paint was very expensive. It was jam.
+3.6 | fox stare | zoom 2 | cam 140,166
+> Tell nobody. Tell everybody. I haven't decided.
+0.6 | zoom 1
+~
+2.6 | fox proud | hen peck
+2.6 | fox point
+2.4 | fox bow | hen stare l
+! It's very big news. Bigger than me. Most things are.
+! Read the sign. Then read it again. Slower.
+! I'd like it in the paper. There's no paper. I'll write one.

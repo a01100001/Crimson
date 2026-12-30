@@ -22,6 +22,8 @@ import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
 import { nextEvening, type EveningEntry } from './evenings';
 import { FILMS } from './films';
+import type { Trip } from './trips';
+import { busyDays, firstSaturdays, placed } from '@/fokus/yard/fest';
 import type { Watched } from './filmWeek';
 import type { Sees } from './sharing';
 
@@ -30,7 +32,7 @@ export type Mark = 'seen' | 'open' | 'next' | 'later' | 'hidden' | 'quiet';
 export interface Scene {
   id: string;
   /** what plays, and which one of its kind */
-  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening' | 'paper' | 'window' | 'walk';
+  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening' | 'paper' | 'window' | 'walk' | 'garden';
   of?: string;
   /** a title of its own; without one the words come from the app */
   title?: string;
@@ -50,7 +52,7 @@ export interface Scene {
   /** a clue: how many hints she has had, out of how many */
   hints?: [number, number];
 }
-export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk' | 'errands'; scenes: Scene[] }
+export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk' | 'errands' | 'outside'; scenes: Scene[] }
 
 export interface Now {
   state: FokusState;
@@ -69,6 +71,8 @@ export interface Now {
   lands?: Land[];
   /** the long stories that go through them */
   cases?: Case[];
+  /** the trips he said yes to */
+  trips?: Trip[];
 }
 
 /**
@@ -224,7 +228,22 @@ function errands({ state, today, cases = [] }: Now): Act {
   };
 }
 
-const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, errands, walk, films, alarm];
+/** Out in his garden: the tournaments, one a month, and the trips that he added. */
+const TRIP_TITLE: Record<string, string> = { cards: 'Training, after a card match', note: 'Post, after her note', news: 'Big news' };
+function outside({ state, today, tales, days, trips = [], sees }: Now): Act {
+  const home = state.arrived ?? state.met, seen = state.outside?.fests ?? {}, been = state.outside?.trips ?? {};
+  const cups = placed(firstSaturdays(today, 2), busyDays(tales, days));
+  const next = cups.find((c) => c.day >= today && !seen[c.id]);
+  return {
+    id: 'outside',
+    scenes: [
+      ...cups.filter((c) => seen[c.id] || c === next).map((c): Scene => ({ id: `fest.${c.id}`, play: 'garden', of: 'the-tournament', title: 'The Grand Tournament', ...(seen[c.id] ? { mark: 'seen', day: seen[c.id] } : { mark: home ? 'next' : 'later', day: c.day }) })),
+      ...trips.map((t): Scene => ({ id: `trip.${t.id}`, play: 'garden', of: `trip-${t.kind}`, title: t.what ? `${TRIP_TITLE.news}: “${t.what}”` : TRIP_TITLE[t.kind], ...(been[t.id] ? { mark: 'seen', ...when(been[t.id], sees) } : { mark: 'next' }) })),
+    ],
+  };
+}
+
+const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, errands, walk, outside, films, alarm];
 export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n)).filter((a) => a.scenes.length);
 
 /** The line at the top: what she had last, and what he has for her next. */

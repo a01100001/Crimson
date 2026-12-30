@@ -37,6 +37,8 @@ export interface FokusState {
   visit?: string;
   /** her walks: what she has done in the garden and further away */
   walk?: import('./walk/save').WalkSave;
+  /** out in his garden: the tournaments and the trips he added that she has seen, and on which day */
+  outside?: { fests?: Record<string, string>; trips?: Record<string, string> };
   /** the last evening on which he came to sit with her, and how many scenes she has had */
   sat?: { on: string; n: number };
   fed?: { at: string; food: string };

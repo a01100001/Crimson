@@ -34,3 +34,26 @@ export function festOn(today: ISODate, fests: Fest[], busy: (d: ISODate) => bool
   }
   return null;
 }
+
+/** The first Saturday of this month and the ones after: a tournament each. The day
+ * may move if something of theirs already has it; nothing here knows their dates. */
+export function firstSaturdays(today: ISODate, months = 3): Fest[] {
+  const out: Fest[] = [];
+  const [y, m] = today.split('-').map(Number);
+  for (let i = -1; i < months; i++) {
+    const d = new Date(Date.UTC(y, m - 1 + i, 1));
+    const first = addDays(d.toISOString().slice(0, 10), (6 - d.getUTCDay() + 7) % 7);
+    out.push({ id: `cup-${first.slice(0, 7)}`, day: first });
+  }
+  return out;
+}
+
+/** What else may have a day: a tale or chapter that waits for it, or a day of theirs. */
+export function busyDays(tales: { from?: string; on?: string }[], days: Partial<Record<string, string>> = {}): (d: ISODate) => boolean {
+  const from = new Set(tales.map((t) => t.from).filter(Boolean) as string[]);
+  const theirs = new Set(Object.values(days).filter(Boolean) as string[]);
+  return (d) => from.has(d) || theirs.has(d.slice(5));
+}
+
+/** today, as the garden sees it */
+export const festToday = (today: ISODate, busy: (d: ISODate) => boolean) => festOn(today, firstSaturdays(today), busy);

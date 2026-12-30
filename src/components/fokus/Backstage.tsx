@@ -1,6 +1,7 @@
 'use client';
 // His side only: the programme (lib/backstage.ts), and a way to watch each
 // scene. Everything here plays the same thing as her phone, on his own.
+import { added } from '@/lib/trips';
 import { dateShort, fmt, monthTitle, type Strings } from '@/i18n';
 import { EXCUSES } from '@/data/excuses';
 import { fill } from '@/fokus/brain';
@@ -58,7 +59,7 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   const [scenes, setScenes] = useState<Scenes | null>(null);
   useEffect(() => { let on = true; void loadScenes().then((x) => on && setScenes(x)).catch(() => undefined); return () => { on = false; }; }, []);
   const { lands, cases } = useLands({ state, vault, today });
-  const acts = programme({ lands, cases, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
+  const acts = programme({ lands, cases, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, trips: added(vault), today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
 
   const pick = (x: Scene) => {

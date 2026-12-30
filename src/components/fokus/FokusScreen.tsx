@@ -52,6 +52,9 @@ import { useErrand } from './useErrand';
 import { useSeason } from './useSeason';
 import { known, touched, traces } from '@/fokus/season';
 import { useRing } from './Ring';
+import { TripCard } from './TripCard';
+import { busyDays, festToday } from '@/fokus/yard/fest';
+import { waitingTrip } from '@/lib/trips';
 
 const Doorstep = lazy(() => import('./Arrival').then((m) => ({ default: m.Doorstep })));
 const Yard = lazy(() => import('./Yard').then((m) => ({ default: m.Yard })));
@@ -75,6 +78,8 @@ export function FokusScreen({ first }: { first?: string }) {
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [sent, setSent] = useState(0); // she showed him the door, at this moment
   const [yard, setYard] = useState(false); // and went after him
+  const [only, setOnly] = useState<string>(); // his phone, from the list behind the scenes
+  const [onlyNews, setOnlyNews] = useState<string>();
   const [foot, setFoot] = useState<boolean | string>(false); // on her own feet; a name: he picked that place from his list
   const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
@@ -103,6 +108,14 @@ export function FokusScreen({ first }: { first?: string }) {
   const [press, setPress] = useState<{ month: string; after: string } | null>(null);
   const [hello, setHello] = useState<string | undefined>();
   const low = her && moment().moods.some((k) => LOW.includes(k));
+  // out there: a tournament on the first Saturday of the month unless the day is taken; a trip he added, never on a hard day
+  const cup = festToday(today, busyDays(tales, f.days));
+  const cupNow = cup ? { look: cup.look, id: cup.fest.id } : undefined;
+  const tripNow = her && !low ? waitingTrip(vault, state.outside?.trips) : undefined;
+  const seenOut = (x: { fest?: string; trip?: string }) => {
+    if (!her) return;
+    void update((st) => ({ ...st, outside: { ...st.outside, ...(x.fest ? { fests: { ...st.outside?.fests, [x.fest]: st.outside?.fests?.[x.fest] ?? today } } : {}), ...(x.trip ? { trips: { ...st.outside?.trips, [x.trip]: st.outside?.trips?.[x.trip] ?? today } } : {}) } }));
+  };
   const found = foundIn(vault, state);
   const hints = her ? hintsFor(state, found, today, Date.now(), (x) => mayFind(vault, today, x)) : { stir: [] as Find[] };
   const [sound, setSound] = useState<null | 'hum'>(null);
@@ -230,7 +243,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const dinner = allGifts.filter((g) => g.data.dinner && g.data.dinner.arrives <= today && !isOver(g.data.dinner, today, minutesOf(new Date()))).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
   // Sir Dent hears about it when she has opened the envelope; on Ata's side he has known all along
   const coming = her ? (dinner && (state.gifts ?? []).includes(dinner.id) ? dinner : undefined) : allGifts.filter((g) => g.data.dinner && !isOver(g.data.dinner, today, minutesOf(new Date())) && diffDays(today, g.data.dinner.date) <= 14).sort((a, b) => a.data.dinner!.date.localeCompare(b.data.dinner!.date))[0];
-  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.cupboard && !g.data.comfort && !g.data.evening && g.data.stopped === undefined && !(state.gifts ?? []).includes(g.id));
+  const gifts = allGifts.filter((g) => !g.data.dinner && !g.data.dish && !g.data.page && !g.data.iou && !g.data.castle && !g.data.cards && !g.data.letter && !g.data.cupboard && !g.data.comfort && !g.data.evening && !g.data.trip && g.data.stopped === undefined && !(state.gifts ?? []).includes(g.id));
   useEffect(() => {
     if (!data || !ready || greeted.current) return;
     greeted.current = true;
@@ -655,6 +668,7 @@ export function FokusScreen({ first }: { first?: string }) {
     clearTimeout(soon.current);
     if (x.play === 'door') return setDoor(true);
     if (x.play === 'walk') { setFoot(x.of!); return setYard(true); }
+    if (x.play === 'garden') { setOnly(x.of); setOnlyNews(x.title?.match(/“(.*)”/)?.[1]); return setYard(true); }
     if (x.play === 'alarm') return announce(x.of!);
     if (x.play === 'tale') return tell(tales.find((t) => t.id === x.of));
     if (x.play === 'paper') return chapters.watch.sheet(x.of!);
@@ -723,7 +737,7 @@ export function FokusScreen({ first }: { first?: string }) {
         </div>
       )}
       {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} begin={go_} onClose={() => { backToList(); setGo_(false); setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
-      {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
+      {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} cup={cupNow} trip={tripNow ?? (onlyNews ? { id: 'preview', kind: 'news', what: onlyNews } : undefined)} onSeen={seenOut} only={only} scene={only === 'the-tournament' ? { fest: 'day' } : undefined} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setOnly(undefined); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
       {her && dinner?.data.dinner && (
@@ -796,6 +810,7 @@ export function FokusScreen({ first }: { first?: string }) {
         {her && <button type="button" className="chip" onClick={() => setSheet('hot')}>{s.log.moods.hot}</button>}
       </div>
 
+      {!her && <TripCard />}
       {!her && <FokusTools />}
 
       {sheet === 'food' && (

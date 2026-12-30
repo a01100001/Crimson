@@ -31,6 +31,12 @@ interface Props {
   scene?: Partial<Scene>;
   /** for the preview: a new number skips to the end of the trip */
   skip?: number;
+  /** today is a tournament, or the day before one */
+  cup?: { look: 'eve' | 'day'; id: string };
+  /** one he said yes to on his phone, waiting for her */
+  trip?: { id: string; kind: string; what?: string };
+  /** she has been there for it */
+  onSeen?: (x: { fest?: string; trip?: string }) => void;
 }
 
 /** how a trip ends: '' playing, 'close' the picture shuts on him, 'card' the black and the words, 'open' back to the garden */
@@ -41,7 +47,7 @@ const SEEN = 360;
 const KEY = 'fk-yard-near';
 const readNear = () => { try { const n = Number(localStorage.getItem(KEY)); return n >= 0.4 && n <= 4 ? n : 1; } catch { return 1; } };
 
-export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, ...at }: Props) {
+export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, cup, trip, onSeen, ...at }: Props) {
   const { s } = useApp();
   // as it was when she came out: the page behind may change its mind, the scene must not start again
   const [{ fresh, rain }] = useState(at);
@@ -74,7 +80,11 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, .
     hush.current = setTimeout(() => setText(null), 2600 + t.length * 62);
   }, []);
   const look = JSON.stringify(scene ?? {});
-  const fest = scene?.fest;
+  const fest = scene?.fest ?? cup?.look;
+  // what this visit is for, decided once: the page behind may change its mind
+  const [why] = useState(() => ({ trip: !only && cup?.look !== 'day' ? trip : undefined, cup: !only ? cup : undefined }));
+  const seenOnce = useRef(onSeen);
+  seenOnce.current = onSeen;
   // once a visit: when he has done what he came out to do, the film ends
   const [curtain, setCurtain] = useState<Curtain>('');
   const [after, setAfter] = useState('');
@@ -121,7 +131,15 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, .
     let list: Activity[] = [];
     let make: ((w: number, h: number) => Garden) | undefined, span: [number, number] = [368, 420];
     near.current = readNear();
-    const pick = () => { const at = sceneAt(new Date()); return (only && list.find((a) => a.id === only)) || outdoors(list, at.date, at.minutes, fest); };
+    let tripOut = false;
+    const pick = () => {
+      const at = sceneAt(new Date());
+      const t = !tripOut && why.trip ? list.find((a) => a.id === `trip-${why.trip!.kind}`) : undefined;
+      if (t) { tripOut = true; seenOnce.current?.({ trip: why.trip!.id }); return t; }
+      const a = (only && list.find((x) => x.id === only)) || outdoors(list, at.date, at.minutes, fest);
+      if (a.kind === 'fest' && why.cup?.look === 'day') seenOnce.current?.({ fest: why.cup.id });
+      return a;
+    };
     const g = el.getContext?.('2d') ?? null;
     const paint = () => {
       const y = yard.current;
@@ -146,7 +164,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, .
       if (old) { old.resize(w, h); paint(); return; }
       const y = make(w, h);
       yard.current = y;
-      y.onSay = (l, who) => { if (Date.now() > hold.current) tell(l, who); };
+      y.onSay = (l, who) => { if (Date.now() > hold.current) tell(l.replace('{news}', why.trip?.what ?? trip?.what ?? '…'), who); };
       // the last line has been said: give her time to read it, then the curtain
       y.onLoop = () => { if (!ended.current) setTimeout(() => { if (!gone) endRef.current(); }, 3600); };
       y.start(pick(), fresh);
@@ -168,7 +186,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, .
       list = a;
       const at = sceneAt(new Date());
       span = m.SPAN;
-      make = (w, h) => new m.Yard(w, h, { season: at.season, hour: at.hour, rain, reduced, ...(JSON.parse(look) as Partial<Scene>) });
+      make = (w, h) => new m.Yard(w, h, { season: at.season, hour: at.hour, rain, reduced, ...(fest ? { fest } : {}), ...(JSON.parse(look) as Partial<Scene>) });
       size();
       if (reduced) timer = setInterval(() => { if (!document.hidden) { yard.current?.update(0.5); paint(); } }, 500);
       else wake();
@@ -198,7 +216,7 @@ export function Yard({ say, onClose, onCall, onWalk, only, scene, hello, skip, .
       document.body.style.overflow = o;
       yard.current = null;
     };
-  }, [fresh, rain, only, look, tell, zoom, fest]);
+  }, [fresh, rain, only, look, tell, zoom, fest, why]);
 
   // one finger drags the view, two fingers change how near it is, a tap touches something
   const fingers = useRef(new Map<number, { x: number; y: number }>());
