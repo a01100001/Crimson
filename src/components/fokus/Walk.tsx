@@ -13,7 +13,7 @@ import type { Px } from '@/fokus/yard/px';
 import { outdoors, sceneAt } from '@/fokus/yard/plan';
 import { mini } from '@/fokus/walk/mini';
 import type { Folk, Land, Say, Want } from '@/fokus/walk/place';
-import { favour, finished, freshWalk, give, have, heard as listened, known, meet, missing, newsOf, nights, pickUp, seeds, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
+import { favour, finished, freshWalk, give, have, heard as listened, idles, known, meet, missing, newsOf, nights, over, pickUp, seeds, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
 import { Walk as Stroll, type Near } from '@/fokus/walk/walk';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
@@ -52,6 +52,8 @@ export function Pic({ px, k = 2 }: { px: Px; k?: number }) {
 }
 const Item = ({ id, k }: { id: string; k?: number }) => <Pic px={thing(`item:${id}`, 'summer')} k={k} />;
 
+/** a thing that he has something to say about */
+const LOOK: Folk = { id: 'fox', name: 'Foküs', look: '', at: [0, 0], face: 'r', act: '', hello: [], hands: [], wants: [], later: [], news: [], idle: [], idleAt: {}, shy: [] };
 interface Talk { f: Folk; say: Say[]; i: number; want?: Want; then?: () => void }
 
 export function Walk({ lands, her, save: from, onSave, day, rain = false, onClose, scene, only }: Props) {
@@ -154,6 +156,13 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     gain(fill(w.opens, { where: l.name }));
   }, [lands, put, gain, w.opens]);
   opened.current = open;
+  /** the story of this place is over */
+  const close = useCallback(() => {
+    if (now.current.been.includes(`end:${land.id}`)) return;
+    put(over(now.current, land));
+    hear('tada'); haptic('success');
+    if (land.plot) gain(fill(w.theEnd, { title: land.plot }));
+  }, [land, put, gain, w.theEnd]);
   const chat = useCallback((f: Folk) => {
     const st = now.current, k = known(st, land, f), want = wantOf(st, land, f);
     hear('peep');
@@ -167,12 +176,13 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       return;
     }
     const news = newsOf(st, land, f);
-    if (news) { setTalk({ f, say: news.say, i: 0, then: () => put(listened(now.current, land, f, news.since)) }); return; }
+    if (news) { setTalk({ f, say: news.say, i: 0, then: () => { put(listened(now.current, land, f, news.since)); if (news.end) close(); } }); return; }
     if (want) { setTalk({ f, say: want.ask, i: 0, want }); return; }
     const n = idle.current[f.id] ?? (Number(st.day.slice(-2)) || 0);
     idle.current[f.id] = n + 1;
-    if (f.idle.length) setTalk({ f, say: [{ ...splitWho(f.idle[n % f.idle.length]) }], i: 0 });
-  }, [land, put, gain, words, w.got]);
+    const some = idles(st, land, f);
+    if (some.length) setTalk({ f, say: [{ ...splitWho(some[n % some.length]) }], i: 0 });
+  }, [land, put, gain, words, close, w.got]);
   const hand = useCallback((t: Talk) => {
     const n = favour(now.current, land, t.f);
     if (!n || !t.want) return;
@@ -183,9 +193,10 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     setTalk({ f: t.f, say: want.thanks, i: 0, then: () => {
       for (const [i, c] of want.gets) { walk.current?.pop(i); gain(fill(w.got, { what: words(i, c) }), i); }
       if (finished(now.current, land) && !now.current.been.includes(`done:${land.id}`)) { put({ ...now.current, been: [...now.current.been, `done:${land.id}`] }); tell(w.done, 'Foküs'); }
-      soon('open', want.gets.length ? 2300 : 200, open);
+      if (want.end) close();
+      soon('open', want.end ? 2600 : want.gets.length ? 2300 : 200, open);
     } });
-  }, [land, put, gain, tell, words, open, w.got, w.done]);
+  }, [land, put, gain, tell, words, open, close, w.got, w.done]);
   const grow = useCallback((i: number, seed?: string) => {
     const before = now.current, y = walk.current, n = work(before, i, seed), p = before.plots[i];
     y?.doing(p && p.s < 3 ? 'water' : 'pick', p && p.s < 3 ? 1 : 0.6);
@@ -206,6 +217,11 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     else if (n.k === 'plot') { if (n.job === 'plant' && seeds(now.current).length > 1) { bed.current = n.i; setSheet('seeds'); } else if (n.job !== 'wait') grow(n.i); else gain(w.tomorrow); }
     else if (n.k === 'fish') y.cast(n.i);
     else if (n.k === 'seat') { y.sit(n.i); setSat(true); const by = y.folk.find((f) => Math.hypot(f.at[0] - y.me.x, f.at[1] - y.me.y) < 52 && f.id !== 'fox'); if (by) { hear('lullaby'); for (let i = 0; i < 4; i++) soon(`heart${i}`, 700 + i * 1500, () => walk.current?.sitting !== null && walk.current?.hearts(by.id)); } }
+    else if (n.k === 'look') {
+      const x = land.looks[n.i], id = `look|${land.id}|${x.at}|${x.when ?? ''}`, q = idle.current[id] ?? 0;
+      idle.current[id] = q + 1;
+      setTalk({ f: LOOK, say: x.say[q % x.say.length].map((y) => (y.who || y.pick ? y : { ...y, who: 'fox' })), i: 0, then: () => { if (!now.current.notes.includes(id)) put({ ...now.current, notes: [...now.current.notes, id] }); } });
+    }
     else if (n.k === 'bus') setSheet('map');
     else onClose();
   };
@@ -291,7 +307,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     return () => { root?.removeEventListener('touchstart', still); document.removeEventListener('keydown', dn); document.removeEventListener('keyup', kup); document.body.style.overflow = o; };
   }, []);
 
-  const label = !near ? '' : near.k === 'folk' ? fill(w.talk, { who: near.f.name }) : near.k === 'item' ? fill(w.pick, { what: words(near.item) }) : near.k === 'plot' ? (near.job === 'plant' ? w.plant : near.job === 'reap' ? w.reap : w.water) : near.k === 'fish' ? w.fish : near.k === 'seat' ? w.sit : near.k === 'bus' ? w.bus : w.door;
+  const label = !near ? '' : near.k === 'folk' ? fill(w.talk, { who: near.f.name }) : near.k === 'item' ? fill(w.pick, { what: words(near.item) }) : near.k === 'plot' ? (near.job === 'plant' ? w.plant : near.job === 'reap' ? w.reap : w.water) : near.k === 'fish' ? w.fish : near.k === 'seat' ? w.sit  : near.k === 'look' ? fill(w.look, { what: land.looks[near.i].what }) : near.k === 'bus' ? w.bus : w.door;
   const cur = talk?.say[talk.i], ask = !!talk?.want && talk.say === talk.want.ask && talk.i === talk.say.length - 1;
   const goods = Object.entries(save.bag).filter(([, n]) => n > 0), at = lands.indexOf(land);
   const season = scene?.season ?? sceneAt(new Date()).season;
@@ -332,6 +348,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
                     <span className="wk-pic">{on ? <Pic px={mini(l, season)} k={1} /> : <span className="wk-fog" aria-hidden="true">?</span>}</span>
                     <div>
                       <h3 lang="en">{on ? l.name : '…'}</h3>
+                      {on && l.plot && <p className="wk-plot" lang="en">{l.plot}{save.been.includes(`end:${l.id}`) && <b> {w.theEndShort}</b>}</p>}
                       {on ? <><div className="wk-stamps" role="img" aria-label={fill(w.stamps, { n, of: all })}>{Array.from({ length: all }, (_, q) => <i key={q} className={q < n ? 'on' : undefined} />)}</div>{l === land ? <p>{w.here}</p> : <button type="button" onClick={() => travel(l)}>{w.go}</button>}</> : <p>{m === 0 ? null : m === 1 ? fill(w.short1, { where: prev.name }) : fill(w.short, { n: m, where: prev.name })}{z > 0 && <><br />{z === 1 ? w.night1 : fill(w.nights, { n: z })}</>}</p>}
                     </div>
                   </li>
@@ -349,7 +366,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
 
   function bubble() {
     if (!talk || !cur) return null;
-    const who = cur.who === 'fox' ? 'Foküs' : cur.who === 'all' ? '' : talk.f.name, want = talk.want;
+    const who = cur.who === 'fox' ? 'Foküs' : cur.who === 'all' ? '' : cur.who ?? talk.f.name, want = talk.want;
     return (
       <span className={`wk-box${cur.who === 'fox' || talk.f.id === 'fox' ? ' wk-fox' : ''}${cur.who === 'all' ? ' wk-all' : ''}`} key={`${talk.i}${cur.text}`} style={{ display: 'block' }} lang="en" dir="ltr">
         <b>{who}</b>
@@ -362,4 +379,4 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     );
   }
 }
-const splitWho = (t: string): Say => { const m = /^(fox|all): (.*)$/.exec(t); return m ? { who: m[1], text: m[2] } : { text: t }; };
+const splitWho = (t: string): Say => { const m = /^(fox|all): (.*)$/.exec(t) ?? /^\{([^}]+)\} (.*)$/.exec(t); return m ? { who: m[1], text: m[2] } : { text: t }; };

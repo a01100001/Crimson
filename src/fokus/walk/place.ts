@@ -42,6 +42,11 @@ import './town';
 //   shy 200,300 90,120 ... he runs from one of these to the next when she comes near
 //   name Old Tom           what he's called, once she knows it
 //   more miller            goes on with somebody who has been written already
+//   look 200,300 | the well | What there is to say about it // and more
+//   + what there is to say the second time
+//   plot The Name of It    what happens here has a name, and an end:
+//   end > The last scene   (or a line that only says end, after thanks)
+//   {The miller} Hello     somebody else says this line, anywhere where people talk
 //   hush | text            nobody here knows anybody today; he says why
 //
 // What he has told her changes who is about. A line that begins with [the-tale]
@@ -53,17 +58,20 @@ import './town';
 //   [the-tale] > What he has to say about it
 //   [the-tale] want slipper 1 | What he asks for since then, besides the rest
 //
+// What she has done here counts as well: [@miller:2] is there once he has had two
+// favours, [@end] once the story of this place is over. For >, want, ~, note and look.
+//
 // In the family file, a part that begins with == garden adds to the garden.
 
 export interface Say { who?: string; text: string; pick?: { label: string; reply: string }[] }
-export interface Want { /** he only asks since she has seen something */ since?: string; item: string; n: number; ask: Say[]; thanks: Say[]; gets: [string, number][]; goes?: [number, number] }
-export interface Folk { id: string; name: string; look: string; at: [number, number]; face: 'l' | 'r'; act: string; hello: Say[]; /** put into her hands when they first meet */ hands: [string, number][]; wants: Want[]; /** what he asks for besides, since she has seen a tale */ later: Want[]; /** what he has to say about one, once */ news: { since: string; say: Say[] }[]; idle: string[]; shy: [number, number][] }
+export interface Want { /** he only asks since she has seen something */ since?: string; item: string; n: number; ask: Say[]; thanks: Say[]; gets: [string, number][]; /** and that's how it ends */ end?: boolean; goes?: [number, number] }
+export interface Folk { id: string; name: string; look: string; at: [number, number]; face: 'l' | 'r'; act: string; hello: Say[]; /** put into her hands when they first meet */ hands: [string, number][]; wants: Want[]; /** what he asks for besides, since she has seen a tale */ later: Want[]; /** what he has to say about one, once */ news: { since: string; say: Say[]; end?: boolean }[]; idle: string[]; /** those of them that wait for something she does */ idleAt: Record<string, string>; shy: [number, number][] }
 export interface Land extends Place {
   /** the same ground, roughly, for the map */
   afar(season: Season): Px;
   name: string; needs: number; rest: number; season?: Season; start: [number, number]; bus?: [number, number]; folk: Folk[];
   picks: { item: string; n: number; spots: [number, number][] }[]; fish: { at: [number, number]; bag: [string, number][] }[];
-  patch: [number, number][]; seats: { at: [number, number]; face: 'l' | 'r' }[]; notes: { at: [number, number]; r: number; text: string }[]; keeps: { place: string; n: string; at: [number, number] }[]; souvenirs: { place: string; n: string; at: [number, number] }[]; items: Record<string, [string, string]>; own: Thing[];
+  patch: [number, number][]; seats: { at: [number, number]; face: 'l' | 'r' }[]; notes: { at: [number, number]; r: number; text: string; when?: string }[]; looks: { at: [number, number]; what: string; say: Say[][]; when?: string }[]; plot?: string; keeps: { place: string; n: string; at: [number, number] }[]; souvenirs: { place: string; n: string; at: [number, number] }[]; items: Record<string, [string, string]>; own: Thing[];
   /** today they have all forgotten who they are */
   hush?: string;
 }
@@ -76,10 +84,10 @@ export function sayOf(s: string): Say[] {
     ? [((): Say => { const [q, ...o] = s.split(' | '); return { ...who(q), pick: o.map((x) => { const [label, reply = ''] = x.split(' // '); return { label: label.trim(), reply: reply.trim() }; }) }; })()]
     : s.split(' // ').map(who);
 }
-const who = (s: string): Say => { const m = /^(fox|all): (.*)$/.exec(s.trim()); return m ? { who: m[1], text: m[2] } : { text: s.trim() }; };
+const who = (s: string): Say => { const m = /^(fox|all): (.*)$/.exec(s.trim()) ?? /^\{([^}]+)\} (.*)$/.exec(s.trim()); return m ? { who: m[1], text: m[2] } : { text: s.trim() }; };
 
 /** Has she seen it? "one/two !three": either of the first two, and not the third. */
-export const holds = (when: string, seen: (tale: string) => boolean) => when.trim().split(/\s+/).every((x) => (x[0] === '!' ? !x.slice(1).split('/').some(seen) : x.split('/').some(seen)));
+export const holds = (when: string, seen: (tale: string) => boolean) => when.trim().split(/\s+/).every((x) => (/^!?@/.test(x) ? true : x[0] === '!' ? !x.slice(1).split('/').some(seen) : x.split('/').some(seen)));
 const GATE = /^\[([^\]]*)\]\s*/;
 /** Leaves out everything that she can't know about yet. */
 export function sift(src: string, seen: (tale: string) => boolean): string {
@@ -87,11 +95,12 @@ export function sift(src: string, seen: (tale: string) => boolean): string {
   return src.split('\n').filter((row) => {
     const x = row.trim(), when = GATE.exec(x)?.[1], k = x.replace(GATE, '').split(/\s/)[0];
     // somebody who isn't here takes all of his lines with him; a favour takes its thanks
-    if (gone === 'folk' && /^(>|~|act|name|want|thanks|gets|hands|goes|shy)$/.test(k)) return false;
-    if (gone === 'want' && /^(thanks|gets|goes)$/.test(k)) return false;
+    if (gone === 'folk' && /^(>|~|act|name|want|thanks|gets|hands|goes|shy|end)$/.test(k)) return false;
+    if (gone === 'look' && k === '+') return false;
+    if (gone === 'want' && /^(thanks|gets|goes|end)$/.test(k)) return false;
     if (k) gone = '';
     if (when === undefined || holds(when, seen)) return true;
-    if (k === 'folk' || k === 'more') gone = 'folk'; else if (k === 'want') gone = 'want';
+    if (k === 'folk' || k === 'more') gone = 'folk'; else if (k === 'want') gone = 'want'; else if (k === 'look') gone = 'look';
     return false;
   }).join('\n');
 }
@@ -158,7 +167,7 @@ function paint(land: string, w: number, h: number, s: Shape, season: Season, ste
 /** Where nothing can be walked through: half its width, how deep it is, and how far that sits above its feet. 0 is no obstacle. */
 const BASE: Record<string, [number, number]> = {
   tree: [6, 5], apple: [5, 4], fir: [6, 5], bush: [15, 8], house: [48, 34], farmhouse: [54, 34], cabin: [46, 32], stall: [42, 20], hut: [28, 18], fence: [10, 4], well: [15, 10], scarecrow: [4, 4], hive: [10, 6], lamp: [3, 3], mailbox: [5, 4], stump: [9, 5], rock: [11, 6], compost: [14, 9], bench: [15, 5], hay: [14, 8], basket: [9, 5], ladder: [7, 3], sign: [4, 3], line: [0, 0],
-  datepalm: [5, 4], palm: [5, 4], olive: [7, 5], prickly: [12, 13], jar: [8, 5], jars: [18, 8], stonewall: [20, 6], tea: [0, 0], slipperhouse: [21, 9], trough: [19, 7], logs: [18, 9], campfire: [11, 6], boat: [24, 8], banana: [4, 4], frangipani: [4, 4], parasol: [3, 3], outrigger: [32, 9], shrine: [11, 8], bus: [40, 16], hotel: [84, 34], tub: [25, 15], town: [27, 22], firwarm: [6, 5], stone: [7, 5], poster: [4, 3], boxhouse: [24, 14], teatable: [12, 7], stop: [4, 3], crate: [11, 8], rail: [0, 0], half: [18, 14],
+  datepalm: [5, 4], palm: [5, 4], olive: [7, 5], prickly: [12, 13], jar: [8, 5], jars: [18, 8], stonewall: [20, 6], tea: [0, 0], slipperhouse: [21, 9], trough: [19, 7], logs: [18, 9], campfire: [11, 6], boat: [24, 8], banana: [4, 4], frangipani: [4, 4], parasol: [3, 3], outrigger: [32, 9], shrine: [11, 8], bus: [40, 16], hotel: [84, 34], tub: [25, 15], town: [27, 22], firwarm: [6, 5], stone: [7, 5], poster: [4, 3], forkthrone: [13, 9], boxhouse: [24, 14], teatable: [12, 7], stop: [4, 3], crate: [11, 8], rail: [0, 0], half: [18, 14],
 };
 export const CELL = 4;
 export interface Solid { w: number; h: number; x0: number; y0: number; d: Uint8Array }
@@ -184,7 +193,7 @@ export function parseLands(src: string): Land[] {
     const garden = land === 'garden', [w, h] = garden ? [0, 0] : size.split('x').map(Number);
     const s: Shape = { roads: [], pools: [], sea: 1e6, terraces: [] }, things: Thing[] = [], gone: string[] = [], scatter: [string, number, number, number, number, number][] = [];
     const l: Land = {
-      id, name, needs: 0, rest: 0, start: [0, 0], folk: [], picks: [], fish: [], patch: [], seats: [], notes: [], keeps: [], souvenirs: [], items: {}, own: things, door: { x: 0, y: 0 }, shine: [],
+      id, name, needs: 0, rest: 0, start: [0, 0], folk: [], picks: [], fish: [], patch: [], seats: [], notes: [], looks: [], keeps: [], souvenirs: [], items: {}, own: things, door: { x: 0, y: 0 }, shine: [],
       box: garden ? GARDEN.box : { x0: 0, y0: 0, x1: w, y1: h },
       // the last one is kept: she comes and goes
       ground: (q) => (kept?.key === `${id}${q}` ? kept.px : (kept = { key: `${id}${q}`, px: garden ? gardenGround(q) : paint(land, w, h, s, q) }).px),
@@ -201,10 +210,17 @@ export function parseLands(src: string): Land[] {
     let f: Folk | undefined, want: Want | undefined;
     for (const line of rows) {
       const since = GATE.exec(line)?.[1].trim(), row = line.replace(GATE, '');
+      // what depends on her walk is asked while she walks
+      const now = since?.split(/\s+/).filter((x) => /^!?@/.test(x)).join(' ') || undefined;
       const [, k, rest = ''] = /^(\S+)\s*(.*)$/.exec(row)!, [a, b = ''] = rest.split(' : ');
       if (k === '>' && since && f) { const n = f.news.find((x) => x.since === since); if (n) n.say.push(...sayOf(rest)); else f.news.push({ since, say: sayOf(rest) }); }
+      else if (k === 'end' && since && f) { const n = f.news.find((x) => x.since === since); if (n) { n.end = true; n.say.push(...sayOf(rest.slice(2))); } else f.news.push({ since, say: sayOf(rest.slice(2)), end: true }); }
+      else if (k === 'end' && want) want.end = true;
+      else if (k === 'plot') l.plot = rest;
+      else if (k === '+') l.looks[l.looks.length - 1]?.say.push(sayOf(rest));
+      else if (k === 'look') { const [p, what, ...t] = rest.split(' | '); l.looks.push({ at: xy(p), what, say: [sayOf(t.join(' | '))], when: now }); }
       else if (k === '>') f?.hello.push(...sayOf(rest));
-      else if (k === '~') f?.idle.push(rest);
+      else if (k === '~' && f) { f.idle.push(rest); if (now) f.idleAt[rest] = now; }
       else if (k === 'act' && f) f.act = rest;
       else if (k === 'want' && f) { const [q, ...ask] = rest.split(' | '), [item, n = '1'] = q.trim().split(' '); want = { since, item, n: Number(n), ask: sayOf(ask.join(' | ')), thanks: [], gets: [] }; (since ? f.later : f.wants).push(want); }
       else if (k === 'thanks' && want) want.thanks.push(...sayOf(rest));
@@ -215,7 +231,7 @@ export function parseLands(src: string): Land[] {
       else if (k === 'name' && f) f.name = rest;
       else if (k === 'more') { f = l.folk.find((x) => x.id === rest); want = undefined; }
       else if (k === 'hush') l.hush = rest.replace(/^\|\s*/, '');
-      else if (k === 'folk') { const [i, n, lk, at] = rest.split('|').map((x) => x.trim()), [p, face] = at.split(' '); f = { id: i, name: n, look: lk, at: xy(p), face: face === 'l' ? 'l' : 'r', act: 'stand', hello: [], hands: [], wants: [], later: [], news: [], idle: [], shy: [] }; want = undefined; l.folk.push(f); }
+      else if (k === 'folk') { const [i, n, lk, at] = rest.split('|').map((x) => x.trim()), [p, face] = at.split(' '); f = { id: i, name: n, look: lk, at: xy(p), face: face === 'l' ? 'l' : 'r', act: 'stand', hello: [], hands: [], wants: [], later: [], news: [], idle: [], idleAt: {}, shy: [] }; want = undefined; l.folk.push(f); }
       else if (k === 'needs') l.needs = Number(rest);
       else if (k === 'rest') l.rest = Number(rest);
       else if (k === 'season') l.season = rest as Season;
@@ -232,7 +248,7 @@ export function parseLands(src: string): Land[] {
       else if (k === 'fish') { const bag = a.trim().split(' ').map((x): [string, number] => { const [i, n] = x.split(':'); return [i, Number(n)]; }); for (const at of list(b)) l.fish.push({ at, bag }); }
       else if (k === 'patch') { const [p, z] = rest.split(' '), [nx, ny] = z.split('x').map(Number), [x, y] = xy(p); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) l.patch.push([x + i * 26, y + j * 24]); }
       else if (k === 'seat') { const [p, face] = rest.split(' '); l.seats.push({ at: xy(p), face: face === 'l' ? 'l' : 'r' }); }
-      else if (k === 'note') { const [p, ...t] = rest.split(' | '), [q, r] = p.trim().split(' '); l.notes.push({ at: xy(q), r: Number(r), text: t.join(' | ') }); }
+      else if (k === 'note') { const [p, ...t] = rest.split(' | '), [q, r] = p.trim().split(' '); l.notes.push({ at: xy(q), r: Number(r), text: t.join(' | '), when: now }); }
       else if (k === 'gone') gone.push(rest);
       else if (k === 'keep') { const [p, n] = a.trim().split(' '); for (const at of list(b)) l.keeps.push({ place: p, n, at }); }
       else if (k === 'souvenir') for (const at of list(b)) l.souvenirs.push({ place: id, n: a.trim(), at });

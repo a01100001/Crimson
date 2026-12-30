@@ -4,14 +4,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { landsOf } from '@/fokus/walk/place';
 import { PLAIN } from '@/fokus/walk/people';
-import { merge, type WalkSave } from '@/fokus/walk/save';
+import { freshWalk, merge, type WalkSave } from '@/fokus/walk/save';
 import { useFokus } from './useFokus';
 import { Walk } from './Walk';
 
 /** On his phone nothing counts: he can look round without using up a thing of hers. */
 const MINE = 'fk-walk';
 const mine = (): WalkSave | undefined => { try { return JSON.parse(localStorage.getItem(MINE) ?? 'null') ?? undefined; } catch { return undefined; } };
-export function OnFoot({ rain, onClose }: { rain: boolean; onClose: () => void }) {
+/** `at`: he picked a place from his list, so he goes straight there, and nothing of it is kept */
+export function OnFoot({ rain, at, onClose }: { rain: boolean; at?: string; onClose: () => void }) {
   const { her, state, update, vault, today } = useFokus();
   const pack = vault.list('fokusPack')[0]?.data;
   const [src, setSrc] = useState('');
@@ -19,7 +20,7 @@ export function OnFoot({ rain, onClose }: { rain: boolean; onClose: () => void }
   // who is out there depends on which tales he has told her; his phone sees what hers does
   const told = Object.keys(state.told).sort().join();
   const lands = useMemo(() => { const seen = new Set(told.split(',')); return src ? landsOf(src, pack?.maps, (t) => seen.has(t)) : []; }, [src, pack?.maps, told]);
-  const [from] = useState(() => (her ? state.walk : mine()));
+  const [from] = useState((): WalkSave | undefined => { if (her || !at) return her ? state.walk : mine(); const s = mine() ?? freshWalk(today); return { ...s, place: at, open: [...new Set([...s.open, at])], since: { [at]: today, ...s.since } }; });
   // she picks things up faster than it is worth writing down: once every two seconds is enough
   const last = useRef<WalkSave | null>(null), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const write = useCallback(() => {
@@ -30,7 +31,7 @@ export function OnFoot({ rain, onClose }: { rain: boolean; onClose: () => void }
     if (her) void update((x) => ({ ...x, walk: x.walk ? merge(n, x.walk) : n }));
     else try { localStorage.setItem(MINE, JSON.stringify(n)); } catch { /* private mode */ }
   }, [her, update]);
-  const keep = useCallback((n: WalkSave) => { last.current = n; timer.current ??= setTimeout(write, 2000); }, [write]);
+  const keep = useCallback((n: WalkSave) => { if (at && !her) return; last.current = n; timer.current ??= setTimeout(write, 2000); }, [write, at, her]);
   const now = useRef(write);
   now.current = write;
   useEffect(() => {

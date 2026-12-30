@@ -138,3 +138,15 @@ it('tells her: next to her choice, and he says it himself once', async () => {
   expect(screen.getByText(/stays in my good ear/)).toBeTruthy();
   await waitFor(() => expect(st().row).toBe(todayLocal()));
 }, 30000);
+
+it('takes him for a walk where she can walk, and back to the list', async () => {
+  const { same } = await his();
+  localStorage.removeItem('fk-walk');
+  await click('Backstage');
+  await click(/Watch The King Was a Scarecrow/);
+  await screen.findByRole('button', { name: 'Map' }, T);
+  await click('Back inside');
+  await screen.findByRole('dialog', { name: 'Backstage' }, T);
+  expect(localStorage.getItem('fk-walk')).toBeNull();
+  await same();
+});

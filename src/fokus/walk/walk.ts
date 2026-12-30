@@ -6,7 +6,7 @@ import type { Beat } from '../yard/script';
 import { Yard, type Scene } from '../yard/yard';
 import { look, person, type Act, type Look, type View } from './people';
 import { CELL, solid, type Folk, type Land, type Solid } from './place';
-import { RIPE, job, known, lying, newsOf, standing, wantOf, type Job, type WalkSave } from './save';
+import { RIPE, job, known, lying, newsOf, standing, wantOf, yet, type Job, type WalkSave } from './save';
 
 // The garden, or somewhere further away, with her in it. The page moves her
 // about with a thumb; this class knows what she can walk through, who and what
@@ -19,6 +19,7 @@ export type Near =
   | { k: 'plot'; i: number; job: Job }
   | { k: 'fish'; i: number }
   | { k: 'seat'; i: number }
+  | { k: 'look'; i: number }
   | { k: 'bus' }
   | { k: 'door' };
 const PACE = 88;
@@ -149,6 +150,7 @@ export class Walk extends Yard {
     l.patch.forEach((_, i) => { const j = job(this.sc, i); if (j) out.push({ k: 'plot', i, job: j }); });
     l.fish.forEach((_, i) => out.push({ k: 'fish', i }));
     l.seats.forEach((_, i) => out.push({ k: 'seat', i }));
+    l.looks.forEach((x, i) => { if (yet(this.sc, l, x.when)) out.push({ k: 'look', i }); });
     if (l.bus) out.push({ k: 'bus' });
     if (this.home_) out.push({ k: 'door' });
     return out;
@@ -164,16 +166,17 @@ export class Walk extends Yard {
       case 'plot': return [l.patch[n.i][0], l.patch[n.i][1], 12, 14];
       case 'fish': return [l.fish[n.i].at[0], l.fish[n.i].at[1], 16, 20];
       case 'seat': return [l.seats[n.i].at[0], l.seats[n.i].at[1], 15, 22];
+      case 'look': return [l.looks[n.i].at[0], l.looks[n.i].at[1], 15, 30];
       case 'bus': return [l.bus![0], l.bus![1], 42, 50];
       case 'door': return [l.start[0], l.start[1] - 8, 13, 34];
     }
   }
   private reach(n: Near) {
     const [x, y, r] = this.spot(n), dx = Math.abs(this.me.x - x), dy = Math.abs(this.me.y - y), big = n.k === 'bus' || (n.k === 'folk' && r > 30);
-    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : 22;
+    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : n.k === 'look' ? 30 : 22;
     return big ? dx < r + 12 && dy < 24 : Math.hypot(dx, dy * 1.15) < d;
   }
-  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === 'fox' ? (this.home_ ? 0 : 40) : -8) : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
+  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === 'fox' ? (this.home_ ? 0 : 40) : -8) : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : n.k === 'look' ? 12 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
   private look() {
     let b: Near | null = null, r = 1e9;
     if (this.sat === null && !this.float) for (const n of this.all()) { if (n.k === 'plot' && n.job === 'wait') continue; if (this.reach(n) && this.rank(n) < r) { r = this.rank(n); b = n; } }
@@ -239,7 +242,7 @@ export class Walk extends Yard {
     if (!this.home_) this.follow(dt);
     for (const p of this.people) if (p.f.id === 'fox') p.at = [this.fox.x, this.fox.y]; else if (p.to) { const [tx, ty] = p.to, d = Math.hypot(tx - p.at[0], ty - p.at[1]), s = (p.f.shy.length ? 150 : 26) * dt; p.face = tx < p.at[0] ? 'l' : 'r'; if (d <= s) { p.at = [tx, ty]; p.to = undefined; } else p.at = [p.at[0] + ((tx - p.at[0]) / d) * s, p.at[1] + ((ty - p.at[1]) / d) * s]; }
     for (const p of this.people) if (p.f.shy.length) this.bolt(p, dt);
-    this.where.notes.forEach((n, i) => { if (!this.seen.has(i) && Math.hypot(m.x - n.at[0], m.y - n.at[1]) < n.r) { this.seen.add(i); this.onNote?.(i); } });
+    this.where.notes.forEach((n, i) => { if (!this.seen.has(i) && yet(this.sc, this.where, n.when) && Math.hypot(m.x - n.at[0], m.y - n.at[1]) < n.r) { this.seen.add(i); this.onNote?.(i); } });
     // others move as well: look round now and then, also when she stands still
     this.glance += dt;
     if (this.glance > 0.25) { this.glance = 0; this.look(); }
@@ -282,6 +285,8 @@ export class Walk extends Yard {
       if (p && p.s >= RIPE && !still) list.push({ y: 9000, go: () => { const k = Math.floor(t * 3 + i) % 4; if (k < 2) v.text(['.x.', 'xxx', '.x.'], { x: C('#fff2a0') }, x - ox + 7, y - oy - 20 + k); } });
     });
     for (const q of this.lies) list.push({ y: q.at[1], go: () => { shadow(q.at[0], q.at[1], 6); v.blit(thing(`item:${q.item}`, this.o.season), q.at[0] - ox, q.at[1] - oy - (still ? 0 : Math.round(Math.abs(Math.sin(t * 2 + q.at[0])) * 1.6))); } });
+    // a glint on whatever there is something to say about, until she has heard it
+    this.where.looks.forEach((x, i) => { if (!yet(s, this.where, x.when) || s.notes.includes(`look|${this.where.id}|${x.at}|${x.when ?? ''}`)) return; const k = still ? 1 : Math.floor(t * 2.4 + i * 1.7) % 6; if (k < 3) list.push({ y: 9000, go: () => v.text(k === 1 ? ['..x..', '..x..', 'xxxxx', '..x..', '..x..'] : ['.....', '..x..', '.xxx.', '..x..', '.....'], { x: C('#fff2a0') }, x.at[0] - ox - 2, x.at[1] - oy - 24) }); });
     for (const p of this.people) list.push({ y: p.at[1], go: () => {
       if (this.away(p)) return;
       const [x, y] = p.at, walking = !!p.to, a = walking ? 'walk' : p.act, fox = p.f.id === 'fox';

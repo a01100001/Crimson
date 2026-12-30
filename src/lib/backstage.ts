@@ -15,6 +15,8 @@ import { FIRST_TALE, newTale, supply, type Days } from '@/fokus/pace';
 import type { Occasion, Tale } from '@/fokus/stories';
 import { openClue, stories as stories_ } from '@/fokus/season';
 import { FROM, type Scenes } from '@/fokus/evening';
+import type { Land } from '@/fokus/walk/place';
+import { ready, total } from '@/fokus/walk/save';
 import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
 import { nextEvening, type EveningEntry } from './evenings';
@@ -27,7 +29,7 @@ export type Mark = 'seen' | 'open' | 'next' | 'later' | 'hidden' | 'quiet';
 export interface Scene {
   id: string;
   /** what plays, and which one of its kind */
-  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening' | 'paper' | 'window';
+  play: 'door' | 'intro' | 'tale' | 'film' | 'excuses' | 'alarm' | 'evening' | 'paper' | 'window' | 'walk';
   of?: string;
   /** a title of its own; without one the words come from the app */
   title?: string;
@@ -47,7 +49,7 @@ export interface Scene {
   /** a clue: how many hints she has had, out of how many */
   hints?: [number, number];
 }
-export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings'; scenes: Scene[] }
+export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk'; scenes: Scene[] }
 
 export interface Now {
   state: FokusState;
@@ -62,6 +64,8 @@ export interface Now {
   sees: Sees;
   /** the evenings on which he comes and sits with her: the scenes, and the days that were picked */
   evenings?: { scenes: Scenes; days: EveningEntry };
+  /** the places that she can walk to */
+  lands?: Land[];
 }
 
 /**
@@ -190,7 +194,22 @@ function evenings({ state, today, hour = 0, evenings: e }: Now): Act {
   };
 }
 
-const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, films, alarm];
+/** Where she can walk, each place with a story of its own. She isn't followed about: only how many favours, and whether it's over. */
+function walk({ state, today, lands = [] }: Now): Act {
+  const w = state.walk, home = state.arrived ?? state.met;
+  return {
+    id: 'walk',
+    scenes: lands.map((l, i): Scene => {
+      const there = w?.open.includes(l.id), day = w && i > 0 && w.open.includes(lands[i - 1].id) ? ready(w, lands, l) : undefined;
+      return {
+        id: `walk.${l.id}`, play: 'walk', of: l.id, title: l.plot ? `${l.plot} (${l.name})` : l.name,
+        ...(w?.been.includes(`end:${l.id}`) ? { mark: 'seen' } : there ? { mark: 'open', count: [w!.stamps[l.id] ?? 0, total(l)] } : day ? { mark: 'next', day: day > today ? day : today } : { mark: home && !i && !w ? 'next' : 'later' }),
+      };
+    }),
+  };
+}
+
+const PROGRAMME: ((n: Now) => Act)[] = [start, chapters, stories, evenings, walk, films, alarm];
 export const programme = (n: Now): Act[] => PROGRAMME.map((f) => f(n)).filter((a) => a.scenes.length);
 
 /** The line at the top: what she had last, and what he has for her next. */

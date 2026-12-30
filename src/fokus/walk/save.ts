@@ -42,13 +42,21 @@ export function lying(l: Land, s: WalkSave): { item: string; at: [number, number
 export const pickUp = (s: WalkSave, l: Land, x: { item: string; at: [number, number] }): WalkSave => ({ ...give(s, x.item, 1), got: [...s.got, `${l.id}|${x.at}`] });
 
 export const known = (s: WalkSave, l: Land, f: Folk): WalkSave['folk'][string] => s.folk[`${l.id}.${f.id}`] ?? { met: false, done: 0 };
+/** "@miller:2 !@end": has he had two favours, and is the story of this place still going on? What isn't about her walk was settled when the place was read. */
+export const yet = (s: WalkSave, l: Land, when?: string) => !when || when.split(/\s+/).every((x) => {
+  const no = x[0] === '!', m = /^!?@(\w+)(?::(\d+))?$/.exec(x);
+  if (!m) return true;
+  const k = s.folk[`${l.id}.${m[1]}`];
+  return no !== (m[1] === 'end' ? s.been.includes(`end:${l.id}`) : (k?.done ?? 0) + (k?.had?.length ?? 0) >= Number(m[2] ?? 1));
+});
+export const idles = (s: WalkSave, l: Land, f: Folk) => f.idle.filter((t) => yet(s, l, f.idleAt[t]));
 /** what he would like now; nothing if he has had his favour today, or has everything */
 export function wantOf(s: WalkSave, l: Land, f: Folk): Want | undefined {
   const k = known(s, l, f);
-  return k.day === s.day || l.hush ? undefined : f.later.find((w) => !k.had?.includes(w.since!)) ?? f.wants[k.done];
+  return k.day === s.day || l.hush ? undefined : f.later.find((w) => !k.had?.includes(w.since!) && yet(s, l, w.since)) ?? f.wants[k.done];
 }
 /** what he has to say about something that she has seen since they last spoke */
-export const newsOf = (s: WalkSave, l: Land, f: Folk): { since: string; say: Say[] } | undefined => (l.hush ? undefined : f.news.find((n) => !known(s, l, f).said?.includes(n.since)));
+export const newsOf = (s: WalkSave, l: Land, f: Folk): Folk['news'][number] | undefined => (l.hush ? undefined : f.news.find((n) => !known(s, l, f).said?.includes(n.since) && yet(s, l, n.since)));
 export const heard = (s: WalkSave, l: Land, f: Folk, since: string): WalkSave => { const k = known(s, l, f); return { ...s, folk: { ...s.folk, [`${l.id}.${f.id}`]: { ...k, said: [...(k.said ?? []), since] } } }; };
 export const meet = (s: WalkSave, l: Land, f: Folk): WalkSave => (known(s, l, f).met ? s : { ...f.hands.reduce((x, [i, n]) => give(x, i, n), s), folk: { ...s.folk, [`${l.id}.${f.id}`]: { ...known(s, l, f), met: true } } });
 export function favour(s: WalkSave, l: Land, f: Folk): WalkSave | null {
@@ -64,6 +72,8 @@ export const standing = (s: WalkSave, l: Land, f: Folk): [number, number] => f.w
 export const total = (l: Land) => l.folk.reduce((n, f) => n + f.wants.length + f.later.length, 0);
 /** everybody has had what he wanted. What they think of later, after a tale, doesn't count */
 export const finished = (s: WalkSave, l: Land) => l.folk.some((f) => f.wants.length) && l.folk.every((f) => known(s, l, f).done >= f.wants.length);
+
+export const over = (s: WalkSave, l: Land): WalkSave => (s.been.includes(`end:${l.id}`) ? s : { ...s, been: [...s.been, `end:${l.id}`] });
 
 /** The place after this one, if there is one, and what is missing. */
 export const after = (all: Land[], id: string): Land | undefined => all[all.findIndex((l) => l.id === id) + 1];

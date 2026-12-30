@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CAST_NAMES } from '@/fokus/yard/cast';
 import { look, person } from '@/fokus/walk/people';
 import { holds, landsOf, parseLands, type Land } from '@/fokus/walk/place';
-import { favour, finished, freshWalk, give, heard, job, lying, meet, merge, missing, newsOf, nights, pickUp, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
+import { favour, finished, freshWalk, give, heard, job, lying, meet, merge, missing, newsOf, idles, over, yet, nights, pickUp, total, turn, unlock, wantOf, work, type WalkSave } from '@/fokus/walk/save';
 import { ICONS } from '@/fokus/walk/things';
 import { Walk } from '@/fokus/walk/walk';
 import { playThrough, unreachable } from './walk-keys';
@@ -145,7 +145,8 @@ describe('stories that she has seen', () => {
   it('keeps back whoever belongs to a story that she has not seen, with all of his lines', () => {
     const [home, hill] = at();
     expect(home.folk.some((f) => f.id === 'late')).toBe(false);
-    expect(goat(home)).toMatchObject({ news: [], later: [] });
+    expect(goat(home).news).toEqual(goat(parseLands(garden)[0]).news);
+    expect(goat(home).later).toEqual([]);
     expect(goat(home).idle).toEqual(goat(parseLands(garden)[0]).idle);
     expect(goat(home).wants).toEqual(goat(parseLands(garden)[0]).wants);
     expect(home.hush).toBeUndefined();
@@ -184,6 +185,38 @@ describe('stories that she has seen', () => {
     expect(w.draw().d.every((c) => c !== 0)).toBe(true);
   });
   it('leaves the garden as it was when the family file makes no sense', () => { expect(landsOf(garden, '== x | X | sand | 100x100\nnonsense 3').map((l) => l.id)).toEqual(['garden']); });
+  it('knows what she has done here, and tells it as it goes on', () => {
+    const [l] = parseLands(`== hill | A hill | sand | 320x300
+plot A Hill
+item pebble | a pebble | pebbles
+look 60,60 | the stone | A stone. // {The stone} Hello.
++ Still a stone.
+[@hen:1] look 90,60 | the hole | A hole.
+folk hen | A hen | spyhen | 160,170 l
+want pebble 1 | One.
+thanks Ta.
+[@hen:1] > So that was one.
+[!@end] ~ Before.
+[@end] ~ After.
+folk cat | A cat | cat | 60,170 l
+[@hen:1] end > {A hen} That was it. // all: It was.
+`), [hen, cat] = l.folk;
+    expect(l.looks[0].say).toEqual([[{ text: 'A stone.' }, { who: 'The stone', text: 'Hello.' }], [{ text: 'Still a stone.' }]]);
+    let s: WalkSave = give({ ...freshWalk(day(0)), folk: { 'hill.hen': { met: true, done: 0 }, 'hill.cat': { met: true, done: 0 } } }, 'pebble', 1);
+    expect([yet(s, l, l.looks[1].when), yet(s, l, '!@hen:1'), newsOf(s, l, hen), newsOf(s, l, cat), idles(s, l, hen)]).toEqual([false, true, undefined, undefined, ['Before.']]);
+    s = favour(s, l, hen)!;
+    expect(yet(s, l, l.looks[1].when)).toBe(true);
+    expect(newsOf(s, l, hen)?.say).toEqual([{ text: 'So that was one.' }]);
+    expect(newsOf(s, l, cat)).toMatchObject({ end: true, say: [{ who: 'A hen', text: 'That was it.' }, { who: 'all', text: 'It was.' }] });
+    s = over(s, l);
+    expect(over(s, l)).toBe(s);
+    expect(idles(s, l, hen)).toEqual(['After.']);
+  });
+  it('has an end to the story of the garden, whatever she does first', () => {
+    const [home] = parseLands(garden);
+    expect(home.plot).toBeTruthy();
+    expect(playThrough([home], day).save.been).toContain('end:garden');
+  });
   it('lets somebody shy run away before she gets there', () => {
     const hill = at()[1], w = new Walk(160, 200, { season: 'summer', hour: 12, rain: false, place: hill, her: '' }, freshWalk(day(0)));
     let ran = 0; w.onShy = () => { ran++; };

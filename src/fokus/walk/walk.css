@@ -48,6 +48,7 @@
 .wk-map h3{margin:0 0 5px;font:700 19px/1.15 Georgia,serif}
 .wk-map p{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:600}
 .wk-map button{min-height:46px;padding:4px 22px;font-weight:800;background:#ffd98a}
+.wk-plot{margin:-2px 0 6px;font-style:italic}
 .wk-stamps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
 .wk-stamps i{width:17px;height:17px;border-radius:50%;border:2px dashed #a8804f}
 .wk-stamps i.on{border:3px double #a8323c;background:#e9b7a6;transform:rotate(-12deg)}

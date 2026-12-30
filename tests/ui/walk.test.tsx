@@ -63,6 +63,17 @@ describe('a walk', () => {
     press('Talk to The other hen');
     expect(screen.getByText('Hm.')).toBeTruthy();
   });
+  it('has something to say about things, lets others speak, and says when the story is over', () => {
+    const [home, hill] = parseLands(`${readFileSync('content/fokus/walk/garden.txt', 'utf8')}\n${HILL.replace('needs 1', 'needs 1\nplot A Hen Too Many\nlook 60,240 | the hole | It is a hole.\n+ Still a hole.')}[@hen:1] end > {The hole} Hello. | Hello // Goodbye. | Goodbye // Hello.\n`), saves: WalkSave[] = [];
+    render(<Walk lands={[home, hill]} her="" save={{ ...there, folk: { 'hill.hen': { met: true, done: 1 } } }} onSave={(s) => saves.push(s)} day={D} onClose={() => undefined} scene={{ season: 'summer', hour: 12 }} />); frames(6);
+    press('Talk to The other hen');
+    expect(screen.getByText('The hole')).toBeTruthy();
+    press('Goodbye'); press('Next');
+    expect(saves[saves.length - 1].been).toContain('end:hill');
+    expect(screen.getByText('The end: A Hen Too Many')).toBeTruthy();
+    press('Map');
+    expect(screen.getByText('A Hen Too Many').textContent).toContain('(the end)');
+  });
   it('will not take what she has not got', () => {
     setup({ ...there, folk: { 'hill.hen': { met: true, done: 0 } } });
     press('Talk to The other hen');

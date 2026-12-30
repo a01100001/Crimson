@@ -74,7 +74,7 @@ export function FokusScreen({ first }: { first?: string }) {
   const [awake, setAwake] = useState(false); // she woke him, or called him in
   const [sent, setSent] = useState(0); // she showed him the door, at this moment
   const [yard, setYard] = useState(false); // and went after him
-  const [foot, setFoot] = useState(false); // on her own feet
+  const [foot, setFoot] = useState<boolean | string>(false); // on her own feet; a name: he picked that place from his list
   const [paper, setPaper] = useState<PaperId | null>(null); // something of his that she is reading
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
@@ -632,6 +632,7 @@ export function FokusScreen({ first }: { first?: string }) {
     setScene(null);
     clearTimeout(soon.current);
     if (x.play === 'door') return setDoor(true);
+    if (x.play === 'walk') { setFoot(x.of!); return setYard(true); }
     if (x.play === 'alarm') return announce(x.of!);
     if (x.play === 'tale') return tell(tales.find((t) => t.id === x.of));
     if (x.play === 'paper') return chapters.watch.sheet(x.of!);
@@ -699,7 +700,7 @@ export function FokusScreen({ first }: { first?: string }) {
           </span>
         </div>
       )}
-      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} onClose={() => { setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
+      {yard && foot && <Suspense fallback={null}><OnFoot rain={rain.current} at={foot === true ? undefined : foot} onClose={() => { backToList(); setFoot(false); setYard(false); setHello(undefined); setReplay(null); }} /></Suspense>}
       {yard && !foot && <Suspense fallback={null}><Yard onWalk={() => setFoot(true)} hello={hello} fresh={Date.now() - sent < 40_000} rain={rain.current} say={say} onClose={() => { setYard(false); setHello(undefined); setReplay(null); }} onCall={() => { setYard(false); setReplay(null); callBack(); }} /></Suspense>}
       {cur.asleep && <span className="sub">{s.fokus.asleep}</span>}
 
