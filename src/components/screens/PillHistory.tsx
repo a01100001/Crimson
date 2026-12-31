@@ -10,6 +10,8 @@ import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { Icon } from '../Icon';
 import { dayLabel, logDose, useDoseEvents } from '../Pill';
+import { MonthLine } from '../PillPlus';
+import { enteredLater } from '@/lib/pillPlus';
 
 function hhmm(iso?: string) {
   if (!iso) return '–';
@@ -48,6 +50,7 @@ export function DaySheet({ cfg, date, events, onClose }: { cfg: PillConfig; date
         <span style={{ fontWeight: 700 }}>
           {fmt(s.pillLog.current, { status: rec ? `${statusWord(s, rec.status)}${rec.status !== 'missed' ? ` ${hhmm(rec.at)}` : ''}` : statusWord(s, pd.pillDue ? 'not logged' : 'pill-free') })}
         </span>
+        {rec && rec.status !== 'missed' && enteredLater(rec) && <span className="pill-later">{s.pillPlus.laterLong}</span>}
         {future ? (
           <p className="sub">{s.pillLog.future}</p>
         ) : (
@@ -250,7 +253,8 @@ export function PillHistory() {
               const r = recs.get(d);
               const future = toUTC(d) > toUTC(today);
               const status = before ? '' : r ? r.status : pd.pillDue ? (future ? '' : 'not logged') : 'pill-free';
-              const line = r && r.status !== 'missed' ? hhmm(r.at) : status ? statusWord(s, status) : '';
+              const later = !!r && r.status !== 'missed' && enteredLater(r);
+              const line = r && r.status !== 'missed' ? `${hhmm(r.at)}${later ? '*' : ''}` : status ? statusWord(s, status) : '';
               const bg =
                 status === 'taken' ? theme.pms : status === 'late' ? theme.ovul : status === 'missed' ? theme.period : 'transparent';
               const fg = status === 'taken' || status === 'late' || status === 'missed' ? theme.onAccent : theme.text;
@@ -268,7 +272,7 @@ export function PillHistory() {
                     opacity: before ? 0.35 : 1,
                     gap: 1,
                   }}
-                  aria-label={`${dateLong(s, d)}${before ? '' : `, ${dayLabel(s, cfg, pd)}${status ? `, ${statusWord(s, status)}` : ''}${r && r.status !== 'missed' ? ` ${hhmm(r.at)}` : ''}${pd.day === 1 ? `, ${s.pillLog.packStart}` : ''}`}`}
+                  aria-label={`${dateLong(s, d)}${before ? '' : `, ${dayLabel(s, cfg, pd)}${status ? `, ${statusWord(s, status)}` : ''}${r && r.status !== 'missed' ? ` ${hhmm(r.at)}` : ''}${later ? `, ${s.pillPlus.later}` : ''}${pd.day === 1 ? `, ${s.pillLog.packStart}` : ''}`}`}
                   onClick={() => !before && setSel(d)}
                 >
                   <span style={{ fontWeight: 700, fontSize: 14 }}>{Number(d.slice(8))}</span>
@@ -279,8 +283,9 @@ export function PillHistory() {
           </div>
           <p className="small">
             <span className="dot" style={{ background: theme.pms }} /> {s.pillLog.taken} · <span className="dot" style={{ background: theme.ovul }} /> {s.pillLog.late} ·{' '}
-            <span className="dot" style={{ background: theme.period }} /> {s.pillLog.missed} · ▏{s.pillLog.packStart}
+            <span className="dot" style={{ background: theme.period }} /> {s.pillLog.missed} · ▏{s.pillLog.packStart} · * {s.pillPlus.later}
           </p>
+          <MonthLine cfg={cfg} month={`${ym.y}-${String(ym.m + 1).padStart(2, '0')}`} />
         </>
       ) : (
         <section className="stack" aria-label={s.pillLog.problems}>

@@ -96,6 +96,15 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
       if (e.data?.type !== 'open') return;
       if (String(e.data.url).includes('tab=us')) setTab('us');
       if (String(e.data.url).includes('tab=today')) setTab('today');
+      if (String(e.data.url).includes('pill=took')) {
+        try {
+          sessionStorage.setItem('crimson.pillTook', String(Date.now()));
+        } catch {
+          /* private window */
+        }
+        setTab('today');
+        window.dispatchEvent(new Event('crimson-pill-took'));
+      }
       if (String(e.data.url).includes('tab=fokus')) {
         setTab('fokus');
         setStory(storyIn(String(e.data.url)));

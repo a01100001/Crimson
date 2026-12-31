@@ -27,7 +27,7 @@ describe('pill mode', () => {
     await screen.findByRole('grid', { name: 'Your pack' }, { timeout: 10000 });
     expect(screen.getByText(/ovulation and fertile days aren’t shown/)).toBeTruthy();
     expect(screen.queryByText('Ovulation')).toBeNull();
-    expect(screen.getByTestId('pill-today').textContent).toBe('Not yet');
+    expect(screen.getByTestId('pill-today').textContent).toBe('Today’s pill: not taken yet');
     // The pack map: rows of 7, 21 pills + a pill-free row, today's slot is pill 5
     const grid = screen.getByRole('grid', { name: 'Your pack' });
     expect(within(grid).getAllByRole('row')).toHaveLength(4);
@@ -35,7 +35,7 @@ describe('pill mode', () => {
     expect(within(grid).getByText('Pill-free days')).toBeTruthy();
     const todaySlot = within(grid).getByRole('gridcell', { name: /pill 5: .*\(today\)/ });
     await click(todaySlot); // tap today's pill on the map
-    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toMatch(/^Yes, taken at \d\d:\d\d$/));
+    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toMatch(/^Today’s pill: taken at \d\d:\d\d$/));
 
     expect(within(screen.getByRole('grid', { name: 'Your pack' })).getByRole('gridcell', { name: /pill 5: taken \d\d:\d\d/ })).toBeTruthy();
     // Double-dose guard: a second tap on the map asks first, and "no" logs nothing
@@ -54,7 +54,7 @@ describe('pill mode', () => {
 
     // Undo today's check-in: state goes back, the entry stays in the trail
     await click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toBe('Not yet'));
+    await waitFor(() => expect(screen.getByTestId('pill-today').textContent).toBe('Today’s pill: not taken yet'));
 
     // History: month view with the missed day, problems filter, audit trail
     await click(screen.getByRole('button', { name: 'Pill history' }));

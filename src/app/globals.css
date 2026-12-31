@@ -1594,3 +1594,79 @@ body:has(.kg-due) .film-stage { top: calc(env(safe-area-inset-top) + 56px); padd
 .month-jump { position: relative; display: inline-block; cursor: pointer; }
 .month-jump h2 { text-decoration: underline dotted; text-underline-offset: 4px; }
 .month-jump input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+
+/* Pill: the big warnings, "what should I do?" and the pack photos. Still, plain, high contrast. */
+.pill-alerts {
+  gap: 8px;
+}
+.pill-alert {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--card);
+  color: var(--card-text);
+  border: 2px solid var(--period);
+}
+.pill-alert-urgent {
+  background: var(--period);
+  color: var(--on-accent);
+  border-color: var(--period);
+}
+.pill-alert-head {
+  font-family: var(--head);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pill-alert-sub {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pill-alert-urgent .pill-alert-btn {
+  background: var(--on-accent);
+  color: var(--period);
+}
+.pill-later {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed currentColor;
+}
+.pill-whatnow {
+  margin-top: 4px;
+}
+.what-line {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.what-warn {
+  font-weight: 700;
+}
+.pill-photo {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--track);
+}
+.pill-read {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pill-read-v {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.slot-empty .slot-time {
+  font-weight: 800;
+}
+.slot-later .slot-pill {
+  outline: 1px dashed currentColor;
+  outline-offset: 2px;
+}

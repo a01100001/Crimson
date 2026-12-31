@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { dateLong, dateShort, fmt } from '@/i18n';
 import { addDays, todayLocal } from '@/lib/dates';
 import { handOver } from '@/lib/keep';
-import { allStarts, bleedingOnActiveDays, pillRows, toCsv } from '@/lib/pill';
+import { allStarts, bleedingOnActiveDays, dayRecords, pillRows, toCsv } from '@/lib/pill';
+import { enteredLater } from '@/lib/pillPlus';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
 import { useDoseEvents } from '../Pill';
@@ -33,6 +34,9 @@ export function ReportScreen() {
   const flowByDate = new Map(logs.map((l) => [l.date, l.flow]));
   const statusWord = (st: string) => (st === 'taken' ? L.taken : st === 'late' ? L.late : st === 'missed' ? L.missed : st === 'pill-free' ? L.pillFree : L.notLogged);
   const csv = toCsv(rows);
+  const recs = dayRecords(events);
+  const later = (d: string) => enteredLater(recs.get(d));
+  const laterN = due.filter((r) => (r.status === 'taken' || r.status === 'late') && later(r.date)).length;
 
   return (
     <main className="screen report">
@@ -73,8 +77,13 @@ export function ReportScreen() {
               {fmt(L.summaryLine, { due: due.length, taken: count('taken'), late: count('late'), missed: count('missed'), notLogged: count('not logged') })}
             </p>
             <p className="sub" style={{ margin: 0 }}>
-              {L.packs}: {allStarts(cfg).map((p) => `${dateShort(s, p.start)} (${s.pill.types[p.type]})`).join(' · ')}
+              {L.packs}: {allStarts(cfg).map((p) => `${dateShort(s, p.start)} (${p.brand ? `${p.brand}, ` : ''}${s.pill.types[p.type]})`).join(' · ')}
             </p>
+            {laterN > 0 && (
+              <p className="sub" style={{ margin: 0 }}>
+                * {s.pillPlus.later}: {laterN}. {s.pillPlus.laterLong}
+              </p>
+            )}
           </section>
 
           <section className="stack">
@@ -96,7 +105,7 @@ export function ReportScreen() {
                     <tr key={r.date}>
                       <td>{dateShort(s, r.date)}</td>
                       <td>{r.packDay}</td>
-                      <td>{statusWord(r.status)}</td>
+                      <td>{statusWord(r.status)}{(r.status === 'taken' || r.status === 'late') && later(r.date) ? ' *' : ''}</td>
                       <td>{hhmm(r.takenAt)}</td>
                     </tr>
                   ))}
@@ -127,7 +136,7 @@ export function ReportScreen() {
                   <tr key={r.date} style={r.packDay === 1 ? { borderTop: '2px solid var(--text)' } : undefined}>
                     <td>{dateShort(s, r.date)}</td>
                     <td>{r.packDay}</td>
-                    <td>{statusWord(r.status)}</td>
+                    <td>{statusWord(r.status)}{(r.status === 'taken' || r.status === 'late') && later(r.date) ? ' *' : ''}</td>
                     <td>{hhmm(r.takenAt)}</td>
                     <td>{flowByDate.get(r.date) ? s.log.flows[flowByDate.get(r.date)!] : ''}</td>
                   </tr>

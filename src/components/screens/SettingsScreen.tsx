@@ -357,7 +357,8 @@ function PillSettings() {
         if (prev && (prev.packStart !== c.packStart || prev.type !== c.type) && !packs.some((p) => p.start === prev.packStart)) {
           packs = [...packs, { start: prev.packStart, type: prev.type }];
         }
-        const clean: PillConfig = { ...c, packs, leaflet: c.leaflet?.slice(0, 4000) };
+        // Photos may have come in while this form was open: keep the newest list.
+        const clean: PillConfig = { ...c, packs, leaflet: c.leaflet?.slice(0, 4000), photos: prefs.pill?.photos ?? c.photos };
         await savePrefs({ pill: clean });
         try {
           if (cloud && meta.userId) await syncPillReminders(meta.userId, clean, s.pill.reminderLabel);
@@ -397,6 +398,10 @@ function PillSettings() {
             <span>{s.pill.sWeekdays}</span>
             <input type="checkbox" checked={c.weekdays !== false} onChange={(e) => set({ weekdays: e.target.checked })} />
           </label>
+          <label className="toggle">
+            <span>{s.pillPlus.sRead}</span>
+            <input type="checkbox" checked={!!c.readPhotos} onChange={(e) => set({ readPhotos: e.target.checked })} />
+          </label>
           <label className="field">
             <span className="small">{s.pill.sLeaflet}</span>
             <textarea className="input" maxLength={4000} value={c.leaflet ?? ''} onChange={(e) => set({ leaflet: e.target.value })} />
@@ -412,6 +417,18 @@ function PillSettings() {
                 <span className="small">{s.pill.sNudge}</span>
                 <input className="input" type="number" min={0} max={720} step={15} value={c.nudgeAfter ?? 60} onChange={(e) => set({ nudgeAfter: Number(e.target.value) })} />
               </label>
+              {(c.nudgeAfter ?? 60) > 0 && (
+                <div className="row">
+                  <label className="field" style={{ flex: 1 }}>
+                    <span className="small">{s.pillPlus.sRepeat}</span>
+                    <input className="input" type="number" min={0} max={240} step={15} value={c.repeatEvery ?? 30} onChange={(e) => set({ repeatEvery: Number(e.target.value) })} />
+                  </label>
+                  <label className="field" style={{ flex: 1 }}>
+                    <span className="small">{s.pillPlus.sRepeatMax}</span>
+                    <input className="input" type="number" min={0} max={8} step={1} value={c.repeatMax ?? 4} onChange={(e) => set({ repeatMax: Number(e.target.value) })} />
+                  </label>
+                </div>
+              )}
               <label className="toggle">
                 <span>{fmt(s.pill.sPartner, { name: prefs.hisName || 'Ata' })}</span>
                 <input type="checkbox" checked={!!c.partnerAlert} onChange={(e) => set({ partnerAlert: e.target.checked })} />

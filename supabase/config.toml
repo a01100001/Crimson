@@ -13,3 +13,6 @@ verify_jwt = false # calendar apps cannot send a login; the feed uses its own se
 
 [functions.reminders]
 verify_jwt = false # protected by x-cron-secret instead
+
+[functions.pill-photo]
+verify_jwt = false # asks Supabase who is calling, like fokus-chat

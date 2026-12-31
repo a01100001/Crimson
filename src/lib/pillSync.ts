@@ -14,7 +14,13 @@ export async function syncPillReminders(userId: string, cfg: PillConfig, label: 
     { ...base, kind: 'pill_nudge', offset_minutes: Math.max(15, Math.min(720, cfg.nudgeAfter ?? 60)), enabled: cfg.enabled && (cfg.nudgeAfter ?? 60) > 0 },
     { ...base, kind: 'pill_partner', offset_minutes: Math.max(15, Math.min(720, cfg.partnerAfter ?? 180)), enabled: cfg.enabled && !!cfg.partnerAlert },
   ];
-  const { error } = await sb().from('reminders').upsert(rows, { onConflict: 'user_id,kind', defaultToNull: false });
+  // Keep reminding until she checks in: rides on the follow-up row.
+  const every = Math.max(0, Math.min(240, cfg.repeatEvery ?? 30));
+  const max = Math.max(0, Math.min(8, cfg.repeatMax ?? 4));
+  const withRepeat = rows.map((r) => (r.kind === 'pill_nudge' ? { ...r, repeat_minutes: every >= 15 ? every : 0, repeat_max: every >= 15 ? max : 0 } : r));
+  let { error } = await sb().from('reminders').upsert(withRepeat, { onConflict: 'user_id,kind', defaultToNull: false });
+  // A server without the repeat columns yet still gets the reminders themselves.
+  if (error) ({ error } = await sb().from('reminders').upsert(rows, { onConflict: 'user_id,kind', defaultToNull: false }));
   if (error) throw new Error(error.message);
   localStorage.setItem('dongu.pillSync', todayLocal());
 }

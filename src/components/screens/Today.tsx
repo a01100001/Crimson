@@ -10,6 +10,8 @@ import { WeatherCard, type PhaseKey } from '../WeatherCard';
 import { NewsCard } from '../NewsCard';
 import { Blister, PartnerPillLine, PillCard, PillRing, PillSetupCard } from '../Pill';
 import { DaySheet } from './PillHistory';
+import { PhotoSheet, PillAlerts, PillPhotos, WhatNowSheet } from '../PillPlus';
+import type { PhotoKind, PillPhoto } from '@/lib/pillPlus';
 import { pickForDay } from '@/lib/content';
 import { RingAsk } from '../fokus/Ring';
 import { SeesAsk } from '../SeesPicker';
@@ -51,6 +53,7 @@ export function Today() {
   const pill = prefs.pill?.enabled ? prefs.pill : undefined;
   const [tapSignal, setTapSignal] = useState(0);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<{ k: 'what' } | { k: 'photo'; kind: PhotoKind; photo?: PillPhoto } | null>(null);
   const pd = pill ? packDay(pill, today) : undefined;
   // In pill mode the "phase" is the pack, and cycle predictions don't apply.
   const key: PhaseKey = pd ? (pd.kind === 'active' ? 'pillActive' : 'pillBreak') : pred.phase;
@@ -126,6 +129,16 @@ export function Today() {
         {isTracker && <DailyJoke phase={key} />}
         {!isTracker && <p className="sub">{s.today.partnerTitle}</p>}
       </div>
+      {pill && isTracker && (
+        <>
+          {/* In pill mode the pill comes first: one look says where she stands. */}
+          <PillAlerts cfg={pill} onOpenDay={setOpenDay} onPhoto={(kind) => setSheet({ k: 'photo', kind })} />
+          <PillCard cfg={pill} tapSignal={tapSignal} onWhatNow={() => setSheet({ k: 'what' })} onOpenDay={setOpenDay} />
+          {sheet?.k === 'what' && <WhatNowSheet cfg={pill} onClose={() => setSheet(null)} onPhoto={(kind) => setSheet({ k: 'photo', kind })} onOpenDay={(d) => { setSheet(null); setOpenDay(d); }} />}
+          {sheet?.k === 'photo' && <PhotoSheet key={sheet.kind + (sheet.photo?.file ?? '')} cfg={pill} kind={sheet.kind} photo={sheet.photo} onClose={() => setSheet(null)} onOpenDay={(d) => { setSheet(null); setOpenDay(d); }} />}
+          {openDay && <DaySheet cfg={pill} date={openDay} events={vault.list('doseEvent').map((d) => ({ ...d.data, id: d.id }))} onClose={() => setOpenDay(null)} />}
+        </>
+      )}
       {!isTracker && <JokesCard phase={key} />}
       <SeesAsk />
       <RingAsk />
@@ -135,9 +148,8 @@ export function Today() {
         <>
           {isTracker ? (
             <>
-              <PillCard cfg={pill} tapSignal={tapSignal} />
               <Blister cfg={pill} onTakeToday={() => setTapSignal((n) => n + 1)} onOpenDay={setOpenDay} />
-              {openDay && <DaySheet cfg={pill} date={openDay} events={vault.list('doseEvent').map((d) => ({ ...d.data, id: d.id }))} onClose={() => setOpenDay(null)} />}
+              <PillPhotos cfg={pill} onPhoto={(kind, photo) => setSheet({ k: 'photo', kind, photo })} />
             </>
           ) : (
             <>

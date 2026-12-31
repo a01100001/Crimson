@@ -20,18 +20,29 @@ export interface PillConfig {
   weekdays?: boolean; // her pack has weekday labels printed (default true)
   /** Earlier packs, so past months stay right when the pack type or start changes. */
   packs?: PackStart[];
+  /** Keep reminding until she checks in: every this many minutes (0 = once), at most repeatMax more times. */
+  repeatEvery?: number;
+  repeatMax?: number;
+  /** Photos of her packs and leaflet (encrypted files), newest last. */
+  photos?: import('./pillPlus').PillPhoto[];
+  /** Her answer to "may Crimson send the photo out to be read?"; unset = not asked yet. */
+  readPhotos?: boolean;
 }
 
 export interface PackStart {
   start: ISODate;
   type: PillType;
+  /** what the pack is called, from its photo or typed by her */
+  brand?: string;
+  /** this pack's own leaflet words on a missed or late pill, when she read it from a photo */
+  leaflet?: string;
 }
 
 /** All known pack starts, oldest first, the current one included. */
 export function allStarts(cfg: PillConfig): PackStart[] {
   const map = new Map<ISODate, PackStart>();
   for (const p of cfg.packs ?? []) map.set(p.start, p);
-  map.set(cfg.packStart, { start: cfg.packStart, type: cfg.type });
+  map.set(cfg.packStart, { ...map.get(cfg.packStart), start: cfg.packStart, type: cfg.type });
   return [...map.values()].sort((a, b) => toUTC(a.start) - toUTC(b.start));
 }
 

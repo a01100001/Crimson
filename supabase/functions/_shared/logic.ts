@@ -39,6 +39,13 @@ export interface ReminderRow {
   skip_dates?: string[];
   enabled: boolean;
   last_sent_on: string | null;
+  /** pill_nudge only: send again this often until she checks in (0 or missing = once) */
+  repeat_minutes?: number | null;
+  /** how many more times at most, after the first */
+  repeat_max?: number | null;
+  last_sent_at?: string | null;
+  /** sent on last_sent_on so far */
+  sent_count?: number | null;
 }
 
 export interface EventRow {
@@ -73,13 +80,24 @@ export const WINDOW_MIN = 45;
  * - period_soon / pms_soon only when a matching event starts offset_days from today
  * - pill reminders stop once she has checked in today
  */
-export function isDue(r: ReminderRow, now: Date, events: EventRow[], checkedToday = false): { due: boolean; localDate: string } {
+/** The follow-up again, if she still hasn't checked in: every repeat_minutes, repeat_max more times at most. */
+export function repeatDue(r: ReminderRow, now: Date, checkedToday: boolean): boolean {
+  if (r.kind !== 'pill_nudge' || checkedToday || !r.enabled) return false;
+  const every = r.repeat_minutes ?? 0;
+  const max = r.repeat_max ?? 0;
+  if (every < 15 || max < 1 || !r.last_sent_at) return false;
+  if ((r.sent_count ?? 1) > max) return false;
+  return now.getTime() - new Date(r.last_sent_at).getTime() >= every * 60_000 - 60_000; // a minute's slack for the 15-minute runs
+}
+
+export function isDue(r: ReminderRow, now: Date, events: EventRow[], checkedToday = false): { due: boolean; localDate: string; again?: boolean } {
   const { date, hour, minute } = localParts(now, r.tz);
   const [hh, mm] = r.local_time.split(':').map(Number);
   const target = hh * 60 + (mm || 0) + (r.kind.startsWith('pill') ? r.offset_minutes ?? 0 : 0);
   const cur = hour * 60 + minute;
   const no = { due: false, localDate: date };
-  if (!r.enabled || r.last_sent_on === date || (r.skip_dates ?? []).includes(date)) return no;
+  if (!r.enabled || (r.skip_dates ?? []).includes(date)) return no;
+  if (r.last_sent_on === date) return { due: repeatDue(r, now, checkedToday), localDate: date, again: true };
   if (cur < target || cur >= target + WINDOW_MIN) return no;
   if (r.kind === 'daily') return { due: true, localDate: date };
   if (r.kind === 'pill' || r.kind === 'pill_nudge' || r.kind === 'pill_partner') return { due: !checkedToday, localDate: date };

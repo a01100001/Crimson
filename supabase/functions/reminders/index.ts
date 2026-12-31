@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
       const { data: c } = await admin.from('pill_checks').select('local_date').eq('user_id', r.user_id).eq('local_date', localDate).maybeSingle();
       checked = !!c;
     }
-    const { due, localDate } = isDue(r, now, events, checked);
+    const { due, localDate, again } = isDue(r, now, events, checked);
     if (!due) continue;
     // pill_partner goes to the other phone; everything else to the owner.
     let targets = [r.user_id];
@@ -39,6 +39,10 @@ Deno.serve(async (req) => {
     const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').in('user_id', targets);
     sent += await sendAll(admin, subs ?? [], reminderPayload(r.kind, r.label));
     await admin.from('reminders').update({ last_sent_on: localDate }).eq('id', r.id);
+    // Kept apart: before 20261231000000_pill_repeat.sql has run these columns
+    // don't exist, and the line above must still go through.
+    const { error: e2 } = await admin.from('reminders').update({ last_sent_at: now.toISOString(), sent_count: again ? (r.sent_count ?? 1) + 1 : 1 }).eq('id', r.id);
+    if (e2 && !again) console.error('repeat columns', e2.message);
   }
 
   // Foküs saying hello. Kept apart and last: whatever goes wrong here, the

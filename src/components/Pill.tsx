@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { dateShort, fmt, weekdaysShort } from '@/i18n';
 import { NAV_ICONS } from '@/lib/content';
 import { addDays, todayLocal, weekdayMon0, type ISODate } from '@/lib/dates';
-import { blisterLayout, bleedingOnActiveDays, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
+import { blisterLayout, bleedingOnActiveDays, dayRecords, dosesFrom, packDay, packDays, pillStatus, SCHEDULES, type PillConfig } from '@/lib/pill';
+import { enteredLater, glance } from '@/lib/pillPlus';
 import { oweCheck, settleCheck } from '@/lib/pillSync';
 import { burst, haptic } from '@/lib/fx';
 import { play } from '@/lib/sound';
@@ -11,6 +12,7 @@ import type { Dose, DoseEvent } from '@/lib/types';
 import { useApp } from './AppContext';
 import { Icon } from './Icon';
 import { cue } from './fokus/useFokus';
+import { duration, MonthLine, TookAsk } from './PillPlus';
 
 function hhmm(iso?: string) {
   if (!iso) return '';
@@ -150,10 +152,37 @@ function MissedSheet({ cfg, onClose }: { cfg: PillConfig; onClose: () => void })
 }
 
 /** The heart of the home screen in pill mode. */
-export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: number }) {
+export function PillCard({ cfg, tapSignal, onWhatNow, onOpenDay }: { cfg: PillConfig; tapSignal?: number; onWhatNow?: () => void; onOpenDay?: (d: ISODate) => void }) {
   const { s, vault, today, logs, toast, go } = useApp();
-  const doses = useDoses();
+  const events = useDoseEvents();
+  const doses = dosesFrom(events);
   const st = pillStatus(cfg, doses, today);
+  const g = glance(cfg, events, today);
+  // From the notification's own button (phones that have one): one plain question, then the log.
+  const [askTook, setAskTook] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      setAskTook(true);
+      try {
+        sessionStorage.removeItem('crimson.pillTook');
+      } catch {
+        /* private window */
+      }
+    };
+    let flag = 0;
+    try {
+      flag = Number(sessionStorage.getItem('crimson.pillTook') ?? 0);
+    } catch {
+      /* private window */
+    }
+    if (Date.now() - flag < 10 * 60_000) on();
+    if (/[?&]pill=took\b/.test(location.search)) {
+      on();
+      history.replaceState(history.state, '', '/');
+    }
+    window.addEventListener('crimson-pill-took', on);
+    return () => window.removeEventListener('crimson-pill-took', on);
+  }, []);
   const [missed, setMissed] = useState(false);
   const [confirmAgain, setConfirmAgain] = useState(false);
   const taken = st.takenToday && st.takenToday.status !== 'missed';
@@ -187,13 +216,13 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
 
   return (
     <section className="card" aria-label={s.pill.title} aria-live="polite">
-      <span className="small" style={{ color: 'inherit', fontWeight: 700, letterSpacing: 0.2 }}>{s.pill.todayQ}</span>
       {st.today.pillDue ? (
         taken ? (
           <>
             <span className="head" style={{ fontSize: 26, lineHeight: 1.15 }} data-testid="pill-today">
-              {fmt(s.pill.yesTaken, { time: hhmm(st.takenToday!.at) })}
+              {fmt(g.kind === 'taken' && g.late ? s.pillPlus.lateAt : s.pillPlus.takenAt, { time: hhmm(st.takenToday!.at) })}
             </span>
+            {g.kind === 'taken' && g.later && <span className="pill-later" title={s.pillPlus.laterLong}>{s.pillPlus.later}</span>}
             {confirmAgain ? (
               <div className="stack" role="alertdialog" aria-label={s.pill.againTitle}>
                 <span className="card-body" style={{ fontWeight: 700 }}>{fmt(s.pill.againBody, { time: hhmm(st.takenToday!.at) })}</span>
@@ -220,18 +249,40 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
         ) : (
           <>
             <span className="head" style={{ fontSize: 26, lineHeight: 1.15 }} data-testid="pill-today">
-              {st.takenToday?.status === 'missed' ? s.pill.noMissed : s.pill.notYet}
+              {st.takenToday?.status === 'missed' ? s.pillPlus.missedToday : s.pillPlus.notYet}
             </span>
-            <button type="button" className="btn btn-pill" data-fx="pill-btn" style={{ minHeight: 64, fontSize: 18 }} onClick={tap}>
-              {s.pill.took}
-            </button>
+            {g.kind === 'notYet' && (
+              <span className="card-body" style={{ fontWeight: g.past ? 700 : 400 }}>
+                {g.past ? fmt(s.pillPlus.notYetPast, { h: duration(s, g.past), time: cfg.time }) : fmt(s.pillPlus.notYetBefore, { time: cfg.time })}
+              </span>
+            )}
+            {askTook && (
+              <TookAsk
+                onYes={() => {
+                  setAskTook(false);
+                  void tap();
+                }}
+                onOther={() => {
+                  setAskTook(false);
+                  onOpenDay?.(today);
+                }}
+                onNo={() => setAskTook(false)}
+              />
+            )}
+            {!askTook && (
+              <button type="button" className="btn btn-pill" data-fx="pill-btn" style={{ minHeight: 64, fontSize: 18 }} onClick={tap}>
+                {s.pill.took}
+              </button>
+            )}
           </>
         )
       ) : (
-        <span className="head" style={{ fontSize: 22 }} data-testid="pill-today">{s.pill.breakToday}</span>
+        <>
+          <span className="head" style={{ fontSize: 26 }} data-testid="pill-today">{s.pillPlus.breakDay}</span>
+          {g.kind === 'break' && <span className="card-body">{fmt(s.pillPlus.breakSub, g)}</span>}
+        </>
       )}
       {st.streak > 1 && <span className="card-body">{fmt(s.pill.streak, { n: st.streak })}</span>}
-      {st.today.kind !== 'active' && <span className="card-body">{s.pill.withdrawal}</span>}
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <button type="button" className="link-btn" style={{ color: 'inherit' }} onClick={() => go('pill')}>
           {s.pill.historyLink}
@@ -240,6 +291,12 @@ export function PillCard({ cfg, tapSignal }: { cfg: PillConfig; tapSignal?: numb
           {s.pill.missedLink}
         </button>
       </div>
+      {onWhatNow && (
+        <button type="button" className="btn btn-small btn-ghost pill-whatnow" onClick={onWhatNow}>
+          {s.pillPlus.whatNow}
+        </button>
+      )}
+      <MonthLine cfg={cfg} />
       {st.last30.due > 0 && (
         <span className="small" style={{ color: 'inherit', opacity: 0.85 }}>
           {s.pill.history}: {fmt(s.pill.historyLine, st.last30)}
@@ -293,7 +350,9 @@ export function PillSetupCard() {
  */
 export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTakeToday: () => void; onOpenDay: (d: ISODate) => void }) {
   const { s, theme, today } = useApp();
-  const recs = new Map(useDoses().map((d) => [d.date, d]));
+  const events = useDoseEvents();
+  const recs = new Map(dosesFrom(events).map((d) => [d.date, d]));
+  const full = dayRecords(events);
   const slots = blisterLayout(cfg, today);
   const rows = Math.ceil(slots.length / 7);
   const wd = weekdaysShort(s);
@@ -326,13 +385,14 @@ export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTa
                 const missed = rec?.status === 'missed';
                 const status = rec ? (rec.status === 'missed' ? s.pillLog.missed : `${rec.status === 'late' ? s.pillLog.late : s.pillLog.taken} ${hhmm(rec.at)}`) : x.kind === 'break' ? s.pillLog.pillFree : future ? '' : s.pillLog.notLogged;
                 const color = x.kind === 'active' ? theme.pms : theme.period;
-                const label = fmt(s.pill.slotLabel, { date: dateShort(s, x.date), n: x.day, status: status || '–' }) + (isToday ? ` (${s.pill.slotToday})` : '');
+                const later = taken && enteredLater(full.get(x.date));
+                const label = fmt(s.pill.slotLabel, { date: dateShort(s, x.date), n: x.day, status: status || '–' }) + (later ? `, ${s.pillPlus.later}` : '') + (isToday ? ` (${s.pill.slotToday})` : '');
                 return (
                   <button
                     key={x.date}
                     type="button"
                     role="gridcell"
-                    className={`slot${isToday ? ' slot-today' : ''}${x.kind === 'break' ? ' slot-break' : ''}${taken ? ' slot-taken' : ''}${justPopped.includes(x.date) ? ' slot-justpopped' : ''}`}
+                    className={`slot${isToday ? ' slot-today' : ''}${x.kind === 'break' ? ' slot-break' : ''}${taken ? ' slot-taken' : ''}${later ? ' slot-later' : ''}${!rec && !future && x.kind !== 'break' && !isToday ? ' slot-empty' : ''}${justPopped.includes(x.date) ? ' slot-justpopped' : ''}`}
                     style={{ ['--i' as string]: x.row * 7 + x.col }}
                     aria-label={label}
                     aria-current={isToday ? 'date' : undefined}
@@ -352,7 +412,7 @@ export function Blister({ cfg, onTakeToday, onOpenDay }: { cfg: PillConfig; onTa
                     >
                       {missed ? '×' : ''}
                     </span>
-                    <span className="slot-time">{taken ? hhmm(rec!.at) : isToday && x.kind !== 'break' ? s.pill.slotToday : ''}</span>
+                    <span className="slot-time">{taken ? `${hhmm(rec!.at)}${later ? '*' : ''}` : isToday && x.kind !== 'break' ? s.pill.slotToday : !rec && !future && x.kind !== 'break' ? '?' : ''}</span>
                   </button>
                 );
               })}

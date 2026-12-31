@@ -84,6 +84,14 @@ Settings → Notifications → "Send a test to this phone": sunucudan sadece o t
 
 Bu adımdan önce de düğme çalışır ama bildirimi telefon kendisi gösterir ve bunu söyler; sunucu yarısı denenmemiş olur.
 
+## Hap takibi: tekrar eden hatırlatma ve paket fotoğrafı (sonradan eklenen)
+1. SQL Editor → `supabase/migrations/20261231000000_pill_repeat.sql` → Run. Sadece sütun ekler, iki kez çalıştırılabilir.
+2. `npx supabase functions deploy reminders pill-photo`
+
+1. ve 2. adımdan önce de her şey çalışır: ek hatırlatma eskisi gibi bir kez gelir, fotoğraflar şifreli saklanır ama okunmaz.
+- **Fotoğraf okuma (isteğe bağlı, kapalı gelir)**: yukarıdaki yapay zeka ayarlarının aynısını kullanır (`FOKUS_AI_URL`, `FOKUS_AI_KEY`, `FOKUS_AI_MODEL`; resim okuyabilen bir model olmalı). Sohbet için ayrı bir model istersen resim okuyan modeli `FOKUS_AI_VISION_MODEL` olarak ayrıca girebilirsin. Vercel'de `NEXT_PUBLIC_FOKUS_AI` = `on` olmalı. Rima ilk fotoğrafta bir kez "okunsun mu" sorusunu görür; "hayır" derse fotoğraflar sadece saklanır. Okunan bilgi hep öneri olarak gelir; hap kaydı asla kendiliğinden değişmez.
+- Fotoğraflar telefonda şifrelenip şarkılarla aynı dosya kutusuna gider (yukarıdaki `20261226000000_songs.sql` gerekli). Açık repoya hiç girmez.
+
 ## 5. Telefonlar
 1. **Önce gizli görünüm kararı**: Ana ekranda "Crimson" mı, "Notes" mu, "Weather" mı görünsün? Uygulamayı Safari'de aç → Settings → Discreet look → seç. (Sonradan değiştirirsen ana ekrandan silip tekrar eklemek gerekir.)
 2. iPhone: Safari → Paylaş → **Ana Ekrana Ekle**. Bildirimler iOS'ta sadece ana ekrandan açılan uygulamada çalışır (iOS 16.4+). Android: Chrome → ⋮ → **Ana ekrana ekle** → **Yükle** (kısayol değil).

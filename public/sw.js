@@ -240,6 +240,13 @@ self.addEventListener('push', (event) => {
         data: { url: k === 'reminder' || k === 'test' ? '/' : k === 'fokus' ? `/?tab=fokus${story}` : what === 'cards' ? '/?tab=games' : what === 'stock' ? '/?tab=today' : '/?tab=us' },
       };
       if (story === '&show=cupboard') opts.data.url = '/?tab=today'; // the list is there, not at his place
+      // Her pill reminder: phones that show buttons on a notification get one.
+      // It opens the app on one plain question; the log is only written there.
+      // The word on it says nothing about what it is for. iPhones show no buttons.
+      if (data.p && !cfg.ios) {
+        opts.actions = [{ action: 'took', title: 'Done' }];
+        opts.requireInteraction = true;
+      }
       if (story === '&show=alarm') {
         // In a suit, his name and no sound: at a glance it is never her pill, and never a call for help.
         opts.icon = face('alarm');
@@ -271,7 +278,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const { url = '/', pic, line } = event.notification.data || {};
+  const data = event.notification.data || {};
+  const { pic, line } = data;
+  const url = event.action === 'took' ? '/?tab=today&pill=took' : data.url || '/';
   event.waitUntil(
     // left for the page as well: some iPhones open the app and forget the address
     leave('/__sw-came', { url, pic, line, at: Date.now() }).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })).then((list) => {
