@@ -1,6 +1,6 @@
 import { alsoIn } from '../yard/cast';
 import { alsoDraw } from '../yard/farm';
-import { C, Px } from '../yard/px';
+import { C, Px, tone } from '../yard/px';
 
 // What the long story needs: lamps that can go out, a flame to carry, a page
 // that won't lie still, and two winds, one cold and one warm.
@@ -12,12 +12,19 @@ const fire = (p: Px, x: number, y: number, k: number, f: number) => { const d = 
 alsoDraw({
   /** an old iron lamp with a roof, taller than she is */
   beacon: (_s, f, arg) => {
-    const p = new Px(26, 60).at(13, 56), on = arg === 'lit';
+    const p = new Px(26, 60).at(13, 56), low = arg === 'low', on = arg === 'lit' || low;
     p.box(11, 26, 4, 30, IRON); p.box(12, 26, 1, 30, IRON2); p.box(8, 52, 10, 4, IRON); p.box(6, 55, 14, 3, IRON); p.box(8, 38, 10, 2, IRON); p.line(8, 38, 5, 33, IRON); p.line(17, 38, 20, 33, IRON); p.dot(5, 32, GOLD); p.dot(20, 32, GOLD);
-    p.box(6, 11, 14, 14, on ? LIT : C('#7f8fa6')); if (on) { p.box(8, 13, 10, 11, C('#ffd97a')); fire(p, 13, 22, 1.1, f); } else { p.line(8, 21, 13, 14, C('#a9b8ca')); p.box(12, 20, 2, 4, C('#53465f')); if (f % 2) p.dot(13, 18, C('#c9c2d4')); }
+    p.box(6, 11, 14, 14, low ? C('#c9a878') : on ? LIT : C('#7f8fa6')); if (low) { p.box(8, 17, 10, 7, C('#e0b060')); fire(p, 13, 23, f % 2 ? 0.55 : 0.7, f); } else if (on) { p.box(8, 13, 10, 11, C('#ffd97a')); fire(p, 13, 22, 1.1, f); } else { p.line(8, 21, 13, 14, C('#a9b8ca')); p.box(12, 20, 2, 4, C('#53465f')); if (f % 2) p.dot(13, 18, C('#c9c2d4')); }
     p.box(5, 11, 2, 15, IRON); p.box(19, 11, 2, 15, IRON); p.box(5, 24, 16, 2, IRON); p.poly([[3, 11], [23, 11], [16, 4], [10, 4]], IRON); p.line(6, 10, 11, 5, IRON2); p.box(12, 1, 2, 4, IRON); p.dot(12, 0, GOLD);
     return p;
   },
+  /** what the night shift puts up: a small lantern on a crooked stick */
+  lantern: (_s, f) => { const p = new Px(20, 34).at(10, 31), W = C('#7c4f35'); p.line(9, 31, 10, 10, W, 2); p.line(10, 10, 15, 8, W, 2); p.box(12, 9, 6, 1, IRON); p.box(12, 10, 6, 7, LIT); fire(p, 15, 16, 0.6, f); p.box(12, 17, 6, 1, IRON); p.dot(15, 7, IRON); p.box(7, 30, 7, 1, C('#5b8a3c')); return p.outline(INK); },
+  /** somebody made it in his break */
+  snowmoth: () => { const p = new Px(34, 36).at(17, 33), a = C('#f7faff'), b = C('#cfdcee'); p.oval(7, 16, 6, 8, b); p.oval(27, 16, 6, 8, b); p.oval(17, 25, 9, 8, a); p.oval(17, 13, 7, 6, a); p.oval(19, 28, 6, 4, b); p.box(11, 5, 12, 4, C('#f2b632')); p.box(9, 8, 16, 2, C('#f2b632')); p.box(14, 3, 6, 2, C('#ffd76a')); p.dot(14, 13, INK); p.dot(20, 13, INK); p.line(17, 15, 21, 16, C('#e07b2c'), 2); p.dot(17, 22, INK); p.dot(17, 26, INK); p.line(12, 5, 9, 1, INK); p.line(22, 5, 25, 1, INK); return p.outline(C('#8193b2')); },
+  mothsign: () => { const p = new Px(34, 32).at(17, 29), W = C('#a8744a'); p.box(16, 14, 3, 16, C('#7c4f35')); p.box(3, 3, 29, 14, W); p.box(3, 15, 29, 2, C('#7c4f35')); p.oval(12, 10, 4, 3.4, C('#efe0c4')); p.oval(22, 10, 4, 3.4, C('#efe0c4')); p.box(16, 6, 3, 8, C('#8c6a4a')); p.box(14, 4, 7, 2, C('#f2b632')); return p.outline(INK); },
+  /** a letter that hasn't been opened, over the box */
+  mail: () => { const p = new Px(16, 12).at(8, 11); p.box(1, 1, 14, 10, PAPER); p.line(1, 1, 8, 6, C('#a8875c')); p.line(14, 1, 8, 6, C('#a8875c')); p.oval(8, 7, 2, 2, RED); return p.outline(INK); },
   /** in a small dish */
   flame: (_s, f) => { const p = new Px(16, 22).at(8, 19); fire(p, 8, 16, 1.25, f); p.box(4, 16, 8, 2, GOLD); p.box(5, 18, 6, 1, C('#a87a2c')); return p; },
   paper: (_s, f) => { const p = new Px(20, 18).at(10, 14), a = f % 2; p.poly(a ? [[3, 5], [15, 2], [17, 11], [5, 14]] : [[2, 3], [14, 5], [16, 13], [4, 12]], PAPER); for (let i = 0; i < 3; i++) p.line(6, (a ? 6 : 5) + i * 3, 13, (a ? 4 : 7) + i * 3, C('#8c7d96')); p.poly(a ? [[15, 2], [17, 11], [14, 8]] : [[14, 5], [16, 13], [12, 11]], PAPER2); return p.outline(C('#8a6b4a')); },
@@ -47,6 +54,20 @@ const gust = (f: number, a: number, b: number, d: number, more: (p: Px, y: numbe
   return p;
 };
 alsoIn({
+  /** The night shift: they go where the light is, and they mend the road to it. What one of them carries is in the state, "hover-2". */
+  moth: { fps: 9, draw: (s, f) => {
+    const p = new Px(30, 30).at(15, 27), n = Number(s.split('-')[1] ?? 0), up = f % 2 === 0, work = s.startsWith('work'), F = [C('#efe0c4'), C('#d8c3a0'), C('#e6d2c0'), C('#cdb894'), C('#f3e6cf')][n % 5], F2 = tone(F, 0.8), W = [C('#c9a878'), C('#b9a0b4'), C('#b8b48a'), C('#c79a80'), C('#a9b3b0')][n % 5];
+    for (const d of [-1, 1]) { const x = 15 + d * 8; if (up) { p.poly([[15 + d * 2, 15], [x + d * 5, 4], [x + d * 5, 13], [x, 17]], W); p.oval(x + d * 2, 9, 1.6, 2, tone(W, 0.7)); } else { p.poly([[15 + d * 2, 14], [x + d * 5, 15], [x + d * 3, 22], [x - d * 2, 20]], W); p.oval(x + d * 2, 18, 1.6, 1.6, tone(W, 0.7)); } }
+    p.oval(15, 18, 5.4, 6.6, F); for (const y of [17, 20, 23]) p.box(11, y, 8, 1, F2); p.oval(15, 11, 4.6, 4, F); p.dot(11, 14, C('#fdfaff')); p.dot(15, 15, C('#fdfaff')); p.dot(19, 14, C('#fdfaff'));
+    p.box(12, 10, 2, 2, INK); p.box(17, 10, 2, 2, INK); p.dot(12, 10, WHITE); p.dot(17, 10, WHITE);
+    const H = n === 0 ? RED : C('#f2b632'); p.oval(15, 7, 5, 3, H); p.box(9, 7, 13, 2, H); p.box(14, 4, 3, 2, tone(H, 1.2)); p.line(11, 5, 7, 1, INK); p.line(19, 5, 23, 1, INK);
+    if (n === 0) { p.line(11, 13, 19, 13, C('#53465f')); p.box(20, 15, 6, 8, C('#a8744a')); p.box(21, 16, 4, 6, PAPER); p.dot(22, 18, INK); p.dot(23, 20, INK); }
+    else if (n === 1) { const h = work && up ? -5 : 0; p.line(20, 18, 25, 14 + h, C('#7c4f35'), 2); p.box(23, 11 + h, 6, 4, IRON2); }
+    else if (n === 2) { p.box(1, 20, 28, 3, C('#a8744a')); p.box(1, 22, 28, 1, C('#7c4f35')); }
+    else if (n === 3) { p.poly([[22, 23], [28, 23], [25, 14]], C('#e07b2c')); p.box(23, 19, 4, 1, WHITE); }
+    else { p.box(21, 16, 5, 6, LIT); p.box(21, 15, 5, 1, IRON); p.box(21, 22, 5, 1, IRON); p.box(23, 18, 1, 3, F3); }
+    return p.outline(INK);
+  } },
   /** a cold wind, with eyebrows */
   northwind: { fps: 7, draw: (s, f) => gust(f % 12, C('#a9cfe4'), C('#d3e9f4'), C('#6d93ad'), (p, y) => {
     const low = s === 'sad', blink = f % 24 === 0;

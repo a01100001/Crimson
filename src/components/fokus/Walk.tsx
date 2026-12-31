@@ -13,11 +13,13 @@ import type { Px } from '@/fokus/yard/px';
 import { outdoors, sceneAt } from '@/fokus/yard/plan';
 import { mini } from '@/fokus/walk/mini';
 import type { Folk, Land, Say, Want } from '@/fokus/walk/place';
-import { favour, finished, freshWalk, give, have, heard as listened, idles, known, meet, missing, newsOf, nights, over, pickUp, seeds, total, turn, unlock, wantOf, work, yet, type WalkSave } from '@/fokus/walk/save';
-import { asking, begin, caseSave, didJob, forward, found, going, jobOf, lit, mark, marked, mayAsk, nameOf, open, ready, refuse, type Case, type Step } from '@/fokus/walk/saga';
+import { inBox, openMail, SEALED, sealed, type Mail } from '@/fokus/walk/post';
+import { dark, favour, finished, freshWalk, give, have, heard as listened, idles, known, meet, missing, newsOf, nights, over, pickUp, seeds, total, turn, unlock, wantOf, work, yet, type WalkSave } from '@/fokus/walk/save';
+import { asking, begin, caseSave, crewDue, crewId, didJob, feed, forward, found, going, hungry, lacks, jobOf, lit, mark, marked, mayAsk, nameOf, open, ready, refuse, type Case, type Step } from '@/fokus/walk/saga';
 import { Walk as Stroll, type Near } from '@/fokus/walk/walk';
 import { useApp } from '../AppContext';
 import { Icon } from '../Icon';
+import { Sealed } from './Sealed';
 import { loadYard } from './Yard';
 
 interface Props {
@@ -32,6 +34,10 @@ interface Props {
   onClose: () => void;
   /** the long stories, and the one she has just said yes to */
   cases?: Case[]; begin?: boolean;
+  /** what may come into the letterbox, and the letter that lies there on her first day */
+  post?: Mail[]; letter?: string;
+  /** opens straight at her book */
+  book?: boolean;
   /** for the preview: the light, and which of his activities */
   scene?: { season?: 'spring' | 'summer' | 'autumn' | 'winter'; hour?: number };
   only?: string;
@@ -65,13 +71,13 @@ const NOTES = ['one', 'two', 'three', 'four'];
 /** somebody says something as she goes by; and how long until somebody else may */
 const HEAR = 46_000, EARS = 118;
 
-export function Walk({ lands, her, save: from, onSave, day, rain = false, onClose, scene, only, cases = NO_CASES, begin: go_ }: Props) {
+export function Walk({ lands, her, save: from, onSave, day, rain = false, onClose, scene, only, cases = NO_CASES, post = NO_POST, letter, begin: go_, book: atBook }: Props) {
   const { s } = useApp(), w = s.fokus.walk;
   const [save, setSave] = useState<WalkSave>(() => { const s0 = turn(from ?? freshWalk(day), day), r = go_ ? ready(s0, cases, lands, day) : undefined; return r ? begin(s0, r.c) : s0; });
   const now = useRef(save);
   const land = lands.find((l) => l.id === save.place) ?? lands[0];
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), walk = useRef<Stroll | null>(null);
-  const [near, setNear] = useState<Near | null>(null), [talk, setTalk] = useState<Talk | null>(null), [sheet, setSheet] = useState<'' | 'bag' | 'map' | 'seeds' | 'case'>(''), [puzzle, setPuzzle] = useState<{ k: 'tune' | 'order'; f: Folk; st: Step; hit: number[]; play: number } | null>(null);
+  const [near, setNear] = useState<Near | null>(null), [talk, setTalk] = useState<Talk | null>(null), [sheet, setSheet] = useState<'' | 'bag' | 'map' | 'seeds' | 'case' | 'lamp'>(atBook ? 'case' : ''), [puzzle, setPuzzle] = useState<{ k: 'tune' | 'order'; f: Folk; st: Step; hit: number[]; play: number } | null>(null);
   const g = going(save, cases), tale = useRef(g), along = !!g, spot = useRef<{ land: string; at: [number, number] } | null>(null);
   tale.current = g;
   const [near2, setNear2] = useState<{ id: string; t: string; who: string } | null>(null), said = useRef<HTMLParagraphElement>(null), talking = useRef<string>('');
@@ -79,8 +85,9 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
   const [heard, setHeard] = useState<{ t: string; who?: string } | null>(null), [got, setGot] = useState<{ t: string; item?: string } | null>(null);
   const [name, setName] = useState(land.name), [how, setHow] = useState(!Object.keys(from?.folk ?? {}).length), [stick, setStick] = useState<{ x: number; y: number; a: number; b: number } | null>(null);
   const [line, setLine] = useState<'' | 'wait' | 'pull'>(''), [sat, setSat] = useState(false), [ride, setRide] = useState('');
+  const [env, setEnv] = useState<'' | 'new' | 'old'>(sealed(save, letter) ? 'new' : ''), [mail, setMail] = useState<Mail | null>(null), [crew, setCrew] = useState(false), [fed, setFed] = useState('');
   const bed = useRef(0), fit = useRef<() => void>(() => undefined), idle = useRef<Record<string, number>>({});
-  const busy = !!talk || !!sheet || !!ride || !!puzzle, quiet = useRef(busy);
+  const busy = !!talk || !!sheet || !!ride || !!puzzle || !!env || !!mail || crew, quiet = useRef(busy);
   quiet.current = busy;
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const soon = (k: string, ms: number, fn: () => void) => { clearTimeout(timers.current[k]); timers.current[k] = setTimeout(fn, ms); };
@@ -122,7 +129,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       el.width = w_; el.height = h_; el.style.width = `${(w_ * k) / dpr}px`; el.style.height = `${(h_ * k) / dpr}px`;
       if (g && typeof ImageData !== 'undefined') img = new ImageData(w_, h_);
       if (old) { old.resize(w_, h_); paint(); return; }
-      const at0 = tale.current, y = new Stroll(w_, h_, { ...light, ...(at0 ? { hour: at0.ch.hour } : {}), rain: rain && !land.season && !at0, reduced, place: land, her, along }, now.current, (s) => lit(s, cases, land.id), at0);
+      const at0 = tale.current, y = new Stroll(w_, h_, { ...light, ...(at0 ? { hour: at0.ch.hour } : {}), rain: rain && !land.season && !at0, reduced, place: land, her, along, post: (s) => !!inBox(s, post) }, now.current, (s) => lit(s, cases, land.id), at0);
       walk.current = y;
       y.onNear = (n) => { setNear(n); if (y.sitting === null) setSat(false); };
       y.onReach = (n) => act.current(n);
@@ -159,7 +166,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     window.addEventListener('resize', size);
     document.addEventListener('visibilitychange', wake);
     return () => { gone = true; cancelAnimationFrame(raf); seen?.disconnect(); window.removeEventListener('resize', size); document.removeEventListener('visibilitychange', wake); walk.current = null; };
-  }, [land, her, rain, look, only, put, tell, along, cases]);
+  }, [land, her, rain, look, only, put, tell, along, cases, post]);
 
   useEffect(() => { setName(land.name); soon('name', 3200, () => setName('')); }, [land]);
   useEffect(() => { if (how) soon('how', 9000, () => setHow(false)); }, [how]);
@@ -206,6 +213,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       hear('pop'); y.doing('pick', 0.4);
       return speak(f, [...(x ?? []).map(asFox(true)), ...(done ? say : [])], () => { put(n); if (done) step(); });
     }
+    if (st.k === 'fill') { const l = hungry(now.current, at.c); return !l || !lacks(now.current, at.c, l).length ? speak(f, say, step) : (setFed(''), setSheet('lamp')); }
     if (st.k === 'carry') return speak(f, st.each.flat().map(asFox(true)), () => { y.carry(); hear('rise'); tell(w.gust, 'Foküs'); });
     if (st.k === 'lead') return y.led ? undefined : speak(f, st.each.flat(), () => { y.lead(); tell(w.slowly, 'Foküs'); });
     if (st.k === 'sit') {
@@ -224,9 +232,10 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     const at = tale.current;
     if (!at) return;
     const l = at.st.land === land.id ? at.st.before.filter((x) => marked(at.v, x.when)) : [];
-    let ms = 1200;
-    l.forEach((x, i) => { soon(`way${i}`, ms, () => { if (!quiet.current) tell(x.text, x.who && x.who !== 'fox' ? (x.who === 'all' ? undefined : x.who) : 'Foküs'); }); ms += 2600 + x.text.length * 60; });
-    return () => l.forEach((_, i) => clearTimeout(timers.current[`way${i}`]));
+    let i = 0;
+    const on = () => { if (quiet.current) return soon('way', 900, on); const x = l[i++]; if (!x) return; tell(x.text, x.who && x.who !== 'fox' ? (x.who === 'all' ? undefined : x.who) : 'Foküs'); if (i < l.length) soon('way', 2600 + x.text.length * 60, on); };
+    if (l.length) soon('way', 1200, on);
+    return () => clearTimeout(timers.current.way);
   }, [beside, land.id, tell]);
   // the tune, played for her
   useEffect(() => {
@@ -245,6 +254,53 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     const hit = [...puzzle.hit, x];
     if (hit.length < (k === 'tune' ? st.notes.length : st.options.length)) return setPuzzle({ ...puzzle, hit });
     setPuzzle(null); hear('tada'); speak(f, st.each.flat(), step);
+  };
+  // ---- what the lamps burn
+  const hers = g?.c ?? cases.find((c) => hungry(save, c)), lamp = hers && hungry(save, hers);
+  const putIn = (item: string) => {
+    if (!hers || !lamp) return;
+    const n = feed(now.current, hers, lamp, item);
+    if (n === now.current) return;
+    hear('pop'); haptic('soft'); setFed(lamp.feed[item] ?? ''); put(n);
+    if (lacks(n, hers, lamp).length) return;
+    // it has everything: if he is waiting for it, the story goes on
+    soon('fed', lamp.feed[item] ? 1200 + lamp.feed[item].length * 45 : 500, () => {
+      setSheet(''); hear('tada'); haptic('success');
+      const at = tale.current;
+      if (at?.st.k === 'fill') speak(LOOK, at.st.say.map(asFox(true)), step); else tell(w.lampFull, 'Foküs');
+    });
+  };
+  // A lamp is on again, and somebody has seen it from very far away.
+  const due = crewDue(save, cases, land.id), dueId = due?.id;
+  useEffect(() => {
+    if (!due?.crew) return;
+    const { crew: c } = due, bus = land.bus ?? land.start, next = lands.find((l) => l.lamp === due.id); // the road to the bus, a bit before one gets there: what they say covers the foot of the picture
+    const on = () => {
+      const y = walk.current;
+      if (quiet.current || !y || y.flame) return soon('crew', 900, on);
+      setCrew(true);
+      y.shift(due.at, c.things[0]?.at ?? [bus[0] - 96, bus[1] - 138], () => speak({ ...LOOK, id: 'moth', name: '' }, c.say, () => {
+        put({ ...now.current, notes: [...now.current.notes, crewId(due.id)] });
+        walk.current?.offWork(); setCrew(false);
+        soon('open', 1500, () => {
+          opened.current();
+          if (!next || now.current.open.includes(next.id)) return;
+          const m = missing(now.current, lands, next), z = nights(now.current, lands, next), prev = lands[lands.indexOf(next) - 1].name;
+          tell(m > 0 ? fill(m === 1 ? w.ready1 : w.readyN, { n: m, where: prev }) : z === 1 ? w.night1 : fill(w.nights, { n: z }), 'Foküs');
+        });
+      }));
+    };
+    soon('crew', 2300, on);
+    return () => { clearTimeout(timers.current.crew); setCrew(false); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dueId, land, along]);
+  const shut = () => { if (env === 'new') put({ ...now.current, notes: [...now.current.notes, SEALED] }); setEnv(''); };
+  const read = () => {
+    const m = mail;
+    setMail(null);
+    if (!m || now.current.post?.read.includes(m.id)) return;
+    put(openMail(now.current, m));
+    m.gets.forEach(([i, n], k) => soon(`gift${k}`, 200 + k * 2400, () => { walk.current?.pop(i); gain(fill(w.got, { what: words(i, n) }), i); }));
   };
   // She is here, the next chapter could begin, and he acts as if he had only just thought of it.
   useEffect(() => {
@@ -365,6 +421,8 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       setTalk({ f: LOOK, say: x.say[q % x.say.length].map((y) => (y.who || y.pick ? y : { ...y, who: 'fox' })), i: 0, then: () => { if (!now.current.notes.includes(id)) put({ ...now.current, notes: [...now.current.notes, id] }); } });
     }
     else if (n.k === 'task') play(LOOK, n.at);
+    else if (n.k === 'lamp') { setFed(''); setSheet('lamp'); }
+    else if (n.k === 'mail') { const m = inBox(now.current, post); if (m) { hear('creak'); setMail(m); } }
     else if (n.k === 'bus') setSheet('map');
     else onClose();
   };
@@ -440,9 +498,9 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
   };
 
   // ---- a keyboard walks as well
-  const doIt = () => { if (talk) return next(); if (sheet) return; if (walk.current?.float) return pull(); if (sat) { walk.current?.rise(); return setSat(false); } if (near) act.current(near); };
+  const doIt = () => { if (env || mail) return; if (talk) return next(); if (sheet || crew) return; if (walk.current?.float) return pull(); if (sat) { walk.current?.rise(); return setSat(false); } if (near) act.current(near); };
   const keys = useRef({ doIt, esc: () => undefined as void });
-  keys.current = { doIt, esc: () => (talk ? setTalk(null) : puzzle ? setPuzzle(null) : sheet ? setSheet('') : onClose()) };
+  keys.current = { doIt, esc: () => (env ? shut() : mail ? read() : crew ? undefined : talk ? setTalk(null) : puzzle ? setPuzzle(null) : sheet ? setSheet('') : onClose()) };
   useEffect(() => {
     const held = new Set<string>(), dir: Record<string, [number, number]> = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
     const go = () => { const v = [...held].reduce((p, k) => [p[0] + dir[k][0], p[1] + dir[k][1]], [0, 0]); if (walk.current) walk.current.stick = [v[0], v[1]]; };
@@ -458,9 +516,10 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     return () => { root?.removeEventListener('touchstart', still); document.removeEventListener('keydown', dn); document.removeEventListener('keyup', kup); document.body.style.overflow = o; };
   }, []);
 
-  const label = !near ? '' : near.k === 'task' ? (g?.st.k === 'carry' ? w.takeFlame : fill(w.look, { what: near.what })) : near.k === 'folk' ? fill(w.talk, { who: near.f.name }) : near.k === 'item' ? fill(w.pick, { what: words(near.item) }) : near.k === 'plot' ? (near.job === 'plant' ? w.plant : near.job === 'reap' ? w.reap : w.water) : near.k === 'fish' ? w.fish : near.k === 'seat' ? w.sit  : near.k === 'look' ? fill(w.look, { what: land.looks[near.i].what }) : near.k === 'bus' ? w.bus : w.door;
+  const label = !near ? '' : near.k === 'mail' ? w.post : near.k === 'lamp' ? w.feed : near.k === 'task' ? (g?.st.k === 'fill' ? w.feed : g?.st.k === 'carry' ? w.takeFlame : fill(w.look, { what: near.what })) : near.k === 'folk' ? fill(w.talk, { who: near.f.name }) : near.k === 'item' ? fill(w.pick, { what: words(near.item) }) : near.k === 'plot' ? (near.job === 'plant' ? w.plant : near.job === 'reap' ? w.reap : w.water) : near.k === 'fish' ? w.fish : near.k === 'seat' ? w.sit  : near.k === 'look' ? fill(w.look, { what: land.looks[near.i].what }) : near.k === 'bus' ? w.bus : w.door;
   const cur = talk?.say[talk.i], ask = !!talk?.want && talk.say === talk.want.ask && talk.i === talk.say.length - 1;
   const shelf = cases.find((c) => { const v = caseSave(save, c); return v.at !== undefined || v.ch > 0; }), job = shelf && caseSave(save, shelf).ch > 0 ? jobOf(save, lands) : undefined;
+  const letters = post.filter((m) => save.post?.read.includes(m.id)), mine = !!letter && save.notes.includes(SEALED);
   const goods = Object.entries(save.bag).filter(([, n]) => n > 0), at = lands.indexOf(land);
   const season = scene?.season ?? sceneAt(new Date()).season;
 
@@ -479,7 +538,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
           <button type="button" className="wk-sq" onClick={onClose} aria-label={s.fokus.yardIn}><Icon d={NAV_ICONS.close} /></button>
           <button type="button" className="wk-sq" onClick={() => setSheet('bag')} disabled={busy} aria-label={w.bag}><Icon d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" />{goods.length > 0 && <span className="wk-n">{goods.reduce((a, [, n]) => a + n, 0)}</span>}</button>
           <button type="button" className="wk-sq" onClick={() => setSheet('map')} disabled={busy} aria-label={w.map}><Icon d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" /></button>
-          {(shelf || job) && <button type="button" className={`wk-sq${g ? ' wk-on' : ''}`} onClick={() => setSheet('case')} disabled={busy} aria-label={w.book}><Icon d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" /></button>}
+          {(shelf || job || mine || letters.length > 0) && <button type="button" className={`wk-sq${g ? ' wk-on' : ''}`} onClick={() => setSheet('case')} disabled={busy} aria-label={w.book}><Icon d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" /></button>}
         </div>
       </div>
       {near2 && !busy && <p ref={said} key={near2.t} className="wk-said" lang="en" dir="ltr"><b>{near2.who}</b>{near2.t}</p>}
@@ -491,9 +550,10 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       {sheet && (
         <div className="wk-sheet" onClick={(e) => { if (e.target === e.currentTarget) setSheet(''); }}>
           <section>
-            <header><h2>{sheet === 'map' ? w.map : sheet === 'bag' ? w.bag : sheet === 'case' ? w.book : w.whichSeed}</h2><button type="button" className="wk-sq" onClick={() => setSheet('')} aria-label={w.close}><Icon d={NAV_ICONS.close} /></button></header>
+            <header><h2>{sheet === 'map' ? w.map : sheet === 'bag' ? w.bag : sheet === 'case' ? w.book : sheet === 'lamp' ? <span lang="en">{lamp?.name}</span> : w.whichSeed}</h2><button type="button" className="wk-sq" onClick={() => setSheet('')} aria-label={w.close}><Icon d={NAV_ICONS.close} /></button></header>
             {sheet === 'bag' && (goods.length ? <ul className="wk-bag" lang="en">{goods.map(([i, n]) => <li key={i}><Item id={i} k={3} />{words(i, n)}</li>)}</ul> : <p>{w.bagEmpty}</p>)}
             {sheet === 'case' && book()}
+            {sheet === 'lamp' && lamp && hers && <div className="wk-book" lang="en"><p className={fed ? 'wk-now2' : undefined} key={fed} aria-live="polite">{fed ? <><b>Foküs</b>{fed}</> : lamp.why}</p>{wants(true)}</div>}
             {sheet === 'seeds' && <ul className="wk-bag" lang="en">{seeds(save).map((k) => <li key={k} style={{ padding: 0, border: 0 }}><button type="button" onClick={() => { setSheet(''); grow(bed.current, k); }}><Item id={k} k={3} />{words(`seed:${k}`, have(save, `seed:${k}`))}</button></li>)}</ul>}
             {sheet === 'map' && <>
               <ol className="wk-map">{lands.map((l, i) => {
@@ -505,7 +565,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
                     <div>
                       <h3 lang="en">{on ? l.name : '…'}</h3>
                       {on && l.plot && <p className="wk-plot" lang="en">{l.plot}{save.been.includes(`end:${l.id}`) && <b> {w.theEndShort}</b>}</p>}
-                      {on ? <><div className="wk-stamps" role="img" aria-label={fill(w.stamps, { n, of: all })}>{Array.from({ length: all }, (_, q) => <i key={q} className={q < n ? 'on' : undefined} />)}</div>{l === land ? <p>{w.here}</p> : <button type="button" onClick={() => travel(l)}>{w.go}</button>}</> : <p>{m === 0 ? null : m === 1 ? fill(w.short1, { where: prev.name }) : fill(w.short, { n: m, where: prev.name })}{z > 0 && <><br />{z === 1 ? w.night1 : fill(w.nights, { n: z })}</>}</p>}
+                      {on ? <><div className="wk-stamps" role="img" aria-label={fill(w.stamps, { n, of: all })}>{Array.from({ length: all }, (_, q) => <i key={q} className={q < n ? 'on' : undefined} />)}</div>{l === land ? <p>{w.here}</p> : <button type="button" onClick={() => travel(l)}>{w.go}</button>}</> : <p>{m === 0 ? null : m === 1 ? fill(w.short1, { where: prev.name }) : fill(w.short, { n: m, where: prev.name })}{z > 0 && <><br />{z === 1 ? w.night1 : fill(w.nights, { n: z })}</>}{dark(save, l) && <><br />{fill(w.darkRoad, { lamp: cases.flatMap((c) => c.lamps).find((q) => q.id === l.lamp)?.name ?? '…' })}</>}</p>}
                     </div>
                   </li>
                 );
@@ -516,11 +576,32 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
         </div>
       )}
       {puzzle && <div className="wk-talk wk-puzzle">{riddle()}</div>}
+      {mail && (
+        <div className="wk-post" role="dialog" aria-modal="true" aria-label={w.post}>
+          <article className="wk-letter" lang="en" dir="ltr">
+            {mail.text.map((p, i) => <p key={i}>{p.text}</p>)}
+            <p className="wk-sign">{mail.from}</p>
+            {mail.gets.length > 0 && <p className="wk-want">{mail.gets.map(([i, n]) => <span key={i}><Item id={i} />{words(i, n)}</span>)}</p>}
+            <button type="button" autoFocus onClick={read}>{w.keepIt}</button>
+          </article>
+        </div>
+      )}
+      {env && letter && <Sealed text={letter} open={env === 'old'} onClose={shut} />}
       {ride && <div className="wk-iris" lang="en">{ride}</div>}
     </div>,
     document.body,
   );
 
+  /** what the lamp still wants, and with a button for each of them once she stands next to it */
+  function wants(here: boolean) {
+    if (!lamp || !hers) return null;
+    const left = new Map(lacks(save, hers, lamp));
+    return (
+      <ul className="wk-fuel">{lamp.fuel.map(([i, n]) => { const k = left.get(i) ?? 0, got = have(save, i); return (
+        <li key={i} className={k ? undefined : 'on'}><Item id={i} /><span>{words(i, n)}<small>{k ? fill(w.has, { n: n - k, of: n }) : w.inIt}{!here && k > 0 && got > 0 && `, ${fill(w.inBag, { n: got })}`}</small></span>{here && k > 0 && <button type="button" disabled={!got} onClick={() => putIn(i)}>{got ? w.putIn : w.none}</button>}</li>
+      ); })}</ul>
+    );
+  }
   /** what it is all about, and how far she has got */
   function book() {
     const c = shelf, v = c && caseSave(save, c), who = job && lands.find((l) => l.id === job.land)?.folk.find((f) => f.id === job.who);
@@ -529,13 +610,15 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
         {c && v && <section lang="en">
           <h3>{c.title}</h3>
           <p>{v.ch >= c.chapters.length && c.closed ? c.closed : c.goal}</p>
-          <div className="wk-lamps" role="img" aria-label={fill(w.lamps, { n: v.lamps.length, of: c.lamps.length })}>{c.lamps.map((l) => <Pic key={l.id} px={thing(v.lamps.includes(l.id) ? 'beacon:lit' : 'beacon', 'summer')} k={1} />)}</div>
+          <div className="wk-lamps" role="img" aria-label={fill(w.lamps, { n: v.lamps.length, of: c.lamps.length })}>{c.lamps.map((l) => <Pic key={l.id} px={thing(v.lamps.includes(l.id) ? 'beacon:lit' : lamp?.id === l.id && c.lamps.some((q) => q.until) ? 'beacon:low' : 'beacon', 'summer')} k={1} />)}</div>
           {g ? <p className="wk-now2"><b>{g.ch.title}</b>{g.st.land === land.id ? g.st.todo : fill(w.takeBus, { where: lands.find((l) => l.id === g.st.land)?.name ?? '' })}</p> : v.ch < c.chapters.length && <p className="small">{c.chapters[v.ch].steps.some((x) => !save.open.includes(x.land)) ? w.wait3 : w.wait2}</p>}
         </section>}
+        {lamp && hers === c && lacks(save, hers!, lamp).length > 0 && <section lang="en"><h3>{w.burns}</h3><p>{lamp.name}, {lands.find((l) => l.id === lamp.land)?.name}</p>{wants(false)}</section>}
         {job && who && <section><h3>{w.job}</h3><p lang="en">{who.name}, {lands.find((l) => l.id === job.land)?.name}: {words(job.item, job.n)}</p></section>}
         {(save.jobs?.n ?? 0) > 0 && <p className="small">{fill(w.jobs, { n: save.jobs!.n })}</p>}
         {c && v && v.pages.length > 0 && <section lang="en"><h3>{w.pages}</h3>{c.pages.filter((p) => v.pages.includes(p.id)).map((p) => <blockquote key={p.id}>{p.text}</blockquote>)}</section>}
         {c && v && v.ch > 0 && <section lang="en"><h3>{w.sofar}</h3><ol>{c.chapters.slice(0, v.ch).map((x) => <li key={x.id}><b>{x.title}</b> {x.recap.filter((l) => marked(v, l.when)).map((l) => l.text).join(' ')}</li>)}</ol></section>}
+        {(mine || letters.length > 0) && <section><h3>{w.letters}</h3>{mine && <button type="button" className="wk-again" onClick={() => { setSheet(''); setEnv('old'); }}>{w.sealed}</button>}{[...letters].reverse().map((m) => <details key={m.id} lang="en"><summary>{m.from}: {m.text[0].text.split(/(?<=[.!?])\s/)[0]}</summary>{m.text.map((p, i) => <p key={i}>{p.text}</p>)}</details>)}</section>}
       </div>
     );
   }
@@ -568,7 +651,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
     );
   }
 }
-const NO_CASES: Case[] = [], NONE_CASE: Case = { id: '-', title: '', goal: '', closed: '', lamps: [], pages: [], chapters: [] };
+const NO_POST: Mail[] = [], NO_CASES: Case[] = [], NONE_CASE: Case = { id: '-', title: '', goal: '', closed: '', lamps: [], pages: [], chapters: [] };
 /** what nobody in particular says about a thing, he says */
 const asFox = (on: boolean) => <T extends Say>(x: T): T => (on && !x.who && !x.pick ? { ...x, who: 'fox' } : x);
 const hearId = (l: Land, h: Land['hears'][number]) => `hear|${l.id}|${h.who}|${h.say[0].text.length}|${h.say.length}`;

@@ -6,7 +6,7 @@ import type { Beat } from '../yard/script';
 import { Yard, type Scene } from '../yard/yard';
 import { look, person, type Act, type Look, type View } from './people';
 import { CELL, solid, type Folk, type Land, type Solid } from './place';
-import { lit, open, staged, type Going } from './saga';
+import { crewId, lit, open, staged, type Going } from './saga';
 import { RIPE, job, known, lying, newsOf, standing, wantOf, yet, type Job, type WalkSave } from './save';
 
 // The garden, or somewhere further away, with her in it. The page moves her
@@ -23,6 +23,10 @@ export type Near =
   | { k: 'look'; i: number }
   /** what the story wants from her here */
   | { k: 'task'; at: [number, number]; what: string }
+  /** a lamp that wants something */
+  | { k: 'lamp'; id: string; at: [number, number]; name: string }
+  /** there's a letter in his box */
+  | { k: 'mail' }
   | { k: 'bus' }
   | { k: 'door' };
 const PACE = 88;
@@ -58,6 +62,8 @@ export class Walk extends Yard {
   private flying: null | { i: number; at: [number, number]; to?: [number, number] } = null;
   private leading: null | { late: number } = null;
   private lamps: ReturnType<typeof lit> = [];
+  /** they come when a lamp has been lit: from there to where there is something to mend */
+  crew: null | { t: number; from: [number, number]; to: [number, number]; gone: number; done?: () => void; heard: number } = null;
   private bright: [number, number, number][] = [];
   private her: Look;
   private people: Person[] = [];
@@ -77,8 +83,9 @@ export class Walk extends Yard {
   private seen = new Set<number>();
   private busy = 0;
   private glance = 1;
+  private mail = false;
 
-  constructor(w: number, h: number, readonly how: Scene & { place: Land; her: string; /** he comes along, in the garden too */ along?: boolean }, save: WalkSave, private lampsOf: (s: WalkSave) => ReturnType<typeof lit> = () => [], tale?: Going) {
+  constructor(w: number, h: number, readonly how: Scene & { place: Land; her: string; /** he comes along, in the garden too */ along?: boolean; /** is there something in the letterbox? */ post?: (s: WalkSave) => boolean }, save: WalkSave, private lampsOf: (s: WalkSave) => ReturnType<typeof lit> = () => [], tale?: Going) {
     const o = how;
     super(w, h, { ...o, season: o.place.season ?? o.season });
     this.where = o.place;
@@ -106,7 +113,8 @@ export class Walk extends Yard {
     this.lamps = this.lampsOf(s);
     this.lights = this.lamplit ? [...this.bright, ...this.lamps.filter((l) => l.on).map((l): [number, number, number] => [l.at[0], l.at[1] - 34, 60])] : this.lights;
     this.lies = lying(this.where, s);
-    this.extra = this.where.keeps.filter((k) => (s.stamps[k.place] ?? 0) > 0 && s.been.includes(`done:${k.place}`)).map((k) => ({ n: k.n, x: k.at[0], y: k.at[1] })).concat(this.where.prizes.filter((p) => (s.jobs?.n ?? 0) >= p.n).map((p) => ({ n: p.thing, x: p.at[0], y: p.at[1] })), this.lamps.map((l) => ({ n: l.on ? 'beacon:lit' : 'beacon', x: l.at[0], y: l.at[1] })));
+    this.extra = this.where.keeps.filter((k) => (s.stamps[k.place] ?? 0) > 0 && s.been.includes(`done:${k.place}`)).map((k) => ({ n: k.n, x: k.at[0], y: k.at[1] })).concat(this.where.prizes.filter((p) => (s.jobs?.n ?? 0) >= p.n).map((p) => ({ n: p.thing, x: p.at[0], y: p.at[1] })), this.lamps.map((l) => ({ n: l.low ? 'beacon:low' : l.on ? 'beacon:lit' : 'beacon', x: l.at[0], y: l.at[1] })), this.lamps.filter((l) => l.crew && s.notes.includes(crewId(l.id))).flatMap((l) => l.crew!.things.map((q) => ({ n: q.n, x: q.at[0], y: q.at[1] }))));
+    this.mail = !!this.where.post && !!this.how.post?.(s);
     const old = new Map(this.people.map((p) => [p.f.id, p]));
     this.people = staged(this.where, this.tale).map((f) => {
       const p = old.get(f.id), at = this.tale?.st.cast.some((x) => x.id === f.id && x.land === this.where.id) ? f.at : standing(s, this.where, f);
@@ -149,6 +157,9 @@ export class Walk extends Yard {
     if (p) return p.at;
     return [...s].sort((a, b) => Math.hypot(a[0] - this.me.x, a[1] - this.me.y) - Math.hypot(b[0] - this.me.x, b[1] - this.me.y))[0];
   }
+  /** The night shift: they come in to the lamp, they fly to where the work is, and there they stay until somebody says goodbye to them. */
+  shift(from: [number, number], to: [number, number], done: () => void) { this.halt(); this.rise(); this.crew = { t: this.o.reduced ? 5.4 : 0, from, to, gone: 0, done, heard: 0 }; }
+  offWork() { if (this.crew) { this.crew.gone = 0.001; hear('whoosh'); } }
   /** in the picture, for a bubble over somebody's head; undefined if he isn't here */
   over(id: string): [number, number] | undefined { const p = this.people.find((q) => q.f.id === id); return p && !this.away(p) ? [p.at[0] - this.cam[0] + this.w / 2, p.at[1] - this.cam[1] + this.h / 2 - (p.look ? 50 : 44)] : undefined; }
   /** two people turn to each other */
@@ -215,6 +226,8 @@ export class Walk extends Yard {
       else if (this.flying) { if (this.flying.i >= g.st.spots.length - 1 && !this.flying.to) out.push({ k: 'task', at: this.flying.at, what: g.st.what ?? '' }); }
       else for (const at of open(g)) out.push({ k: 'task', at, what: g.st.what ?? '' });
     }
+    if (!g) for (const x of this.lamps) if (x.open) out.push({ k: 'lamp', id: x.id, at: x.at, name: x.name });
+    if (this.mail && l.post) out.push({ k: 'mail' });
     if (l.bus) out.push({ k: 'bus' });
     if (this.home_) out.push({ k: 'door' });
     return out;
@@ -232,16 +245,18 @@ export class Walk extends Yard {
       case 'seat': return [l.seats[n.i].at[0], l.seats[n.i].at[1], 15, 22];
       case 'task': return [n.at[0], n.at[1], 16, 34];
       case 'look': return [l.looks[n.i].at[0], l.looks[n.i].at[1], 15, 30];
+      case 'lamp': return [n.at[0], n.at[1], 13, 46];
+      case 'mail': return [l.post![0], l.post![1], 13, 34];
       case 'bus': return [l.bus![0], l.bus![1], 42, 50];
       case 'door': return [l.start[0], l.start[1] - 8, 13, 34];
     }
   }
   private reach(n: Near) {
     const [x, y, r] = this.spot(n), dx = Math.abs(this.me.x - x), dy = Math.abs(this.me.y - y), big = n.k === 'bus' || (n.k === 'folk' && r > 30);
-    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : n.k === 'look' || n.k === 'task' ? 30 : 22;
+    const d = n.k === 'folk' ? 30 : n.k === 'item' ? 15 : n.k === 'plot' ? 19 : n.k === 'door' ? 14 : n.k === 'look' || n.k === 'task' || n.k === 'lamp' || n.k === 'mail' ? 30 : 22;
     return big ? dx < r + 12 && dy < 24 : Math.hypot(dx, dy * 1.15) < d;
   }
-  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === this.tale?.st.who && this.tale?.st.land === this.where.id ? -34 : n.f.id === 'fox' ? (this.alone_ ? 0 : 40) : -8) + (n.f.cameo && n.f.id !== this.tale?.st.who ? 14 : 0) : n.k === 'task' ? -26 : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : n.k === 'look' ? 12 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
+  private rank(n: Near) { const [x, y] = this.spot(n); return Math.hypot(this.me.x - x, this.me.y - y) + (n.k === 'folk' ? (n.f.id === this.tale?.st.who && this.tale?.st.land === this.where.id ? -34 : n.f.id === 'fox' ? (this.alone_ ? 0 : 40) : -8) + (n.f.cameo && n.f.id !== this.tale?.st.who ? 14 : 0) : n.k === 'task' ? -26 : n.k === 'mail' ? -10 : n.k === 'item' ? -14 : n.k === 'seat' ? 6 : n.k === 'look' ? 12 : 0) + (n.k === 'plot' && n.job === 'wait' ? 30 : 0); }
   private look() {
     let b: Near | null = null, r = 1e9;
     if (this.sat === null && !this.float) for (const n of this.all()) { if (n.k === 'plot' && n.job === 'wait') continue; if (this.reach(n) && this.rank(n) < r) { r = this.rank(n); b = n; } }
@@ -271,7 +286,25 @@ export class Walk extends Yard {
   /** a heart for the two of them */
   hearts(id: string) { const p = this.people.find((q) => q.f.id === id); if (p) this.burst('hearts', p.at[0], p.at[1] - 30); }
 
-  protected eye(): [number, number] { return [this.me.x, this.me.y - 20]; }
+  protected eye(): [number, number] {
+    const c = this.crew;
+    if (!c || c.gone) return [this.me.x, this.me.y - 20];
+    return c.t < 1.6 ? [c.from[0], c.from[1] - 20] : this.swarm(Math.max(0, Math.min(1, (c.t - 1.6) / 1.5)));
+  }
+  /** on the way from the lamp to the work, 0 to 1 */
+  private swarm(k: number): [number, number] { const { from, to } = this.crew!, e = k * k * (3 - 2 * k); return [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - 14]; }
+  private work(dt: number) {
+    const c = this.crew;
+    if (!c) return;
+    if (c.gone) { c.gone += dt; if (c.gone > 1.6 || this.o.reduced) this.crew = null; return; }
+    const t0 = c.t;
+    c.t += dt;
+    const past = (x: number) => t0 < x && c.t >= x;
+    if (past(0.1)) hear('buzz');
+    if (past(1.6)) hear('whoosh');
+    for (const x of [3.2, 3.7, 4.1, 4.5, 4.9]) if (past(x)) { hear(x === 4.1 ? 'clatter' : 'bonk'); this.burst('puff', c.to[0] - 16 + ((x * 70) % 32), c.to[1] + 2); this.burst('dirt', c.to[0], c.to[1]); }
+    if (c.t >= 5.4 && c.done) { const d = c.done; c.done = undefined; hear('tada'); this.burst('stars', c.to[0], c.to[1] - 16); d(); }
+  }
   // close-ups are for people who only watch
   protected obey(o: Beat['orders'][number]) { if (o.o === 'zoom' || o.o === 'cam' || (o.o === 'shake' && !this.speaking) || (o.o === 'sfx' && !this.speaking)) return; super.obey(o); }
 
@@ -283,7 +316,7 @@ export class Walk extends Yard {
     let [vx, vy] = this.stick, l = Math.hypot(vx, vy);
     if (l > 0.18) { if (this.way.length) { this.way = []; this.goal = null; } if (this.sat !== null) this.rise(); if (this.float) { this.float = null; m.act = 'stand'; } if (l > 1) { vx /= l; vy /= l; l = 1; } }
     else { vx = vy = l = 0; }
-    if (this.busy > 0) { vx = vy = l = 0; }
+    if (this.busy > 0 || (this.crew && !this.crew.gone)) { vx = vy = l = 0; }
     else if (!l && this.way.length) {
       const [tx, ty] = this.way[0], d = Math.hypot(tx - m.x, ty - m.y);
       if (d < 3) this.way.shift(); else { vx = (tx - m.x) / d; vy = (ty - m.y) / d; l = 1; }
@@ -308,6 +341,7 @@ export class Walk extends Yard {
     if (this.float) { const f = this.float; f.in += dt; if (f.bite > 0) { f.bite -= dt; if (f.bite <= 0) { hear('plop'); this.burst('splash', ...f.at); } } else f.gone -= dt; if (f.gone < -2.2) f.bite = 1.4 + Math.random() * 3, f.gone = 1.3; }
     if (!this.alone_) this.follow(dt);
     this.story(dt, l > 0);
+    this.work(dt);
     for (const p of this.people) if (p.f.id === 'fox') p.at = [this.fox.x, this.fox.y]; else if (p.to) { const [tx, ty] = p.to, d = Math.hypot(tx - p.at[0], ty - p.at[1]), s = (p.f.shy.length ? 150 : 26) * dt; p.face = tx < p.at[0] ? 'l' : 'r'; if (d <= s) { p.at = [tx, ty]; p.to = undefined; } else p.at = [p.at[0] + ((tx - p.at[0]) / d) * s, p.at[1] + ((ty - p.at[1]) / d) * s]; }
     for (const p of this.people) if (p.f.shy.length) this.bolt(p, dt);
     this.where.notes.forEach((n, i) => { if (!this.seen.has(i) && yet(this.sc, this.where, n.when) && Math.hypot(m.x - n.at[0], m.y - n.at[1]) < n.r) { this.seen.add(i); this.onNote?.(i); } });
@@ -387,13 +421,24 @@ export class Walk extends Yard {
     for (const q of this.lies) list.push({ y: q.at[1], go: () => { shadow(q.at[0], q.at[1], 6); v.blit(thing(`item:${q.item}`, this.o.season), q.at[0] - ox, q.at[1] - oy - (still ? 0 : Math.round(Math.abs(Math.sin(t * 2 + q.at[0])) * 1.6))); } });
     // a glint on whatever there is something to say about, until she has heard it
     this.where.looks.forEach((x, i) => { if (!yet(s, this.where, x.when) || s.notes.includes(`look|${this.where.id}|${x.at}|${x.when ?? ''}`)) return; const k = still ? 1 : Math.floor(t * 2.4 + i * 1.7) % 6; if (k < 3) list.push({ y: 9000, go: () => v.text(k === 1 ? ['..x..', '..x..', 'xxxxx', '..x..', '..x..'] : ['.....', '..x..', '.xxx.', '..x..', '.....'], { x: C('#fff2a0') }, x.at[0] - ox - 2, x.at[1] - oy - 24) }); });
+    // a letter over the box, and over a lamp whatever she could do about it
+    if (this.mail && this.where.post) { const [x, y] = this.where.post; list.push({ y: 9000, go: () => v.blit(thing('mail', this.o.season), x - ox, y - oy - 27 - (still ? 0 : Math.round(Math.abs(Math.sin(t * 2.6)) * 4))) }); }
+    if (!this.tale && !this.crew) for (const l of this.lamps) if (l.open) list.push({ y: 9000, go: () => v.blit(emote(l.has ? '!' : '...'), l.at[0] - ox + 5, l.at[1] - oy - 60 + (still ? 0 : Math.round(Math.sin(t * 4) * 1.4))) });
+    if (this.crew) for (let i = 4; i >= 0; i--) {
+      const c = this.crew, a = i * 1.257 + (still ? 0 : c.t * 2.1), k = c.gone ? 0 : Math.min(1, c.t / 1.6);
+      // round the lamp first, then one behind the other, then everybody at work; the forewoman stands in front
+      const at: [number, number] = c.t < 1.6 ? [c.from[0] + Math.cos(a) * (22 + (1 - k) * 230), c.from[1] - 30 + Math.sin(a) * 9 - (1 - k) * 110] : c.t < 3.1 ? ((): [number, number] => { const [x, y] = this.swarm(Math.max(0, Math.min(1, (c.t - 1.6 - i * 0.09) / 1.5))); return [x + Math.sin(c.t * 9 + i * 2) * 5, y - 6 + Math.cos(c.t * 8 + i) * 4]; })() : i === 0 ? [c.to[0] - 4, c.to[1] + 13] : [c.to[0] + [0, 27, -30, 22, -24][i], c.to[1] + [0, -5, 0, 14, -16][i]];
+      if (c.gone) { at[0] += (i - 2) * 60 * c.gone * c.gone; at[1] -= 150 * c.gone * c.gone; }
+      const busy = c.t > 3.1 && c.t < 5.4, hop = still ? 0 : Math.round(Math.sin(t * (busy ? 13 : 5) + i * 1.7) * (busy ? 3 : 2));
+      list.push({ y: c.t < 3.1 || c.gone ? 9001 : at[1], go: () => { shadow(at[0], at[1], 6); v.blit(actor('moth', `${busy ? 'work' : 'fly'}-${i}`, still ? 0 : t + i * 0.07)!, at[0] - ox, at[1] - oy - 5 + hop); } });
+    }
     const g = this.tale?.st.land === this.where.id ? this.tale : undefined;
     if (g && !g.st.who && g.st.k !== 'carry' && !this.flying) for (const [x, y] of open(g)) { if (g.st.icon) list.push({ y: y - 1, go: () => v.blit(thing(g.st.icon!, this.o.season, still ? 0 : Math.floor(t * 1.6) % 2), x - ox, y - oy) }); if (g.st.k === 'find') list.push({ y: 9000, go: () => { const k = still ? 1 : Math.floor(t * 3 + x) % 5; if (k < 3) v.text(k === 1 ? ['..x..', '..x..', 'xxxxx', '..x..', '..x..'] : ['.....', '..x..', '.xxx.', '..x..', '.....'], { x: C('#fff2a0') }, x - ox - 2, y - oy - 16); } }); }
     if (this.flying) { const [x, y] = this.flying.at, up = still ? 6 : this.flying.to ? 16 + Math.sin(t * 9) * 5 : 5 + Math.sin(t * 3) * 3; list.push({ y: y + 2, go: () => { shadow(x, y, 5); v.blit(thing(g?.st.icon ?? 'paper', this.o.season, Math.floor(t * 8) % 2), x - ox, y - oy - up); } }); }
     if (this.flame) list.push({ y: m.y + 1, go: () => { const d = m.view === 's' ? (m.flip ? -11 : 11) : 9; v.blit(thing('flame', this.o.season, still ? 0 : Math.floor(t * (this.gust ? 16 : 7)) % 4), m.x + d - ox, m.y - 14 - oy); if (this.gust) v.blit(emote('!'), m.x - ox, m.y - oy - 52); } });
     // where the story goes on: over the head of whoever it is, or at the edge of the picture, on that side
     const aim = this.aim;
-    if (aim && this.sat === null) list.push({ y: 9003, go: () => {
+    if (aim && this.sat === null && !this.crew) list.push({ y: 9003, go: () => {
       const x = aim[0] - ox, y = aim[1] - oy - (g?.st.who || (this.tale && !g) ? 56 : 30), b = still ? 0 : Math.round(Math.abs(Math.sin(t * 3.4)) * 4), e = 13, c = { x: C('#ffd45e'), o: C('#6b3d2a') };
       if (x > e && y > e && x < v.w - e && y < v.h - e) return v.text(['ooooooo', 'oxxxxxo', '.oxxxo.', '..oxo..', '...o...'], c, x - 3, y - 6 + b - 4);
       const px = Math.max(e, Math.min(v.w - e, x)), py = Math.max(e + 14, Math.min(v.h - e - 22, y)), a = Math.atan2(y - v.h / 2, x - v.w / 2);

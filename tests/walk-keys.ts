@@ -1,4 +1,4 @@
-import { begin, forward, found, going, lit, mark, ready, type Case } from '@/fokus/walk/saga';
+import { begin, crewId, feed, forward, found, going, hungry, lacks, lit, mark, ready, type Case } from '@/fokus/walk/saga';
 import { have, heard, known, newsOf, over, lying, meet, favour, pickUp, turn, unlock, wantOf, work, job, give, freshWalk, seeds, type WalkSave } from '@/fokus/walk/save';
 import type { Land } from '@/fokus/walk/place';
 import { Walk } from '@/fokus/walk/walk';
@@ -24,7 +24,8 @@ export function unreachable(lands: Land[]): string[] {
 
 /** Plays all of it, a day at a time, as somebody would who does what she can. */
 export function playThrough(lands: Land[], day: (n: number) => string, days = 60) {
-  let s: WalkSave = freshWalk(day(0));
+  // the roads are lit already: that is walkCase's business
+  let s: WalkSave = { ...freshWalk(day(0)), notes: lands.flatMap((l) => (l.lamp ? [crewId(l.lamp)] : [])) };
   const opened: Record<string, number> = {};
   for (let d = 0; d < days; d++) {
     s = turn(s, day(d));
@@ -55,10 +56,13 @@ export function walkCase(lands: Land[], c: Case, day: (n: number) => string): { 
       g.st.spots.forEach((p, i) => to(p, g!.st.k === 'chase' && i < g!.st.spots.length - 1 ? 44 : 27, `spot ${i + 1}`));
       for (const x of g.st.options) if (!x.reply && g.st.k === 'guess') trouble.push(`${at}: no answer to ${x.label}`);
       if (g.st.k === 'guess' && g.st.options.filter((x) => x.right).length !== 1) trouble.push(`${at}: not one right answer`);
+      if (g.st.k === 'fill') { const p = hungry(s, c)!; for (const [i, n] of lacks(s, c, p)) s = feed(give(s, i, n), c, p, i); if (lacks(s, c, p).length) trouble.push(`${at}: it's never full`); }
       if (g.st.k === 'bring') s = give(s, g.st.item!, g.st.n);
       for (const p of g.st.k === 'find' ? g.st.spots : []) s = found(s, going(s, [c])!, p);
       for (const q of [...g.st.say, ...g.st.each.flat()]) for (const o of q.pick ?? []) { const f = /\{(\w+)\}/.exec(o.label); if (f) s = mark(s, c, f[1]); }
       s = forward(s, going(s, [c])!, day(d));
+      // whoever comes about a lamp puts something up, and that mustn't stand in the way later
+      s = { ...s, notes: s.cases![c.id].lamps.map(crewId) };
     }
   }
   return { trouble, save: s };

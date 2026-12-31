@@ -1,5 +1,9 @@
 'use client';
+import '@/fokus/walk/walk.css';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { SEALED } from '@/fokus/walk/post';
+import { Sealed } from './Sealed';
 import { fmt, timeAgo } from '@/i18n';
 import type { Days } from '@/fokus/pace';
 import type { CardWords } from '@/games/cards/cards';
@@ -18,7 +22,9 @@ import { MenuEditor } from './Menu';
 import { useFokus } from './useFokus';
 
 /** Reads a family file; anything that isn't one is refused as a whole. */
-export function parsePack(text: string): { /** only a few words more: what's there already stays */ add?: true; names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords; maps?: string; walker?: string; films?: FilmFile[]; pictures?: PictureFile[] } {
+/** all the places and stories out there, with room for more; and how long the letter with the seal may be */
+export const MAPS = 600_000, LETTER = 3000;
+export function parsePack(text: string): { /** only a few words more: what's there already stays */ add?: true; names?: Record<string, string>; lines?: Record<string, string[]>; tales?: string; days?: Days; cards?: CardWords; maps?: string; walker?: string; letter?: string; films?: FilmFile[]; pictures?: PictureFile[] } {
   const j = JSON.parse(text) as Record<string, unknown>;
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('pack');
   const names: Record<string, string> = {};
@@ -36,19 +42,42 @@ export function parsePack(text: string): { /** only a few words more: what's the
   const cards: CardWords = {};
   for (const [k, v] of Object.entries((j.cards as object) ?? {})) if (/^[a-z]{2,20}$/.test(k) && v && typeof v === 'object') { const c: CardWords[string] = {}; for (const [f, n] of [['name', 60], ['quote', 200], ['story', 700]] as const) { const t = (v as Record<string, unknown>)[f]; if (typeof t === 'string' && t.trim()) c[f] = t.trim().slice(0, n); } if (Object.keys(c).length) cards[k] = c; }
   // places to walk to; the garden reads them, and leaves out what it can't read
-  const maps = typeof j.maps === 'string' && /^== \w+ \| /m.test(j.maps) ? j.maps.slice(0, 120_000) : undefined, walker = typeof j.walker === 'string' ? j.walker.slice(0, 300) : undefined;
+  const maps = typeof j.maps === 'string' && /^== \w+ \| /m.test(j.maps) ? j.maps.slice(0, MAPS) : undefined, walker = typeof j.walker === 'string' ? j.walker.slice(0, 300) : undefined, letter = typeof j.letter === 'string' && j.letter.trim() ? j.letter.trim().slice(0, LETTER) : undefined;
   const films = parseFilms(j.films), pictures = parsePictures(j.pictures);
-  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales && !maps && !films.length && !pictures.length) throw new Error('pack');
-  return { ...(j.add === true ? { add: true as const } : {}), names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}), ...(maps ? { maps } : {}), ...(walker ? { walker } : {}), ...(films.length ? { films } : {}), ...(pictures.length ? { pictures } : {}) };
+  if (!Object.keys(names).length && !Object.keys(lines).length && !Object.keys(cards).length && !tales && !maps && !letter && !films.length && !pictures.length) throw new Error('pack');
+  return { ...(j.add === true ? { add: true as const } : {}), names, lines, tales, days, ...(Object.keys(cards).length ? { cards } : {}), ...(maps ? { maps } : {}), ...(walker ? { walker } : {}), ...(letter ? { letter } : {}), ...(films.length ? { films } : {}), ...(pictures.length ? { pictures } : {}) };
 }
 
 type Words = Omit<ReturnType<typeof parsePack>, 'films' | 'pictures' | 'add'>;
 /** A file that says `add` goes on top of the words that are there. Any other file takes their place. */
 export function withPack(old: Words | undefined, { add, ...p }: Words & { add?: true }): Words {
-  if (!add || !old) return p;
+  // the letter with the seal is his: a file only replaces it if there's one in it
+  if (!add || !old) return { ...(old?.letter ? { letter: old.letter } : {}), ...p };
   const lines = { ...old.lines }; for (const [k, v] of Object.entries(p.lines ?? {})) lines[k] = [...new Set([...(lines[k] ?? []), ...v])];
   const cards = { ...old.cards }; for (const [k, v] of Object.entries(p.cards ?? {})) cards[k] = { ...cards[k], ...v };
-  return { ...old, names: { ...old.names, ...p.names }, lines, days: { ...old.days, ...p.days }, ...(p.tales ? { tales: p.tales } : {}), ...(p.maps ? { maps: p.maps } : {}), ...(p.walker ? { walker: p.walker } : {}), ...(Object.keys(cards).length ? { cards } : {}) };
+  return { ...old, names: { ...old.names, ...p.names }, lines, days: { ...old.days, ...p.days }, ...(p.tales ? { tales: p.tales } : {}), ...(p.maps ? { maps: p.maps } : {}), ...(p.walker ? { walker: p.walker } : {}), ...(p.letter ? { letter: p.letter } : {}), ...(Object.keys(cards).length ? { cards } : {}) };
+}
+
+/** The letter that lies there, with a seal on it, before she takes her first step in his garden. Nobody writes it but him. */
+function GardenLetter() {
+  const { s, vault, state, toast } = useFokus(), pack = vault.list('fokusPack')[0]?.data, was = pack?.letter ?? '';
+  const [text, setText] = useState<string | undefined>(undefined), [see, setSee] = useState(false), now = text ?? was, read = state.walk?.notes.includes(SEALED);
+  return (
+    <form className="stack" onSubmit={async (e) => {
+      e.preventDefault();
+      await vault.put('fokusPack', { ...pack, letter: now.trim() || undefined, at: new Date().toISOString() }, { naturalKey: 'pack' });
+      setText(undefined); toast(s.common.saved);
+    }}>
+      <label className="field">
+        <span className="label">{s.fokus.letterTitle}</span>
+        <span className="small">{s.fokus.letterSub}</span>
+        <textarea className="input" dir="auto" rows={8} maxLength={LETTER} placeholder={s.fokus.letterPh} value={now} onChange={(e) => setText(e.target.value)} />
+      </label>
+      {was && <span className="small">{read ? s.fokus.letterRead : s.fokus.letterWaits}</span>}
+      <div className="row"><button type="submit" className="btn btn-ghost" disabled={now.trim() === was.trim()}>{s.common.save}</button><button type="button" className="btn btn-ghost" disabled={!now.trim()} onClick={() => setSee(true)}>{s.fokus.letterSee}</button></div>
+      {see && createPortal(<div className="wk"><Sealed text={now} onClose={() => setSee(false)} /></div>, document.body)}
+    </form>
+  );
 }
 
 /** His side: where Ata teaches Foküs new lines, hides notes and loads the family file. */
@@ -159,6 +188,7 @@ export function FokusTools() {
         </label>
         <button type="submit" className="btn btn-ghost" disabled={!note.trim()}>{s.common.add}</button>
       </form>
+      <GardenLetter />
       <InviteForm />
       <EveningTools />
       {gifts.map((g) => (
@@ -203,7 +233,7 @@ export function FokusTools() {
             }
             try {
               const { films = [], pictures = [], ...p } = pack;
-              const words = !!(p.tales || p.cards || p.maps || Object.keys(p.names ?? {}).length || Object.keys(p.lines ?? {}).length);
+              const words = !!(p.tales || p.cards || p.maps || p.letter || Object.keys(p.names ?? {}).length || Object.keys(p.lines ?? {}).length);
               if (words) await vault.put('fokusPack', { ...withPack(vault.list('fokusPack')[0]?.data, p), at: new Date().toISOString() }, { naturalKey: 'pack' });
               if (films.length) await saveFilms(vault, films, 'partner');
               if (pictures.length) await savePictures(vault, pictures, 'partner');

@@ -32,6 +32,7 @@ function titleOf(s: Strings, x: Scene, him: string): string {
     case 'film': return fmt((s.film.titles as Record<string, string>)[x.of!], { him });
     case 'excuses': return b.excuses;
     case 'alarm': return b.alarm;
+    case 'walk': return x.of === 'letter' ? b.letterRow : x.of === 'post' ? b.postRow : x.title ?? '';
     default: return x.title ?? '';
   }
 }
@@ -41,6 +42,8 @@ function lineOf(s: Strings, x: Scene): string {
   const b = s.backstage, sofar = x.hints?.[0] ? fmt(b.hints, { n: x.hints[0], all: x.hints[1] }) : '';
   if (x.play === 'paper') return [x.mark === 'seen' ? fmt(b.solved, { date: x.day ? dateShort(s, x.day) : month(s, x.about!.month) }) : x.mark === 'open' ? b.unsolved : b.later, sofar].filter(Boolean).join('. ');
   if (x.path && x.mark !== 'seen') return [fmt(x.path.seen ? (x.path.yes ? b.ifSeen : b.ifUnseen) : x.path.yes ? b.ifSolved : b.ifNot, { clue: x.path.clue }), x.day && fmt(b.from, { date: dateShort(s, x.day) })].filter(Boolean).join('. ');
+  if (x.none) return b.letterNone;
+  if (x.of === 'post') return x.count![0] ? fmt(b.postRead, { n: x.count![0], all: x.count![1] }) : b.later;
   if (x.play === 'walk' && x.mark === 'open' && x.count) return fmt(b.favours, { n: x.count![0], all: x.count![1] });
   if (x.play === 'walk' && x.mark === 'next' && !x.day) return b.walkFirst;
   if (x.count && x.count[0]) return fmt(b.heard, { n: x.count[0], all: x.count[1] });
@@ -60,8 +63,8 @@ export function Backstage({ f, onScene, onClose }: { f: F; onScene: (x: Scene) =
   const [excuses, setExcuses] = useState(false);
   const [scenes, setScenes] = useState<Scenes | null>(null);
   useEffect(() => { let on = true; void loadScenes().then((x) => on && setScenes(x)).catch(() => undefined); return () => { on = false; }; }, []);
-  const { lands, cases } = useLands({ state, vault, today });
-  const acts = programme({ lands, cases, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, trips: added(vault), today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
+  const { lands, cases, post } = useLands({ state, vault, today });
+  const acts = programme({ lands, cases, post, letter: vault.list('fokusPack')[0]?.data.letter, state, tales, films: watched(vault, today), days: vault.list('fokusPack')[0]?.data.days, trips: added(vault), today, hour: new Date().getHours(), off: f.season.off, sees, ...(scenes ? { evenings: { scenes, days: eveningsOf(vault) } } : {}) });
   const { last, next } = place(acts, state);
   // how she has been looking after him: his shape, and her week with him
   const g = GROW[f.lang], body = grow(state.care ?? [], today), w = week(state.care, today);

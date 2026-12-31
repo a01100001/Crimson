@@ -68,11 +68,16 @@ describe('what he can look at behind the scenes', () => {
   });
   it('says where she has walked to, and when the next place can open', () => {
     const lands = parseLands(`${readFileSync('content/fokus/walk/garden.txt', 'utf8')}\n== hill | A hill | sand | 320x300\nplot A Hen Too Many\nneeds 1\nrest 2\nfolk hen | A hen | spyhen | 160,170 l\n`);
-    const at = (walk?: Partial<WalkSave>) => programme(now({ arrived: '2030-03-02T18:00:00', ...(walk ? { walk: { ...freshWalk('2030-03-09'), ...walk } } : {}) }, { lands })).find((a) => a.id === 'walk')!.scenes;
+    const at = (walk?: Partial<WalkSave>) => programme(now({ arrived: '2030-03-02T18:00:00', ...(walk ? { walk: { ...freshWalk('2030-03-09'), ...walk } } : {}) }, { lands })).find((a) => a.id === 'walk')!.scenes.filter((x) => x.of !== 'letter');
     expect(at().map((x) => x.mark)).toEqual(['next', 'later']);
     expect(at({ stamps: { garden: 2 } })).toEqual([expect.objectContaining({ mark: 'open', count: [2, expect.any(Number)] }), expect.objectContaining({ mark: 'next', title: 'A Hen Too Many (A hill)', day: '2030-03-11' })]);
     expect(at({ been: ['garden', 'end:garden'], open: ['garden', 'hill'] }).map((x) => x.mark)).toEqual(['seen', 'open']);
     expect(programme(now({})).some((a) => a.id === 'walk')).toBe(false);
+    // his letter with the seal, and what comes into the box
+    const post = [{ id: 'a', from: 'A', text: [], gets: [] }, { id: 'b', from: 'B', text: [], gets: [] }], first = (walk: Partial<WalkSave> | undefined, letter?: string) => programme(now({ arrived: '2030-03-02T18:00:00', ...(walk ? { walk: { ...freshWalk('2030-03-09'), ...walk } } : {}) }, { lands, post, letter })).find((a) => a.id === 'walk')!.scenes.slice(0, 2);
+    expect(first(undefined)).toEqual([expect.objectContaining({ mark: 'later', none: true }), expect.objectContaining({ mark: 'later', count: [0, 2] })]);
+    expect(first(undefined, 'Dear you').map((x) => x.mark)).toEqual(['next', 'later']);
+    expect(first({ notes: ['letter'], post: { read: ['a'] } }, 'Dear you')).toEqual([expect.objectContaining({ mark: 'seen' }), expect.objectContaining({ mark: 'open', count: [1, 2] })]);
   });
   it('is about the show and nothing else', () => {
     const st: Partial<FokusState> = { arrived: '2030-03-02T18:00:00', seen: ['secret'], fed: { at: '2030-03-08T03:00:00', food: 'ramen' }, visit: '2030-03-08', hints: { kiss: { n: 1 } }, found: { talk: '2030-03-08' }, gifts: ['g'] };

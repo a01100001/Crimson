@@ -17,6 +17,8 @@ export interface WalkSave {
   since: Record<string, string>;
   /** the long stories, by name (saga.ts), and the small things that she does for people */
   cases?: Record<string, import('./saga').CaseSave>; jobs?: { n: number; day?: string; done?: string[] };
+  /** the letters she has opened, and the day of the last one (post.ts) */
+  post?: { read: string[]; day?: string };
   /** picked up today, as place|x,y */
   got: string[]; plots: (Plot | null)[]; notes: string[];
 }
@@ -85,9 +87,11 @@ export const missing = (s: WalkSave, all: Land[], l: Land): number => { const i 
 /** The first day on which the bus could go there: a new place is something to look forward to. */
 export const ready = (s: WalkSave, all: Land[], l: Land): string => { const p = all[all.indexOf(l) - 1]; return p ? addDays(s.since[p.id] ?? s.day, l.rest) : s.day; };
 export const nights = (s: WalkSave, all: Land[], l: Land) => Math.max(0, diffDays(s.day, ready(s, all, l)));
+/** the road there has to be lit first, and mended */
+export const dark = (s: WalkSave, l: Land) => !!l.lamp && !s.notes.includes(`crew:${l.lamp}`);
 /** Opens whatever has been earned, and says which place that was. */
 export function unlock(s: WalkSave, all: Land[]): [WalkSave, Land | undefined] {
-  const l = all.find((x, i) => i > 0 && !s.open.includes(x.id) && s.open.includes(all[i - 1].id) && missing(s, all, x) === 0 && nights(s, all, x) === 0);
+  const l = all.find((x, i) => i > 0 && !s.open.includes(x.id) && s.open.includes(all[i - 1].id) && missing(s, all, x) === 0 && nights(s, all, x) === 0 && !dark(s, x));
   return l ? [{ ...s, open: [...s.open, l.id], since: { ...s.since, [l.id]: s.day } }, l] : [s, undefined];
 }
 
@@ -109,7 +113,8 @@ export function merge(a: WalkSave, b: WalkSave): WalkSave {
   for (const [k, v] of Object.entries(n.folk)) { const w = folk[k], both = (p?: string[], q?: string[]) => (p || q ? [...new Set([...(p ?? []), ...(q ?? [])])] : undefined); folk[k] = !w ? v : { ...(v.done >= w.done ? v : w), met: v.met || w.met, said: both(w.said, v.said), had: both(w.had, v.had) }; }
   const since = { ...n.since }; for (const [k, v] of Object.entries(o.since)) if (!since[k] || v < since[k]) since[k] = v;
   // whoever is further on in a story is right about where it is
-  const cases = { ...o.cases }; for (const [k, v] of Object.entries(n.cases ?? {})) { const w = cases[k], ahead = !w || v.ch > w.ch || (v.ch === w.ch && (v.at ?? -1) >= (w.at ?? -1)) ? v : w, both = (p: string[], q: string[] = []) => [...new Set([...p, ...q])]; cases[k] = { ...ahead, flags: both(v.flags, w?.flags), lamps: both(v.lamps, w?.lamps), pages: both(v.pages, w?.pages) }; }
+  const cases = { ...o.cases }; for (const [k, v] of Object.entries(n.cases ?? {})) { const w = cases[k], ahead = !w || v.ch > w.ch || (v.ch === w.ch && (v.at ?? -1) >= (w.at ?? -1)) ? v : w, both = (p: string[], q: string[] = []) => [...new Set([...p, ...q])]; cases[k] = { ...ahead, flags: both(v.flags, w?.flags), lamps: both(v.lamps, w?.lamps), pages: both(v.pages, w?.pages), ...(v.fed || w?.fed ? { fed: Object.fromEntries([...new Set([...Object.keys(v.fed ?? {}), ...Object.keys(w?.fed ?? {})])].map((l) => [l, most(v.fed?.[l] ?? {}, w?.fed?.[l] ?? {})])) } : {}) }; }
   const jobs = (n.jobs?.n ?? 0) >= (o.jobs?.n ?? 0) ? n.jobs : o.jobs;
-  return { ...n, ...(n.cases || o.cases ? { cases } : {}), ...(jobs ? { jobs } : {}), since, folk, stamps: most(n.stamps, o.stamps), open: [...new Set([...n.open, ...o.open])], been: [...new Set([...n.been, ...o.been])], notes: [...new Set([...n.notes, ...o.notes])] };
+  const post = n.post || o.post ? { read: [...new Set([...(o.post?.read ?? []), ...(n.post?.read ?? [])])], day: [n.post?.day, o.post?.day].filter(Boolean).sort().at(-1) } : undefined;
+  return { ...n, ...(post ? { post } : {}), ...(n.cases || o.cases ? { cases } : {}), ...(jobs ? { jobs } : {}), since, folk, stamps: most(n.stamps, o.stamps), open: [...new Set([...n.open, ...o.open])], been: [...new Set([...n.been, ...o.been])], notes: [...new Set([...n.notes, ...o.notes])] };
 }

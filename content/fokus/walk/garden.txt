@@ -5,6 +5,7 @@
 plot The King Was a Scarecrow
 start 86,142
 bus 272,566
+post 44,150
 gone tree:1 300,566
 gone rock 214,532
 gone sign 206,560

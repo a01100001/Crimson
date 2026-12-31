@@ -9,6 +9,12 @@ import { give, have, type WalkSave } from './save';
 //   == case window | Who Left the Window Open?
 //   goal What she is trying to do, as he'd put it
 //   lamp gate garden 200,240 | The lamp by the gate       one of the things she gets to light
+//   burns gate first       it's on until that chapter begins, and out from then on
+//   fuel gate stick 2, flower 1 | Why it wants that      what it burns; she can bring it whenever she likes
+//   fuel gate later …      the same, but nobody mentions it before the chapter that needs it
+//   feed gate stick | What he says when she puts that in
+//   crew gate lantern 40,50 | What is said // and more   who comes once it's lit, and what they put up
+//                          (without a thing they mend the road: a place with "lamp gate" opens then)
 //   page 1 | What it says on it                          one of the things she finds
 //   closed What it says in the book when all of it is over
 //   chapter first | The First Lamp
@@ -31,7 +37,7 @@ import { give, have, type WalkSave } from './save';
 // (a + line for each of them); carry 10,20 > 90,20 (a flame, and there are gusts);
 // chase 10,20 40,60 90,80 | … | a page | page (it flies on until the last one);
 // lead goat 200,300 (he comes along, slowly); sit 40,50 20 (his > lines, one after the
-// other); bring goat fish 1; tune goat 3 1 2 (whistle it back); guess goat, order goat:
+// other); fill gate (it wants its things now); bring goat fish 1; tune goat 3 1 2 (whistle it back); guess goat, order goat:
 //
 //   ? The question
 //   a: An answer // what he says to that          b: * The right one // and to that
@@ -47,22 +53,22 @@ import { give, have, type WalkSave } from './save';
 //
 // [%4=1] at the beginning of a line: on every fourth day only.
 
-export type Kind = 'talk' | 'look' | 'find' | 'carry' | 'chase' | 'lead' | 'sit' | 'bring' | 'tune' | 'guess' | 'order';
+export type Kind = 'fill' | 'talk' | 'look' | 'find' | 'carry' | 'chase' | 'lead' | 'sit' | 'bring' | 'tune' | 'guess' | 'order';
 export interface Line extends Say { when?: string }
 export interface Cast { id: string; land: string; at: [number, number]; face: 'l' | 'r'; act: string; name?: string; look?: string }
 export interface Step {
-  land: string; k: Kind; todo: string; who?: string; spots: [number, number][]; what?: string; icon?: string; n: number; item?: string; notes: number[];
+  land: string; k: Kind; todo: string; who?: string; spots: [number, number][]; /** the lamp that wants its things */ lamp?: string; what?: string; icon?: string; n: number; item?: string; notes: number[];
   before: Line[]; say: Line[]; each: Line[][]; wrong: Line[][]; ask?: string; options: { label: string; reply: string; right: boolean }[];
   lamps: string[]; pages: string[]; gets: [string, number][]; cast: Cast[]; gone: string[]; rain: boolean;
 }
 export interface Chapter { id: string; title: string; from?: string; rest: number; hour: number; asks: Say[]; recap: Line[]; idle: Record<string, Line[][]>; steps: Step[] }
-export interface Lamp { id: string; land: string; at: [number, number]; name: string }
+export interface Lamp { id: string; land: string; at: [number, number]; name: string; /** the chapter with which it goes out */ until?: string; fuel: [string, number][]; why?: string; later?: boolean; feed: Record<string, string>; crew?: { things: { n: string; at: [number, number] }[]; say: Say[] } }
 export interface Case { id: string; title: string; goal: string; closed: string; lamps: Lamp[]; pages: { id: string; text: string }[]; chapters: Chapter[] }
-export interface CaseSave { /** chapters behind her */ ch: number; /** the step she is at, while one is going on */ at?: number; /** what she has found of a step with several */ sub?: string[]; flags: string[]; lamps: string[]; pages: string[]; /** the day on which she finished the last one */ last?: string; asked?: string; /** how often she has said not now */ no?: number }
+export interface CaseSave { /** chapters behind her */ ch: number; /** the step she is at, while one is going on */ at?: number; /** what she has found of a step with several */ sub?: string[]; flags: string[]; lamps: string[]; pages: string[]; /** what she has put into which lamp */ fed?: Record<string, Record<string, number>>; /** the day on which she finished the last one */ last?: string; asked?: string; /** how often she has said not now */ no?: number }
 
 const xy = (s: string): [number, number] => s.split(',').map(Number) as [number, number];
 const GATE = /^\[([^\]]*)\]\s*/;
-const KINDS = ['talk', 'look', 'find', 'carry', 'chase', 'lead', 'sit', 'bring', 'tune', 'guess', 'order'];
+const KINDS = ['fill', 'talk', 'look', 'find', 'carry', 'chase', 'lead', 'sit', 'bring', 'tune', 'guess', 'order'];
 
 export function parseCases(src: string): Case[] {
   const out: Case[] = [];
@@ -82,7 +88,15 @@ export function parseCases(src: string): Case[] {
       if (k === 'goal') c.goal = rest;
       else if (k === 'closed') c.closed = rest;
       else if (k === 'page' && rest.includes(' | ')) { const [i, t] = rest.split(' | '); c.pages.push({ id: i, text: t }); }
-      else if (k === 'lamp' && rest.includes(' | ')) { const [a, name] = rest.split(' | '), [i, land, at] = a.split(' '); c.lamps.push({ id: i, land, at: xy(at), name }); }
+      else if (k === 'lamp' && rest.includes(' | ')) { const [a, name] = rest.split(' | '), [i, land, at] = a.split(' '); c.lamps.push({ id: i, land, at: xy(at), name, fuel: [], feed: {} }); }
+      else if (k === 'burns' || k === 'fuel' || k === 'feed' || k === 'crew') {
+        const [a, ...t] = rest.split(' | '), [i, ...o] = a.trim().split(' '), l = c.lamps.find((x) => x.id === i);
+        if (!l) throw new Error(`no such lamp: ${line}`);
+        if (k === 'burns') l.until = o[0];
+        else if (k === 'feed') l.feed[o[0]] = t[0];
+        else if (k === 'fuel') { l.later = o[0] === 'later'; l.why = t[0]; l.fuel = o.slice(l.later ? 1 : 0).join(' ').split(',').map((x): [string, number] => { const [q, n = '1'] = x.trim().split(' '); return [q, Number(n)]; }); }
+        else l.crew = { things: o.flatMap((x, n) => (n % 2 ? [] : [{ n: x, at: xy(o[n + 1]) }])), say: sayOf(t.join(' | ')) };
+      }
       else if (k === 'chapter') { const [i, t] = rest.split(' | '); ch = { id: i, title: t, rest: 0, hour: 20, asks: [], recap: [], idle: {}, steps: [] }; st = undefined; cast = []; gone = []; rain = false; c.chapters.push(ch); }
       else if (!ch) throw new Error(`no chapter yet: ${line}`);
       else if (k === 'from') ch.from = rest;
@@ -102,8 +116,9 @@ export function parseCases(src: string): Case[] {
       else if (k === 'step') {
         const [a, todo, what, icon] = rest.split(' | '), [land, kind, ...o] = a.split(' ');
         if (!KINDS.includes(kind)) throw new Error(`no such step: ${line}`);
-        const pts = o.filter((x) => /^-?\d+,-?\d+$/.test(x)).map(xy), nums = o.filter((x) => /^\d+$/.test(x)).map(Number), who = o.find((x) => /^[a-z]/.test(x));
-        st = { land, k: kind as Kind, todo, who: kind === 'sit' ? undefined : who, spots: pts, what, icon, n: nums[0] ?? 0, notes: kind === 'tune' ? nums : [], item: kind === 'bring' ? o[1] : undefined, before: [], say: [], each: [], wrong: [], options: [], lamps: [], pages: [], gets: [], cast, gone, rain };
+        const pts = o.filter((x) => /^-?\d+,-?\d+$/.test(x)).map(xy), nums = o.filter((x) => /^\d+$/.test(x)).map(Number), who = kind === 'fill' ? undefined : o.find((x) => /^[a-z]/.test(x)), lamp = kind === 'fill' ? c.lamps.find((x) => x.id === o[0]) : undefined;
+        if (kind === 'fill' && !lamp) throw new Error(`no such lamp: ${line}`);
+        st = { land, k: kind as Kind, todo, who: kind === 'sit' ? undefined : who, spots: lamp ? [lamp.at] : pts, lamp: lamp?.id, what, icon, n: nums[0] ?? 0, notes: kind === 'tune' ? nums : [], item: kind === 'bring' ? o[1] : undefined, before: [], say: [], each: [], wrong: [], options: [], lamps: [], pages: [], gets: [], cast, gone, rain };
         ch.steps.push(st);
       }
       else if (!st) throw new Error(`no step yet: ${line}`);
@@ -169,7 +184,32 @@ export function forward(s: WalkSave, g: Going, today: string): WalkSave {
   for (const [i, k] of st.gets) n = give(n, i, k);
   return put(n, c, { lamps: [...new Set([...v.lamps, ...st.lamps])], pages: [...new Set([...v.pages, ...st.pages])], sub: [], ...(last ? { ch: v.ch + 1, at: undefined, last: today } : { at: v.at! + 1 }) });
 }
-export const lit = (s: WalkSave, all: Case[], land: string): (Lamp & { on: boolean })[] => all.flatMap((c) => { const v = caseSave(s, c); return v.ch || v.at !== undefined ? c.lamps.filter((l) => l.land === land).map((l) => ({ ...l, on: v.lamps.includes(l.id) })) : []; });
+export interface Shown extends Lamp { on: boolean; /** it's still burning, but it won't for long */ low: boolean; /** she can put something into it now */ open: boolean; /** and has something that it wants */ has: boolean }
+export const lit = (s: WalkSave, all: Case[], land: string): Shown[] => all.flatMap((c) => {
+  const v = caseSave(s, c), next = hungry(s, c), begun = v.ch > 0 || v.at !== undefined;
+  return c.lamps.filter((l) => l.land === land && (begun || l.until)).map((l) => {
+    const i = c.chapters.findIndex((x) => x.id === l.until), burning = i >= 0 && (v.ch < i || (v.ch === i && v.at === undefined)), open = next?.id === l.id, wants = open ? lacks(s, c, l) : [];
+    return { ...l, on: v.lamps.includes(l.id) || burning, low: burning && open, open: wants.length > 0, has: wants.some(([q]) => have(s, q) > 0) };
+  });
+});
+// ---- what the lamps burn
+/** what it still wants */
+export const lacks = (s: WalkSave, c: Case, l: Lamp): [string, number][] => l.fuel.map(([i, n]): [string, number] => [i, n - (caseSave(s, c).fed?.[l.id]?.[i] ?? 0)]).filter(([, n]) => n > 0);
+/** The lamp that is waiting for something: the one in the step she is at, or else the next one that isn't lit. Nobody mentions one before the story has begun, or one he would rather keep quiet about. */
+export function hungry(s: WalkSave, c: Case): Lamp | undefined {
+  const v = caseSave(s, c), st = v.at === undefined ? undefined : c.chapters[v.ch]?.steps[v.at];
+  if (st?.lamp) return c.lamps.find((l) => l.id === st.lamp);
+  const l = v.ch > 0 || v.at !== undefined ? c.lamps.find((x) => !v.lamps.includes(x.id)) : undefined;
+  return l && !l.later && l.fuel.length ? l : undefined;
+}
+/** As many of these as it wants, and as she has. */
+export function feed(s: WalkSave, c: Case, l: Lamp, item: string): WalkSave {
+  const n = Math.min(have(s, item), lacks(s, c, l).find(([i]) => i === item)?.[1] ?? 0), v = caseSave(s, c), was = v.fed?.[l.id] ?? {};
+  return n ? put(give(s, item, -n), c, { fed: { ...v.fed, [l.id]: { ...was, [item]: (was[item] ?? 0) + n } } }) : s;
+}
+export const crewId = (lamp: string) => `crew:${lamp}`;
+/** a lamp that she has lit here, and nobody has come about it yet */
+export const crewDue = (s: WalkSave, all: Case[], land: string): Lamp | undefined => all.flatMap((c) => c.lamps.filter((l) => l.land === land && l.crew && caseSave(s, c).lamps.includes(l.id))).find((l) => !s.notes.includes(crewId(l.id)));
 
 /** Everybody where the story wants him. Nobody else moves. */
 export function staged(l: Land, g: Going | undefined): Folk[] {

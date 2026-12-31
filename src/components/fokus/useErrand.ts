@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { landsOf } from '@/fokus/walk/place';
 import { asking, casesOf, mayAsk, ready, refuse, type Case } from '@/fokus/walk/saga';
+import { postOf, type Mail } from '@/fokus/walk/post';
 import { freshWalk, turn } from '@/fokus/walk/save';
 import { diffDays, todayLocal } from '@/lib/dates';
 import type { useFokus } from './useFokus';
@@ -14,10 +15,10 @@ export function useLands(f: Pick<ReturnType<typeof useFokus>, 'state' | 'vault' 
   useEffect(() => { let on = true; void import('@/fokus/data/walk.json').then((m) => on && setSrc((m.default as { src: string }).src)).catch(() => undefined); return () => { on = false; }; }, []);
   return useMemo(() => {
     const seen = new Set(told.split(',')), has = (t: string) => seen.has(t), n = dayNo(f.today);
-    return { lands: src ? landsOf(src, maps, has, n) : [], cases: src ? casesOf(maps, has, n) : NONE };
+    return { lands: src ? landsOf(src, maps, has, n) : [], cases: src ? casesOf(maps, has, n) : NONE, post: src ? postOf(maps, has, n) : NO_POST };
   }, [src, maps, told, f.today]);
 }
-const NONE: Case[] = [];
+const NONE: Case[] = [], NO_POST: Mail[] = [];
 
 export interface Errand { say: string; yes: string; no: string; /** what he says to a no */ fine: string; refuse: () => void }
 /** What he'd ask today, if this is a moment for asking. Never on a day that has had a story in it already. */

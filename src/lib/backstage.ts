@@ -17,7 +17,8 @@ import { openClue, stories as stories_ } from '@/fokus/season';
 import { FROM, type Scenes } from '@/fokus/evening';
 import type { Land } from '@/fokus/walk/place';
 import { caseSave, dueOn, type Case } from '@/fokus/walk/saga';
-import { ready, total } from '@/fokus/walk/save';
+import { SEALED, type Mail } from '@/fokus/walk/post';
+import { dark, ready, total } from '@/fokus/walk/save';
 import { alarmFor, WEEK } from '@/fokus/week';
 import { addDays, todayLocal, type ISODate } from './dates';
 import { nextEvening, type EveningEntry } from './evenings';
@@ -51,6 +52,8 @@ export interface Scene {
   path?: { clue: string; yes: boolean; seen?: boolean };
   /** a clue: how many hints she has had, out of how many */
   hints?: [number, number];
+  /** he hasn't written it yet */
+  none?: boolean;
 }
 export interface Act { id: 'start' | 'season' | 'tales' | 'films' | 'alarm' | 'evenings' | 'walk' | 'errands' | 'outside'; scenes: Scene[] }
 
@@ -71,6 +74,8 @@ export interface Now {
   lands?: Land[];
   /** the long stories that go through them */
   cases?: Case[];
+  /** what may come into the letterbox out there, and his own letter with the seal */
+  post?: Mail[]; letter?: string;
   /** the trips he said yes to */
   trips?: Trip[];
 }
@@ -202,17 +207,19 @@ function evenings({ state, today, hour = 0, evenings: e }: Now): Act {
 }
 
 /** Where she can walk, each place with a story of its own. She isn't followed about: only how many favours, and whether it's over. */
-function walk({ state, today, lands = [] }: Now): Act {
+function walk({ state, today, lands = [], cases = [], post = [], letter }: Now): Act {
   const w = state.walk, home = state.arrived ?? state.met;
   return {
     id: 'walk',
-    scenes: lands.map((l, i): Scene => {
-      const there = w?.open.includes(l.id), day = w && i > 0 && w.open.includes(lands[i - 1].id) ? ready(w, lands, l) : undefined;
+    scenes: [...(lands.length ? [{ id: 'walk.letter', play: 'walk', of: 'letter', mark: w?.notes.includes(SEALED) ? 'seen' : letter && home ? 'next' : 'later', ...(letter ? {} : { none: true }) } as Scene, ...(post.length ? [{ id: 'walk.post', play: 'walk', of: 'post', mark: (w?.post?.read.length ?? 0) >= post.length ? 'seen' : w?.post?.read.length ? 'open' : 'later', count: [w?.post?.read.length ?? 0, post.length] } as Scene] : [])] : []), ...lands.map((l, i): Scene => {
+      // the road there is lit in one of the chapters
+      const c = l.lamp ? cases.find((q) => q.lamps.some((x) => x.id === l.lamp)) : undefined, n = c?.chapters.findIndex((x) => x.steps.some((q) => q.lamps.includes(l.lamp!))) ?? -1;
+      const there = w?.open.includes(l.id), day = w && i > 0 && w.open.includes(lands[i - 1].id) ? [ready(w, lands, l), dark(w, l) && c && n >= 0 ? dueOn(w, c, n) : undefined].filter(Boolean).sort().at(-1) : undefined;
       return {
         id: `walk.${l.id}`, play: 'walk', of: l.id, title: l.plot ? `${l.plot} (${l.name})` : l.name,
         ...(w?.been.includes(`end:${l.id}`) ? { mark: 'seen' } : there ? { mark: 'open', count: [w!.stamps[l.id] ?? 0, total(l)] } : day ? { mark: 'next', day: day > today ? day : today } : { mark: home && !i && !w ? 'next' : 'later' }),
       };
-    }),
+    })],
   };
 }
 

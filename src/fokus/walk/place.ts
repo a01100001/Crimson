@@ -13,6 +13,8 @@ import './weather';
 //
 //   == hill | A hill | sand | 560x520      land: garden, sand, wood, island
 //   needs 5                stamps it takes, from the place before it
+//   lamp gate              the road there is dark until that lamp is lit (saga.ts)
+//   post 40,50             his letterbox (post.ts)
 //   rest 4                 and the days that must have gone by since that one opened
 //   season summer          always; without it the place goes by the calendar
 //   start 60,440           where she gets off
@@ -79,6 +81,7 @@ export interface Land extends Place {
   hears: { who: string[]; say: Say[]; when?: string }[];
   /** small things, one a day, and what stands in the garden after a few of them */
   jobs: import('./saga').Job[]; prizes: { n: number; thing: string; at: [number, number]; say: string }[];
+  lamp?: string; post?: [number, number];
   /** today they have all forgotten who they are */
   hush?: string;
 }
@@ -105,9 +108,10 @@ export function sift(src: string, seen: (tale: string) => boolean, day = 0): str
     if (gone === 'folk' && /^(>|~|act|name|want|thanks|gets|hands|goes|shy|end)$/.test(k)) return false;
     if (gone === 'look' && k === '+') return false;
     if (gone === 'want' && /^(thanks|gets|goes|end)$/.test(k)) return false;
+    if (gone === 'mail' && /^(gets|from)$/.test(k)) return false; // and a letter what was in it
     if (k) gone = '';
     if (when === undefined || holds(when, seen, day)) return true;
-    if (k === 'folk' || k === 'more') gone = 'folk'; else if (k === 'want') gone = 'want'; else if (k === 'look') gone = 'look';
+    if (k === 'folk' || k === 'more') gone = 'folk'; else if (k === 'want') gone = 'want'; else if (k === 'look' || k === 'mail') gone = k;
     return false;
   }).join('\n');
 }
@@ -173,7 +177,7 @@ function paint(land: string, w: number, h: number, s: Shape, season: Season, ste
 
 /** Where nothing can be walked through: half its width, how deep it is, and how far that sits above its feet. 0 is no obstacle. */
 const BASE: Record<string, [number, number]> = {
-  tree: [6, 5], apple: [5, 4], fir: [6, 5], bush: [15, 8], house: [48, 34], farmhouse: [54, 34], cabin: [46, 32], stall: [42, 20], hut: [28, 18], fence: [10, 4], well: [15, 10], scarecrow: [4, 4], hive: [10, 6], lamp: [3, 3], beacon: [4, 3], pinwheel: [3, 3], bucketcrown: [4, 3], mailbox: [5, 4], stump: [9, 5], rock: [11, 6], compost: [14, 9], bench: [15, 5], hay: [14, 8], basket: [9, 5], ladder: [7, 3], sign: [4, 3], line: [0, 0],
+  tree: [6, 5], apple: [5, 4], fir: [6, 5], bush: [15, 8], house: [48, 34], farmhouse: [54, 34], cabin: [46, 32], stall: [42, 20], hut: [28, 18], fence: [10, 4], well: [15, 10], scarecrow: [4, 4], hive: [10, 6], lamp: [3, 3], beacon: [4, 3], pinwheel: [3, 3], bucketcrown: [4, 3], lantern: [3, 3], snowmoth: [8, 5], mothsign: [4, 3], mailbox: [5, 4], stump: [9, 5], rock: [11, 6], compost: [14, 9], bench: [15, 5], hay: [14, 8], basket: [9, 5], ladder: [7, 3], sign: [4, 3], line: [0, 0],
   datepalm: [5, 4], palm: [5, 4], olive: [7, 5], prickly: [12, 13], jar: [8, 5], jars: [18, 8], stonewall: [20, 6], tea: [0, 0], slipperhouse: [21, 9], trough: [19, 7], logs: [18, 9], campfire: [11, 6], boat: [24, 8], banana: [4, 4], frangipani: [4, 4], parasol: [3, 3], outrigger: [32, 9], shrine: [11, 8], bus: [40, 16], hotel: [84, 34], tub: [25, 15], town: [27, 22], firwarm: [6, 5], stone: [7, 5], poster: [4, 3], forkthrone: [13, 9], boxhouse: [24, 14], teatable: [12, 7], stop: [4, 3], crate: [11, 8], rail: [0, 0], half: [18, 14],
 };
 export const CELL = 4;
@@ -191,11 +195,12 @@ export function solid(l: Land, things: Thing[]): Solid {
   return { w, h, x0, y0, d };
 }
 
+const ELSE = /^(case |post\b)/;
 let kept: { key: string; px: Px } | undefined;
 export function parseLands(src: string): Land[] {
   const out: Land[] = [];
   for (const part of `\n${src}`.split(/\n== /).slice(1)) {
-    if (part.startsWith('case ')) continue; // a story that goes through all of them: saga.ts
+    if (ELSE.test(part)) continue; // a story that goes through all of them: saga.ts, and letters: post.ts
     const [head, ...rows] = part.split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
     const [id, name, land, size] = head.split('|').map((x) => x.trim());
     const garden = land === 'garden', [w, h] = garden ? [0, 0] : size.split('x').map(Number);
@@ -244,6 +249,8 @@ export function parseLands(src: string): Land[] {
       else if (k === 'hush') l.hush = rest.replace(/^\|\s*/, '');
       else if (k === 'folk') { const [i, n, lk, at] = rest.split('|').map((x) => x.trim()), [p, face] = at.split(' '); f = { id: i, name: n, look: lk, at: xy(p), face: face === 'l' ? 'l' : 'r', act: 'stand', hello: [], hands: [], wants: [], later: [], news: [], idle: [], idleAt: {}, shy: [] }; want = undefined; l.folk.push(f); }
       else if (k === 'needs') l.needs = Number(rest);
+      else if (k === 'lamp') l.lamp = rest;
+      else if (k === 'post') l.post = xy(rest);
       else if (k === 'rest') l.rest = Number(rest);
       else if (k === 'season') l.season = rest as Season;
       else if (k === 'start') { l.start = xy(rest); l.door = { x: l.start[0], y: l.start[1] }; }
@@ -275,7 +282,7 @@ export function parseLands(src: string): Land[] {
 export function landsOf(garden: string, family?: string, seen: (tale: string) => boolean = () => true, day = 0): Land[] {
   if (!family) return parseLands(sift(garden, seen, day));
   try {
-    const parts = `\n${sift(family, seen, day)}`.split(/\n== /).slice(1).filter((p) => !p.startsWith('case ')), row = (p: string) => (p + '\n').slice(0, (p + '\n').indexOf('\n')), body = (p: string) => p.slice(row(p).length);
+    const parts = `\n${sift(family, seen, day)}`.split(/\n== /).slice(1).filter((p) => !ELSE.test(p)), row = (p: string) => (p + '\n').slice(0, (p + '\n').indexOf('\n')), body = (p: string) => p.slice(row(p).length);
     // a part with only a name adds to that place
     const adds = (p: string) => !row(p).includes('|'), more = (id: string) => parts.filter((p) => adds(p) && row(p).trim() === id).map(body).join('\n');
     const all = parseLands([sift(garden, seen, day) + more('garden'), ...parts.filter((p) => !adds(p)).map((p) => `${p}\n${more(p.split(' ')[0])}`)].join('\n== '));
