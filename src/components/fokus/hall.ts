@@ -2,6 +2,7 @@
 // The sound of a press conference that goes wrong. Made on the spot, like the
 // others, and behind the same switch.
 import { soundOn } from '@/lib/sound';
+import { forEffects, wake } from '@/lib/audio-session';
 
 let ctx: AudioContext | null = null;
 export type Noise = 'paper' | 'tap' | 'breath' | 'fart' | 'cough' | 'pen' | 'clap' | 'click';
@@ -10,11 +11,10 @@ export function wakeHall(): AudioContext | null {
   if (typeof window === 'undefined' || !window.AudioContext || !soundOn()) return null;
   try {
     if (!ctx) {
-      const nav = navigator as Navigator & { audioSession?: { type: string } };
-      if (nav.audioSession) nav.audioSession.type = 'ambient';
+      forEffects();
       ctx = new AudioContext();
     }
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+    wake(ctx);
     return ctx;
   } catch {
     return null;

@@ -11,6 +11,7 @@ import { addDays } from '@/lib/dates';
 import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
 import { isStopped } from '@/lib/stopped';
+import { keepSoundAwake } from '@/lib/sound';
 import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
 import { started } from '@/lib/fresh';
 import { pillSyncedToday, settleCheck, syncPillReminders } from '@/lib/pillSync';
@@ -209,6 +210,7 @@ export function Root() {
   const [lang, setLangState] = useState<Lang>('en');
   const [theme, setThemeState] = useState<ThemeId>('ay');
   const hiddenAt = useRef<number | null>(null);
+  useEffect(() => keepSoundAwake(), []);
 
   const setLang = (l: Lang) => {
     applyLang(l);

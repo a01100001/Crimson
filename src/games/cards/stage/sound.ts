@@ -1,11 +1,12 @@
 // All of it is made on the spot, with nothing to download, except for one old voice.
 import { hush, speak } from '@/lib/voice';
 import type { World } from './worlds';
+import { forEffects } from '@/lib/audio-session';
 let ctx: AudioContext | null = null, out: GainNode | null = null, on = false, timer: ReturnType<typeof setInterval> | undefined, next = 0, step = 0, world: World | null = null;
 export const soundIsOn = () => on;
 export function setSound(v: boolean) {
   on = v;
-  if (v && !ctx) { const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!AC) return; const nav = navigator as Navigator & { audioSession?: { type: string } }; if (nav.audioSession) nav.audioSession.type = 'ambient'; ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.9; const lim = ctx.createDynamicsCompressor(); out.connect(lim).connect(ctx.destination); }
+  if (v && !ctx) { const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!AC) return; forEffects(); ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.9; const lim = ctx.createDynamicsCompressor(); out.connect(lim).connect(ctx.destination); }
   if (ctx) void (v ? ctx.resume() : ctx.suspend()).catch(() => undefined);
   if (v) play(); else stopTune();
 }

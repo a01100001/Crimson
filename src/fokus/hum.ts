@@ -1,5 +1,6 @@
 // A little tune of his own, hummed with the mouth closed. Written for this app:
 // a slow waltz in D minor, the kind that you hum while drying a cup.
+import { forEffects, wake } from '@/lib/audio-session';
 const N: Record<string, number> = { A3: 220, Bb3: 233.08, C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, Bb4: 466.16 };
 const TUNE: [string, number][] = [
   ['D4', 2], ['F4', 1], ['E4', 2], ['Cs4', 1], ['D4', 3], ['A3', 3],
@@ -18,7 +19,9 @@ export function hum(done: () => void): () => void {
     done();
     return () => undefined;
   }
+  forEffects();
   const a = new AC();
+  wake(a);
   const out = a.createGain();
   out.gain.value = 0.5;
   const nose = a.createBiquadFilter(); // lips shut: only the low part gets out

@@ -6,6 +6,7 @@ import { soundOn } from '@/lib/sound';
 import { soundOf, type Disc } from '@/lib/vinyl';
 import { busyWhen } from '@/lib/fresh';
 import type { Vault } from '@/lib/vault';
+import { forSong } from '@/lib/audio-session';
 
 export interface Playing {
   disc?: Disc;
@@ -54,9 +55,9 @@ let el: HTMLAudioElement | undefined, url: string | undefined, turn = 0, next: (
 function audio(): HTMLAudioElement {
   if (el) return el;
   el = new Audio();
-  el.addEventListener('playing', () => { if (now.disc && !now.wait) set({ on: true }); });
+  el.addEventListener('playing', () => { forSong(true); if (now.disc && !now.wait) set({ on: true }); });
   // also when a phone call or the headphones did it
-  el.addEventListener('pause', () => { if (!now.wait && !el!.ended) set({ on: false }); });
+  el.addEventListener('pause', () => { if (!now.wait) forSong(false); if (!now.wait && !el!.ended) set({ on: false }); });
   el.addEventListener('ended', () => { if (now.wait) return; const n = next; if (n) n(); else stop(); });
   el.addEventListener('error', () => { if (now.disc && !now.wait) stop(); });
   const m = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
@@ -82,6 +83,7 @@ export function play(vault: Vault, disc: Disc, then?: () => void): 'muted' | und
   a.loop = true;
   a.volume = 0.6;
   a.src = crackle();
+  forSong(true); // set inside the tap, so an iPhone on silent still plays the record
   void a.play().catch(() => undefined);
   void (async () => {
     const song = await soundOf(vault, disc);
@@ -113,6 +115,7 @@ export function resume(): 'muted' | undefined {
   if (!now.disc || now.missing) return undefined;
   if (!soundOn()) return 'muted';
   set({ on: true });
+  forSong(true);
   void el?.play().catch(() => set({ on: false }));
   return undefined;
 }
@@ -123,6 +126,7 @@ export function stop(): void {
   held = false;
   set(IDLE_ALL);
   el?.pause();
+  forSong(false);
   if (el?.src) { el.removeAttribute('src'); el.load(); }
   if (url) { URL.revokeObjectURL(url); url = undefined; }
   try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* fine */ }

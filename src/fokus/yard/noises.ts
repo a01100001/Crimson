@@ -1,16 +1,16 @@
 // The garden's own noises, made on the spot. The one global switch decides
 // whether any of them are heard.
 import { soundOn } from '@/lib/sound';
+import { forEffects, wake } from '@/lib/audio-session';
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {
   if (typeof window === 'undefined' || !window.AudioContext) return null;
   if (!ctx) {
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    if (nav.audioSession) nav.audioSession.type = 'ambient';
+    forEffects();
     ctx = new AudioContext();
   }
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  wake(ctx);
   return ctx;
 }
 type O = { to?: number; type?: OscillatorType; vol?: number; at?: number };

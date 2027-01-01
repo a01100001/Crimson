@@ -4,6 +4,7 @@
 // With "reduce motion" on, sounds default to off too; her switch wins.
 
 import { hush, speak } from './voice';
+import { forEffects, wake } from '@/lib/audio-session';
 
 export type Sfx = 'pop' | 'chime' | 'drip' | 'heart' | 'kiss' | 'tick' | 'ding' | 'whoosh' | 'thump' | 'noir' | 'knock' | 'oh' | 'off' | 'slam' | 'sorry';
 
@@ -46,11 +47,10 @@ function audio(): AudioContext | null {
   if (!AC) return null;
   if (!ctx) {
     // On iPhone this makes the ring/silent switch mute us, like other app sounds.
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    if (nav.audioSession) nav.audioSession.type = 'ambient';
+    forEffects();
     ctx = new AC();
   }
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  wake(ctx);
   return ctx;
 }
 
@@ -198,4 +198,26 @@ export function playMusic(buf: AudioBuffer, from = 0): () => void {
   } catch {
     return () => undefined;
   }
+}
+
+/**
+ * iPhone: sound may only begin inside a tap, and it goes quiet after a call or
+ * a trip to another app. So every tap wakes it, and so does coming back.
+ * Returns the function that takes the listeners off again.
+ */
+export function keepSoundAwake(): () => void {
+  if (typeof document === 'undefined') return () => undefined;
+  const tap = () => { if (soundOn()) wake(audio()); };
+  const back = () => { if (document.visibilityState === 'visible' && ctx) wake(ctx); };
+  const opts = { capture: true, passive: true } as const;
+  document.addEventListener('pointerdown', tap, opts);
+  document.addEventListener('touchend', tap, opts);
+  document.addEventListener('keydown', tap, opts);
+  document.addEventListener('visibilitychange', back);
+  return () => {
+    document.removeEventListener('pointerdown', tap, opts);
+    document.removeEventListener('touchend', tap, opts);
+    document.removeEventListener('keydown', tap, opts);
+    document.removeEventListener('visibilitychange', back);
+  };
 }

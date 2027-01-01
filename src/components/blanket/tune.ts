@@ -1,6 +1,7 @@
 // The music under the film: a slow waltz for a music box, written for it.
 // Same switch as every other sound; pausing the film pauses the box.
 import { soundOn } from '@/lib/sound';
+import { forEffects, wake } from '@/lib/audio-session';
 
 const f = (n: number) => 440 * 2 ** ((n - 69) / 12);
 // D major: a bass note, two soft chords, and the tune on top. One entry per bar.
@@ -18,9 +19,9 @@ export function startTune(secs: number): Tune | null {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   try {
+    forEffects();
     const a = new AC();
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    if (nav.audioSession) nav.audioSession.type = 'ambient';
+    wake(a);
     const out = a.createGain();
     out.gain.value = 0.9;
     out.connect(a.destination);
