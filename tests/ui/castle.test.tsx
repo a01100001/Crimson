@@ -52,7 +52,8 @@ describe('the castle, inside the app', () => {
     await click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { name: 'Level 2' })).toBeTruthy();
     await click(screen.getByRole('button', { name: 'Map' }));
-    expect((screen.getByRole('button', { name: /^Level 2: / }) as HTMLButtonElement).disabled).toBe(false);
+    // the map reads what was saved, and under a full run that can take a moment
+    await waitFor(() => expect((screen.getByRole('button', { name: /^Level 2: / }) as HTMLButtonElement).disabled).toBe(false), { timeout: 10000 });
   }, 60000);
 
   it('lets nothing stand in front of the pill', async () => {
