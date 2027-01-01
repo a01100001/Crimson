@@ -17,6 +17,13 @@ import type { DailyLog, PeriodRecord } from './types';
 export const MIN_CYCLE = 15;
 export const MAX_CYCLE = 90;
 const MAX_HISTORY = 6;
+/** Every predicted day comes one day earlier than the plain count. */
+export const EARLY_DAYS = 1;
+
+/** The day her next one is expected, counted from her last start: lastStart + cycle - EARLY_DAYS. */
+export function expectedStart(lastStart: ISODate, avgCycle: number): ISODate {
+  return addDays(lastStart, Math.round(avgCycle) - EARLY_DAYS);
+}
 const WEIGHT_DECAY = 0.8;
 
 export const PMS_SYMPTOMS = new Set(['bas', 'sis', 'gogus', 'akne', 'hassas', 'sinirli', 'kaygi', 'aglamakli', 'istah']);
@@ -168,19 +175,19 @@ export function predict(
   const cycleDay = diffDays(last.start, today) + 1;
   const ongoing = last.end ? toUTC(today) <= toUTC(last.end) : cycleDay <= periodLength;
 
-  const roundedCycle = Math.round(avgCycle);
-  let nextStart = addDays(last.start, roundedCycle);
+  const expected = expectedStart(last.start, avgCycle);
+  let nextStart = expected;
   // If the most likely day has passed, the period is late: move the
   // estimate to tomorrow and keep the window open from today.
   const late = toUTC(today) > toUTC(addDays(nextStart, spread));
   if (toUTC(nextStart) <= toUTC(today) && !ongoing) nextStart = addDays(today, late ? 1 : 0);
 
   const nextWindow: Range = {
-    start: late ? today : addDays(addDays(last.start, roundedCycle), -spread),
-    end: late ? addDays(today, spread) : addDays(addDays(last.start, roundedCycle), spread),
+    start: late ? today : addDays(expected, -spread),
+    end: late ? addDays(today, spread) : addDays(expected, spread),
   };
 
-  const ovulation = addDays(addDays(last.start, roundedCycle), -settings.luteal);
+  const ovulation = addDays(expected, -settings.luteal);
   const fertile: Range = {
     // sperm survive ~5 days; egg ~1 day. Widen by the spread for irregular cycles.
     start: addDays(ovulation, -5 - (irregular ? spread : 0)),

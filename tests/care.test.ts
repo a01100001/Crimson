@@ -15,10 +15,10 @@ const regular = (today: string) => predict(starts('2027-01-20', '2027-02-17', '2
 describe('the day of the check', () => {
   it('comes five days before her period while she shares it', () => {
     const pred = regular('2027-04-01');
-    expect(pred.nextStart).toBe('2027-04-14');
+    expect(pred.nextStart).toBe('2027-04-13'); // one day early
     const c = checkOf({ today: '2027-04-01', shares: true, pred });
-    expect(c).toEqual({ from: '2027-04-09', to: '2027-04-14', why: 'soon' });
-    expect([isOn(c, '2027-04-08'), isOn(c, '2027-04-09'), isOn(c, '2027-04-14'), isOn(c, '2027-04-15')]).toEqual([false, true, true, false]);
+    expect(c).toEqual({ from: '2027-04-08', to: '2027-04-13', why: 'soon' });
+    expect([isOn(c, '2027-04-07'), isOn(c, '2027-04-08'), isOn(c, '2027-04-13'), isOn(c, '2027-04-14')]).toEqual([false, true, true, false]);
   });
   it('is the first of the month while she doesn’t, whatever her dates are', () => {
     for (const today of ['2027-04-01', '2027-04-07']) expect(checkOf({ today, shares: false, pred: regular(today) })).toEqual({ from: '2027-04-01', to: '2027-04-07', why: 'month' });
@@ -48,7 +48,7 @@ describe('the day of the check', () => {
   it('says nothing when she is late', () => {
     const pred = regular('2027-04-18');
     for (const d of ['2027-04-15', '2027-04-18', '2027-04-25']) expect(isOn(checkOf({ today: d, shares: true, pred: regular(d) }), d), d).toBe(false);
-    expect(checkOf({ today: '2027-04-18', shares: true, pred }).from).toBe('2027-04-09');
+    expect(checkOf({ today: '2027-04-18', shares: true, pred }).from).toBe('2027-04-08');
     // she has stopped logging altogether: then it's the first of the month
     expect(checkOf({ today: '2027-06-10', shares: true, pred: regular('2027-06-10') }).why).toBe('month');
   });

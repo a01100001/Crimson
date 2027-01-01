@@ -4,7 +4,7 @@
 // The day of the check is worked out on each phone. While she shares her cycle
 // it comes a few days before her period. While she doesn't, it is the first of
 // the month for both of them, because any other day would tell him her dates.
-import type { Prediction } from './cycle';
+import { expectedStart, type Prediction } from './cycle';
 import { addDays, diffDays, todayLocal, type ISODate } from './dates';
 import { withdrawalDays, type PillConfig } from './pill';
 import type { Role } from './types';
@@ -67,7 +67,7 @@ export function checkOf(p: { today: ISODate; shares: boolean; pred?: Prediction;
     }
   } else if (shares && pred?.hasData && pred.lastStart) {
     // counted from her last one: when she is late the prediction moves on every day, and nobody wants to be asked then
-    const next = addDays(pred.lastStart, Math.round(pred.avgCycle));
+    const next = expectedStart(pred.lastStart, pred.avgCycle);
     // when it could come early, the check does too
     if (diffDays(next, today) <= 14) return { from: addDays(next, -AHEAD - (pred.irregular ? Math.round(pred.spread) : 0)), to: next, why: 'soon' };
   }

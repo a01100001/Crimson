@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { dateShort, fmt, weekdaysShort } from '@/i18n';
-import { applyFlow, findPatterns, markDays } from '@/lib/cycle';
+import { applyFlow, expectedStart, findPatterns, markDays } from '@/lib/cycle';
 import { addDays, diffDays, inRange, toUTC, weekdayMon0 } from '@/lib/dates';
 import { useApp } from '../AppContext';
 import { TopBar } from '../Chrome';
@@ -178,7 +178,7 @@ export function Today() {
       )}
       {!pill && pred.hasData && pred.phase === 'late' && pred.lastStart && (
         <div className="card">
-          <span className="card-title">{fmt(s.today.lateCardTitle, { n: Math.max(1, diffDays(addDays(pred.lastStart, Math.round(pred.avgCycle)), today)) })}</span>
+          <span className="card-title">{fmt(s.today.lateCardTitle, { n: Math.max(1, diffDays(expectedStart(pred.lastStart, pred.avgCycle), today)) })}</span>
           <span className="card-body">{isTracker ? s.today.lateCardBody : s.partnerHints.late}</span>
         </div>
       )}

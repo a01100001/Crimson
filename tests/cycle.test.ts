@@ -24,11 +24,11 @@ describe('predict', () => {
     expect(p.cycleDay).toBe(28); // Nov 26 + 27 days
     const q = predict(regular, [], '2026-12-19');
     expect(q.cycleDay).toBe(24);
-    expect(q.nextStart).toBe('2026-12-24');
-    expect(q.ovulation).toBe('2026-12-10');
-    expect(q.fertile).toEqual({ start: '2026-12-05', end: '2026-12-11' });
+    expect(q.nextStart).toBe('2026-12-23'); // one day early
+    expect(q.ovulation).toBe('2026-12-09');
+    expect(q.fertile).toEqual({ start: '2026-12-04', end: '2026-12-10' });
     expect(q.phase).toBe('luteal');
-    expect(q.daysUntilNext).toBe(5);
+    expect(q.daysUntilNext).toBe(4);
     expect(q.irregular).toBe(false);
     expect(q.periodLength).toBe(5);
   });
@@ -94,7 +94,7 @@ describe('PMS learning and patterns', () => {
     const p = predict(regular, logs, '2026-12-19');
     expect(p.pmsLearnt).toBe(true);
     expect(p.pmsLead).toBe(3);
-    expect(p.pms).toEqual({ start: '2026-12-20', end: '2026-12-22' });
+    expect(p.pms).toEqual({ start: '2026-12-19', end: '2026-12-21' });
   });
   it('finds a headache pattern', () => {
     const ins = findPatterns(regular, logs);
@@ -110,10 +110,10 @@ describe('markDays', () => {
     const days = Array.from({ length: 40 }, (_, i) => addDays('2026-11-25', i));
     const m = markDays(days, regular, [{ date: '2026-12-01' }], p, today);
     expect(m.get('2026-11-26')?.period).toBe('actual');
-    expect(m.get('2026-12-24')?.period).toBe('predicted');
-    expect(m.get('2026-12-10')?.ovulation).toBe(true);
-    expect(m.get('2026-12-08')?.fertile).toBe(true);
-    expect(m.get('2026-12-20')?.pms).toBe(true);
+    expect(m.get('2026-12-23')?.period).toBe('predicted');
+    expect(m.get('2026-12-09')?.ovulation).toBe(true);
+    expect(m.get('2026-12-07')?.fertile).toBe(true);
+    expect(m.get('2026-12-19')?.pms).toBe(true);
     expect(m.get('2026-12-01')?.logged).toBe(true);
     expect(m.get('2026-12-15')?.period).toBeUndefined();
   });
