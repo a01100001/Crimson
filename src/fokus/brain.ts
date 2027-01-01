@@ -15,6 +15,8 @@ export interface FokusState {
   begun?: { id: string; at: string };
   /** the day he told her that Ata can see how far she has got */
   row?: string;
+  /** the day she said that the book she made herself is finished */
+  book?: string;
   /** follow-up remarks about her choices that he has already made */
   after: string[];
   /** the tale on offer today */

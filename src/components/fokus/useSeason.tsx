@@ -4,6 +4,7 @@
 // passes the window. The rules are in src/fokus/season.ts.
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { fill } from '@/fokus/brain';
+import { bookTale, SHELF } from '@/fokus/pace';
 import { bridge, clueOf, morning, nudge, nudged, passed, pulled, season, sheetOf, solved, stories, tonight, touched, touchedSheet, traces, trail, type SeasonNow } from '@/fokus/season';
 import type { Clue, Tale } from '@/fokus/stories';
 import { haptic } from '@/lib/fx';
@@ -24,8 +25,8 @@ interface Opts {
   begin: (anyway?: boolean) => boolean;
   tell: (words: string) => void;
   start: (t: Tale) => void;
-  /** a question with answers */
-  ask: (say: string, chips: string[], then: string) => void;
+  /** a question with answers; one `then` for all of them, or one each */
+  ask: (say: string, chips: string[], then: string | string[]) => void;
   busy: (ms: number) => void;
   /** he goes back to what he was doing */
   back: () => void;
@@ -39,7 +40,8 @@ export function useSeason({ f, room, ready, free, begin, tell, ask, start, busy,
   const { tales, state, today, her, names, update, offer } = f;
   const now: SeasonNow = f.season;
   // on a hard day he's at home, wherever the story has got to
-  const list = useMemo(() => traces(tales, state, now).filter((x) => !(now.low && x === 'away')).join(), [tales, state, now]);
+  const shelf = !!bookTale(tales, state);
+  const list = useMemo(() => [...traces(tales, state, now).filter((x) => !(now.low && x === 'away')), ...(shelf ? ['shelf'] : [])].join(), [tales, state, now, shelf]);
   useEffect(() => { if (ready) room.current?.furnish(list ? list.split(',') : []); }, [ready, list, room]);
 
   // what she follows goes round behind him, so he gets up and sits somewhere else
@@ -85,8 +87,15 @@ export function useSeason({ f, room, ready, free, begin, tell, ask, start, busy,
     return true;
   };
 
+  /** She says the book is finished: it's kept, and he has something to say about the first page. */
+  const finished = () => {
+    const t = bookTale(tales, state);
+    void update((x) => ({ ...x, book: x.book ?? today }));
+    if (t) start(t);
+  };
   /** "~" is the small voice from the drawer */
   const whisper = (say: string) => {
+    if (say === '~book') return finished();
     room.current?.peep();
     play('sorry');
     setGuest({ who: '', say: words(say.slice(1)), small: true });
@@ -106,6 +115,8 @@ export function useSeason({ f, room, ready, free, begin, tell, ask, start, busy,
     const thing = r?.trace(x, y);
     if (!thing) return false;
     haptic('soft');
+    // the shelf waits for her book, and only she can say that it's done
+    if (thing === 'shelf') { if (her) ask(SHELF.ask, [SHELF.yes, SHELF.no], ['~book', SHELF.later]); else tell(SHELF.later); return true; }
     // it's the day, so this is how it starts
     if (offer?.part && [...offer.part.wait, ...offer.part.due].some((t) => !t.startsWith('-'))) { start(offer); return true; }
     if (thing === 'strand') return pull();

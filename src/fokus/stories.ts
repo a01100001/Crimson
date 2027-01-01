@@ -23,6 +23,10 @@ export interface Tale {
   on?: Occasion;
   /** not before this day, and then before the others: 'YYYY-MM-DD', only ever in the family file */
   from?: string;
+  /** on its day it comes first, even before a story in chapters that starts that day */
+  first?: boolean;
+  /** the tale she has to have heard before this one can come */
+  needs?: string;
   /** a film without colours */
   look?: 'grey';
   /** what she sees before he begins, when he isn't just sitting there */
@@ -71,7 +75,7 @@ export interface Part {
   sheets: Sheet[];
   clue?: Clue;
 }
-export const OCCASIONS = ['her', 'him', 'us', 'heart', 'dinner'] as const;
+export const OCCASIONS = ['her', 'him', 'us', 'heart', 'dinner', 'book'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 /** Names that stay on their phones; these are what everybody else sees. */
 export const PUBLIC_NAMES = { queen: 'Queen Vesper', lord: 'Lord Grumblewick', squire: 'Sir Spud', house: 'The Restaurant That Isn’t There' };
@@ -115,7 +119,7 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
     const t: Tale = { id, format: format as Format, title, ask: '', lead: '', shots: [], choices: [], end: [], moral: '', zoom: 'slow', trophy: { prop: '', name: '' } };
     let into = t.shots;
     for (const l of lines) {
-      const m = l.match(/^(ask|lead|moral|trophy|on|from|look|tune|open|go|press|music|under|a|b|\?)(?::\s*|\s+)(.*)$/);
+      const m = l.match(/^(ask|lead|moral|trophy|on|from|first|needs|look|tune|open|go|press|music|under|a|b|\?)(?::\s*|\s+)(.*)$/);
       const head = l.match(HEAD);
       if (l === '=') into = t.end;
       else if (head) chapter(t, head[1], head[2].trim());
@@ -124,6 +128,8 @@ export function parseTales(src: string, names: Partial<Names> = {}): Tale[] {
       else if (m[1] === 'lead') t.lead = m[2];
       else if (m[1] === 'on') t.on = m[2] as Occasion;
       else if (m[1] === 'from') t.from = m[2].trim();
+      else if (m[1] === 'first') t.first = true;
+      else if (m[1] === 'needs') t.needs = m[2].trim();
       else if (m[1] === 'look') t.look = m[2].trim() as Tale['look'];
       else if (m[1] === 'tune') t.tune = m[2].trim() as Tale['tune'];
       else if (m[1] === 'open') t.open = parseShot(m[2]);

@@ -508,7 +508,7 @@ export function FokusScreen({ first }: { first?: string }) {
     free: !next && !story && !tapped && !show && !tale && !sheet && !yard && !press && !paper && !door && !taleComing && !talking && !turn && !(call && !awake) && !cur.asleep && cur.spot !== 'out',
     begin: (anyway) => { if (rage.raging.current || (introOver.current && !anyway)) return false; introOver.current = true; return true; },
     tell: setBubble,
-    ask: (say, chips, then) => { setTurn({ say, chips: chips.map((t) => ({ t, then })) }); setBubble(say); busy(60_000); },
+    ask: (say, chips, then) => { setTurn({ say, chips: chips.map((t, i) => ({ t, then: Array.isArray(then) ? then[i] : then })) }); setBubble(say); busy(60_000); },
     start: tell,
     busy,
     back: () => room.current?.go(cur.spot, cur.clip),

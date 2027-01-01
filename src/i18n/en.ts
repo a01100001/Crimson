@@ -81,7 +81,7 @@ export const en = {
     later: 'Later',
     hidden: 'Not found yet. {how}.',
     heard: 'She has heard {n} of {all}',
-    on: { her: 'Kept for her birthday', him: 'Kept for your birthday', us: 'Kept for your anniversary', heart: 'Kept for 14 February', dinner: 'Kept for an evening at the restaurant' },
+    on: { her: 'Kept for her birthday', him: 'Kept for your birthday', us: 'Kept for your anniversary', heart: 'Kept for 14 February', dinner: 'Kept for an evening at the restaurant', book: 'Kept for the day her book is finished' },
     before: 'Before that: {n}',
     more: 'Still to come: {n}',
     watch: 'Watch {title}',

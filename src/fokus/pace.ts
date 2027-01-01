@@ -22,6 +22,8 @@ export interface Now extends SeasonNow {
   hour?: number;
   /** they eat at the restaurant tonight */
   dinner?: boolean;
+  /** she has said that the book she made is finished */
+  book?: boolean;
   /** it has been a hard day */
   low?: boolean;
 }
@@ -43,14 +45,20 @@ export function lineUp(app: Tale[], family: Tale[]): Tale[] {
 }
 
 /** kept back for a day that is really going to come */
-const kept = (t: Tale, days?: Days) => t.on === 'dinner' || (!!t.on && !!days?.[t.on]);
+const kept = (t: Tale, days?: Days) => t.on === 'dinner' || t.on === 'book' || (!!t.on && !!days?.[t.on as keyof Days]);
 
 function hasCome(t: Tale, n: Now): boolean {
   if (t.on === 'dinner') return !!n.dinner;
+  if (t.on === 'book') return !!n.book;
   const d = t.on && n.days?.[t.on];
   if (!d) return false;
   return Array.from({ length: GRACE + 1 }, (_, i) => addDays(n.today, -i).slice(5)).includes(d);
 }
+
+/** what he asks when she touches the empty shelf, and what he says if it isn't finished yet */
+export const SHELF = { ask: 'Is it finished? Your book?', yes: 'It’s finished', no: 'Not yet', later: 'No hurry. Kreed dusts the shelf every morning anyway. Nobody asked him to.' };
+/** The one that waits for her word that the book she made is finished, once she has heard why she was making it. */
+export const bookTale = (tales: Tale[], state: FokusState) => (state.book ? undefined : tales.find((t) => t.on === 'book' && !state.told[t.id] && (!t.needs || !!state.told[t.needs])));
 
 /** Tales that are new to her and not waiting for a day. */
 export const supply = (tales: Tale[], state: FokusState, days?: Days) => tales.filter((t) => !state.told[t.id] && !t.part && !kept(t, days));
@@ -59,6 +67,9 @@ export const supply = (tales: Tale[], state: FokusState, days?: Days) => tales.f
 export function newTale(tales: Tale[], state: FokusState, n: Now): Tale | undefined {
   const told = Object.entries(state.told).map(([id, x]) => ({ t: tales.find((q) => q.id === id), ago: diffDays(todayLocal(new Date(x.at)), n.today) }));
   const today = told.filter((x) => x.ago <= 0);
+  // one that opens its day goes before everything, so that nothing has to cut into a story later
+  const opens = told.length && !n.low && !today.length ? tales.find((t) => t.first && !t.part && !!t.from && t.from <= n.today && !state.told[t.id]) : undefined;
+  if (opens) return opens;
   // a story in chapters goes first, and while it is running nothing else that's new gets in between
   const story = season(tales, state, n);
   if (story.offer && told.length) return story.offer;

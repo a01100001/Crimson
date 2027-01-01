@@ -158,7 +158,7 @@ export function useFokus() {
   /** what the story in chapters goes by; his phone sees her room as it is, and not whether it's a hard day */
   const wet = isWet(), apart = isEvening(eveningsOf(vault), today);
   const season = useMemo<SeasonNow>(() => ({ today, hour, low, off, wet, apart }), [today, hour, low, off, wet, apart]);
-  const offer = her ? newTale(tales, state, { ...season, days: pack?.days, dinner }) : undefined;
+  const offer = her ? newTale(tales, state, { ...season, days: pack?.days, dinner, book: !!state.book }) : undefined;
 
   // Tell Ata once when he is running out of things to say.
   const warned = useRef(false);

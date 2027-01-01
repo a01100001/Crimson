@@ -222,11 +222,13 @@ export const LEDGER_PROPS: Record<string, (g: G) => void> = {
   },
   /** where her book goes, when it's finished */
   shelfribbon: (g) => {
-    box(g, '#6b4632', [0, 1.1, 0], [1.4, 0.07, 0.34], undefined, 'wood', 0.02);
-    for (const s of [1, -1]) box(g, '#5d3b28', [s * 0.5, 0.96, -0.06], [0.06, 0.24, 0.2], [0, 0, 0], 'wood', 0.01);
-    const r = paint('#a8323c', 'cloth');
-    put(g, TOR(0.18), r, [0, 1.2, 0.05], 0.07, [0, 0, 0]);
-    for (const s of [1, -1]) put(g, CAPS(0.02, 0.16), r, [s * 0.05, 1.07, 0.06], 1, [0, 0, s * 0.35]);
+    box(g, '#a57b4b', [0, 1.1, 0], [1.2, 0.08, 0.34], undefined, 'wood', 0.02);
+    for (const s of [1, -1]) box(g, '#8a6238', [s * 0.45, 0.95, -0.08], [0.07, 0.26, 0.2], [0, 0, 0], 'wood', 0.01);
+    for (const s of [1, -1]) box(g, '#8a6238', [s * 0.5, 1.3, 0], [0.06, 0.32, 0.26], undefined, 'wood', 0.01); // bookends, and nothing between them yet
+    const r = paint('#c2343e', 'cloth');
+    put(g, TOR(0.22), r, [-0.08, 1.28, 0.06], 0.09, [0, 0, 0]);
+    put(g, TOR(0.22), r, [0.08, 1.28, 0.06], 0.09, [0, 0, 0]);
+    for (const s of [1, -1]) put(g, CAPS(0.025, 0.24), r, [s * 0.06, 1.12, 0.07], 1, [0, 0, s * 0.3]);
   },
   /** the one she made */
   newbook: (g) => {
