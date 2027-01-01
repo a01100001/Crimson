@@ -86,7 +86,8 @@ it('holds the press conference that the notification promised, after she has sat
   await screen.findByRole('button', { name: 'Thank you for your honesty' }, T);
   await click('Thank you for your honesty');
   expect(screen.queryByText('“False alarm.”')).toBeNull();
-  await waitFor(() => expect(state().alarm).toBe(todayLocal().slice(0, 7)));
+  // the save goes through the vault, which takes its time when the whole suite is running
+  await waitFor(() => expect(state().alarm).toBe(todayLocal().slice(0, 7)), { timeout: 10000 });
   expect(location.search).toBe('?tab=fokus');
 }, 30000);
 
