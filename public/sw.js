@@ -23,8 +23,13 @@ self.addEventListener('fetch', (event) => {
       caches.open(STATIC).then(async (c) => {
         const hit = await c.match(req);
         if (hit) {
+          const age = Date.now() - keptAt(hit);
+          // A picture or an icon keeps its name when it is redrawn: once a day it is
+          // asked for again, in the background, so the new one comes on its own.
+          // Build files carry a new name each time and never change.
+          if (!url.pathname.startsWith('/_next/static/') && age > DAY) event.waitUntil(fetch(req).then((res) => (res.ok ? c.put(req, stamp(res)) : undefined)).catch(() => {}));
           // still in use: it stays, however old the build that brought it
-          if (Date.now() - keptAt(hit) > 20 * DAY) event.waitUntil(c.put(req, stamp(hit.clone())).catch(() => {}));
+          else if (age > 20 * DAY) event.waitUntil(c.put(req, stamp(hit.clone())).catch(() => {}));
           return hit;
         }
         const res = await fetch(req);
@@ -34,24 +39,51 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok && url.pathname === '/') {
-            // copied before the page starts to read it; a moment later it can't be any more
-            const copy = res.clone();
-            const look = res.clone();
-            event.waitUntil(caches.open(SHELL).then((c) => c.put('/', copy)).catch(() => {}));
-            event.waitUntil(tidy(look).catch(() => {}));
-          }
-          // The site gone or broken (a host that has closed, an error page): the app still opens from this phone, with her log.
-          if (url.pathname === '/' && !res.ok && res.status >= 400) return caches.match('/').then((r) => r || res);
-          return res;
-        })
-        .catch(() => caches.match('/').then((r) => r || Response.error())),
-    );
+  if (req.mode === 'navigate') event.respondWith(page(event, req, url));
+});
+
+// ---- The page. Always the newest from the site; the phone's own copy when there
+// is no internet, or when the site is gone or broken (a host that has closed, an
+// error page): the app still opens, with her log.
+//
+// A new version that didn't start on this phone (the page tells the worker, see
+// freshBootScript in src/lib/fresh.ts) is not taken again: the copy of the last
+// version is served in its place, until the site has another one.
+const PREV = '/__shell-prev';
+const buildOf = (res) => (res && res.headers.get('x-crimson-build')) || '';
+async function page(event, req, url) {
+  const home = url.pathname === '/';
+  const pin = home ? await found('/__sw-pin') : null;
+  const kept = async () => (pin && (await caches.match(PREV))) || (await caches.match('/'));
+  let res;
+  try {
+    res = await fetch(req);
+  } catch (e) {
+    return (await kept()) || Response.error();
   }
+  if (!home) return res;
+  if (!res.ok) return res.status >= 400 ? (await kept()) || res : res;
+  const b = buildOf(res);
+  if (pin && pin.bad && b === pin.bad) return (await caches.match(PREV)) || res;
+  if (pin && b) event.waitUntil(forget('/__sw-pin'));
+  // copied before the page starts to read it; a moment later it can't be any more
+  const copy = res.clone();
+  const look = res.clone();
+  event.waitUntil(keepPage(copy, b).catch(() => {}));
+  event.waitUntil(tidy(look).catch(() => {}));
+  return res;
+}
+/** The newest page, and the one before it when the version has changed. */
+async function keepPage(copy, b) {
+  const c = await caches.open(SHELL);
+  const old = await c.match('/');
+  if (old && b && buildOf(old) !== b) await c.put(PREV, old);
+  await c.put('/', copy);
+}
+
+self.addEventListener('message', (event) => {
+  const d = event.data || {};
+  if (d.type === 'pin' && typeof d.bad === 'string' && /^[\w.-]{1,64}$/.test(d.bad)) event.waitUntil(leave('/__sw-pin', { bad: d.bad, at: Date.now() }));
 });
 
 // ---- Years of updates must not fill the phone. Each update brings new script
@@ -119,6 +151,11 @@ const BIG = ['kiss', 'note', 'read', 'cards', 'sign', 'gift', 'claim', 'jokes', 
 async function leave(where, what) {
   try {
     await (await caches.open('dongu-cfg')).put(where, new Response(JSON.stringify(what), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) {}
+}
+async function forget(where) {
+  try {
+    await (await caches.open('dongu-cfg')).delete(where);
   } catch (e) {}
 }
 async function found(where) {

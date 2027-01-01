@@ -50,7 +50,8 @@ describe('pill mode', () => {
     expect(dialog.textContent).toContain('Check your pill’s leaflet or ask a pharmacist');
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: addDays(todayLocal(), -1) } });
     await click(screen.getByRole('button', { name: 'Log as missed' }));
-    await screen.findByText(/1 missed/);
+    // on the 1st to the 5th the month line can say it as well
+    expect((await screen.findAllByText(/1 missed/)).length).toBeGreaterThan(0);
 
     // Undo today's check-in: state goes back, the entry stays in the trail
     await click(screen.getByRole('button', { name: 'Undo' }));

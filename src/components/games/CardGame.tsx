@@ -2,6 +2,7 @@
 // The card game inside the app: whose turn it is, what has opened, and whose
 // name is on the cup. It covers the screen while it's open.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useHold } from '@/lib/fresh';
 import { createPortal } from 'react-dom';
 import '@/games/cards/cards.css';
 import { CARD } from '@/games/cards/cards';
@@ -39,6 +40,7 @@ export function CardGame({ onExit }: { onExit: () => void }) {
   const duos = useMemo(() => readDuos(vault), [vault, version]), kept = useMemo(() => readHostage(vault), [vault, version]), claim = useMemo(() => readClaim(vault), [vault, version]), meet = useMemo(() => readMeet(vault, meta.role, today), [vault, version, meta.role, today]);
   /* eslint-enable react-hooks/exhaustive-deps */
   const [page, setPage] = useState<Page>('lobby'), [bot, setBot] = useState<BotMatch | undefined>(readBot), [botSeen, setBotSeen] = useState(0), [seen, setSeen] = useState(0), [sound, setOn] = useState(soundOn), [clear, setClear] = useState(false);
+  useHold(page === 'bot' || page === 'pair'); // a match is never cut off by a new version
 
   useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, []);
 

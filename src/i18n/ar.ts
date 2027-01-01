@@ -1090,6 +1090,10 @@ export const ar: Strings = {
   fresh: {
     line: 'فيه Crimson أجدد.',
     get: 'جيبيه',
+    going: 'نجيبوا في Crimson الجديد، ثانية برك.',
+    broke: 'الشاشة هذي طاحت. موش غلطتك.',
+    back: 'نرجعوا للنسخة اللي كانت تخدم.',
+    again: 'عاودي',
   },
 
   push: {

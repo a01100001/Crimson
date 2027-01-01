@@ -17,6 +17,9 @@ const csp = [
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
+// Which build this is. The commit on Vercel; failing that (system variables
+// turned off) the deployment, so that a phone can still tell two versions apart.
+const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) || (process.env.VERCEL_DEPLOYMENT_ID ?? '').replace(/^dpl_/, '').slice(0, 12);
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
@@ -28,7 +31,7 @@ const securityHeaders = [
 export default {
   reactStrictMode: true,
   // so that an open app can tell that a newer one is live (src/lib/fresh.ts)
-  env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) },
+  env: { NEXT_PUBLIC_BUILD: BUILD },
   poweredByHeader: false,
   // Put the title and the app tags in <head> before the page is sent. By default
   // Next may add them to the body, and there a phone doesn't take the page for
@@ -37,6 +40,8 @@ export default {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // the worker keeps the last page of each version apart by this (public/sw.js)
+      ...(BUILD ? [{ source: '/', headers: [{ key: 'x-crimson-build', value: BUILD }] }] : []),
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
     ];
   },

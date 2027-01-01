@@ -7,6 +7,7 @@ import { reducedMotion } from '@/lib/fx';
 import { findFilm, readFilm, type FilmInfo, type FilmName } from '@/lib/films';
 import { filmsLeft, sawFilm } from '@/lib/filmWeek';
 import { decode } from '@/lib/sound';
+import { busyWhen } from '@/lib/fresh';
 import type { Vault } from '@/lib/vault';
 
 /** frame: inside the silhouette's own frame. stage: over the whole screen. */
@@ -21,6 +22,7 @@ const tell = () => listeners.forEach((f) => f());
 const listen = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export const useShowing = (place: Place) => { const s = useSyncExternalStore(listen, () => now, () => null); return s?.ready && s.place === place ? s : null; };
 export const filmOn = () => now !== null;
+busyWhen(filmOn); // a film is never cut off by a new version
 
 // Films that have been opened stay open, so that the next one starts at once.
 let reels = new Map<string, Promise<Reel | undefined>>(), owner: Vault | undefined;

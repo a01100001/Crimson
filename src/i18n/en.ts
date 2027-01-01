@@ -1091,6 +1091,10 @@ export const en = {
   fresh: {
     line: 'There’s a newer Crimson.',
     get: 'Get it',
+    going: 'Changing the sheets. One second.',
+    broke: 'That screen fell over. Not your fault.',
+    back: 'Going back to the version that worked.',
+    again: 'Try again',
   },
 
   push: {

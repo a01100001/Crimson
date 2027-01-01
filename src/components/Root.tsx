@@ -12,6 +12,7 @@ import { getLock } from '@/lib/lock';
 import { voiceFor } from '@/lib/notices';
 import { isStopped } from '@/lib/stopped';
 import { isIos, registerServiceWorker, writeSwConfig } from '@/lib/push';
+import { started } from '@/lib/fresh';
 import { pillSyncedToday, settleCheck, syncPillReminders } from '@/lib/pillSync';
 import { askToKeep } from '@/lib/keep';
 import { loadKeys, loadMeta, openVault, type Meta } from '@/lib/session';
@@ -247,6 +248,7 @@ export function Root() {
     applyTheme(t);
     setThemeState(t);
     void registerServiceWorker();
+    started(); // this version runs here: it is the one to come back to
     void (async () => {
       const meta = await loadMeta();
       if (!meta) return setPhase({ k: 'onboard' });

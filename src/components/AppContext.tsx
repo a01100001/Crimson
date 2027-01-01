@@ -72,7 +72,8 @@ export function AppProvider({ vault, meta, prefsId, children }: { vault: Vault; 
   const [today, setToday] = useState(() => todayLocal());
   const [tab, setTab] = useState<Tab>(() => {
     const t = typeof window !== 'undefined' ? new URLSearchParams(location.search).get('tab') : null;
-    if (t === 'us' || t === 'fokus' || t === 'games') return t;
+    // us, fokus, games: where a notification opens; the rest: where she was when a new version came in
+    if (t === 'us' || t === 'fokus' || t === 'games' || t === 'calendar' || t === 'log' || t === 'letters' || t === 'settings' || t === 'pill' || t === 'report') return t;
     return 'today';
   });
   const [story, setStory] = useState<string | undefined>(() => (typeof window !== 'undefined' ? storyIn(location.search) : undefined));

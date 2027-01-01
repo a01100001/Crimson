@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react';
 import { soundOn } from '@/lib/sound';
 import { soundOf, type Disc } from '@/lib/vinyl';
+import { busyWhen } from '@/lib/fresh';
 import type { Vault } from '@/lib/vault';
 
 export interface Playing {
@@ -45,6 +46,9 @@ function crackle(): string {
   }
   return (dust = URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })));
 }
+
+// a song that is playing is never cut off by a new version
+busyWhen(() => now.on);
 
 let el: HTMLAudioElement | undefined, url: string | undefined, turn = 0, next: (() => void) | undefined, held = false;
 function audio(): HTMLAudioElement {

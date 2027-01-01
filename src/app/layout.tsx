@@ -14,6 +14,7 @@ import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import './globals.css';
 import { DISGUISES, isDisguise } from '@/lib/content';
+import { freshBootScript } from '@/lib/freshBoot';
 import { homeBootScript } from '@/lib/homeBoot';
 import { themeBootScript, THEMES } from '@/lib/themes';
 
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* with credentials, or the browser leaves the look cookies out and the discreet name and icon never reach the Home Screen */}
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript() + homeBootScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() + homeBootScript() + freshBootScript() }} />
       </head>
       <body>{children}</body>
     </html>
