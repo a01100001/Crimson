@@ -1,6 +1,8 @@
 // He asks whether she's free, as if it were nothing, and only then does the story begin.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+// he is at home on the rug, whatever the clock says: his day has trips out, and a test at the wrong minute found him gone
+vi.mock('@/fokus/life', async (real) => ({ ...(await real<object>()), doing: () => ({ spot: 'rug', clip: 'sit', key: 'life.idle' }) }));
 vi.mock('@/components/fokus/room', () => ({ webgl: () => false, loadModel: async () => { throw new Error('no 3D in a test'); }, openRoom: async () => { throw new Error('no 3D in a test'); } }));
 import { AppProvider } from '@/components/AppContext';
 import { FokusScreen } from '@/components/fokus/FokusScreen';
