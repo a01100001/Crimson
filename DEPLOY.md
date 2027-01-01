@@ -62,6 +62,7 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 - **Plak rafı**: Foküs sekmesi → "The record shelf". Şarkıları tek seferde, istediğin kadar seçersin; en rahatı bilgisayar (aynı hesapla Crimson, dosyaları sürükle bırak). Şarkılar telefonda şifrelenir, veritabanına değil ayrı bir dosya kutusuna gider: ücretsiz planda 1 GB, yaklaşık 180 şarkı. Bunun için bir kez SQL Editor → `supabase/migrations/20261226000000_songs.sql` → Run (yukarıdaki fokus.sql adımından sonra; iki kez çalıştırılabilir). Bu adımdan önce eklenen şarkılar o telefonda çalar ve adım tamamlanınca kendiliğinden gider. Haftalık yedek şarkıları kapsamaz, dosyaların aslını sakla.
 - **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
   `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`
+    Ücretsiz seçenek (Groq): `FOKUS_AI_URL=https://api.groq.com/openai/v1/chat/completions`, `FOKUS_AI_KEY` = console.groq.com'dan anahtar, `FOKUS_AI_MODEL=qwen/qwen3.8-27b` (resim de okur), `FOKUS_AI_REASONING=none` (düşünen modellerde kısa cevap boş kalmasın). Kendi bilgisayarındaki Ollama'ya Supabase ancak dışarı açılırsa ulaşır.
   Vercel'e `NEXT_PUBLIC_FOKUS_AI` = `on` ekle ve yeniden deploy et. Rima da Settings → Foküs'tan açmadıkça hiçbir şey gitmez. Açıkken sadece sohbette yazdığı son birkaç mesaj gider; kayıtlar, ruh hali ve hap bilgisi gitmez.
 
 ## Rima'nın seçimi (sonradan eklenen)

@@ -1,7 +1,8 @@
 // POST { turns } with the user's session. The optional AI half of Foküs.
 // OFF until these secrets exist: FOKUS_AI_URL (…/chat/completions),
-// FOKUS_AI_KEY, FOKUS_AI_MODEL. Nothing she says is stored or logged here.
+// FOKUS_AI_KEY, FOKUS_AI_MODEL (FOKUS_AI_REASONING=none for thinking models). Nothing she says is stored or logged here.
 import { adminClient, cors, json, userClient } from '../_shared/env.ts';
+import { reasoningFor } from '../_shared/logic.ts';
 import { cleanTurns, DAILY_MAX, PERSONA, readAnswer } from '../_shared/fokus.ts';
 
 Deno.serve(async (req) => {
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
-      body: JSON.stringify({ model, messages: [{ role: 'system', content: PERSONA }, ...turns], max_tokens: 220, temperature: 0.9 }),
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: PERSONA }, ...turns], max_tokens: 220, temperature: 0.9, ...reasoningFor(Deno.env.get('FOKUS_AI_REASONING')) }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {

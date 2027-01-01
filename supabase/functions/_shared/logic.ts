@@ -115,3 +115,11 @@ export function withinRate(timestamps: string[], now: Date, max = 20, windowMs =
 export function isGoneStatus(status: number | undefined): boolean {
   return status === 404 || status === 410;
 }
+
+// FOKUS_AI_REASONING (optional: none, low, medium or high) asks a thinking
+// model to think less, so its words fit the small answer Foküs allows.
+// Ollama's cloud models all think; set it to none there. Unset: nothing sent.
+export function reasoningFor(effort: string | undefined): { reasoning_effort?: string } {
+  const e = (effort ?? '').trim().toLowerCase();
+  return ['none', 'low', 'medium', 'high'].includes(e) ? { reasoning_effort: e } : {};
+}

@@ -5,6 +5,7 @@
 // that takes pictures), FOKUS_AI_KEY, FOKUS_AI_MODEL. The photo is passed on
 // once and never stored or logged here.
 import { adminClient, cors, json, userClient } from '../_shared/env.ts';
+import { reasoningFor } from '../_shared/logic.ts';
 import { cleanRequest, DAILY_PHOTOS, promptFor, readJson } from '../_shared/pillPhoto.ts';
 
 Deno.serve(async (req) => {
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
         ],
         max_tokens: body.kind === 'leaflet' ? 1500 : 300,
         temperature: 0,
+        ...reasoningFor(Deno.env.get('FOKUS_AI_REASONING')),
       }),
       signal: AbortSignal.timeout(40_000),
     });
