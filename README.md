@@ -14,7 +14,7 @@ she tracks, he gets discreet signals. Next.js PWA + Supabase.
 - Weather (Open-Meteo) with outfit advice and a "hormone forecast"
 - Discreet pushes (Web Push / VAPID), reminders, ICS calendar feed (opt-in)
 - Face ID / fingerprint (WebAuthn) or PIN lock, discreet Home Screen name/icon
-- Weekly encrypted backup and keep-alive via GitHub Actions
+- Weekly encrypted backup and a four times a day health check, both run from a separate private repository
 
 ## Privacy model
 Everything she logs is encrypted on the phone with AES-256-GCM. The key comes

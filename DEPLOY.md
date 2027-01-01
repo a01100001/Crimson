@@ -40,15 +40,8 @@ Sonra **SQL Editor**'da `supabase/cron.sql` dosyasını aç, `<PROJECT_REF>` ve 
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = adım 0'daki public key
 3. Deploy. Çıkan adresi Supabase Site URL'e ve `APP_ORIGIN` secret'ına yaz.
 
-## 4. GitHub Actions (yedek + uyanık tutma)
-Repo → Settings → Secrets and variables → Actions → New repository secret:
-- `SUPABASE_DB_URL` = Supabase → Project Settings → Database → Connection string → URI (Session pooler)
-- `BACKUP_PASSPHRASE` = uzun rastgele bir metin (kaybedersen yedek açılmaz, password manager'a kaydet)
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY` = Vercel'e girdiğin değerlerin aynısı
-
-Actions sekmesinde **Backup** ve **Keep alive** workflow'larını bir kez elle "Run workflow" ile dene.
-Yedekler `backups` branch'ine şifreli `.gpg` dosyası olarak düşer (son 12 hafta tutulur).
-Geri yükleme: `cat backup-YYYY-MM-DD.dump.gpg* | gpg -d > db.dump && pg_restore --data-only -d "$SUPABASE_DB_URL" db.dump` (aynı Supabase projesine).
+## 4. Yedek ve uyanık tutma
+Bu depoda değil: haftalık şifreli yedek ve günde dört kez bakan nöbet ayrı, gizli bir depoda çalışır. Kurulumu ve geri yükleme o deponun README'sinde. Bu depo herkese açık olduğu için buraya veritabanı adresi ya da yedek parolası **girme**.
 
 ## Foküs (sonradan eklenenler)
 Uygulamayı Foküs'tan önce kurduysan sırayla:
