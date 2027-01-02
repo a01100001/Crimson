@@ -157,6 +157,23 @@ export class Walk extends Yard {
     if (p) return p.at;
     return [...s].sort((a, b) => Math.hypot(a[0] - this.me.x, a[1] - this.me.y) - Math.hypot(b[0] - this.me.x, b[1] - this.me.y))[0];
   }
+  /** Her own bed, when there is something to do in it and the story isn't taking her elsewhere: plant first, then harvest, then water. */
+  get bed(): { i: number; job: Job; at: [number, number] } | undefined {
+    if (this.tale) return;
+    const l = this.where, jobs = l.patch.map((_, i) => job(this.sc, i));
+    for (const k of ['plant', 'reap', 'water'] as const) { const i = jobs.indexOf(k); if (i >= 0) return { i, job: k, at: l.patch[i] }; }
+  }
+  /** She asked to be taken to her bed: she walks there, and does what there is to do when she gets there. false: there's no bed here. */
+  toBed(): boolean {
+    const l = this.where;
+    if (!l.patch.length) return false;
+    this.float = null; this.rise();
+    const b = this.bed, n: Near | null = b ? { k: 'plot', i: b.i, job: b.job } : null, at = b?.at ?? l.patch[0];
+    this.goal = n;
+    if (n && this.reach(n)) { this.way = []; this.goal = null; this.turnTo(n); this.onReach?.(n); return true; }
+    this.way = this.route(at[0], at[1]);
+    return true;
+  }
   /** The night shift: they come in to the lamp, they fly to where the work is, and there they stay until somebody says goodbye to them. */
   shift(from: [number, number], to: [number, number], done: () => void) { this.halt(); this.rise(); this.crew = { t: this.o.reduced ? 5.4 : 0, from, to, gone: 0, done, heard: 0 }; }
   offWork() { if (this.crew) { this.crew.gone = 0.001; hear('whoosh'); } }
@@ -440,6 +457,16 @@ export class Walk extends Yard {
     const aim = this.aim;
     if (aim && this.sat === null && !this.crew) list.push({ y: 9003, go: () => {
       const x = aim[0] - ox, y = aim[1] - oy - (g?.st.who || (this.tale && !g) ? 56 : 30), b = still ? 0 : Math.round(Math.abs(Math.sin(t * 3.4)) * 4), e = 13, c = { x: C('#ffd45e'), o: C('#6b3d2a') };
+      if (x > e && y > e && x < v.w - e && y < v.h - e) return v.text(['ooooooo', 'oxxxxxo', '.oxxxo.', '..oxo..', '...o...'], c, x - 3, y - 6 + b - 4);
+      const px = Math.max(e, Math.min(v.w - e, x)), py = Math.max(e + 14, Math.min(v.h - e - 22, y)), a = Math.atan2(y - v.h / 2, x - v.w / 2);
+      v.oval(px, py, 8, 8, c.o); v.oval(px, py, 7, 7, c.x);
+      const tip: [number, number] = [px + Math.cos(a) * (4 + b * 0.4), py + Math.sin(a) * (4 + b * 0.4)];
+      v.line(px - Math.cos(a) * 4, py - Math.sin(a) * 4, ...tip, c.o, 2); for (const q of [-0.7, 0.7]) v.line(...tip, tip[0] - Math.cos(a + q) * 4, tip[1] - Math.sin(a + q) * 4, c.o, 2);
+    } });
+    // her bed, when there is something to do in it: green, so that it isn't taken for the story
+    const bed = aim ? undefined : this.bed;
+    if (bed && this.sat === null && !this.crew && Math.hypot(bed.at[0] - m.x, bed.at[1] - m.y) > 44) list.push({ y: 9003, go: () => {
+      const x = bed.at[0] - ox, y = bed.at[1] - oy - 20, b = still ? 0 : Math.round(Math.abs(Math.sin(t * 3.4)) * 4), e = 13, c = { x: C('#9be37a'), o: C('#2f5a2a') };
       if (x > e && y > e && x < v.w - e && y < v.h - e) return v.text(['ooooooo', 'oxxxxxo', '.oxxxo.', '..oxo..', '...o...'], c, x - 3, y - 6 + b - 4);
       const px = Math.max(e, Math.min(v.w - e, x)), py = Math.max(e + 14, Math.min(v.h - e - 22, y)), a = Math.atan2(y - v.h / 2, x - v.w / 2);
       v.oval(px, py, 8, 8, c.o); v.oval(px, py, 7, 7, c.x);

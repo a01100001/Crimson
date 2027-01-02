@@ -1,5 +1,6 @@
 'use client';
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
+import { beforeReload } from './fresh';
 import { PHOTO_ID, type Remote, type Row } from './vault';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -8,13 +9,21 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 export const cloudConfigured = !!(URL && ANON);
 export const supabaseUrl = URL;
 
+/** Where the phone keeps her sign-in. Never rename it: every phone would be signed out by the next version. */
+export const AUTH_KEY = 'dongu.auth';
+
 let client: SupabaseClient | undefined;
 export function sb(): SupabaseClient {
   if (!cloudConfigured) throw new Error('err.generic');
-  client ??= createClient(URL, ANON, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dongu.auth' },
-    realtime: { params: { eventsPerSecond: 5 } },
-  });
+  if (!client) {
+    const c = createClient(URL, ANON, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_KEY },
+      realtime: { params: { eventsPerSecond: 5 } },
+    });
+    client = c;
+    // a new version doesn't reload the page while the sign-in is being renewed (see lib/fresh)
+    beforeReload(() => c.auth.getSession());
+  }
   return client;
 }
 
@@ -69,8 +78,16 @@ export function supabaseRemote(coupleId: string, userId: string): Remote {
         if (gone && isAuthRetryableFetchError(gone)) throw new Error(gone.message); // no internet, that's all
         return 'out';
       }
-      const { data, error, status } = await sb().rpc('couple_info');
-      if (status === 401) return 'out';
+      let { data, error, status } = await sb().rpc('couple_info');
+      if (status === 401) {
+        // The key may only have run out while the phone was asleep: renew it once
+        // before saying that she's signed out.
+        const again = await sb().auth.refreshSession();
+        if (again.error && isAuthRetryableFetchError(again.error)) throw new Error(again.error.message);
+        if (!again.data.session) return 'out';
+        ({ data, error, status } = await sb().rpc('couple_info'));
+        if (status === 401) return 'out';
+      }
       if (error) throw new Error(error.message);
       if ((data as CoupleInfo[])[0]?.couple_id !== coupleId) return 'out';
       if (!last) return 'ok';

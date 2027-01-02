@@ -149,13 +149,33 @@ export function decide(m: Moment): 'now' | 'later' | 'no' {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/** The newest worker first, then the newest page, on the screen she was on. Nothing that is stored here is touched. */
+// ---- What has to finish before the page goes
+// The sign-in is renewed now and then: the server hands out a new key and the
+// old one stops working. A page that is reloaded in the middle of that never
+// writes the new key down, and the next start comes with a key that the server
+// has already thrown away, which signs her out. So a reload waits for it.
+const settles = new Set<() => Promise<unknown>>();
+export function beforeReload(f: () => Promise<unknown>): () => void {
+  settles.add(f);
+  return () => void settles.delete(f);
+}
+export const SETTLE = 8000;
+/** Everything that was still being written down is done (or it has taken too long). */
+export async function settle(ms = SETTLE): Promise<void> {
+  const all = [...settles].map((f) => { try { return Promise.resolve(f()).catch(() => undefined); } catch { return undefined; } });
+  await Promise.race([Promise.all(all), wait(ms)]);
+}
+
+/** The newest worker first, then the newest page, on the screen she was on. Nothing that is stored here is touched, and the sign-in is left whole. */
 export async function refresh(tab?: string, to?: string): Promise<void> {
   if (to) keep(TRIED, JSON.stringify({ to, n: tries(to) + 1 }), 'session');
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
   await Promise.race([reg?.update().catch(() => undefined), wait(4000)]);
-  location.replace(tab && /^[a-z]+$/.test(tab) && tab !== 'today' ? `/?tab=${tab}` : '/');
+  await settle();
+  go.to(tab && /^[a-z]+$/.test(tab) && tab !== 'today' ? `/?tab=${tab}` : '/');
 }
+/** how the page goes; a test puts something else here */
+export const go = { to: (url: string) => location.replace(url) };
 
 // ---- A script file that is no longer there
 // After an update the site only has the new version's files. A page that was

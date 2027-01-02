@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Walk } from '@/components/fokus/Walk';
 import { parseLands } from '@/fokus/walk/place';
 import { freshWalk, type WalkSave } from '@/fokus/walk/save';
+import { en } from '@/i18n/en';
 
 vi.mock('@/components/AppContext', async () => { const { en: s } = await import('@/i18n/en'); return { useApp: () => ({ s }) }; });
 const HILL = `== hill | A hill | sand | 320x300
@@ -108,5 +109,28 @@ describe('a walk', () => {
     press('Map');
     expect(screen.getByText(/One more stamp from His garden/)).toBeTruthy();
     expect(screen.queryByText('A hill')).toBeNull();
+  });
+});
+
+describe('her bed', () => {
+  const w = () => en.fokus.walk;
+  it('the bag says where seeds go, and takes her there from his garden', () => {
+    const saves = setup({ ...freshWalk(D), bag: { 'seed:carrot': 2 } });
+    press('Bag');
+    expect(screen.getByText(w().seedBed)).toBeTruthy();
+    press(w().toBed);
+    expect(screen.queryByText(w().seedBed)).toBeNull(); // the bag has closed, and she's on her way
+    frames(400);
+    // one kind of seed: it goes in as soon as she gets there, and then it wants water
+    expect(screen.getByRole('button', { name: 'Water' })).toBeTruthy();
+    const s = saves[saves.length - 1];
+    expect(s.plots.filter(Boolean)).toEqual([{ k: 'carrot', s: 0, wet: false }]);
+    expect(s.bag['seed:carrot']).toBe(1);
+  });
+  it('away from his garden the bag says the bed is back there', () => {
+    setup({ ...there, bag: { 'seed:carrot': 1 } });
+    press('Bag');
+    expect(screen.getByText(w().bedHome)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: w().toBed })).toBeNull();
   });
 });

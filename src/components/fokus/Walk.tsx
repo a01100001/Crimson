@@ -97,7 +97,8 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
   keep.current = onSave;
   const put = useCallback((n: WalkSave) => { now.current = n; setSave(n); walk.current?.know(n, false, going(n, cases)); keep.current(n); }, [cases]);
   const tell = useCallback((t: string, who?: string) => { setHeard({ t, who }); soon('hear', 2400 + t.length * 60, () => setHeard(null)); }, []);
-  const gain = useCallback((t: string, item?: string) => { setGot({ t, item }); soon('got', 2300, () => setGot(null)); }, []);
+  // a seed stays up longer, with where it goes
+  const gain = useCallback((t: string, item?: string) => { setGot({ t, item }); soon('got', item?.startsWith('seed:') ? 5200 : 2300, () => setGot(null)); }, []);
   /** "two dates", in the words of the place that they come from */
   const words = useCallback((item: string, n = 1): string => { for (const l of [land, ...lands]) { const x = l.items[item]; if (x) return n === 1 ? x[0] : `${n} ${x[1]}`; } return item; }, [land, lands]);
 
@@ -530,7 +531,7 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
       {name && !talk && <div key={name} className="wk-name" lang="en">{name}</div>}
       <div className="wk-top">
         <div className="wk-hear" lang="en" dir="ltr" aria-live="polite">
-          {got && <p key={got.t} className="wk-got">{got.item && <Item id={got.item} />}{got.t}</p>}
+          {got && <p key={got.t} className="wk-got">{got.item && <Item id={got.item} />}<span>{got.t}{got.item?.startsWith('seed:') && <small>{land.patch.length ? w.seedBed : w.seedAway}</small>}</span></p>}
           {g && !busy && !got && !heard && <p className="wk-todo"><i aria-hidden="true" />{g.st.land === land.id ? g.st.todo : fill(w.takeBus, { where: lands.find((l) => l.id === g.st.land)?.name ?? '' })}</p>}
           {heard && !talk && <p key={heard.t}>{heard.who && <b>{heard.who}</b>}{heard.t}</p>}
         </div>
@@ -552,6 +553,9 @@ export function Walk({ lands, her, save: from, onSave, day, rain = false, onClos
           <section>
             <header><h2>{sheet === 'map' ? w.map : sheet === 'bag' ? w.bag : sheet === 'case' ? w.book : sheet === 'lamp' ? <span lang="en">{lamp?.name}</span> : w.whichSeed}</h2><button type="button" className="wk-sq" onClick={() => setSheet('')} aria-label={w.close}><Icon d={NAV_ICONS.close} /></button></header>
             {sheet === 'bag' && (goods.length ? <ul className="wk-bag" lang="en">{goods.map(([i, n]) => <li key={i}><Item id={i} k={3} />{words(i, n)}</li>)}</ul> : <p>{w.bagEmpty}</p>)}
+            {sheet === 'bag' && seeds(save).length > 0 && (land.patch.length
+              ? <p className="wk-bedline">{w.seedBed}<button type="button" onClick={() => { setSheet(''); setHow(false); walk.current?.toBed(); }}>{w.toBed}</button></p>
+              : <p className="wk-bedline">{w.bedHome}</p>)}
             {sheet === 'case' && book()}
             {sheet === 'lamp' && lamp && hers && <div className="wk-book" lang="en"><p className={fed ? 'wk-now2' : undefined} key={fed} aria-live="polite">{fed ? <><b>Foküs</b>{fed}</> : lamp.why}</p>{wants(true)}</div>}
             {sheet === 'seeds' && <ul className="wk-bag" lang="en">{seeds(save).map((k) => <li key={k} style={{ padding: 0, border: 0 }}><button type="button" onClick={() => { setSheet(''); grow(bed.current, k); }}><Item id={k} k={3} />{words(`seed:${k}`, have(save, `seed:${k}`))}</button></li>)}</ul>}

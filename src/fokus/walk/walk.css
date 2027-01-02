@@ -14,6 +14,8 @@
 .wk-hear p{margin:0;max-width:330px;padding:9px 13px;background:#fffaf0;font-size:16px;line-height:1.35;font-weight:500;border:3px solid #4a3a5a;border-radius:4px;box-shadow:0 3px 0 #4a3a5a;text-wrap:pretty}
 .wk-hear b{display:block;font-size:14px;color:#2f5a4c}
 .wk-hear .wk-got{display:flex;gap:8px;align-items:center;background:#ffefc4;font-weight:700}
+.wk-hear .wk-got small{display:block;font-weight:500;font-size:.86em;opacity:.8}
+.wk-bedline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:12px 0 0}
 .wk-n{position:absolute;right:-7px;bottom:-7px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;background:#a8323c;color:#fff;font-size:13px;line-height:21px;font-weight:700;text-align:center}
 .wk-name{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;font:700 30px/1.15 Georgia,serif;color:#fffaf0;text-shadow:0 3px 0 #3a2b40,0 0 14px rgb(30 16 40/.75);padding:0 24px;text-wrap:balance}
 .wk-act{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 22px);min-height:66px;min-width:66px;max-width:min(250px,64vw);padding:8px 18px!important;display:flex;align-items:center;gap:10px;justify-content:center;background:#ffd98a!important;font-size:17px!important;font-weight:800!important;line-height:1.15!important;text-align:start}
@@ -47,7 +49,7 @@
 .wk-fog{display:grid;place-items:center;height:112px;font:700 44px/1 Georgia,serif;color:#fffaf0;background:radial-gradient(circle at 20% 30%,#eee6f3 0 22%,transparent 24%),radial-gradient(circle at 70% 22%,#ddd2e6 0 26%,transparent 28%),radial-gradient(circle at 45% 70%,#eee6f3 0 30%,transparent 32%),radial-gradient(circle at 88% 78%,#ddd2e6 0 24%,transparent 26%),#b7a9c6;text-shadow:0 2px 0 #5a4a78}
 .wk-map h3{margin:0 0 5px;font:700 19px/1.15 Georgia,serif}
 .wk-map p{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:600}
-.wk-map button{min-height:46px;padding:4px 22px;font-weight:800;background:#ffd98a}
+.wk-map button,.wk-bedline button{min-height:46px;padding:4px 22px;font-weight:800;background:#ffd98a}
 .wk-plot{margin:-2px 0 6px;font-style:italic}
 .wk-stamps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
 .wk-stamps i{width:17px;height:17px;border-radius:50%;border:2px dashed #a8804f}
