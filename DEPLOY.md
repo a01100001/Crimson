@@ -63,7 +63,7 @@ Uygulamayı Foküs'tan önce kurduysan sırayla:
 - **Yapay zeka (isteğe bağlı, kapalı gelir)**: Foküs'un kendi cümleleri bununla hiç ilgisiz çalışır. Açmak için bir sağlayıcı seç, sonra:
   `npx supabase secrets set FOKUS_AI_URL=<.../chat/completions adresi> FOKUS_AI_KEY=... FOKUS_AI_MODEL=...`
     Ücretsiz seçenek (Groq): `FOKUS_AI_URL=https://api.groq.com/openai/v1/chat/completions`, `FOKUS_AI_KEY` = console.groq.com'dan anahtar, `FOKUS_AI_MODEL=qwen/qwen3.8-27b` (resim de okur), `FOKUS_AI_REASONING=none` (düşünen modellerde kısa cevap boş kalmasın). Kendi bilgisayarındaki Ollama'ya Supabase ancak dışarı açılırsa ulaşır.
-  Vercel'e `NEXT_PUBLIC_FOKUS_AI` = `on` ekle ve yeniden deploy et. Rima da Settings → Foküs'tan açmadıkça hiçbir şey gitmez. Açıkken sadece sohbette yazdığı son birkaç mesaj gider; kayıtlar, ruh hali ve hap bilgisi gitmez.
+  Vercel'e `NEXT_PUBLIC_FOKUS_AI` = `on` ekle ve yeniden deploy et. Rima'nın telefonunda, o Settings → Foküs'tan açmadıkça hiçbir şey gitmez. Ata'nın telefonunda anahtar yok: sunucu ayarlıysa Foküs'un cevabı olmayan mesajlarda AI cevap verir. Açıkken sadece sohbette yazdığı son birkaç mesaj gider; kayıtlar, ruh hali ve hap bilgisi gitmez.
 
 ## Rima'nın seçimi (sonradan eklenen)
 Senin telefonun onun döngüsünden ne göreceğini o seçer: her şey, sadece battaniyenin rengi ya da hiçbiri. Cevap verene kadar hiçbiri.

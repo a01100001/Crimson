@@ -258,3 +258,20 @@ describe('the couple’s own corner', () => {
     for (const w of ['someer', 'cismim', 'smeem', 'aveem', 'amatemat']) expect(src.toLowerCase()).not.toContain([...w].reverse().join('').toLowerCase());
   });
 });
+
+describe('the AI half of the chat', () => {
+  it('tells the model who is writing, and keeps her persona as the default', async () => {
+    const { personaFor, PERSONA_HIM } = await import('@shared/fokus');
+    expect(personaFor('her')).toBe(PERSONA);
+    expect(personaFor(undefined)).toBe(PERSONA);
+    expect(personaFor('anything')).toBe(PERSONA);
+    expect(personaFor('him')).toContain(PERSONA);
+    expect(personaFor('him')).toContain(PERSONA_HIM);
+  });
+  it('logs only a provider error code, never free text', async () => {
+    const { errorCode } = await import('@shared/fokus');
+    expect(errorCode({ error: { type: 'invalid_request_error', code: 'model_not_found', message: 'secret words' } })).toBe('invalid_request_error model_not_found');
+    expect(errorCode({ error: { code: 'she said something long and personal' } })).toBe('unknown');
+    expect(errorCode(null)).toBe('unknown');
+  });
+});

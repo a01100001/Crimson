@@ -118,8 +118,9 @@ export function Chat({ f, opening, doing, onAct, onTale, onClip, onWish, closed,
     }
     const [t, r] = talk(text, cur.current.t, room(heard));
     onClip(r.clip ?? 'tell', !!r.serious);
-    if (r.unsure && her && f.fokus.ai && aiPossible()) {
-      const got = await askAi(cur.current.msgs.map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text })));
+    // on her phone only with her own switch on; on his phone whenever the server has a provider
+    if (r.unsure && (her ? f.fokus.ai : true) && aiPossible()) {
+      const got = await askAi(cur.current.msgs.map((m) => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text })), her ? 'her' : 'him');
       if (mine !== turn.current) return;
       if (got) {
         put({ ...cur.current, t: { ...t, last: undefined, open: undefined }, chips: [] });

@@ -3,7 +3,7 @@
 // FOKUS_AI_KEY, FOKUS_AI_MODEL (FOKUS_AI_REASONING=none for thinking models). Nothing she says is stored or logged here.
 import { adminClient, cors, json, userClient } from '../_shared/env.ts';
 import { reasoningFor } from '../_shared/logic.ts';
-import { cleanTurns, DAILY_MAX, PERSONA, readAnswer } from '../_shared/fokus.ts';
+import { cleanTurns, DAILY_MAX, errorCode, personaFor, readAnswer } from '../_shared/fokus.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -20,8 +20,11 @@ Deno.serve(async (req) => {
   if (!member) return json({ error: 'auth' }, 403);
 
   let turns;
+  let who: unknown;
   try {
-    turns = cleanTurns((await req.json())?.turns);
+    const body = await req.json();
+    turns = cleanTurns(body?.turns);
+    who = body?.who;
   } catch {
     turns = null;
   }
@@ -33,16 +36,19 @@ Deno.serve(async (req) => {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
-      body: JSON.stringify({ model, messages: [{ role: 'system', content: PERSONA }, ...turns], max_tokens: 220, temperature: 0.9, ...reasoningFor(Deno.env.get('FOKUS_AI_REASONING')) }),
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: personaFor(who) }, ...turns], max_tokens: 220, temperature: 0.9, ...reasoningFor(Deno.env.get('FOKUS_AI_REASONING')) }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
-      console.error('ai status', res.status);
+      // only the provider's error code (never her words): a wrong model name or key shows here
+      console.error('ai status', res.status, errorCode(await res.json().catch(() => null)));
       return json({ error: 'ai' }, 502);
     }
     const text = readAnswer(await res.json());
+    if (!text) console.error('ai empty answer');
     return text ? json({ text }) : json({ error: 'ai' }, 502);
-  } catch {
+  } catch (e) {
+    console.error('ai failed', e instanceof Error ? e.name : 'error');
     return json({ error: 'ai' }, 502);
   }
 });
